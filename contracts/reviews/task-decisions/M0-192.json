@@ -30,6 +30,15 @@
       },
       "supersedes": "afd100b5c2127c1e7b60a81b188dac24b91b75c91c45fed04b5e6d7693a15f85",
       "evidence_sha256": "562bdbfe8623c8a4114bc5bfc406aab5c3d8e51943641f257e040cc4f68509c2"
+    },
+    {
+      "kind": "request",
+      "source_commit": "e245e5d4c23bb2161d6d48f52995bd162e1b4b9f",
+      "scope": "Check the Windows-only CSV child recovery control and shared process initialization in the real desktop preview. Verify the original Windows E0063 and the repaired target, distinct bounded timeout stages, reaping and unchanged publication admission.",
+      "supersedes": "dd38f2c1f5a594bf70c9d13426bc98924fed87436d279aaa64fa64db107660cd",
+      "requested_at": "2026-11-28T13:39:34.418666+00:00",
+      "request_id": "7b661395810280eebe5e77f4eaf10e176edc57cdf7eef56c0df797f16f7a1fa6",
+      "evidence_sha256": "936b0410e62e5e3631e8c7bb3db4db7f415deaf417c04c8e85096d9b7d03c0aa"
     }
   ]
 }
