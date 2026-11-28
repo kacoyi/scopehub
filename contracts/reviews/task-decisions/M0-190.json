@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T11:45:34.896003+00:00",
       "request_id": "5f5fbd344f09c0ca338ebfefef4904617108e2fd8b623ed63d26b6f2e6d76873",
       "evidence_sha256": "2d82caa9b28b651e15f2f96b19804b133683adbb10887b7dfef278568e3e1d90"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "894eeacd09abe71c3b9d6b55c3230e6aa3f4c162",
+      "verdict": "approved",
+      "decision": "APPROVE M0-190 894eeacd09abe71c3b9d6b55c3230e6aa3f4c162",
+      "scope": "APPROVE M0-190 894eeacd09abe71c3b9d6b55c3230e6aa3f4c162",
+      "observation": "I followed the candidate overview to the open M0-190 finding and independently recovered the same peer-refocus action from both the ordinary and focused handoffs.",
+      "reviewer": "Independent Astra Standard (t1r6)",
+      "original_sha256": "e31365d159970bfaf3576fcfaa0402b4848377033c45edfbe1ecac287b3dccfc",
+      "response_id": "c17fccce636f00d87fed804831534d885370722aa5431c45ceeb95b8ba6b0cea",
+      "response_sha256": "6b8d280dd72c6ab131f44e8f4667e66ea0b938ec40979b88e67beebca47c62e6",
+      "legacy_response_sha256": "b590f16e304ab86b60136cdc5fb1bb1d522aecaca4ed97f85bf9075b64d01be9",
+      "observation_body_sha256": "5521a64c823d6775142a4ad5f1c7e69dc997b16a3f7b7293af8e349678f3bde6",
+      "event": {
+        "id": "msg_09f897c77d87d1c4016b0abf3e876487d1a097d1f596c00155",
+        "timestamp": "2026-11-28T11:47:30.193Z"
+      },
+      "supersedes": "5f5fbd344f09c0ca338ebfefef4904617108e2fd8b623ed63d26b6f2e6d76873",
+      "evidence_sha256": "804dad8ccd339c4a7dcea42746667112d2498f35a3f668e30127f4153c6051a5"
     }
   ]
 }
