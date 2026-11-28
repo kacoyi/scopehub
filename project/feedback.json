@@ -9849,6 +9849,29 @@
         "prevention": "The public worktree controls cover a clean checkout, a held and released writer lock, and unknown metadata. Independent inspection of an originally affected checkout also preserved the lock identity and the separate hold for unretained evidence."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "indicator-acceptance-stale-response-loses-outcome-evidence",
+      "source": "Ordinary PR 123 Windows run 46139123990, attempt 1, at the fresh idempotency key after the committed acceptance replay. The archived workspace-timeframe journal identifies its first unobserved result.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M3-010"
+      ],
+      "observation": "The previously accepted indicator replay matched the original receipt. The following fresh-key operation against the original stale workspace target produced no projected result for the fixture to inspect at workspace.spec.mjs:1885. Windows ended with 116 expected, two skipped and one unexpected. The original response status and any additional write are unknown.",
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46139123990-1",
+          "source_commit": "42f9ea81d0be476b1d6c92d31232cd33bb9ac8d9",
+          "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
+        }
+      ],
+      "regression_checks": [
+        "project-state",
+        "workspace-timeframe"
+      ],
+      "deferral_reason": null,
+      "resolution": null
     }
   ]
 }
