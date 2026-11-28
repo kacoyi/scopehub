@@ -39,6 +39,26 @@
       "requested_at": "2026-11-28T12:38:38.705837+00:00",
       "request_id": "4fe020b1d1ed7a338f1c7b6d76f23fbead65dc7f9aad39d4fc6e9f8932a61ca2",
       "evidence_sha256": "6ed3213054f253f2a84ea93fb21ec996866d4bd0deb551a88184de5f8b924467"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "bf5f27d3a5e678fdd7dda1e0bcde6c93470eec75",
+      "verdict": "approved",
+      "decision": "APPROVE M3-010 bf5f27d3a5e678fdd7dda1e0bcde6c93470eec75",
+      "scope": "APPROVE M3-010 bf5f27d3a5e678fdd7dda1e0bcde6c93470eec75",
+      "observation": "I verified in the retained Playwright attachments that the locked SQLite witness rejected with SQLITE_BUSY while preserving the original request, HTTP 200 status, and complete decoded confirmation frame.",
+      "reviewer": "Independent Astra Standard (t1rm)",
+      "original_sha256": "ffab18d318010ca01fc9dd88dde674c9df60c3706ac119489612964278679fe1",
+      "response_id": "27fa42bea2b18b208263e065038f881128cc9d7f26c3de98e81561c2236843e2",
+      "response_sha256": "6dbec75d002add3815112c05a5c6d332d143d38afa21e01eeb8d0b9babf7b93d",
+      "legacy_response_sha256": "022e24763288bce7c791259d11054ba795a23d40db8870a50da4ceb7cc82d085",
+      "observation_body_sha256": "49a254001827fd1c38ff5cfb95b82042ddedc484e42b82dba9ce2e85cde6c7c6",
+      "event": {
+        "id": "msg_05ca816c226c0815016b0acbc6af7887d2a4ec52fcc309d8f6",
+        "timestamp": "2026-11-28T12:41:00.027Z"
+      },
+      "supersedes": "4fe020b1d1ed7a338f1c7b6d76f23fbead65dc7f9aad39d4fc6e9f8932a61ca2",
+      "evidence_sha256": "a631b94789664abc8a8618c9cadeb44b814ce5bd1c970baaa0eb0f5c35b65590"
     }
   ]
 }
