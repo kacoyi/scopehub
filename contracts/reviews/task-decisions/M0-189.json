@@ -39,6 +39,26 @@
       "requested_at": "2026-11-28T11:56:45.248384+00:00",
       "request_id": "059adc57acbbe0adb15dc0ad3d59ed9bc5a62616ced381e9061aadd259fcbf8d",
       "evidence_sha256": "3350fc0e10e80eaad9576f2f7812caf8173f83d503d6b0f2892548552a0d4042"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "19be589258248bedd1bcc7f65e890c4d39463dcc",
+      "verdict": "approved",
+      "decision": "APPROVE M0-189 19be589258248bedd1bcc7f65e890c4d39463dcc",
+      "scope": "APPROVE M0-189 19be589258248bedd1bcc7f65e890c4d39463dcc",
+      "observation": "The ledger reproduced the original M0-190 collision and indexed all 256 tasks successfully when I combined the repaired weekly work with the product-first branch.",
+      "reviewer": "Independent Astra Standard (t1r8)",
+      "original_sha256": "8c04524a4e47df43e11db35522eba572b58f25a664433278bad0c5255f1896eb",
+      "response_id": "4ab29c6851af1c63d8ea581307ea9cc12fbdf51286751e097356fe6f66a1b2ef",
+      "response_sha256": "c290b68e42283ef5ca398f9b75dfd7c261c638c44e9ddf115fcb7c7be760204e",
+      "legacy_response_sha256": "e39d61ef93c16df4d4d275af28ae3ed79578645287e079908eb9084f2d7460d6",
+      "observation_body_sha256": "6d484c50a60269cdf74d0e1cbe938e6e72771dadd4b8e9a5e95ef95f34f739ba",
+      "event": {
+        "id": "msg_08c0610ff6a92c7b016b0ac21494fc87d28a62241f25273ab6",
+        "timestamp": "2026-11-28T11:59:32.564Z"
+      },
+      "supersedes": "059adc57acbbe0adb15dc0ad3d59ed9bc5a62616ced381e9061aadd259fcbf8d",
+      "evidence_sha256": "738073d921a034d1a2a9a35fe64a301edab8868392f3e68435861c75e1d6e05f"
     }
   ]
 }
