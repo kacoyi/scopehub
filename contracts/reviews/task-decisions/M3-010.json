@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T12:24:19.470176+00:00",
       "request_id": "d7200716f91d77c04a9bcdd6d40882eb748170b7fd049a606211eff3b5cc517f",
       "evidence_sha256": "70f254dd3c4e89d703d98d432a5fc068a4b40036812c6d0dba6805069e69c9b1"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "cbb0691c64abc6a6fa920cd9790a3b1d4c528d69",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M3-010 cbb0691c64abc6a6fa920cd9790a3b1d4c528d69",
+      "scope": "CHANGES_REQUESTED M3-010 cbb0691c64abc6a6fa920cd9790a3b1d4c528d69",
+      "observation": "I verified that a SQLite read lock leaves the confirmation journal empty even after the observer parses a valid HTTP 200 receipt, while the original Windows response, failure cause, and duplicate-write outcome remain unknown.",
+      "reviewer": "Independent Astra Standard (t1rd)",
+      "original_sha256": "f02a8b30bc70c02de59bdabd149d3ac10cd6bfe843a828aa6aa7ea6a402bb1cc",
+      "response_id": "c88afc8e1712b0b85299c1dd443f671f704b0f0c08ef1b78ffe7817f13fd50d9",
+      "response_sha256": "23cb54198b97c2eb910ae986c1f4c0b28452cb523911cd8f20fa046ff49c06f3",
+      "legacy_response_sha256": "0591214073ed52d72d788738f3203689d1d1edfbd352bfd4df97bc94d9764102",
+      "observation_body_sha256": "3a07f3636c2c0aea2c44fe9ccf36737d0d36c676f6face7677b52d068e124f16",
+      "event": {
+        "id": "msg_0871a8bed8f85b24016b0ac8673e7087d1923a5c7141266b2e",
+        "timestamp": "2026-11-28T12:26:17.138Z"
+      },
+      "supersedes": "d7200716f91d77c04a9bcdd6d40882eb748170b7fd049a606211eff3b5cc517f",
+      "evidence_sha256": "70f562a4b867365bfafaee55730921ef4d4466deffd5807e7f286cc8d31d632b"
     }
   ]
 }
