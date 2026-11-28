@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M3-010",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "cbb0691c64abc6a6fa920cd9790a3b1d4c528d69",
+      "scope": "Independently verify real indicator acceptance, committed replay, fresh stale rejection, controlled refusal, exact original receipt and unchanged SQLite rows, and preservation of the original missing-response and uncertain-write limits.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T12:24:19.470176+00:00",
+      "request_id": "d7200716f91d77c04a9bcdd6d40882eb748170b7fd049a606211eff3b5cc517f",
+      "evidence_sha256": "70f254dd3c4e89d703d98d432a5fc068a4b40036812c6d0dba6805069e69c9b1"
+    }
+  ]
+}
