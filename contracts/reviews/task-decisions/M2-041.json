@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T13:43:06.030202+00:00",
       "request_id": "a9a45eb51a01683329f4f57fb92297c835924b456c3f255f314db53725660a88",
       "evidence_sha256": "2cd80a33d22ccb74c8440847ff236f7ceb7d1527edb7ced022f51825c072472d"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "verdict": "approved",
+      "decision": "APPROVE M2-041 fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "scope": "APPROVE M2-041 fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "observation": "The original Windows first attempt withheld a 429, while the candidate’s Linux exhaustion control forwarded all 41 genuine refusals and showed BUSY with Reload.",
+      "reviewer": "Independent Astra Standard (t1ry)",
+      "original_sha256": "5792a0dbe5d905e183810a6cabb03eb5b06c542266397454dd7d086db96f3d1e",
+      "response_id": "bf4d948a3f2f91109cabbcfba7c86bfb52210573c70914e83721e9ec70314826",
+      "response_sha256": "0020a4c76678c2fa4ef67b86f256c610854f59edb0a80be1602298ddb926c71b",
+      "legacy_response_sha256": "f91ed860690a7eaccad462ec0b3cd34b84b0f29013c55cbf06463c19d8ae289e",
+      "observation_body_sha256": "9e35f6228201761b59e2f237f91d19779faae49f6e4f8c19b713af5ba9c0d95a",
+      "event": {
+        "id": "msg_05cc3a1a5f0ae70b016b0adac0045c87d182e2472f2e1219cd",
+        "timestamp": "2026-11-28T13:44:39.335Z"
+      },
+      "supersedes": "a9a45eb51a01683329f4f57fb92297c835924b456c3f255f314db53725660a88",
+      "evidence_sha256": "6db579defdfe873069c3f15b5d9f19fc2ec2b16d757cb8a7c5807b250c8f687a"
     }
   ]
 }
