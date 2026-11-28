@@ -39,6 +39,26 @@
       "requested_at": "2026-11-28T11:37:54.336827+00:00",
       "request_id": "3c5ec73079611a2cebcee04bd5937e303565be7e5134e0c6874eedd8245cd140",
       "evidence_sha256": "3ca373e2050dbfbdceadf8cd98f29908d2e20845583046d8a4c2087cfdacac25"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "9a17577cb4f0cf76e2c6dbb8e926604b942d0619",
+      "verdict": "approved",
+      "decision": "APPROVE M0-188 9a17577cb4f0cf76e2c6dbb8e926604b942d0619",
+      "scope": "APPROVE M0-188 9a17577cb4f0cf76e2c6dbb8e926604b942d0619",
+      "observation": "In Chromium, withholding only the first request’s completion from the observer caused it to time out even though byte-identical retries completed with HTTP 429 and HTTP 200.",
+      "reviewer": "Independent Astra Standard (t1r3)",
+      "original_sha256": "976cfb7a11e360caed568e799c7a9e2850d4c06db7d3b287131d6eb6c41f16be",
+      "response_id": "92959dcda579e7b88ecfb3cf17ecf9da4e9f9186ffeb48d3a8c18ee1b79ba6ed",
+      "response_sha256": "36ec46d6b1612f91abd2699e49290f6bfad438d1a737a773d6254191f079597c",
+      "legacy_response_sha256": "7a6cd11b83cdf79d833d6614ba9660efeaeb3676af46a4f0f1f3fa49b024c563",
+      "observation_body_sha256": "7a440388fe30345268ba2d4093fe7117466475c772b1f7035a52777c17347a2f",
+      "event": {
+        "id": "msg_0b2a4e7613e7b302016b0abe16c6f487d2850d41cdce5cc54b",
+        "timestamp": "2026-11-28T11:42:31.912Z"
+      },
+      "supersedes": "3c5ec73079611a2cebcee04bd5937e303565be7e5134e0c6874eedd8245cd140",
+      "evidence_sha256": "b6d7f1f5ba62299745580c6c412b1fa901b38cd4adad59048e6c6b0265f90954"
     }
   ]
 }
