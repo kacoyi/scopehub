@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-188",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "f383d44691e6b26bd2a491926e961310c04bbae5",
+      "scope": "Verify the actual writer reservation, the ordinary, refused and cancelled private reads after the peer commits, emitted browser evidence and the unchanged SQLite/visibility controls. Distinguish the controlled fixture defect from the unknown initiating Windows cause. Check the preserved observations and qualifying native gate before submission.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T11:22:07.869290+00:00",
+      "request_id": "9f43fe7c51513b6e3ad63b5da175aa5cde035d22d711197576d52c7a0bcd7975",
+      "evidence_sha256": "8bf04136ac4a0b2f42d175a47a0bddf07a5a22d1a866bc94244ddb5df66c9e63"
+    }
+  ]
+}
