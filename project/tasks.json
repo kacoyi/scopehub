@@ -29957,7 +29957,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Compare the two ordinary handoff entries on protected main, revise the current continuing workstream action and repeat the same entries against the candidate.",
+      "next_action": "Independently review the clean candidate and repeat the ordinary read-only overview and handoff against protected cf6c2392. Use .reports/M0-190/product-first-handoff/handoff.json for the original comparison. Retain matching task evidence and verify the integrated handoff before closing the finding.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -29976,7 +29976,7 @@
         ],
         "risks": [
           {
-            "failure": "The read-only or implementation handoff still directs a new session to the timing branch, or loses the continuing quality and cleanup acceptance.",
+            "failure": "The continuing-maintenance-handoff-starts-with-historical-timing finding persists at the ordinary read-only entries, or the correction obscures the cleanup action, due periodic review or retained timing incident.",
             "checks": [
               "project-state",
               "python-contracts-workers"
@@ -30018,7 +30018,7 @@
           "change": [
             "Set the current engineering handoff to the real product consumer and its pending delivery."
           ],
-          "data_plan": "Only the development workstream record changes.",
+          "data_plan": "Update the live workstream action and retain the observed defect and source comparison in the development records.",
           "cleanup": "Keep dated historical intake at its existing source."
         }
       }
