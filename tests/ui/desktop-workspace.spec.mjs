@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -1612,20 +1612,33 @@ for (const scenario of [
   });
 }
 
-async function buildNativeWorkspaceBridge() {
-  const repository = fileURLToPath(new URL('../../', import.meta.url));
-  const binary = join(repository, 'target/debug/examples',
-    process.platform === 'win32' ? 'local_import_bridge.exe' : 'local_import_bridge');
-  await promisify(execFile)('cargo', ['build', '--locked', '-p', 'scopehub-desktop', '--example', 'local_import_bridge',
-    '--features', 'portable-test-bridge', '--target-dir', 'target'], {
-    cwd: repository, env: { ...process.env, CARGO_BUILD_JOBS: '2' }, timeout: 120_000,
-  });
-  return binary;
-}
+const nativeIndicatorTest = test.extend({
+  localImportBridge: [async ({}, use, testInfo) => {
+    const repository = fileURLToPath(new URL('../../', import.meta.url));
+    const binary = join(repository, 'target/debug/examples',
+      process.platform === 'win32' ? 'local_import_bridge.exe' : 'local_import_bridge');
+    const { stdout, stderr } = await promisify(execFile)('cargo', [
+      'build', '--locked', '-p', 'scopehub-desktop', '--example', 'local_import_bridge',
+      '--features', 'portable-test-bridge', '--target-dir', 'target', '--message-format=json-render-diagnostics',
+    ], {
+      cwd: repository, env: { ...process.env, CARGO_BUILD_JOBS: '2' },
+      timeout: 295_000, maxBuffer: 8 * 1024 * 1024,
+    });
+    await testInfo.attach('local-import-bridge-build', { body: stderr, contentType: 'text/plain' });
+    const builtBridge = stdout.split('\n').some(line => {
+      if (!line.startsWith('{')) return false;
+      const artifact = JSON.parse(line);
+      return artifact.reason === 'compiler-artifact' && artifact.target.kind.includes('example')
+        && artifact.target.name === 'local_import_bridge' && artifact.executable
+        && relative(binary, artifact.executable) === '';
+    });
+    if (!builtBridge) throw new Error(`Cargo did not report the expected portable desktop bridge executable: ${binary}`);
+    await use(binary);
+  }, { timeout: 300_000 }],
+});
 
-test('native indicator status retries only a proven writer refusal', async ({ browser, baseURL }, testInfo) => {
+nativeIndicatorTest('native indicator status retries only a proven writer refusal', async ({ localImportBridge: binary, browser, baseURL }, testInfo) => {
   test.setTimeout(180_000);
-  const binary = await buildNativeWorkspaceBridge();
   const temp = await mkdtemp(join(tmpdir(), 'scopehub-native-indicator-'));
   const app = join(temp, 'app');
   const revision = randomUUID();
@@ -1759,9 +1772,8 @@ for (const { name, heldOperation, deferWrite, holdOutput, loseApproval, rejectAp
   { name: 'immediate approval delivery failure after commit', loseApproval: true },
   { name: 'correlated approval rejection', rejectApproval: true },
 ]) {
-  test(`native indicator acceptance: ${name}`, async ({ browser, baseURL }, testInfo) => {
+  nativeIndicatorTest(`native indicator acceptance: ${name}`, async ({ localImportBridge: binary, browser, baseURL }, testInfo) => {
     test.setTimeout(180_000);
-    const binary = await buildNativeWorkspaceBridge();
     const temp = await mkdtemp(join(tmpdir(), 'scopehub-native-indicator-acceptance-'));
     const prices = [80, 80, 80].map((close, index) => {
       const time = Date.UTC(2026, 1, 3 + index);

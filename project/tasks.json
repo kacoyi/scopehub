@@ -30420,7 +30420,7 @@
         "desktop-workspace-transport"
       ],
       "evidence": [],
-      "next_action": "Compare the cold Windows build and the passing Ubuntu control at the selected desktop status check. Inspect the earlier published-revocation fixture approach in M2-011 and the actual consumer before choosing a minimal repair.",
+      "next_action": "Obtain independent review of the scoped fixture and renew M3-009 approval on the same source. Run the exact correction on fresh Windows and Ubuntu hosts and compare with the retained paired baseline.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -30473,7 +30473,7 @@
             "Changing indicator product behavior, writer permissions, database semantics, browser action deadlines or the scheduling of unrelated verification."
           ],
           "open_questions": [
-            "Can an existing scoped portable-bridge preparation be reused directly without broadening its consumers?"
+            "Does the 295-second Cargo limit cover a fresh Windows build under the guarded task runner?"
           ]
         },
         "evolution": {
@@ -30482,10 +30482,10 @@
             "Existing Cargo target, feature and binary identity; genuine refusal, first-attempt outcomes, teardown and test selection."
           ],
           "change": [
-            "Give preparation and the financial interaction separate observable boundaries."
+            "Apply the M2-011 fixture budgets to the eight native indicator cases and require Cargo to report the expected executable before starting the interaction."
           ],
           "data_plan": "Only synthetic profiles and locked development fixtures are used. The application data format and existing user data remain intact.",
-          "cleanup": "Retire the redundant in-case build from this consumer once its scoped replacement is observed."
+          "cleanup": "Replace the in-case build with the scoped fixture. Retain the per-case bridge shutdown and temporary profile cleanup."
         }
       }
     }
