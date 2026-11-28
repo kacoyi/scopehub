@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M2-041",
   "tasks": [
     {
       "id": "M0-001",
@@ -30128,6 +30128,104 @@
           ],
           "data_plan": "Development metadata and public upstream observations only; retain initial originals separately.",
           "cleanup": "Use the existing maintenance record and checks. Preserve earlier evidence and avoid adding a separate review system."
+        }
+      }
+    },
+    {
+      "id": "M2-041",
+      "title": "Distinguish retryable admission from a withheld note list after peer deletion",
+      "milestone": "M2",
+      "status": "active",
+      "depends_on": [
+        "M2-040"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "apps/desktop/ui/src/decision-notes.tsx",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "At the real two-window note-deletion entry, retain the original Windows observation and distinguish a retryable list refusal from a withheld admitted list with the surviving note IDs. Demonstrate the valid and rejected paths.",
+        "Verify one committed deletion, honest observer state under admission refusal, and the ordinary deadline, Reload and late delivery on the admitted case. Preserve existing ownership and permissions.",
+        "Obtain independent exact-source review and applicable local, protected and native verification."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe"
+      ],
+      "evidence": [],
+      "next_action": "Inspect the first selection and compare the original two-window Windows failure with the passing ordinary control on main. Reproduce the distinction before changing the fixture or product.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "The observer journal identifies which response the timeout case actually withheld and the ordinary note entry recovers without a second mutation.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "project/feedback.json",
+          "apps/desktop/ui/src/decision-notes.tsx"
+        ],
+        "hypotheses": [
+          "A retryable transient refusal reached the interception point intended for an admitted, withheld list. The current journal can distinguish the original remote response, the operator action and the state persisted after deletion."
+        ],
+        "risks": [
+          {
+            "failure": "A fixture swallows an authentic refusal or masks a lost product recovery.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A late response, repeated deletion or ownership change replaces the newer selection.",
+            "checks": [
+              "ui-build",
+              "workspace-timeframe"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous observation path, preserve the authentic refusal and keep the confirmed boundary open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "apps/desktop/ui/src/decision-notes.tsx"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing write admission limits, product deadlines, permissions, persisted records or unrelated CSV or timing machinery."
+          ],
+          "open_questions": [
+            "Does the ordinary product mishandle the genuine refusal, or does the test hold the wrong response?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Single-writer deletion, actual refused reads, late-response isolation, selection identity and manual recovery."
+          ],
+          "change": [
+            "Repair the reproduced consumer distinction and retain the first original."
+          ],
+          "data_plan": "Use synthetic local note profiles, inspect original persisted IDs and revision, and keep the existing storage format.",
+          "cleanup": "Remove any temporary narrowing or injection used solely to reproduce the discovery."
         }
       }
     }

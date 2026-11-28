@@ -9869,6 +9869,28 @@
         "prevention": "Exercise both ordinary and focused handoff with a fresh reader, recover the historical source on demand, and recheck the integrated revision while both owner outcomes remain separately open."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "windows-note-fallback-holds-retryable-list-refusal",
+      "source": "Ordinary Windows PR 164 run 46147277892. The workspace-timeframe reporter SHA-256 is 7a394652bf7d54a34b5dd9bd04bb133414413c58441e87e2becb921656f7106c. The observer-fallback-list-timeline attachment belongs to the first attempt. archives/runs/windows-change-46147277892-1/test-report.json",
+      "severity": "major",
+      "status": "open",
+      "observation": "In the decision-note fallback list timeout and Reload case, the writer committed one deletion at revision 5 and two notes survived. The observer held HTTP 429 without a list. The case expected a withheld successful HTTP 200 containing both remaining notes and failed before it could distinguish Reload and late reply behavior. The original does not establish which request a correct fixture should withhold or whether a product change is required.",
+      "task_ids": [
+        "M2-041"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46147277892-1",
+          "source_commit": "0319d20a14ebb92b6aecd555f1d12b9745be6415",
+          "report_sha256": "c6e3a1f6a3ba34c2158881600cec4f47f910db2c12c616359f7c744bfc9efde7"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
