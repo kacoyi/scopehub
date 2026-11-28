@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T12:30:57.193515+00:00",
       "request_id": "11bdada74dfca581af6a418f31df38aab952d351b455244e0b54f3021d5d1e02",
       "evidence_sha256": "82d13f18b681f08dbb5f64527ccd6164eabde5a237bff349a4f694260f3b0d14"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "16c0921237a49f64251837dc39ef478274c5764e",
+      "verdict": "approved",
+      "decision": "APPROVE M0-191 16c0921237a49f64251837dc39ef478274c5764e",
+      "scope": "APPROVE M0-191 16c0921237a49f64251837dc39ef478274c5764e",
+      "observation": "I independently rendered volumes of zero, unknown and 37 and verified distinct zero and blank raw cells with multiline source ranges; baseline and candidate Playwright outcomes matched across 21 simulated-transport UI cases and four Rust publication cases, with hosted checks and physical Windows picker behavior unverified in this review.",
+      "reviewer": "Independent Astra Standard (t1rh)",
+      "original_sha256": "8fb5fddaa62e3465c6db6a6e13dbebb7712496b28a065241cc00a97055d1369d",
+      "response_id": "82a4c98ab632a4187cba98fa3b15c2c40b2fa3eaf0811795fc48daebdb3a033a",
+      "response_sha256": "944619c48b3da7b1c3195856a210eb4ce9d7fd3ab1c09e9738d18bab4304d7fb",
+      "legacy_response_sha256": "1a6e35d8ea99d0f06ecb23a14df55c4ef3439e2e4d19d2b6e7ebf1cce5932388",
+      "observation_body_sha256": "552b7f8b8bfe82e833b6dff477daceed6bbbef2e8847f48044cb0af4728b3801",
+      "event": {
+        "id": "msg_0d0871b9b03eb7ef016b0ac9cd408887d18ff5f6d1d0612077",
+        "timestamp": "2026-11-28T12:32:15.760Z"
+      },
+      "supersedes": "11bdada74dfca581af6a418f31df38aab952d351b455244e0b54f3021d5d1e02",
+      "evidence_sha256": "dae15b6f1e8771036be9ba49285a40ea1b9c6dc126d9e33b98e11541e9b5f52c"
     }
   ]
 }
