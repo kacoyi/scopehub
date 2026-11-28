@@ -29966,7 +29966,7 @@
           "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
         }
       ],
-      "next_action": "Capture the operation envelope and response at the real stale acceptance boundary. Compare the successful Linux replay and original Windows stack, then test a controlled refusal before revising the caller or its assertions.",
+      "next_action": "Review the clean M3-010 candidate and its retained acceptance journal independently, then run the affected consumer on the first native Windows and Ubuntu attempts. Compare the correlated HTTP and operation responses, original receipt and unchanged committed rows. Keep the initiating Windows response and write outcome unknown.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -29980,7 +29980,7 @@
           "crates/application/src/workspace/indicators/accepted.rs"
         ],
         "hypotheses": [
-          "Projecting an unsuccessful operation response as its result can erase the reason the stale assertion failed. The original Windows cause is not recorded."
+          "A held snapshot produced a real pre-admission HTTP 429 BUSY response to a fresh-key acceptance. The old result projection raised the same TypeError as the Windows stack. An admitted fresh-key request separately returned HTTP 200 with STALE_CONTEXT, and the recorded receipt and row counts were unchanged in the controlled Linux run. The original Windows response and write outcome remain unknown."
         ],
         "risks": [
           {
@@ -30024,7 +30024,7 @@
             "Changing market inputs, authorization, the CI budget or the separate desktop reply recovery."
           ],
           "open_questions": [
-            "Which actual producer responses distinguish the ordinary stale target from an unavailable write outcome?"
+            "Does the corrected observer confirm the expected stale outcome and unchanged durable receipt on the first native Windows attempt?"
           ]
         },
         "evolution": {
