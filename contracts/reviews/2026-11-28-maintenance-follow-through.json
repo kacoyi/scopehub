@@ -44,7 +44,7 @@
         "platform": "Linux",
         "median_seconds": 1073,
         "prior_comparable_median_seconds": 792,
-        "follow_up": "M0-190 owns verification-linux-warm-main-budget-45990676162. Compare retained warm cohorts at the harness stage under the verification coordinator."
+        "follow_up": "M0-189 retains verification-linux-warm-main-budget-45990676162 as an open observation. At the next routine timing intake, the verification coordinator compares one naturally occurring successful first-attempt full warm Linux push on protected main with the retained cohort under the same runner, cache class and selected outcomes. Record the run, source, elapsed and harness-stage times, or the gap if no comparable run is available. Attribution and recovery remain open under the owner's timing engineering freeze."
       },
       {
         "event": "push",

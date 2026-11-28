@@ -9857,7 +9857,7 @@
       "severity": "major",
       "status": "open",
       "task_ids": [
-        "M0-190"
+        "M0-189"
       ],
       "regression_checks": [
         "python-contracts-workers"
