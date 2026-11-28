@@ -175,6 +175,15 @@
       },
       "supersedes": "31519559c870b7bfd98acf6f15d645f10c889b334f10bedd5d54952202c55c71",
       "evidence_sha256": "a141ccfc7ef54a3fd3538bf50d0ac3d9b94c049909416c38553288cb94a09b5e"
+    },
+    {
+      "kind": "request",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "Confirm that the protected advisory correction and its accepted scope and original receipts remain intact on the composed source. Inspect the protected worktree-lock and test-module changes for interactions with the recorded dependency guards.",
+      "supersedes": "02079a101333121ea73f28394628316724bda8d081cffbcdda7320d8b46b09d7",
+      "requested_at": "2026-11-28T11:12:46.225854+00:00",
+      "request_id": "72dec222b09e5d072d3b7e1204f62502d8456c7572a46f7f8bbbd02b0c56a1ec",
+      "evidence_sha256": "e178cb3755d5bae8b376327bc0ac17ef25541c1727e55561fe8b2f5a011e0825"
     }
   ]
 }

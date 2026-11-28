@@ -900,6 +900,15 @@
       },
       "supersedes": "cc84267ca4856f0cf821a83e4f3c09cfee0eb67887e86fab0a4d5d094dc818b8",
       "evidence_sha256": "71c74f5123eb4e5a8650897c81034d0af0f2c4a313ac785b36524851e530d776"
+    },
+    {
+      "kind": "request",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "Check the protected worktree-lock delta against the existing Windows recovery/browser allocation, the supplemental regression and the original retained native producer outcomes. Verify the narrow merge and the distinct first protected M0-141 observation.",
+      "supersedes": "1e81b155ddc3c511ecb3b40aea6c436b763d140be687bd7a0bb60c9b98389a0d",
+      "requested_at": "2026-11-28T11:12:44.793887+00:00",
+      "request_id": "22d0c136eed3ec91d268ef7c0086976167bbbccb92d3c2aac5cdd003ad7ba9a7",
+      "evidence_sha256": "183f5f0e906280f0d85bfdd21b77d3b7cf9b8d80c054b19570c596bdc4c8e2a8"
     }
   ]
 }

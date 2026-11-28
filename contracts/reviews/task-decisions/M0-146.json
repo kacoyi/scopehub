@@ -958,6 +958,15 @@
       },
       "supersedes": "436ac1ad807d058582b976a8e21493e223635104b1b467c73068ff065dfe262d",
       "evidence_sha256": "e59184ae5ca6c5316ce4b88e3049e783ce588ba61d1bb971a99adc60ad0889f9"
+    },
+    {
+      "kind": "request",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "Check the effect of the protected additions to the Python test inventory and the composed Windows scheduling boundary. Compare the genuine earlier ordinary PR 123 runs 46131733216 and 46135833588, the current 1200-second original producer failures on PRs 153 and 154 without the repair, and the exact delta commands. State what the new native run must still qualify.",
+      "supersedes": "5a71fd9a7dc35e0b7973404c519b021784e1acab3b9649cc4615e0ca45b32550",
+      "requested_at": "2026-11-28T11:12:45.530260+00:00",
+      "request_id": "01798dbda384898932836beb03d6adab50b4b313f8d980d549ac02d46c6552ce",
+      "evidence_sha256": "026befaabce7d8a87d03db8e6a6b5de1162dec76ad50377ada7fc73e70b00d90"
     }
   ]
 }

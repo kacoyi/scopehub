@@ -175,6 +175,15 @@
       },
       "supersedes": "db3e3aa6b951f1583325d5773dfa9a700b7518b3b3a3ddc82de00fc5e8946dfb",
       "evidence_sha256": "a8e1732dd9cc331c84d0cd5007107b2e8510b95f0b90fbc9f8939749ecc884b9"
+    },
+    {
+      "kind": "request",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "Inspect the composed source against the previously reviewed workspace fixture and the original native Windows and Ubuntu receipts from 46135833588. Check the closure and both observed feedback resolutions, plus M0-185 ownership of the genuine protected recheck. Check whether the protected test-module change affects this boundary.",
+      "supersedes": "e19a2459b50c156cb6a2ec912a728765b7c7878c115de952f8c40d743bc895f2",
+      "requested_at": "2026-11-28T11:12:46.906084+00:00",
+      "request_id": "31e8678189361675e137354824c8b5382c304a4d8dd7d01f3b0f7f0efeec4802",
+      "evidence_sha256": "f0f9f6a050dce9ad14cfba18a65b09be0077582bb4b2256a43c6b0c0db8b6720"
     }
   ]
 }
