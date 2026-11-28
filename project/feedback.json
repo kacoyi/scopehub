@@ -11068,7 +11068,7 @@
     },
     {
       "id": "windows-leaf-matrix-preparation-subprocess-deadline",
-      "status": "open",
+      "status": "addressed",
       "severity": "major",
       "source": "Ordinary PR 123 run 46111075105, attempt 1, submitted 9b1556c549980e35f8ecc81d28db0516e6da623a, actual checkout 590e08d0b8b978e60d0ebb5197886bec95ecc8c0. Original Windows and Ubuntu reports, the bound Windows journal and the preceding PR 123 attempt are retained.",
       "observation": "In the Windows private-launcher handoff case, the synthetic leaf matrix preparation returned subprocess deadline exceeded at workspace_test_handoff_acl.mjs:231 before its subsequent per-case comparisons. The journal records 114 passed, two skipped and this single failed case. The same Windows case passed on its first attempt in run 46103840740 with the same fixture source. The Ubuntu peer passed its own platform path. Windows Python and both dependency checks passed. The internal last stage and underlying cause of the fixture timeout remain unobserved.",
@@ -11093,12 +11093,16 @@
           "report_sha256": "f7937aa8570a05a309ce907b53f86e20496103bb4305e34d81746fbb21b7e888"
         }
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The ordinary Windows fixture exceeded its existing subprocess deadline before downstream assertions. The retained failure identifies the entry. Its last internal stage and the underlying cause were unobserved.",
+        "correction": "Prebuild the fixed matrix preparation helper and observe the bounded child stages, each independent native comparison and cleanup at the original handoff journey.",
+        "prevention": "PR 123 run 46135833588 attempt 1 recorded preparation stages and all 24 native cases. The verifier accepted 16 files and refused the eight effective cases at their expected stages. Bounded timeout, parser, cleanup and Ubuntu controls also passed. M0-185 owns the first integrated workspace recheck."
+      },
       "deferral_reason": null
     },
     {
       "id": "windows-broad-handoff-fixture-preparation-subprocess-deadline",
-      "status": "open",
+      "status": "addressed",
       "severity": "major",
       "source": "Ordinary PR 123 run 46115517382 attempt 1, submitted adffe2b0e83d43ffecbf65aeb597b1f71f027545 and tested fa0f311cd637f5d3466a1f0ed5b1ec985127cede. The final Windows report and authenticated workspace producer log and Playwright journal match byte for byte. Previously retained PR 123 run 46111075105 reached the later leaf matrix with this same broad fixture implementation.",
       "observation": "The first Windows launcher case stopped at workspace_test_handoff_acl.mjs:180 while preparing the broad synthetic ACL fixture, before its native expected rejection, the explicit-only control and the 24-file leaf matrix. The earlier real helper build completed in 1518 ms. The separate 68 ms matrix calibration is controlled input. The browser journal records 115 passed, two skipped and one failure without retries. The last internal operation of this child and the reason it exceeded the deadline remain unobserved.",
@@ -11123,7 +11127,11 @@
           "report_sha256": "73cc569bffada336ac008915e18db36312df531540e5342c6d24f3ccd98d0647"
         }
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The ordinary Windows fixture exceeded its existing subprocess deadline before downstream assertions. The retained failure identifies the entry. Its last internal stage and the underlying cause were unobserved.",
+        "correction": "Use the existing prebuilt helper for the original broad and explicit-only fixture preparations. Keep native checks, deadline and stage observations at the original ordinary workspace consumer.",
+        "prevention": "PR 123 run 46135833588 attempt 1 recorded both preparations through dacl-written, native refusals at stages 58 and 54, and the read-only refusal at stage 55. The original workspace cleanup and Ubuntu journey passed. M0-185 owns the first integrated workspace recheck."
+      },
       "deferral_reason": null
     },
     {

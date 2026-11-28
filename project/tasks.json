@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-182",
+  "focus_task_id": "M0-185",
   "tasks": [
     {
       "id": "M0-001",
@@ -30794,7 +30794,7 @@
       "id": "M0-182",
       "title": "Qualify the bounded Windows handoff fixture repair before integration",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-147"
       ],
@@ -30890,9 +30890,9 @@
           "report_sha256": "63b9451464de0245272ddf55f8d845bf60251980e4bd257d2c55356f51e95916"
         }
       ],
-      "next_action": "Obtain independent review of the exact revised source, the bounded fixture controls and the M0-185 handoff. The coordinator then retains the first ordinary full PR 123 reports and workspace originals from Windows and Ubuntu on the reviewed current head and base. Record new M0-182 receipts for all four checks against the revised task and project definitions. Once both native receipts and their regression evidence are verified, complete M0-182 and address its two fixture findings within the demonstrated PR scope. M0-185 independently owns protected workspace verification, and M0-141 owns the protected Windows timing measurement.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Independent review of 93b579fbd4bdce5318676e3058a6239a565fcaa0 verified the first ordinary PR 123 run 46135833588, attempt 1, both original native reports and all four selected checks. The submitted 42633e0e tested b1af965b, whose tree matches 044e2475 after the protected ancestry update. Windows completed both original fixture preparations, their expected native refusals, 24 leaf comparisons and cleanup. Ubuntu completed its first-attempt handoff, rejection and cleanup controls. The matching receipts preserve the two historical failures and their observed limits. M0-185 owns the original protected workspace recheck and M0-141 owns the protected Windows timing.",
       "plan": {
         "outcome": "The ordinary Windows workspace test can complete its full synthetic-file permission matrix under the bounded test harness and report the last independently established preparation stage when a real failure prevents completion.",
         "change_types": [
