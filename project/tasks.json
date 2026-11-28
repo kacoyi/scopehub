@@ -30057,7 +30057,12 @@
         "local-import-ui",
         "local-import-publication"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-191-23369aed8c15e0cb.json",
+          "sha256": "2d5e20d9161dd6bfe2126225703eb9366651c6bbb2334ccd6bd614a96115e52d"
+        }
+      ],
       "next_action": "Review the clean CSV presentation candidate independently at the ordinary local import entry. Use the scoped local report and compare its public controls with the protected baseline, then obtain applicable hosted and native review evidence.",
       "blocker": null,
       "closure_reason": null,
