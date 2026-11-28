@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-190",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -29933,7 +29933,7 @@
       "id": "M0-190",
       "title": "Make the continuing engineering handoff start from a product consumer and its evidence",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-172"
       ],
@@ -29949,17 +29949,22 @@
       ],
       "acceptance": [
         "On the ordinary overview and focused handoff, a fresh development AI is directed to a concrete product consumer, its applicable history and independent review, and its verified integrated behavior. Both owner-defined workstreams and their separate acceptance remain recoverable.",
-        "The retained historical timing incident stays independently recoverable. Routine timing work starts only from an observed delivery failure or due bounded review. Preserve the existing requirements for product, protected integration, native verification and the owner\u2019s authority.",
+        "The retained historical timing incident stays independently recoverable. Routine timing work starts only from an observed delivery failure or due bounded review. Preserve the existing requirements for product, protected integration, native verification and the owner’s authority.",
         "Compare the ordinary entries on protected main and the candidate to demonstrate the change. The complete source-bound owner record remains recoverable unchanged."
       ],
       "checks": [
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Independently review the clean candidate and repeat the ordinary read-only overview and handoff against protected cf6c2392. Use .reports/M0-190/product-first-handoff/handoff.json for the original comparison. Retain matching task evidence and verify the integrated handoff before closing the finding.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-190-8bf44805debe881c.json",
+          "sha256": "86bdd9cc16df1026cff45075e92562c86e020b3dd5bf5cd59d87ea07b2ec9648"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "The ordinary and focused entries start from a financial product consumer. An independent cold read on 894eeacd recovered the conditional peer-refocus example, its two owner-defined stopping conditions and the original timing lookup. All scoped checks passed and the original evidence was archived.",
       "plan": {
         "outcome": "A fresh coordinator starts from a real product delivery and its validation after interruption, with current cleanup and periodic work owned separately.",
         "change_types": [
