@@ -29957,7 +29957,12 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-189-b7f3d9b9a3b9d46a.json",
+          "sha256": "a34cd9f956dfb0dd6b9caba2165601fdefae7fdd5ee84c4bcb57a049db58079c"
+        }
+      ],
       "next_action": "Obtain independent review of the corrected ownership links and archive the scoped evidence. Attach the November 28 projections and dates only after exact-byte protected intake. At the next routine timing intake, the coordinator compares the first available comparable Linux main-push observation with the retained cohort and records the result or the remaining gap here.",
       "blocker": null,
       "closure_reason": null,
