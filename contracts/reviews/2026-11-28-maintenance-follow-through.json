@@ -1,0 +1,84 @@
+{
+  "task_id": "M0-189",
+  "source_commit": "cf6c2392e158b17fad6e9aa94b2291f2389a3a64",
+  "observed_on": "2026-11-28",
+  "date_disposition": {
+    "verification-timing": "The ordinary review qualifies with partial coverage. The date can advance to November 28 after independent verification and exact-byte admission on protected history.",
+    "branches-and-pull-requests": "The protection-bound inventory qualifies with open tip dispositions. The date can advance to November 28 after independent verification and exact-byte admission on protected history.",
+    "current_rule": "Keep both reviewed_on values at November 21 locally. project.py review_record requires the exact external review record bytes in protected history before attachment. project:check rejects attachment before that intake.",
+    "weekly-regression-continuity": "The separate scheduled result is pending. The ordinary collection and ordinary main push cannot qualify a scheduled observation. The existing continuity review is due November 30.",
+    "worktrees-and-evidence": "Still due. The branch inventory cannot qualify this lane. Unresolved exact-head dispositions, local custody and process visibility remain subject to worktree retirement review."
+  },
+  "timing": {
+    "projection": "contracts/reviews/2026-11-28-verification-timing.json",
+    "source_commit": "7d29f9b5497ea6f428da80bb9e050cd19c941e49",
+    "completed_runs": 24,
+    "with_compact": 24,
+    "unsuccessful_runs": 9,
+    "input_issues": 8,
+    "excluded_inputs": {
+      "invalid_sample_and_conflicting_attempt_clocks": ["46127361251", "46129627434", "46131733216"],
+      "conflicting_windows_samples": ["45546767887", "45606747991"],
+      "follow_up": "Reopen the exact retained attempts with M0-133 in PR 145 at 2870c088758368581f9986d4ed40464c08fd1a98. Preserve independently supported clocks and leave disputed measurements out of the comparable window. The published reader correction still needs protected adoption."
+    },
+    "full_warm_elapsed_objective_seconds": 900,
+    "selection": "Successful first attempts with comparable selected check outcomes within each platform and event. The four latest warm groups each had three breaches in three runs. Separate partial, records, unknown-cache and unsuccessful observations from these windows.",
+    "warm_windows": [
+      {
+        "event": "pull_request",
+        "platform": "Linux",
+        "median_seconds": 979,
+        "prior_comparable_median_seconds": 770,
+        "follow_up": "M0-104 in PR 107 at e341d1ee170d5f0e262f9bca6ceea1ab6d88e500 owns verification-pr-linux-feedback-sustained-growth-45475965426. Compare the Python, browser and Rust harness growth with a same-input control. The published receipt-read improvement does not establish elapsed recovery."
+      },
+      {
+        "event": "pull_request",
+        "platform": "Windows",
+        "median_seconds": 1245,
+        "prior_comparable_median_seconds": 904,
+        "follow_up": "M0-146 and M0-139 retain the reviewed Windows writer and timing evidence on PR 123. The qualified 826-second PR result is recorded separately below. M0-128 in PR 110 at bfde195386aac2321d33402ac17f9e901e6c893b owns the partial-cache lane and its 904- and 921-second controls, runs 45587200035 and 45589849179."
+      },
+      {
+        "event": "push",
+        "platform": "Linux",
+        "median_seconds": 1073,
+        "prior_comparable_median_seconds": 792,
+        "follow_up": "M0-190 owns verification-linux-warm-main-budget-45990676162. Compare retained warm cohorts at the harness stage under the verification coordinator."
+      },
+      {
+        "event": "push",
+        "platform": "Windows",
+        "median_seconds": 1238,
+        "prior_comparable_median_seconds": 1200,
+        "follow_up": "M0-141 owns verification-windows-warm-main-browser-lane-budget and the first comparable protected four-producer push with the M0-139 repair. M0-153 owns the separate 1200-second Python process deadline in PR 131."
+      }
+    ],
+    "local_fast": "Eight comparable Linux samples, with a recent median of 99.478 seconds under the 300-second objective. The most recent eligible single observation was 151.748 seconds.",
+    "product_delivery": "Pending coordinator observation of comparable slices with original work-start and first usable interaction clocks, plus PR creation and verified-main clocks with matching receipts. The producer's generated-contracts comparison found 12 comparable pairs and 103 insufficiently supported observations and does not measure product delivery."
+  },
+  "published_follow_up": [
+    {
+      "pr": 123,
+      "source_commit": "42633e0e80b7f848cf814dab4719d08cb88a5389",
+      "tasks": ["M0-139", "M0-141", "M0-146", "M0-182", "M0-185"],
+      "finding": "verification-windows-warm-pr-python-budget",
+      "reviewed_correction": "ed0d69309a0bffe24bf0cd1e897b967b29a5f1bc",
+      "observation": "M0-146 is complete on the published branch. Run 46131733216 attempt one used submitted 049b10133e19c225f44799839d0093b34806de72 and tested f1f9edfb40c685ce780a1c7c006b7b666241990c. Both required jobs passed. Windows finished in 826 seconds including two seconds of queue after the 921-second run 46127361251. The 35 selections retained 28 passes and seven planned omissions, and the 578- and 405-case originals reproduced the published Python log byte for byte.",
+      "pending": "This original retains its PR-scoped qualification independently of the conflict in the weekly reader. Protected integration, M0-141 timing and M0-182/M0-185 workspace verification retain their own gates."
+    },
+    {
+      "pr": 131,
+      "source_commit": "4bc8bc5e094720f1db2bb3f495d71353eddd6385",
+      "tasks": ["M0-153", "M0-159"],
+      "finding": "windows-main-python-discovery-process-deadline",
+      "reviewed_correction": "2cac22b85efa33304594d339246284038408b7ee",
+      "observation": "The open finding retains the protected Windows Python timeout and missing terminal inventory. Independent review verified the same 47 retirement cases in order across eight retained Linux replays with 276 fewer Git launches per run. The retained Windows policy calibration 45743693200 used 2ae3c2da3390435206544f0ab732d0c07ed9e789.",
+      "pending": "Keep M0-153 active. Adopt the independently owned observer policy through PR 138 and retain the first qualifying ordinary protected Windows aggregate, ordered cases and terminal result on the correction. Ordinary push 46138257618 at cf6c2392e158b17fad6e9aa94b2291f2389a3a64 ran Windows Python in 922.813 seconds without the PR 131 correction. It establishes neither PR 131 recovery nor the full 900-second workflow outcome."
+    }
+  ],
+  "branches": {
+    "projection": "contracts/reviews/2026-11-28-branches-and-pull-requests.json",
+    "observation": "One default branch, 29 in-use heads and 10 unique-history heads. All 29 open PR heads were outside main history. Main retained strict Ubuntu and Windows required checks, administrator enforcement and required conversation resolution. Force pushes and deletions were disabled for main, and automatic merged-head deletion was enabled.",
+    "follow_up": "The coordinator retains custody of the ten exact Git tips and their verified bundle. The public inventory still has ten untraced tips under its exact-head disposition rule. Keep PR 131's calibration and the nine product-evidence tips pending until their owners verify current ancestry and recoverability and record their dispositions. Preserve chart-draft run 45324249998 as task-scoped native evidence for M2-017, with product integration and physical Windows acceptance separately pending."
+  }
+}

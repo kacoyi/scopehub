@@ -29958,7 +29958,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Use the retained public timing output and protected branch inventory at the ordinary observation entry. Confirm adverse intake with a matching source digest and record qualified review outcomes.",
+      "next_action": "Independently verify the November 28 timing and branch projections against the retained originals and review the linked follow-through record. Archive the scoped evidence after review. Attach the observation paths and dates only after exact-byte protected intake.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -30027,6 +30027,61 @@
           "data_plan": "Use existing retention for ordinary repository timing and Git metadata.",
           "cleanup": "Keep superseded observations attached to their original review."
         }
+      }
+    },
+    {
+      "id": "M0-190",
+      "title": "Investigate recurring full warm Linux main-push verification overruns",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-135"
+      ],
+      "scope": [
+        "scripts",
+        "tests/project",
+        "project/delivery.json",
+        "project/feedback.json",
+        "contracts/reviews"
+      ],
+      "decision_refs": [
+        "0004"
+      ],
+      "acceptance": [
+        "Compare the retained Linux main-push clocks and selected outcomes with a same-scope control. Identify the cause of any reproducible verification cost before selecting a correction.",
+        "Retain a passing ordinary full warm Linux main-push observation with the reviewed correction, matching outcomes and elapsed time within the existing objective."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "The verification coordinator compares the three over-budget Linux pushes with the preceding warm cohort, starting with the observed harness growth in Python, workspace and Rust checks. Reconcile the native job and check clocks and obtain a same-input measurement before assigning a change to a stage.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "Explain and recover the ordinary full warm Linux main-push elapsed budget with unchanged verification coverage.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-11-28-maintenance-follow-through.json",
+          "project/delivery.json",
+          "scripts/timing.py"
+        ],
+        "hypotheses": [
+          "The observed harness growth spans multiple checks. Same-input stage measurements can distinguish a reproducible source cost from runner variation."
+        ],
+        "risks": [
+          {
+            "failure": "An incomparable faster run or shorter check selection is mistaken for recovery.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Retain the original cohorts and keep the finding open without qualified recovery."
       }
     }
   ]

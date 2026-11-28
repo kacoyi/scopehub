@@ -1,0 +1,210 @@
+{
+  "kind": "scopehub-periodic-review-v1",
+  "review_id": "branches-and-pull-requests",
+  "observed_at": "2026-11-28T11:07:07.767716+00:00",
+  "source_commit": "cf6c2392e158b17fad6e9aa94b2291f2389a3a64",
+  "report_sha256": "0fa718356d443355c607eff3ae6bce0523b222f67bb7b5d42d7dd2c72b1ed965",
+  "evidence": {
+    "default_branch": {
+      "name": "main",
+      "sha": "cf6c2392e158b17fad6e9aa94b2291f2389a3a64"
+    },
+    "summary": {
+      "branches": {
+        "default": 1,
+        "in_use": 29,
+        "unique_history": 10
+      },
+      "open_pull_requests": {
+        "outside_default_history": 29
+      }
+    },
+    "protection_observed": true,
+    "delete_branch_on_merge": true,
+    "untraced_tips": [
+      "094c2d3cb2a2afdf74cdb600f75f1c4abe56bba6462e5e5f5272537cd20e58c7",
+      "2b466c3841ad11d3b04d326b8054d3a93cac6f86c8274be478507f0256d02bf3",
+      "3cbcd6562677720d4b711a419105897c5fafbbbe55482d16e4f223c328c65fae",
+      "55871f61418a7f6d7bb8b119ba5e70d3d1dd715b4d6499166531e4f07008e59e",
+      "6445ab3aed177062ea01de790f87530154c154660fce9fc064768f647448a1dd",
+      "7c8ba0632b723f580abeaddd8c56f6a70a6f8ae47e82d313039aa0f036b7d6c2",
+      "84412ae095d923bfb23f085ce7c827b0b0e73d22544b97134a3d998f52d92f3f",
+      "a6d76c1c36e7f2c6dc799123e845f48dc5b2e19aa88c1b5ad12c7580d8e4737f",
+      "ad57d167e6b9990826f4300ebbd72bda6160e4ab818b83276bbfba2a8133682b",
+      "d4a8184512f4919664baf551b3f0e8de786dcd039745c3171d6f246f0ef3aaa7"
+    ],
+    "pending": [
+      "dispositions for unique-history branch tips"
+    ]
+  },
+  "findings": [],
+  "facts": {
+    "observed_at": "2026-11-28T11:07:07.767716+00:00",
+    "source_commit": "cf6c2392e158b17fad6e9aa94b2291f2389a3a64",
+    "input_sha256": [
+      "d7f8073294a741aec3a185689106448e36147847be6b3f2d6d8ffa337f47e9e7",
+      "95653e0bf2937fc8722025dd440271432d58d5e75790024c297ea4b05600e73d"
+    ],
+    "repository": "kacoyi/scopehub",
+    "branch": "main",
+    "unique_tips": [
+      "094c2d3cb2a2afdf74cdb600f75f1c4abe56bba6462e5e5f5272537cd20e58c7",
+      "2b466c3841ad11d3b04d326b8054d3a93cac6f86c8274be478507f0256d02bf3",
+      "3cbcd6562677720d4b711a419105897c5fafbbbe55482d16e4f223c328c65fae",
+      "55871f61418a7f6d7bb8b119ba5e70d3d1dd715b4d6499166531e4f07008e59e",
+      "6445ab3aed177062ea01de790f87530154c154660fce9fc064768f647448a1dd",
+      "7c8ba0632b723f580abeaddd8c56f6a70a6f8ae47e82d313039aa0f036b7d6c2",
+      "84412ae095d923bfb23f085ce7c827b0b0e73d22544b97134a3d998f52d92f3f",
+      "a6d76c1c36e7f2c6dc799123e845f48dc5b2e19aa88c1b5ad12c7580d8e4737f",
+      "ad57d167e6b9990826f4300ebbd72bda6160e4ab818b83276bbfba2a8133682b",
+      "d4a8184512f4919664baf551b3f0e8de786dcd039745c3171d6f246f0ef3aaa7"
+    ],
+    "traced_tips": [
+      "042353cc7ea92cabafd7ba6666ae84dfaa4b8265b0346e99a597c92bb1c7d7c2",
+      "0745b32a7d1fe0f2277220142091696656fe913b960ddd19f5a4ed9b998ff780",
+      "1760df11bda70208e951277801651460c208ab4ff2dfb16645f0c1a4942c8f92",
+      "184b674ed38e34e115a0b4c7370ab2744bc360c66969b636b2cac9f1797eba21",
+      "23f7ccbe0eb1ac6d06fed932886b206e7d3763d6837afb5ca307f59ea36d93bc",
+      "35146d4a595823a555523c839ccb95c4ef4bdf1371a26369d8aeeba4d195a923",
+      "3e5223fd92734794f4ac9ef5a1bafc73180e94e2caa9cc4e576b4cce9afcd9fa",
+      "612f8ead608d9fd09b0789959db1ccbe4d8aafe189d313f3fc44c22a2a6373c2",
+      "65e77412a07339f6fae6c5361700b6dea9c971566e760bb27922dc5abeb5c5f6",
+      "68720817ae50e382595808ac47fc5f1129e46f1735d006e1667b88ae3d726848",
+      "7d1b9645b51efff4ccb41eef9313e0f0f75e5dbd0428b5c105bc4b53f2fffd21",
+      "81ddb0881641b11b40fb8ebc38126ea2b44b035d5c88e28fa33ffa763117d77c",
+      "8d24d1843fab58212c6fd5cec3f9b667a1503cd28019cb3dbc4971d2150aff9b",
+      "a034305bed9c0d2ed9a3831e26c1807ae3f2dfdfa3822461d1c7f325c085100e",
+      "a10e8835b4f62877f4d46a110dda13419514a6292e5a9c0884ddf54264a21d37",
+      "a29519887cdfa5a741e5f29f230872b9d9223c49b6d03f560d1cb3edf27e7138",
+      "af74ec4e0007ff355576c88e0a4fb997c2187446e40d3cbc132e743c1e9c753f",
+      "b705648bc3c14abdbc268add07d48bb13a2a20ef4ca2195e6f1778677ea83cac",
+      "bf8a654612d05ec193b6242b1caea339de92cef05931b27bfe8240ff07e597af",
+      "c05f298e717bf72074c56b041939317fb1037105e81909de5c46ce5f096cb527",
+      "ca9de6dc0a9d73b189c752ab7494898d6e30ca4d6f661c092d3877c53ae5f697",
+      "d00b7fa1f68b7dd2d9c52a77820decabc3200592bf766749720e0aaaaacdf35d",
+      "d4256809edadc97fa48f79c730b50b045dcd3e91dd378f71d129cd848c77767f",
+      "d9f623ee8ee62a4b714d3f685fe18895289b3d4217efc443788b68500f64a2c6",
+      "e0625b5301adc398ec5fc4f9c54615203bf4510022a24b499302245c9300baf0",
+      "e85a15740e84af06518c7764e92bce1cb713d6d8340fe02811cf2b5f8a0758bb",
+      "eeba296359e7c9489864d63556adfc717d9226f463006444062f9785b1282ace",
+      "f8999eebdbf7cafddb4add19d24240d4616fd68faa088cadfe7c4810618109c5",
+      "fae9c08d2bb4e4b6c562b461f332692610a2eb72ce87fb78a30162a1c1d4ba18"
+    ],
+    "branch_statuses": [
+      "default",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history"
+    ],
+    "pull_statuses": [
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history"
+    ],
+    "protected": true,
+    "delete_branch_on_merge": true,
+    "inventory_complete": true,
+    "protection": {
+      "repository": "kacoyi/scopehub",
+      "branch": "main",
+      "observed_at": "2026-11-28T11:23:21.119146+00:00",
+      "branch_sha": "cf6c2392e158b17fad6e9aa94b2291f2389a3a64",
+      "settings": {
+        "required_status_checks": {
+          "strict": true,
+          "checks": [
+            {
+              "context": "verify (ubuntu-latest)",
+              "app_id": 15368
+            },
+            {
+              "context": "verify (windows-latest)",
+              "app_id": 15368
+            }
+          ]
+        },
+        "required_pull_request_reviews": {
+          "dismiss_stale_reviews": true,
+          "required_approving_review_count": 0,
+          "bypass_pull_request_allowances": {
+            "configured": false
+          }
+        },
+        "enforce_admins": {
+          "enabled": true
+        },
+        "allow_force_pushes": {
+          "enabled": false
+        },
+        "allow_deletions": {
+          "enabled": false
+        },
+        "required_conversation_resolution": {
+          "enabled": true
+        }
+      }
+    }
+  }
+}
