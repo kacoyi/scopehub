@@ -9839,7 +9839,7 @@
       "task_ids": [
         "M0-188"
       ],
-      "observation": "Windows completed the ordinary peer-renamed deletion recovery. In the contended case the origin deletion returned BUSY, the peer committed revision 2, two receipts and zero deletions were present, and the ungranted read returned 403. The next observer timed out waiting for requestfinished for the first corrected detail read under focus contention. Windows recorded 114 passed, two skipped and one failure. Ubuntu passed its corresponding workspace journey. The historical M2-011 correction and its original receipts remain distinct. Dispatch, response and the root cause after the last confirmed stage remain unobserved.",
+      "observation": "Windows completed the ordinary peer-renamed deletion recovery. In the contended case the origin deletion returned BUSY, the peer committed revision 2, two receipts and zero deletions were present, and the ungranted read returned 403. The next observer timed out waiting for requestfinished for the first corrected detail read under focus contention. Windows recorded 114 passed, two skipped and one failure. Ubuntu passed its corresponding workspace journey. The historical M2-011 correction and its original receipts remain distinct. Dispatch, response and the root cause after the last confirmed stage remain unobserved in the Windows original. Both existing journeys passed on local Linux. A controlled competing reservation on Linux exposed a writer-wait timeout in the old route fixture. Cancelling the first detail fetch on Linux separately showed that the panel discards the pending resolution on a missing reply.",
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46136445007-1",

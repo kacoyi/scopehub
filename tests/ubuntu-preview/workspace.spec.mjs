@@ -7659,7 +7659,90 @@ test('private record delete recovery hides its old title after pre-commit busy a
   ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, false));
 
 test('private record delete recovery hides its old title after pre-commit busy and peer rename with contended refocus',
-  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, true));
+  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'refused'));
+
+test('private record delete recovery clears the pending resolution after a cancelled contended refocus read',
+  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'cancelled'));
+
+async function checkContendedPrivateRefocus(page, server, readDetail, stages, onCancelled) {
+  const requests = new Map();
+  let sawFocus = false;
+  let firstDetail;
+  const dispatched = request => {
+    if (new URL(request.url()).pathname !== endpoint) return;
+    const payload = request.postDataJSON();
+    const kind = readDetail(payload) ? 'detail' : payload?.type === 'snapshot' ? 'snapshot' : undefined;
+    if (!kind) return;
+    requests.set(request, { kind, around: sawFocus ? 'after focus dispatch began' : 'before focus', request_id: payload.request_id });
+    if (sawFocus && kind === 'detail') firstDetail ??= request;
+  };
+  const responded = response => {
+    const entry = requests.get(response.request());
+    if (entry) entry.http = response.status();
+  };
+  const finished = request => {
+    const entry = requests.get(request);
+    if (entry) entry.delivery = 'finished';
+  };
+  const failed = request => {
+    const entry = requests.get(request);
+    if (entry) entry.delivery = request.failure()?.errorText ?? 'failed';
+  };
+  const events = [['request', dispatched], ['response', responded], ['requestfinished', finished], ['requestfailed', failed]];
+  const path = server.url + endpoint;
+  const cancelFirst = route => route.request() === firstDetail ? route.abort('aborted') : route.continue();
+  const record = { step: 'contended origin focus', fault: onCancelled ? 'cancelled' : 'refused' };
+  stages.push(record);
+  for (const [event, observe] of events) page.on(event, observe);
+  let holder;
+  try {
+    if (onCancelled) await page.route(path, cancelFirst);
+    // Reserve the actual origin writer before focus instead of assuming that
+    // the first browser snapshot survived admission and reached the writer.
+    holder = startWorkspaceSnapshotHold(server, 'private record refocus snapshot');
+    const written = await holder.waitForWriter();
+    const focus = async () => {
+      sawFocus = true;
+      await focusPrivateRecords(page);
+      record.focusEventDispatched = true;
+    };
+    if (onCancelled) {
+      const request = await duringPageEvent(page, 'requestfailed', request => request === firstDetail, focus,
+        privateReplyTimeoutMs);
+      expect(request.existingResponse()).toBeNull();
+      expect(request.failure()?.errorText).toBeTruthy();
+      await onCancelled();
+      expect([...requests.values()].filter(entry => entry.request_id === request.postDataJSON().request_id)).toHaveLength(1);
+      await holder.drain(written);
+      return;
+    }
+    let refusal;
+    const recovered = await duringPageEvent(page, 'requestfinished', request => refusal !== undefined
+      && request !== firstDetail && requests.get(request)?.http === 200
+      && request.postDataJSON()?.request_id === refusal.payload.request_id, async () => {
+      refusal = await privateReplyDuring(page, stages, 'reserved writer refuses the first corrected detail read',
+        payload => firstDetail?.postDataJSON().request_id === payload?.request_id && readDetail(payload), focus);
+      expect(isPrivateAdmissionRefusal(refusal), JSON.stringify(refusal.observed)).toBe(true);
+      await holder.drain(written);
+      expect(holder.evidence().stages.drained).toMatchObject({ ok: true, revision: 2 });
+    }, privateReplyTimeoutMs, request => request !== firstDetail && refusal !== undefined
+      && request.postDataJSON()?.request_id === refusal.payload.request_id);
+    expect(recovered.postDataJSON()).toEqual(refusal.payload);
+    return await recovered.response();
+  } catch (error) {
+    record.error = error.message.split('\n')[0];
+    throw error;
+  } finally {
+    try {
+      await holder?.close();
+    } finally {
+      for (const [event, observe] of events) page.off(event, observe);
+      record.browser = [...requests.values()];
+      record.snapshot = holder?.evidence();
+      if (onCancelled) await page.unrouteAll({ behavior: 'wait' });
+    }
+  }
+}
 
 async function checkPrivatePeerCorrection(browser, testInfo, contendedRefocus) {
   const profile = await makeProfile();
@@ -7675,6 +7758,13 @@ async function checkPrivatePeerCorrection(browser, testInfo, contendedRefocus) {
         await saveMemory(first, title, text);
         await clickPrivate(first, 'Review deletion');
         const writerLock = new DatabaseSync(join(profile.root, 'workspace.sqlite3'));
+        const changes = [];
+        const observeChanges = request => {
+          if (new URL(request.url()).pathname !== endpoint) return;
+          const payload = request.postDataJSON();
+          if (privateRequestMatches('privateRecord.change')(payload)) changes.push(payload.intent.arguments.action);
+        };
+        pageA.on('request', observeChanges);
         try {
           const id = writerLock.prepare('SELECT record_id FROM private_records').get().record_id;
           const readDetail = privateRequestMatches('privateRecord.read', args => args.record_id === id);
@@ -7780,38 +7870,22 @@ async function checkPrivatePeerCorrection(browser, testInfo, contendedRefocus) {
             expectCorrectedRead({ observed: { http: response.status() }, outcome: frame.outcome });
             stages.push({ step, http: response.status() });
           };
+          if (contendedRefocus === 'cancelled') {
+            await checkContendedPrivateRefocus(pageA, origin, readDetail, stages, async () => {
+              await expect(retry).toHaveCount(0);
+              await assertPrivateHidden(first, title, text, renamed, corrected);
+              await expect(first.getByRole('button', { name: 'Delete private record', exact: true })).toHaveCount(0);
+              expect(changes).toEqual(['resolve']);
+              expect(state()).toEqual(correctedState);
+              stages.push({ step: 'cancelled detail cleared resolution', contentHidden: true, revision: 2, deletions: 0 });
+            });
+            expect(state()).toEqual(correctedState);
+            expect(changes).toEqual(['resolve']);
+            return;
+          }
           if (contendedRefocus) {
-            const heldSnapshot = origin.tagSnapshot();
-            const requestPattern = `**${endpoint}`;
-            let taggedSnapshot = false;
-            const admitAfterSnapshot = async route => {
-              const body = route.request().postDataJSON();
-              if (body?.type === 'snapshot' && !taggedSnapshot) {
-                taggedSnapshot = true;
-                return route.continue({ headers: { ...await route.request().allHeaders(), ...heldSnapshot.headers } });
-              }
-              if (readDetail(body)) await heldSnapshot.wait('written');
-              return route.continue();
-            };
-            const recoveredDetail = privateDetailReply(pageA, id,
-              outcome => outcome?.state === 'completed' && outcome.result.workspace_revision === 2);
-            void recoveredDetail.catch(() => {});
-            await pageA.route(requestPattern, admitAfterSnapshot);
-            try {
-              const first = await privateReplyDuring(pageA, stages, 'focus snapshot refuses the first corrected detail read',
-                readDetail, () => focusPrivateRecords(pageA));
-              expect(first.observed).toMatchObject({ http: 429, code: 'BUSY' });
-              heldSnapshot.release();
-              expect(await heldSnapshot.wait('drained')).toMatchObject({ ok: true, revision: 2 });
-              const response = await recoveredDetail;
-              const outcome = (await response.json()).result.outcome;
-              expect(response.request().postDataJSON()).toEqual(first.payload);
-              expectCorrectedRead({ observed: { http: response.status() }, outcome });
-              stages.push({ step: 'authorized detail admitted after focus snapshot drained', http: response.status() });
-            } finally {
-              heldSnapshot.release();
-              await pageA.unroute(requestPattern, admitAfterSnapshot);
-            }
+            const response = await checkContendedPrivateRefocus(pageA, origin, readDetail, stages);
+            await assertCorrectedResponse(response, 'authorized detail admitted after focus snapshot drained');
           } else {
             const detail = observeCorrectedDetail();
             await focusPrivateRecords(pageA);
@@ -7820,6 +7894,9 @@ async function checkPrivatePeerCorrection(browser, testInfo, contendedRefocus) {
           }
           await assertPrivateHidden(first, title, text, renamed, corrected);
           await expect(first.getByRole('button', { name: 'Delete private record', exact: true })).toHaveCount(0);
+          await expect(retry).toBeEnabled();
+          expect(changes).toEqual(['resolve']);
+          expect(state()).toEqual(correctedState);
 
           const retryDeletion = async () => {
             const retried = await privateReplyDuring(pageA, stages, 'origin retries the original deletion resolution',
@@ -7868,12 +7945,19 @@ async function checkPrivatePeerCorrection(browser, testInfo, contendedRefocus) {
           await assertPrivateHidden(first, title, text);
           await expect(retry).toHaveCount(0);
           expect(state()).toEqual(correctedState);
+          expect(changes).toEqual(['resolve', 'resolve']);
           stages.push({ step: 'corrected detail displayed', revision: 2, deletions: 0 });
-        } finally { writerLock.close(); }
+        } finally {
+          pageA.off('request', observeChanges);
+          writerLock.close();
+        }
       });
     }, { snapshotGate: contendedRefocus });
   } finally {
-    await testInfo.attach('private-deletion-peer-recovery', { body: JSON.stringify(stages), contentType: 'application/json' });
-    await profile.close();
+    try {
+      await testInfo.attach('private-deletion-peer-recovery', { body: JSON.stringify(stages), contentType: 'application/json' });
+    } finally {
+      await profile.close();
+    }
   }
 }

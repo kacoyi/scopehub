@@ -29858,7 +29858,7 @@
           "report_sha256": "9a329658b60f2e932e34412a65efbff5328cc6fdb925dd6b83ca6049d4290692"
         }
       ],
-      "next_action": "Diagnose the Windows request completion timeout after the peer committed revision 2. Compare the authenticated passing original, exercise an ordinary refocus and controlled contention, and preserve the first observed and first unknown boundary.",
+      "next_action": "Independently review the refocus fixture and run the first native Windows and Ubuntu task checks on the reviewed candidate. Compare the journal's browser dispatch, response, completion or failure, actual writer reservation and SQLite state with PR 154. Keep the original Windows cause open.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -29874,7 +29874,9 @@
           "project/checks.json"
         ],
         "hypotheses": [
-          "The Windows failure is after the peer commit and the explicit permission refusal. The retained journal ends before a requestfinished event for the first contended reread. The issue may be in dispatch, asynchronous observation or actual product recovery. Inspect the same source on a passing host and instrument the first outstanding boundary only."
+          "The original Windows journal stops after the peer commit and ungranted HTTP 403. It has no origin focus dispatch, tagged snapshot admission, detail HTTP response or terminal delivery observation.",
+          "The original contention fixture tags only the first browser snapshot and blocks the detail route until that snapshot reaches the writer. A competing authorized reservation on Linux exposed the route's writer-wait timeout. Establish a real writer reservation before dispatching focus and retain the browser request, response and terminal events so a native divergence can be attributed to its first missing stage.",
+          "The historical M2-011 finding established the value of proving the peer commit and unchanged deletion retry through the separate service and SQLite. The M2-039 HTTP 429 finding established the need to distinguish ordinary focus from a controlled admission refusal and verify the holder. Neither identified the missing dispatch or completion boundary in the original Windows run."
         ],
         "risks": [
           {
@@ -29920,7 +29922,7 @@
             "Normal focus, peer ownership, the explicit confirmation flow, revision checks, ungranted read refusal and synthetic fixture cleanup."
           ],
           "change": [
-            "Correct the observed consumer or its verification after the first missing stage is established."
+            "Use a proven origin writer reservation for the contended refocus control. Record bounded browser delivery, a same-envelope background read retry after an explicit 429, and the cancellation path's discarded recovery projection and unchanged SQLite state."
           ],
           "data_plan": "Use existing isolated synthetic SQLite profiles and ordinary permission decisions. Preserve private user data and the persisted format.",
           "cleanup": "Close listeners, database readers and spawned services on success, refusal, timeout and test exit."
