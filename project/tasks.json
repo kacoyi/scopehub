@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M3-010",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30135,7 +30135,7 @@
       "id": "M3-010",
       "title": "Verify stale indicator acceptance against the original receipt and actual operation reply",
       "milestone": "M3",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M3-001"
       ],
@@ -30160,7 +30160,20 @@
         "workspace-timeframe",
         "indicator-workflow"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M3-010-4bbea9a0a881495d.json",
+          "sha256": "e768a2d815cb7bc6c1f987f1f7f7675b70a479904d200be191f49e25ecfe01a6"
+        },
+        {
+          "path": "project/evidence/M3-010-958f2eefdaea9280.json",
+          "sha256": "64fa73542b920d70006f18524982e7986b79dac3cb7d411b5384aa0ad8dbe555"
+        },
+        {
+          "path": "project/evidence/M3-010-9eaf01cd6765eca9.json",
+          "sha256": "899229ac4afe45ce8c71fc9460636a1ee94bd2f9a9268338769e5f3b72d16445"
+        }
+      ],
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46139123990-1",
@@ -30168,9 +30181,9 @@
           "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
         }
       ],
-      "next_action": "Review the corrected observer and retained SQLite lock control independently, then verify the real bridge on the first matching native Windows and Ubuntu attempts. Compare the correlated responses, original receipt and unchanged committed rows. Keep the initiating Windows response, cause and write outcome unknown.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Independent review accepted the corrected observer after the first candidate lost the parsed confirmation under SQLite contention. On source 273aea3b, the first ordinary Windows and Ubuntu cases retained request-matched HTTP and durable records for the original confirmation, exact replay, stale fresh-key attempt and admission refusal. A locked witness preserved the HTTP result and its own SQLite error. All four scoped local and guarded native checks passed, including the separate indicator workflow on both hosts in run 46149426558. The initiating Windows request and durable outcome remain unknown.",
       "plan": {
         "outcome": "A missing, refused or stale acceptance response is visible at the consumer, with reliable proof of the committed receipt and duplicate-write boundary.",
         "change_types": [
