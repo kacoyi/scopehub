@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T12:49:18.241152+00:00",
       "request_id": "afd100b5c2127c1e7b60a81b188dac24b91b75c91c45fed04b5e6d7693a15f85",
       "evidence_sha256": "72ebfae789aab02d2a52ca866f2a7d219e1ba5aa6ed65e23f7a40f0e42cc32bc"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "7606482ef31d1dd8b9898faf9e9039fb758d4091",
+      "verdict": "approved",
+      "decision": "APPROVE M0-192 7606482ef31d1dd8b9898faf9e9039fb758d4091",
+      "scope": "APPROVE M0-192 7606482ef31d1dd8b9898faf9e9039fb758d4091",
+      "observation": "I verified that the retained Ubuntu desktop controls admitted and cancelled the save after a healthy preview, and rejected the save after two reaped worker attempts stalled at different stages.",
+      "reviewer": "Independent Astra Standard (t1rn)",
+      "original_sha256": "25ec1e9d760e730992fa1b799b75e945ddd736eef892b52ead317063fb2ac52b",
+      "response_id": "dd38f2c1f5a594bf70c9d13426bc98924fed87436d279aaa64fa64db107660cd",
+      "response_sha256": "5e23f11907764846649426b29423976759e25cbbae8dd7683f37f78761c91829",
+      "legacy_response_sha256": "9447d863c3d44089d240876837f6ec67070165e66d6cd67eb1a2f57d47a1a436",
+      "observation_body_sha256": "74e26e80b15ff49fbca37984cbc98e3c296603605e5c8abd3de4e48c31df9b2c",
+      "event": {
+        "id": "msg_028a46868e77c878016b0ace4eedf087d18265840b1a90f937",
+        "timestamp": "2026-11-28T12:51:46.044Z"
+      },
+      "supersedes": "afd100b5c2127c1e7b60a81b188dac24b91b75c91c45fed04b5e6d7693a15f85",
+      "evidence_sha256": "562bdbfe8623c8a4114bc5bfc406aab5c3d8e51943641f257e040cc4f68509c2"
     }
   ]
 }
