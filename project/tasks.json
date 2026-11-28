@@ -29930,6 +29930,103 @@
       }
     },
     {
+      "id": "M0-190",
+      "title": "Make the continuing engineering handoff start from a product consumer and its evidence",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-172"
+      ],
+      "scope": [
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "On the ordinary overview and focused handoff, a fresh development AI is directed to a concrete product consumer, its applicable history and independent review, and its verified integrated behavior. Both owner-defined workstreams and their separate acceptance remain recoverable.",
+        "The retained historical timing incident stays independently recoverable. Routine timing work starts only from an observed delivery failure or due bounded review. Preserve the existing requirements for product, protected integration, native verification and the owner’s authority.",
+        "Compare the ordinary entries on protected main and the candidate to demonstrate the change. The complete source-bound owner record remains recoverable unchanged."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-190-8bf44805debe881c.json",
+          "sha256": "86bdd9cc16df1026cff45075e92562c86e020b3dd5bf5cd59d87ea07b2ec9648"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The ordinary and focused entries start from a financial product consumer. An independent cold read on 894eeacd recovered the conditional peer-refocus example, its two owner-defined stopping conditions and the original timing lookup. All scoped checks passed and the original evidence was archived.",
+      "plan": {
+        "outcome": "A fresh coordinator starts from a real product delivery and its validation after interruption, with current cleanup and periodic work owned separately.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/delivery.json",
+          "scripts/development.py",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "tests/project/test_development.py"
+        ],
+        "hypotheses": [
+          "The dynamic workstream action in the tracked delivery policy still sends a new session to a particular historic timing conflict before a current product task."
+        ],
+        "risks": [
+          {
+            "failure": "The continuing-maintenance-handoff-starts-with-historical-timing finding persists at the ordinary read-only entries, or the correction obscures the cleanup action, due periodic review or retained timing incident.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Preserve both observed entries and the owner source. Restore the previous action if any accepted scope or navigation disappears.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "Changing timing readers, budgets, or review engine, adding abstractions or new processes, and fabricating product or repository acceptance."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Owner intent, two distinct workstreams, original historical investigations, native and independent verification and the existing review cadence."
+          ],
+          "change": [
+            "Set the current engineering handoff to the real product consumer and its pending delivery."
+          ],
+          "data_plan": "Update the live workstream action and retain the observed defect and source comparison in the development records.",
+          "cleanup": "Keep dated historical intake at its existing source."
+        }
+      }
+    },
+    {
       "id": "M0-187",
       "title": "Complete the November dependency review on the integrated repository",
       "milestone": "M0",

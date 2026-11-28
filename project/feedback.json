@@ -9849,6 +9849,26 @@
         "prevention": "The public worktree controls cover a clean checkout, a held and released writer lock, and unknown metadata. Independent inspection of an originally affected checkout also preserved the lock identity and the separate hold for unretained evidence."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "continuing-maintenance-handoff-starts-with-historical-timing",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Owner finding for M0-190, reproduced through the ordinary read-only overview and its handoff on protected cf6c2392e158b17fad6e9aa94b2291f2389a3a64. Original command output in .reports/M0-190/product-first-handoff/baseline.json (SHA-256 de833f095285a9a302f59ffd1d6bd901245e82f02eb0b1622797ed677a407bea). For the historical M0-133 decision on run 45838575346, use pnpm project:source contracts/reviews/task-decisions/M0-133.json /events/19 --source 47d68773e3e0bcb5a0a8b53682d9d25487e15dcc from retained PR 145 history.",
+      "observation": "The overview led to the open maintenance engagement. Its continuing-maintenance action told the incoming coordinator to begin with the M0-133 reader decision for run 45838575346 and exercise the timing reader. The owner had to redirect the handoff to a current financial product consumer and its evidence. The overview already exposed the due timing review separately.",
+      "task_ids": [
+        "M0-190"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": {
+        "cause": "The mutable delivery action continued to name an old timing incident first after the owner changed the engineering priority.",
+        "correction": "The ordinary entry selects the next financial product consumer and its defect history. The peer-refocus example applies while active. The historical timing lookup remains in the feedback source.",
+        "prevention": "Exercise both ordinary and focused handoff with a fresh reader, recover the historical source on demand, and recheck the integrated revision while both owner outcomes remain separately open."
+      },
+      "deferral_reason": null
     }
   ]
 }
