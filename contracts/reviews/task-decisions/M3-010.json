@@ -30,6 +30,15 @@
       },
       "supersedes": "d7200716f91d77c04a9bcdd6d40882eb748170b7fd049a606211eff3b5cc517f",
       "evidence_sha256": "70f562a4b867365bfafaee55730921ef4d4466deffd5807e7f286cc8d31d632b"
+    },
+    {
+      "kind": "request",
+      "source_commit": "bf5f27d3a5e678fdd7dda1e0bcde6c93470eec75",
+      "scope": "Independently verify that real desktop indicator replay and stale fresh acceptance keep their decoded receipts even when the downstream SQLite witness fails, while retaining failure and the nonduplicate persisted result.",
+      "supersedes": "c88afc8e1712b0b85299c1dd443f671f704b0f0c08ef1b78ffe7817f13fd50d9",
+      "requested_at": "2026-11-28T12:38:38.705837+00:00",
+      "request_id": "4fe020b1d1ed7a338f1c7b6d76f23fbead65dc7f9aad39d4fc6e9f8932a61ca2",
+      "evidence_sha256": "6ed3213054f253f2a84ea93fb21ec996866d4bd0deb551a88184de5f8b924467"
     }
   ]
 }
