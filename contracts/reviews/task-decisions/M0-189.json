@@ -30,6 +30,15 @@
       },
       "supersedes": "920cfe86b614ff4a8207e1adea96ada602fabf6cabf2bdc280d97c2c14df9838",
       "evidence_sha256": "4f8f20094683bf13592c0eb1d8ec8f7727b86c3e7735577e401f198399326a90"
+    },
+    {
+      "kind": "request",
+      "source_commit": "19be589258248bedd1bcc7f65e890c4d39463dcc",
+      "scope": "Verify that the existing M0-189 follow-up owns the bounded Linux evidence, that task IDs can coexist with the product handoff and the actual producers still verify the retained originals.",
+      "supersedes": "ee372d33aa8ce687d86c2d392bd0950b50e4073501d945e97f0632f1e405fd3a",
+      "requested_at": "2026-11-28T11:56:45.248384+00:00",
+      "request_id": "059adc57acbbe0adb15dc0ad3d59ed9bc5a62616ced381e9061aadd259fcbf8d",
+      "evidence_sha256": "3350fc0e10e80eaad9576f2f7812caf8173f83d503d6b0f2892548552a0d4042"
     }
   ]
 }
