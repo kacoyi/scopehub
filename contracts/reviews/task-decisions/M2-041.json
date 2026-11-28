@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M2-041",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "scope": "Review the actual decision-note fallback after a peer deletion. Distinguish a delivered retryable refusal from the first held admitted response with both surviving IDs. Check genuine service traffic, ordinary deadlines, Reload, independent stored outcomes and late-response isolation.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T13:43:06.030202+00:00",
+      "request_id": "a9a45eb51a01683329f4f57fb92297c835924b456c3f255f314db53725660a88",
+      "evidence_sha256": "2cd80a33d22ccb74c8440847ff236f7ceb7d1527edb7ced022f51825c072472d"
+    }
+  ]
+}
