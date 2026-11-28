@@ -39,6 +39,26 @@
       "requested_at": "2026-11-28T13:39:34.418666+00:00",
       "request_id": "7b661395810280eebe5e77f4eaf10e176edc57cdf7eef56c0df797f16f7a1fa6",
       "evidence_sha256": "936b0410e62e5e3631e8c7bb3db4db7f415deaf417c04c8e85096d9b7d03c0aa"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "e245e5d4c23bb2161d6d48f52995bd162e1b4b9f",
+      "verdict": "approved",
+      "decision": "APPROVE M0-192 e245e5d4c23bb2161d6d48f52995bd162e1b4b9f",
+      "scope": "APPROVE M0-192 e245e5d4c23bb2161d6d48f52995bd162e1b4b9f",
+      "observation": "The production CSV worker and the Windows leaf recovery test share `Process::new()`, and the test still verifies interpreter identity and reaps the live child through its owned handle.",
+      "reviewer": "Independent Astra Standard (t1rx)",
+      "original_sha256": "80b736944cfa523139b766ee7f3f00469a7b38316b75a3132d797fbed4f7a297",
+      "response_id": "a5d10887a171d06fef3529c0d9d3d2f532f6bec008571ba6f57f82410a714d2f",
+      "response_sha256": "b26689aabff5328a2433a440e30dd2011ec3d1bfed72a3937a37ae08f416c603",
+      "legacy_response_sha256": "88b4e2defed97ed8ae29a2f49d5b947fc0652deee76b0341234148ff56d65f9d",
+      "observation_body_sha256": "a3d2a64df6ca1ede911792c03ed5b41846bccb6e7f606e80175bd5e9c28898cb",
+      "event": {
+        "id": "msg_02bd32b8239b9480016b0ad9eb01c887d18a4aac6790c44535",
+        "timestamp": "2026-11-28T13:41:22.051Z"
+      },
+      "supersedes": "7b661395810280eebe5e77f4eaf10e176edc57cdf7eef56c0df797f16f7a1fa6",
+      "evidence_sha256": "4701cd926951efd4ecf39a6d3e08148cfdf761d82c582d680a974ee9d00f5a1a"
     }
   ]
 }
