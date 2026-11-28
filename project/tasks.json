@@ -29966,7 +29966,7 @@
           "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
         }
       ],
-      "next_action": "Review the clean M3-010 candidate and its retained acceptance journal independently, then run the affected consumer on the first native Windows and Ubuntu attempts. Compare the correlated HTTP and operation responses, original receipt and unchanged committed rows. Keep the initiating Windows response and write outcome unknown.",
+      "next_action": "Review the corrected observer and retained SQLite lock control independently, then verify the real bridge on the first matching native Windows and Ubuntu attempts. Compare the correlated responses, original receipt and unchanged committed rows. Keep the initiating Windows response, cause and write outcome unknown.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -29980,7 +29980,8 @@
           "crates/application/src/workspace/indicators/accepted.rs"
         ],
         "hypotheses": [
-          "A held snapshot produced a real pre-admission HTTP 429 BUSY response to a fresh-key acceptance. The old result projection raised the same TypeError as the Windows stack. An admitted fresh-key request separately returned HTTP 200 with STALE_CONTEXT, and the recorded receipt and row counts were unchanged in the controlled Linux run. The original Windows response and write outcome remain unknown."
+          "A held snapshot produced a real pre-admission HTTP 429 BUSY response to a fresh-key acceptance. The old result projection raised the same TypeError as the Windows stack. An admitted fresh-key request separately returned HTTP 200 with STALE_CONTEXT, and the recorded receipt and row counts were unchanged in the controlled Linux run. The original Windows response and write outcome remain unknown.",
+          "Independent review of cbb0691c observed that a SQLite lock made the read-only witness throw after parsing a valid HTTP 200 confirmation, before the journal entry was assigned. A held SQLite transaction at the observer must preserve the parsed reply and keep the durable observation failed."
         ],
         "risks": [
           {
@@ -29995,6 +29996,12 @@
             "failure": "A diagnostic discloses private inputs or leaves additional indicator revisions or receipts.",
             "checks": [
               "project-state",
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A blocked SQLite witness erases an observed confirmation or is mistaken for proof of the durable write boundary.",
+            "checks": [
               "workspace-timeframe"
             ]
           }
@@ -30033,7 +30040,7 @@
             "Accepted indicator versions, receipt identity, retry semantics and private workspace data."
           ],
           "change": [
-            "Expose and validate the outcome of the existing stale operation at its actual boundary."
+            "Expose and validate the outcome of the existing stale operation at its actual boundary, and retain request and response evidence when the durable witness fails."
           ],
           "data_plan": "Use only synthetic local workspaces and verify existing durable rows. No migration is planned.",
           "cleanup": "Use the existing fixture lifecycle to release the server, fixture files and any held writer."

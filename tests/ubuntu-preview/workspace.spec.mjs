@@ -6,7 +6,7 @@ import { createServer as createHttpServer, request as httpRequest } from 'node:h
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { backup, DatabaseSync } from 'node:sqlite';
 import { PassThrough } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1733,8 +1733,9 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
   const reply = async (server, body) => (await (await post(server, body)).json()).result;
   const acceptance = {};
   const observation = { acceptance, second_submission: {}, refused_submission: {} };
-  const durableAcceptance = () => {
-    const db = new DatabaseSync(join(profile.root, 'workspace.sqlite3'), { readOnly: true });
+  const acceptanceDatabase = join(profile.root, 'workspace.sqlite3');
+  const durableAcceptance = (database = acceptanceDatabase) => {
+    const db = new DatabaseSync(database, { readOnly: true });
     try {
       return db.prepare(`SELECT
         workspace.revision, workspace.selection_revision,
@@ -1757,17 +1758,22 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
       db.close();
     }
   };
-  const observeAcceptance = async (server, name, request) => {
+  const observeAcceptance = async (name, request, receive, readDurable = durableAcceptance) => {
     const attempt = acceptance[name] = { request };
     try {
-      const response = await post(server, request);
-      attempt.http = response.status;
+      const response = await receive();
+      attempt.http = typeof response.status === 'function' ? response.status() : response.status;
       attempt.body = await response.json();
     } catch (error) {
       attempt.delivery_error = { stage: attempt.http === undefined ? 'headers' : 'body',
-        name: error.name, code: error.cause?.code ?? error.code };
+        name: error.name, code: error.cause?.code ?? error.code, message: error.message };
     }
-    attempt.durable = durableAcceptance();
+    try {
+      attempt.durable = readDurable();
+    } catch (error) {
+      attempt.witness_error = { name: error.name, code: error.code, sqlite_code: error.errcode, message: error.message };
+      throw error;
+    }
     return attempt;
   };
   let savedLayer;
@@ -1904,13 +1910,17 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
         await preview.getByRole('button', { name: 'Cancel indicator acceptance' }).click();
         await expect(preview.getByRole('button', { name: 'Accept preview' })).toBeEnabled();
         const acceptRequest = await stage();
-        const decision = page.waitForResponse(response => response.request().postDataJSON()?.operation === 'confirmation.respond');
-        await preview.getByRole('button', { name: 'Confirm indicator acceptance' }).click();
-        const response = await decision;
-        const confirmation = acceptance.confirmation = {
-          request: response.request().postDataJSON(), http: response.status(), body: await response.json(),
-          durable: durableAcceptance(),
-        };
+        let confirmationResponse;
+        const [confirmation] = await Promise.all([
+          page.waitForRequest(request => new URL(request.url()).pathname === endpoint
+            && request.postDataJSON()?.operation === 'confirmation.respond').then(request =>
+            observeAcceptance('confirmation', request.postDataJSON(), async () => {
+              confirmationResponse = await request.response();
+              if (!confirmationResponse) throw new Error(request.failure()?.errorText ?? 'Confirmation returned no HTTP response');
+              return confirmationResponse;
+            })),
+          preview.getByRole('button', { name: 'Confirm indicator acceptance' }).click(),
+        ]);
         expect(confirmation).toMatchObject({ http: 200, body: { ok: true, result: {
           request_id: confirmation.request.request_id,
           outcome: { operation: 'indicator.acceptVersion', state: 'committed', receipt: {
@@ -1938,13 +1948,14 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
           ...acceptRequest, message_id: randomUUID(), request_id: randomUUID(),
           scope: { ...acceptRequest.scope, idempotency_key },
         });
-        const replay = await observeAcceptance(server, 'replay', acceptanceRequest(acceptRequest.scope.idempotency_key));
+        const postAcceptance = (name, request) => observeAcceptance(name, request, () => post(server, request));
+        const replay = await postAcceptance('replay', acceptanceRequest(acceptRequest.scope.idempotency_key));
         expect(replay, 'Exact acceptance replay must return the committed outcome').toMatchObject({
           http: 200, body: { ok: true, result: { request_id: replay.request.request_id } },
           durable: confirmation.durable,
         });
         expect(replay.body.result.outcome).toEqual(committed);
-        const stale = await observeAcceptance(server, 'stale', acceptanceRequest(randomUUID()));
+        const stale = await postAcceptance('stale', acceptanceRequest(randomUUID()));
         expect(stale, 'Fresh-key acceptance must reach the registry and report the stale target').toMatchObject({
           http: 200, body: { ok: true, result: { request_id: stale.request.request_id, outcome: { state: 'failed' } } },
           durable: confirmation.durable,
@@ -1956,7 +1967,7 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
           const hold = startWorkspaceSnapshotHold(server, 'stale indicator acceptance control');
           try {
             const written = await hold.waitForWriter();
-            const refused = await observeAcceptance(server, 'refused', acceptanceRequest(randomUUID()));
+            const refused = await postAcceptance('refused', acceptanceRequest(randomUUID()));
             expect(refused, 'A held writer must refuse fresh-key acceptance before the registry').toMatchObject({
               http: 429, durable: confirmation.durable,
             });
@@ -1966,6 +1977,34 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
             await hold.close();
             acceptance.refusal_holder = hold.evidence();
           }
+        });
+
+        await test.step('preserve the parsed confirmation when SQLite blocks the witness', async () => {
+          // Keep the lock off the live bridge and reuse its received confirmation without sending another write.
+          const copy = join(profile.root, 'acceptance-witness-control.sqlite3');
+          const database = new DatabaseSync(acceptanceDatabase, { readOnly: true });
+          try {
+            await backup(database, copy);
+          } finally {
+            database.close();
+          }
+          const holder = new DatabaseSync(copy);
+          try {
+            expect(holder.prepare('PRAGMA journal_mode = DELETE').get().journal_mode).toBe('delete');
+            holder.exec('BEGIN EXCLUSIVE');
+            const heldRead = holder.prepare('SELECT revision FROM workspaces WHERE id = ?').get(workspaceId);
+            expect(heldRead.revision).toBe(confirmation.durable.revision);
+            const lockedWitness = observeAcceptance('locked_witness', confirmation.request,
+              () => confirmationResponse, () => durableAcceptance(copy));
+            await expect(lockedWitness).rejects.toMatchObject({ errcode: 5 }); // SQLITE_BUSY
+            expect(acceptance.locked_witness).toEqual({
+              request: confirmation.request, http: confirmation.http, body: confirmation.body,
+              witness_error: { name: 'Error', code: 'ERR_SQLITE_ERROR', sqlite_code: 5, message: 'database is locked' },
+            });
+          } finally {
+            holder.close();
+          }
+          expect(durableAcceptance(copy)).toEqual(confirmation.durable);
         });
 
         const nextPreview = () => mutation('indicator.runPreview', {
