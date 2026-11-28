@@ -6,7 +6,8 @@
     "verification-timing": "The ordinary review qualifies with partial coverage. The date can advance to November 28 after independent verification and exact-byte admission on protected history.",
     "branches-and-pull-requests": "The protection-bound inventory qualifies with open tip dispositions. The date can advance to November 28 after independent verification and exact-byte admission on protected history.",
     "current_rule": "Keep both reviewed_on values at November 21 locally. project.py review_record requires the exact external review record bytes in protected history before attachment. project:check rejects attachment before that intake.",
-    "weekly-regression-continuity": "The separate scheduled result is pending. The ordinary collection and ordinary main push cannot qualify a scheduled observation. The existing continuity review is due November 30.",
+    "scheduled_verification_timing": "The November 28 Review verification timing workflow is scheduled for 16:17 UTC and had yet to run at capture. Review its later result independently of this ordinary collection.",
+    "weekly-regression-continuity": "The scheduled main verification review is due November 30. The ordinary timing collection and ordinary main push cannot qualify a scheduled observation.",
     "worktrees-and-evidence": "Still due. The branch inventory cannot qualify this lane. Unresolved exact-head dispositions, local custody and process visibility remain subject to worktree retirement review."
   },
   "timing": {
@@ -36,7 +37,7 @@
         "platform": "Windows",
         "median_seconds": 1245,
         "prior_comparable_median_seconds": 904,
-        "follow_up": "M0-146 and M0-139 retain the reviewed Windows writer and timing evidence on PR 123. The qualified 826-second PR result is recorded separately below. M0-128 in PR 110 at bfde195386aac2321d33402ac17f9e901e6c893b owns the partial-cache lane and its 904- and 921-second controls, runs 45587200035 and 45589849179."
+        "follow_up": "M0-146 and M0-139 retain the reviewed Windows writer and timing evidence on PR 123. The qualified 826-second PR result is recorded separately below. M0-128 in PR 110 at bfde195386aac2321d33402ac17f9e901e6c893b owns verification-windows-partial-cache-pr-budget-overrun and its 904- and 921-second controls, runs 45587200035 and 45589849179."
       },
       {
         "event": "push",
@@ -50,7 +51,7 @@
         "platform": "Windows",
         "median_seconds": 1238,
         "prior_comparable_median_seconds": 1200,
-        "follow_up": "M0-141 owns verification-windows-warm-main-browser-lane-budget and the first comparable protected four-producer push with the M0-139 repair. M0-153 owns the separate 1200-second Python process deadline in PR 131."
+        "follow_up": "M0-141 owns verification-windows-warm-main-browser-lane-budget in PR 116 at 3491ace813f3a0b79dacd9e7454a8ff11b69757e and the first comparable protected four-producer push with the M0-139 repair. M0-153 owns the separate 1200-second Python process deadline in PR 131."
       }
     ],
     "local_fast": "Eight comparable Linux samples, with a recent median of 99.478 seconds under the 300-second objective. The most recent eligible single observation was 151.748 seconds.",
