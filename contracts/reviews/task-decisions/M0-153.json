@@ -117,6 +117,15 @@
       },
       "supersedes": "6084a6fe6da948c8a8a8727225f369034b9dab4881912c7c366351713dc1cf15",
       "evidence_sha256": "a8953cd519dc75cf85eadcd2261763ffe75cbf50bfc723d1705476cf1290abc1"
+    },
+    {
+      "kind": "request",
+      "source_commit": "7895e0cb1c5d6f1278d07db12d3949633302f206",
+      "scope": "Verify the isolated native Git fixture reuse, complete ordered case inventory and former/held review lock controls, measured Git startup reduction, preserved public lineage and explicit limits of the Windows PR and main evidence.",
+      "supersedes": "bc93dbe1da543d818d1b1bf7e2254a5235b7ce67f9b584488bbadfbc1d0d5ef8",
+      "requested_at": "2026-11-28T12:02:50.453039+00:00",
+      "request_id": "82398cc834b57f8e776eb5993b0f1016e36704d7fc2aabe6b71644516beeaa94",
+      "evidence_sha256": "ef5918d78ad86bd75fc52a5c3f6436c438ec34ce0f96032f83e8bd0a46315fd3"
     }
   ]
 }
