@@ -126,6 +126,26 @@
       "requested_at": "2026-11-28T12:02:50.453039+00:00",
       "request_id": "82398cc834b57f8e776eb5993b0f1016e36704d7fc2aabe6b71644516beeaa94",
       "evidence_sha256": "ef5918d78ad86bd75fc52a5c3f6436c438ec34ce0f96032f83e8bd0a46315fd3"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "7895e0cb1c5d6f1278d07db12d3949633302f206",
+      "verdict": "approved",
+      "decision": "APPROVE M0-153 7895e0cb1c5d6f1278d07db12d3949633302f206",
+      "scope": "APPROVE M0-153 7895e0cb1c5d6f1278d07db12d3949633302f206",
+      "observation": "I independently ran discovery on the reviewed commit and matched all 920 case IDs, in order, to the protected Windows control log.",
+      "reviewer": "Independent Astra Standard (t1r9)",
+      "original_sha256": "5e560c8dd9cf7e775033583f13c5a6dec98cb6177f92d1747910b970bf4be9f1",
+      "response_id": "2b93edb6e2ef3d669bff88cbe4f17b7181bb070b3a9191caa6ac46597a55377d",
+      "response_sha256": "6a78eec6a109abf8eded347f48752d6116005fc046a54cc0f5b4a50019dc7669",
+      "legacy_response_sha256": "5ad20c4622b4e0bee500af3586c5419405f7f67a36784462993cfaaf4e8483b3",
+      "observation_body_sha256": "f6155a945250dab161a6bbd8283e31e97997e07236962c53a5c9e5f0aa73f420",
+      "event": {
+        "id": "msg_08a3ac98385beeb5016b0ac34b0e2c87d1a7f6f3fafa1529f9",
+        "timestamp": "2026-11-28T12:04:52.528Z"
+      },
+      "supersedes": "82398cc834b57f8e776eb5993b0f1016e36704d7fc2aabe6b71644516beeaa94",
+      "evidence_sha256": "1cc34ac4dabbaadd010d823a37f814b155fdf53b2e7031a8338396d835a3260c"
     }
   ]
 }
