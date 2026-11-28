@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T11:44:44.303178+00:00",
       "request_id": "920cfe86b614ff4a8207e1adea96ada602fabf6cabf2bdc280d97c2c14df9838",
       "evidence_sha256": "1c76281f24a66cca56cc910b57067ebcd1c3d221eb85f40685466eeb7d42bd05"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "8488c6b382009f5af504c183b1e1b40d495c94d7",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-189 8488c6b382009f5af504c183b1e1b40d495c94d7",
+      "scope": "CHANGES_REQUESTED M0-189 8488c6b382009f5af504c183b1e1b40d495c94d7",
+      "observation": "The project ledger rejected the two independently committed M0-190 task definitions with “Duplicate task ID” when I indexed them together.",
+      "reviewer": "Independent Astra Standard (t1r4)",
+      "original_sha256": "06df920488eaae17f7b8400ee05a0b1082c463c5170b5fbbc2e2858c31a4c0bc",
+      "response_id": "ee372d33aa8ce687d86c2d392bd0950b50e4073501d945e97f0632f1e405fd3a",
+      "response_sha256": "d2b777b46347da572964d37881eea8a16723cedbe8b5a93df23f9fa9aff1d166",
+      "legacy_response_sha256": "834cacababec2482105672f7f6cc2dcf438072f7bd46dde63f7df2fb2923d999",
+      "observation_body_sha256": "1090774158078180aeadf1109069ae1e8db4e4c920a44c7f2c80d1943b20f33b",
+      "event": {
+        "id": "msg_0e860602679d62fd016b0abf5c90a487d2b023894f18feea63",
+        "timestamp": "2026-11-28T11:48:01.560Z"
+      },
+      "supersedes": "920cfe86b614ff4a8207e1adea96ada602fabf6cabf2bdc280d97c2c14df9838",
+      "evidence_sha256": "4f8f20094683bf13592c0eb1d8ec8f7727b86c3e7735577e401f198399326a90"
     }
   ]
 }
