@@ -30162,7 +30162,7 @@
         "workspace-timeframe"
       ],
       "evidence": [],
-      "next_action": "Inspect the first selection and compare the original two-window Windows failure with the passing ordinary control on main. Reproduce the distinction before changing the fixture or product.",
+      "next_action": "Obtain independent exact-source review and verify the deterministic list refusal and admitted reply controls on ordinary Windows and the protected candidate before closing the finding.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -30176,7 +30176,7 @@
           "apps/desktop/ui/src/decision-notes.tsx"
         ],
         "hypotheses": [
-          "A retryable transient refusal reached the interception point intended for an admitted, withheld list. The current journal can distinguish the original remote response, the operator action and the state persisted after deletion."
+          "The retained Windows first attempt and the controlled Linux reproduction show that a fixture that holds the second list attempt can withhold a real retryable refusal. Holding the writer for the rejected control and forwarding that refusal should let the existing bounded browser retry prove whether the next real reply can be withheld."
         ],
         "risks": [
           {
@@ -30213,7 +30213,7 @@
             "Changing write admission limits, product deadlines, permissions, persisted records or unrelated CSV or timing machinery."
           ],
           "open_questions": [
-            "Does the ordinary product mishandle the genuine refusal, or does the test hold the wrong response?"
+            "Confirm on ordinary Windows that the same bounded product flow handles the controlled refusal and admitted reply as observed locally."
           ]
         },
         "evolution": {
@@ -30222,7 +30222,7 @@
             "Single-writer deletion, actual refused reads, late-response isolation, selection identity and manual recovery."
           ],
           "change": [
-            "Repair the reproduced consumer distinction and retain the first original."
+            "Record writer admission and browser delivery separately. Forward authentic refusals and withhold only the verified survivor list at the designated attempt."
           ],
           "data_plan": "Use synthetic local note profiles, inspect original persisted IDs and revision, and keep the existing storage format.",
           "cleanup": "Remove any temporary narrowing or injection used solely to reproduce the discovery."
