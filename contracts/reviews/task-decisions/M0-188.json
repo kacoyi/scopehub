@@ -10,6 +10,26 @@
       "requested_at": "2026-11-28T11:22:07.869290+00:00",
       "request_id": "9f43fe7c51513b6e3ad63b5da175aa5cde035d22d711197576d52c7a0bcd7975",
       "evidence_sha256": "8bf04136ac4a0b2f42d175a47a0bddf07a5a22d1a866bc94244ddb5df66c9e63"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "f383d44691e6b26bd2a491926e961310c04bbae5",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-188 f383d44691e6b26bd2a491926e961310c04bbae5",
+      "scope": "CHANGES_REQUESTED M0-188 f383d44691e6b26bd2a491926e961310c04bbae5",
+      "observation": "In my synthetic check, the fixture returned HTTP 200 even though the first detail request had no observed `requestfinished` event and only its same-envelope retry completed with HTTP 429.",
+      "reviewer": "Independent Astra Standard (t1qz)",
+      "original_sha256": "06757ad108248132c17fc7b3d0e0b958dd38e1eee1101c61d54ca699723199bb",
+      "response_id": "212242f2be7516d32655a34dd623ba0a363419147ea79081a70bdfe83a0c8d1d",
+      "response_sha256": "7aeacf9d01c888eebaee1cdc2ec80220080c77b9de0ffd9d4a7d653bf8cd0652",
+      "legacy_response_sha256": "4c98702fecb1f531baef7d9928fbc139282cdde9361d1e283214fa324fe07311",
+      "observation_body_sha256": "1f68405f2fa6581e44ddde8a736c00e9e3417b353c8af2cd3c6d77913cabdd3e",
+      "event": {
+        "id": "msg_08330f4da64ed843016b0ab9ee760087d29c8b9bfcc1ba6b97",
+        "timestamp": "2026-11-28T11:24:46.827Z"
+      },
+      "supersedes": "9f43fe7c51513b6e3ad63b5da175aa5cde035d22d711197576d52c7a0bcd7975",
+      "evidence_sha256": "6e537837cb661f822bc084d22d4f87501e00da9abbea4f61332ddb17ed99b01c"
     }
   ]
 }
