@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-190",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "894eeacd09abe71c3b9d6b55c3230e6aa3f4c162",
+      "scope": "Cold-read the ordinary startup and focused handoff, verify current product precedence, the conditional example, recoverable historical lookup, both owner outcomes and unchanged acceptance.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T11:45:34.896003+00:00",
+      "request_id": "5f5fbd344f09c0ca338ebfefef4904617108e2fd8b623ed63d26b6f2e6d76873",
+      "evidence_sha256": "2d82caa9b28b651e15f2f96b19804b133683adbb10887b7dfef278568e3e1d90"
+    }
+  ]
+}
