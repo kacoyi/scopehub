@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-192",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "7606482ef31d1dd8b9898faf9e9039fb758d4091",
+      "scope": "Check the real CSV worker preview timeout stage, ownership and reaping evidence and the relationship to the protected reviewed-save cancellation recurrence.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T12:49:18.241152+00:00",
+      "request_id": "afd100b5c2127c1e7b60a81b188dac24b91b75c91c45fed04b5e6d7693a15f85",
+      "evidence_sha256": "72ebfae789aab02d2a52ca866f2a7d219e1ba5aa6ed65e23f7a40f0e42cc32bc"
+    }
+  ]
+}
