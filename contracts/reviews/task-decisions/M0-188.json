@@ -30,6 +30,15 @@
       },
       "supersedes": "9f43fe7c51513b6e3ad63b5da175aa5cde035d22d711197576d52c7a0bcd7975",
       "evidence_sha256": "6e537837cb661f822bc084d22d4f87501e00da9abbea4f61332ddb17ed99b01c"
+    },
+    {
+      "kind": "request",
+      "source_commit": "9a17577cb4f0cf76e2c6dbb8e926604b942d0619",
+      "scope": "Independently check exact Playwright Request completion and failure identity, the missing-first-completion negative control, retry equality, peer state and genuine observed limits before the first ordinary Windows and Ubuntu qualification.",
+      "supersedes": "212242f2be7516d32655a34dd623ba0a363419147ea79081a70bdfe83a0c8d1d",
+      "requested_at": "2026-11-28T11:37:54.336827+00:00",
+      "request_id": "3c5ec73079611a2cebcee04bd5937e303565be7e5134e0c6874eedd8245cd140",
+      "evidence_sha256": "3ca373e2050dbfbdceadf8cd98f29908d2e20845583046d8a4c2087cfdacac25"
     }
   ]
 }
