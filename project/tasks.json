@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-188",
   "tasks": [
     {
       "id": "M0-001",
@@ -29811,6 +29811,119 @@
           ],
           "data_plan": "Engineering dependency policy and reproducible locks are affected.",
           "cleanup": "Remove the retired scope guards and the hosted publisher prefetch used only by the block-buffer discrepancy. Remove the patch references from the pnpm lock and rebind the inventory to the new lock hash. Retain the exact package set, license records, original diagnostics and previous task receipts."
+        }
+      }
+    },
+    {
+      "id": "M0-188",
+      "title": "Recover the native contended private-record refocus journey",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M2-011"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "apps/desktop/ui/src/private-records.tsx",
+        "project/feedback.json",
+        "project/tasks.json"
+      ],
+      "acceptance": [
+        "Tie the Windows failure to its original peer correction, stored revision, permission result and first unobserved step. Compare the same ordinary and contended private-record journeys on native Windows and Ubuntu.",
+        "At the real two-service private-record consumer, exercise the ordinary refocus, intentional contention, bounded refused or missing delivery, retry state and resource cleanup. Preserve the granted and ungranted boundaries and verify authoritative rows and deletion counts.",
+        "Independently review a demonstrated correction, verify the affected checks and retain the original native first-attempt results on the reviewed inputs before integration."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe",
+        "private-record-lifecycle"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "evidence": [],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46136445007-1",
+          "source_commit": "071761ffe33bfa4cb6d86614f0001f1d306577b1",
+          "report_sha256": "2427193608fa9d7559762426642cfdf22e96963fd7202badcaf97242a95e5c82"
+        },
+        {
+          "run_id": "20261128T104359.173536Z-d788a0c2",
+          "source_commit": "071761ffe33bfa4cb6d86614f0001f1d306577b1",
+          "report_sha256": "9a329658b60f2e932e34412a65efbff5328cc6fdb925dd6b83ca6049d4290692"
+        }
+      ],
+      "next_action": "Diagnose the Windows request completion timeout after the peer committed revision 2. Compare the authenticated passing original, exercise an ordinary refocus and controlled contention, and preserve the first observed and first unknown boundary.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "The native private-record refocus verification reports the actual dispatch, admission and visible result after a peer correction and preserves the private record and authorization boundary.",
+        "change_types": [
+          "tooling",
+          "ui"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "apps/desktop/ui/src/private-records.tsx",
+          "project/feedback.json",
+          "project/checks.json"
+        ],
+        "hypotheses": [
+          "The Windows failure is after the peer commit and the explicit permission refusal. The retained journal ends before a requestfinished event for the first contended reread. The issue may be in dispatch, asynchronous observation or actual product recovery. Inspect the same source on a passing host and instrument the first outstanding boundary only."
+        ],
+        "risks": [
+          {
+            "failure": "A verification change can hide a missing retry, stale private content, permission error or lost update under contention.",
+            "checks": [
+              "project-state",
+              "workspace-timeframe",
+              "private-record-lifecycle"
+            ]
+          }
+        ],
+        "rollback": "Preserve both original native observations and the existing ordinary and contended controls. Separate any product correction from a test observation change when their evidence differs.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling",
+            "ui"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "apps/desktop/ui/src/private-records.tsx"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            }
+          ],
+          "non_goals": [
+            "Changing access policy, weakening content visibility, extending a timeout without cause, adding blind retries, or creating framework-wide diagnostics."
+          ],
+          "open_questions": [
+            "Where do the Windows dispatch, response, request completion and focus-snapshot reservation first diverge from the passing case?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Normal focus, peer ownership, the explicit confirmation flow, revision checks, ungranted read refusal and synthetic fixture cleanup."
+          ],
+          "change": [
+            "Correct the observed consumer or its verification after the first missing stage is established."
+          ],
+          "data_plan": "Use existing isolated synthetic SQLite profiles and ordinary permission decisions. Preserve private user data and the persisted format.",
+          "cleanup": "Close listeners, database readers and spawned services on success, refusal, timeout and test exit."
         }
       }
     }
