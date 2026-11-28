@@ -9967,6 +9967,28 @@
         "prevention": "A real SQLite commit followed by a lost approval reply retains one operation, one version and one active layer. A correlated refusal and cancelled preparation each leave zero writes."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "native-indicator-writer-check-spends-action-deadline-compiling-bridge",
+      "source": "Guarded M3-009 run 46150672565 on 34b2c61f. Windows desktop-workspace-transport log SHA-256 8ee279e039c8a71e4ef64eee50f7ab4b7c55573c24ebf064f9d3f433db32da2a. The first-attempt reporter measured 120010 ms. archives/runs/20261128T134038.991962Z-a8e03577/test-report.json",
+      "severity": "major",
+      "status": "open",
+      "observation": "The Windows guarded task ran 44 desktop transport cases. Its native indicator status writer-refusal case stopped in cargo build of the locked desktop bridge after 120010 ms. The last output was compiler progress and the writer lock case never ran. The other 43 desktop cases passed. Ubuntu reached and passed the same case in 10845 ms. A different published-revocation consumer previously had this cold preparation failure.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261128T134038.991962Z-a8e03577",
+          "source_commit": "34b2c61fd4efcb55b918593f55c9bacab9a56ae8",
+          "report_sha256": "78991bc1f0be25bda61639c6f6a6315afa43cdcf06c338e6f4931a5bb57c1ea6"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

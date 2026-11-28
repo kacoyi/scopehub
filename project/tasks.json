@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-193",
   "tasks": [
     {
       "id": "M0-001",
@@ -30386,6 +30386,106 @@
           ],
           "data_plan": "Use isolated disposable synthetic workspace data. Keep existing persisted schemas and the Rust single-writer path. An uncertain delivery cannot establish whether a mutation committed.",
           "cleanup": "Settle the caller, release listeners and timers, and dispose the native test workspace after each trial."
+        }
+      }
+    },
+    {
+      "id": "M0-193",
+      "title": "Prepare the native bridge before verifying indicator status at the writer lock",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M2-011",
+        "M3-009"
+      ],
+      "scope": [
+        "tests/ui/desktop-workspace.spec.mjs",
+        "tests/ui/desktop-workspace.config.mjs",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "The real native desktop status case reaches its writer-lock assertions on a fresh supported test host. Keep the first Windows build cutoff and the matched first-attempt Ubuntu result.",
+        "Separate bounded fixture preparation from the product action. A real prepare error fails visibly, an unrelated selected test does not incur the native build, and a stale or substitute binary cannot satisfy the check. Preserve the real refusal, read recovery and cleanup assertions.",
+        "Verify the first public selection, the complete desktop transport suite and actual native runs. Obtain independent review of the source."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers",
+        "desktop-workspace-transport"
+      ],
+      "evidence": [],
+      "next_action": "Compare the cold Windows build and the passing Ubuntu control at the selected desktop status check. Inspect the earlier published-revocation fixture approach in M2-011 and the actual consumer before choosing a minimal repair.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "Both hosts reach the genuine writer-lock distinction without consuming the product action budget on compilation.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "tests/ui/desktop-workspace.spec.mjs",
+          "tests/ui/desktop-workspace.config.mjs",
+          "scripts/check_local_import_publication.py",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "The native bridge is compiled for the first time inside one browser case. Cold preparation used its entire 120-second subprocess deadline before starting the real workspace interaction. A scoped, existing build boundary may support this test without global warmup."
+        ],
+        "risks": [
+          {
+            "failure": "Moving preparation hides a failed build, uses obsolete bytes, or starts Cargo for unrelated cases.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers",
+              "desktop-workspace-transport"
+            ]
+          },
+          {
+            "failure": "The writer-refusal case passes without its real bridge, admission evidence or owned cleanup.",
+            "checks": [
+              "desktop-workspace-transport"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous scoped preparation, retain both genuine controls and keep native qualification open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "tests/ui/desktop-workspace.config.mjs",
+            "tests/ui/desktop-workspace.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing indicator product behavior, writer permissions, database semantics, browser action deadlines or the scheduling of unrelated verification."
+          ],
+          "open_questions": [
+            "Can an existing scoped portable-bridge preparation be reused directly without broadening its consumers?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Existing Cargo target, feature and binary identity; genuine refusal, first-attempt outcomes, teardown and test selection."
+          ],
+          "change": [
+            "Give preparation and the financial interaction separate observable boundaries."
+          ],
+          "data_plan": "Only synthetic profiles and locked development fixtures are used. The application data format and existing user data remain intact.",
+          "cleanup": "Retire the redundant in-case build from this consumer once its scoped replacement is observed."
         }
       }
     }
