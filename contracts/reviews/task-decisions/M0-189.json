@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-189",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "8488c6b382009f5af504c183b1e1b40d495c94d7",
+      "scope": "Review the due timing and protected branch observations against their original producer bytes, held dates and existing owners. Verify the first-stage policy and the remaining work without expanding the governance tooling.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T11:44:44.303178+00:00",
+      "request_id": "920cfe86b614ff4a8207e1adea96ada602fabf6cabf2bdc280d97c2c14df9838",
+      "evidence_sha256": "1c76281f24a66cca56cc910b57067ebcd1c3d221eb85f40685466eeb7d42bd05"
+    }
+  ]
+}
