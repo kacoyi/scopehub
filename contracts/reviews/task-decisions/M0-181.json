@@ -184,6 +184,26 @@
       "requested_at": "2026-11-28T11:12:46.225854+00:00",
       "request_id": "72dec222b09e5d072d3b7e1204f62502d8456c7572a46f7f8bbbd02b0c56a1ec",
       "evidence_sha256": "e178cb3755d5bae8b376327bc0ac17ef25541c1727e55561fe8b2f5a011e0825"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "verdict": "approved",
+      "decision": "APPROVE M0-181 69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "APPROVE M0-181 69799445edab6e0f88385c1d045474545c7e4570",
+      "observation": "The candidate’s dependency checker accepted the four findings recorded in each native journal from run 46135833588 and rejected the block-buffer and picomatch advisories when each was reintroduced separately.",
+      "reviewer": "Independent Astra Standard (t1qx)",
+      "original_sha256": "f8cf10d57a66de7e0e19dcb7c2386f701a52444b542f8f9ddeecf410ee668979",
+      "response_id": "c4f50b1bc422743610d5f009a9b97eecfae7dbd7618c53d5f3013f89ca05e6c8",
+      "response_sha256": "a59f3ba02d21e67eae6ee5d9fb5e6e21a65d9302d8db628860a5631e4fb9cc7f",
+      "legacy_response_sha256": "5b6f46d8f20b1152af75804f882f5b0c0205c1b73827bcf44ca017106a07322e",
+      "observation_body_sha256": "0fe761597f8b406327540b5218b60ac7c83ddbf5627abe05dc5f89c9128bd38e",
+      "event": {
+        "id": "msg_0e38c5125b2e681c016b0ab790584c87d2b83c380d3c3da726",
+        "timestamp": "2026-11-28T11:14:33.453Z"
+      },
+      "supersedes": "72dec222b09e5d072d3b7e1204f62502d8456c7572a46f7f8bbbd02b0c56a1ec",
+      "evidence_sha256": "cb8ce994c91b5547b000c9dbf4ba6020f27a64205433af603eae745dcc72cf20"
     }
   ]
 }

@@ -967,6 +967,26 @@
       "requested_at": "2026-11-28T11:12:45.530260+00:00",
       "request_id": "01798dbda384898932836beb03d6adab50b4b313f8d980d549ac02d46c6552ce",
       "evidence_sha256": "026befaabce7d8a87d03db8e6a6b5de1162dec76ad50377ada7fc73e70b00d90"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "verdict": "approved",
+      "decision": "APPROVE M0-146 69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "APPROVE M0-146 69799445edab6e0f88385c1d045474545c7e4570",
+      "observation": "I independently verified that the candidate preserves all 983 previously observed test IDs in order, keeps the Python prefix at 578 cases, and adds exactly two protected lock tests to the recovery suffix, bringing it from 405 to 407 cases.",
+      "reviewer": "Independent Astra Standard (t1qw)",
+      "original_sha256": "d1c8fcffed746dd77c6df3fe494868fb79c5ad2cbc2162b81a37178975e2f9aa",
+      "response_id": "4ea9e16fadbe46bc2a1c353bda2baac118b79adb30d5416fa2532ca96b74e3d2",
+      "response_sha256": "513128568840db275a09f1af17515c0fdac41977de93a4a49d97f697db5e25bb",
+      "legacy_response_sha256": "b1944a267d6bd9ca6cc4c847764e52cc86874313693d5135bfb402b8fabe53a6",
+      "observation_body_sha256": "40fd05c598579964819c73093d47a5630faf8aee8c8c7c58e3cbc7ce60a15639",
+      "event": {
+        "id": "msg_0d2172c4af496851016b0ab7c015ac87d2b2be508153ab83d5",
+        "timestamp": "2026-11-28T11:15:36.247Z"
+      },
+      "supersedes": "01798dbda384898932836beb03d6adab50b4b313f8d980d549ac02d46c6552ce",
+      "evidence_sha256": "4e58d0c3f56eac711047ce2c646095283cfa124497c0205b8030f4c140328fe3"
     }
   ]
 }

@@ -184,6 +184,26 @@
       "requested_at": "2026-11-28T11:12:46.906084+00:00",
       "request_id": "31e8678189361675e137354824c8b5382c304a4d8dd7d01f3b0f7f0efeec4802",
       "evidence_sha256": "f0f9f6a050dce9ad14cfba18a65b09be0077582bb4b2256a43c6b0c0db8b6720"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "verdict": "approved",
+      "decision": "APPROVE M0-182 69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "APPROVE M0-182 69799445edab6e0f88385c1d045474545c7e4570",
+      "observation": "I verified that all four M0-182 checks passed on both platforms in PR 123 run 46135833588 attempt 1 and that the Windows producer and final artifact contained byte-identical workspace journals.",
+      "reviewer": "Independent Astra Standard (t1qy)",
+      "original_sha256": "70456d433b441454c109a81edc01ab7b57a2b2a25d03b93901085bbf7aeca30c",
+      "response_id": "bd8f8ded00408fa9b2099c88ba2824b16275f0490b383bc6187f02f1a884da6f",
+      "response_sha256": "dbe310650f485beb2584098814498963021adf96a89f21cf84802eb63c6f8ba8",
+      "legacy_response_sha256": "2d1d523e2130de8a1390c86aab0da237c12a6847424929171ce36a6224460317",
+      "observation_body_sha256": "77e3d427cc1525b08d9f7f1fce5ad3050a8af5e43d308b5b4ad03fc64e195e82",
+      "event": {
+        "id": "msg_07edf384f98aac80016b0ab7a6335487d29ddb97d2ac0d079a",
+        "timestamp": "2026-11-28T11:14:58.272Z"
+      },
+      "supersedes": "31e8678189361675e137354824c8b5382c304a4d8dd7d01f3b0f7f0efeec4802",
+      "evidence_sha256": "6a4456354980d589fe1075bf031cfc0feaf98ed8f07eb9ef96b0419c22411ab3"
     }
   ]
 }

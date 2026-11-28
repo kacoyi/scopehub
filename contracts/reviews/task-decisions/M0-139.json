@@ -909,6 +909,26 @@
       "requested_at": "2026-11-28T11:12:44.793887+00:00",
       "request_id": "22d0c136eed3ec91d268ef7c0086976167bbbccb92d3c2aac5cdd003ad7ba9a7",
       "evidence_sha256": "183f5f0e906280f0d85bfdd21b77d3b7cf9b8d80c054b19570c596bdc4c8e2a8"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "69799445edab6e0f88385c1d045474545c7e4570",
+      "verdict": "approved",
+      "decision": "APPROVE M0-139 69799445edab6e0f88385c1d045474545c7e4570",
+      "scope": "APPROVE M0-139 69799445edab6e0f88385c1d045474545c7e4570",
+      "observation": "The candidate accepted the original Windows aggregate from run 46135833588 and rejected it when I changed only the reported log digest for `market-recovery-ui`, identifying the mismatch with the original workspace producer report.",
+      "reviewer": "Independent Astra Standard (t1qv)",
+      "original_sha256": "2ed94c596642d94d1f0873cddae92d467b0f3f0903eb66de87a26560e31c2d9f",
+      "response_id": "5bf87b85db07f60ea54240f3d04ce4068355f91b45fa1a4563371a39a283e03e",
+      "response_sha256": "b7b8bd7539a526693c8a2d1519e716aa54f6d9ff0573374c34e6c7684b88db36",
+      "legacy_response_sha256": "23a80e3d3eb71de5e231b4e795125ddc545607164ccc13fae1b56d355bde5e8a",
+      "observation_body_sha256": "0819e3a34df8e6bb560aa46eef1fe788df29de1f22c4a1cb7d42c8f3d3255205",
+      "event": {
+        "id": "msg_0099a7931a26efe3016b0ab7cbb50887d1bda99f4d2dec3fec",
+        "timestamp": "2026-11-28T11:15:33.809Z"
+      },
+      "supersedes": "22d0c136eed3ec91d268ef7c0086976167bbbccb92d3c2aac5cdd003ad7ba9a7",
+      "evidence_sha256": "f4e2930de19cc0d6982b1673b45914bdae672d0e7b76ed3e13f608853fc7b329"
     }
   ]
 }
