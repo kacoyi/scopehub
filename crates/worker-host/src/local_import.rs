@@ -195,6 +195,15 @@ enum ExchangeStage {
 }
 
 impl Process {
+    fn new() -> Self {
+        Self {
+            runtime: Handle::current(),
+            child: None,
+            stage: ExchangeStage::NotStarted,
+            terminal_error: None,
+        }
+    }
+
     fn reclaim(&mut self) -> Option<PendingCleanup> {
         let (mut child, permit) = self.child.take()?;
         let grace =
@@ -455,12 +464,7 @@ async fn analyze(
             check,
         };
         let header = encode(&request)?;
-        let mut process = Process {
-            runtime: Handle::current(),
-            child: None,
-            stage: ExchangeStage::NotStarted,
-            terminal_error: None,
-        };
+        let mut process = Process::new();
         let attempt = tokio::select! {
             biased;
             () = &mut cancelled => Ok(Err(failure(ErrorCode::CANCELLED))),
@@ -1285,12 +1289,8 @@ raise SystemExit(subprocess.run([sys.executable, '-m', 'worker_runtime.local_imp
         let permit = worker_slot().expect("caller=direct-interpreter phase=admission");
         let child = spawn_witness(&mut command, "direct-interpreter")
             .unwrap_or_else(|error| panic!("{error}"));
-        let mut process = Process {
-            runtime: Handle::current(),
-            child: Some((child, permit)),
-            terminal_error: None,
-        };
-        let (child, _) = process.child.as_mut().expect("owned test child");
+        let mut process = Process::new();
+        let (child, _) = process.child.insert((child, permit));
         let direct = read_interpreter_witness(child, "direct-interpreter", true).await;
         // Keep stdin open. The existing recovery cleanup must reap the exact
         // live interpreter handle. It may not infer exit from PID or a pipe.

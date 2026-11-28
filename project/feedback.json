@@ -9897,6 +9897,29 @@
       ],
       "deferral_reason": null,
       "resolution": null
+    },
+    {
+      "id": "native-reviewed-preview-leaf-fixture-missing-stage",
+      "source": "Ordinary PR 164 Windows Actions run 46147277892, attempt 1, PR head 372f93feda4f03191d4c336be6981ddefcd10491, producer source 0319d20a14ebb92b6aecd555f1d12b9745be6415, core artifact 15264532584 (SHA-256 f978b3f266c3cd741521ced875aded01a51894a2b5819945328eaeaf88b29165). Original rust-contracts-workers.log SHA-256 1a20a1a4cbdfef0b53b6777475a8036e647c76de3739935216e9aa1af08f3e7c and rust-lints.log SHA-256 aa38ebf0cc5f2bb417527c2add5f87b497f7b211e9d33d702e2073914cc58d0b.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M0-192"
+      ],
+      "observation": "Windows Rust tests and Clippy both ended with E0063 at the Process literal in windows_venv_reaps_owned_leaf_before_recovery. The Windows-only fixture omitted the new stage field, so the native worker and desktop runtime controls did not run in that Rust test suite. The portable tests did not compile that fixture.",
+      "regression_checks": [
+        "rust-contracts-workers",
+        "rust-lints"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46147277892-1",
+          "source_commit": "0319d20a14ebb92b6aecd555f1d12b9745be6415",
+          "report_sha256": "c6e3a1f6a3ba34c2158881600cec4f47f910db2c12c616359f7c744bfc9efde7"
+        }
+      ],
+      "deferral_reason": null,
+      "resolution": null
     }
   ]
 }
