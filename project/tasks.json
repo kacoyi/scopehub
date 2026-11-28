@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-192",
   "tasks": [
     {
       "id": "M0-001",
@@ -30248,6 +30248,156 @@
           ],
           "data_plan": "Read the existing repository records. Product data and historical task definitions stay untouched.",
           "cleanup": "Remove duplicate procedural wording only where its authoritative equivalent is discoverable."
+        }
+      }
+    },
+    {
+      "id": "M0-192",
+      "title": "Recover the recurrent native CSV preview timeout before reviewed save admission",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M0-170"
+      ],
+      "scope": [
+        "apps/desktop/src-tauri/src/bridge_tests.rs",
+        "apps/desktop/src-tauri/src/local_import.rs",
+        "crates/worker-host/src/local_import.rs",
+        "crates/worker-host/src/market.rs",
+        "python/worker_runtime",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Compare the first protected 24575d3f Windows failure after CSV selection with M0-170 and the ordinary first-attempt PR 160 positive. Preserve the original 6071 ms retryable TIMEOUT and the unobserved worker and save stages.",
+        "At the actual desktop worker entry, distinguish a healthy public preview and admitted cancelled save from a delayed worker that never returned a verified preview. Retain source hash, row values, profile state and bounded cleanup without silently relaxing a production deadline or retrying failed writes.",
+        "Independently review the smallest demonstrated correction and verify applicable native Windows and Ubuntu first attempts and the protected recurrence. Keep the public blocker and any unresolved cause explicit."
+      ],
+      "checks": [
+        "project-state",
+        "rust-contracts-workers",
+        "local-folder-import",
+        "architecture",
+        "market-fixtures",
+        "python-contracts-workers",
+        "python-types",
+        "rust-lints"
+      ],
+      "evidence": [],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-45848342284-1",
+          "source_commit": "10024108d06f2d6adaf095b1ccb1a9d1bd531b82",
+          "report_sha256": "23dbf3f6ac858b6cd0c8becceed7cc2812b3cf5f5b1a7221b7d0404ff523426e"
+        },
+        {
+          "run_id": "windows-change-46143857792-1",
+          "source_commit": "24575d3f099665a143f806c6a8ff981e829d807c",
+          "report_sha256": "ebf3b76817b08afae351f21330aa8a446e87b514cb20f58a847adc59c1995900"
+        },
+        {
+          "run_id": "windows-change-46142026022-1",
+          "source_commit": "a64eaebf7dffb91af6c35250f8c876ca19406452",
+          "report_sha256": "d4f1d977cf1dfa0b50cbfae15b213319141347c24314965001ae6bdcbe88233f"
+        },
+        {
+          "run_id": "windows-change-46147277892-1",
+          "source_commit": "0319d20a14ebb92b6aecd555f1d12b9745be6415",
+          "report_sha256": "c6e3a1f6a3ba34c2158881600cec4f47f910db2c12c616359f7c744bfc9efde7"
+        }
+      ],
+      "blocker": null,
+      "closure_reason": null,
+      "next_action": "Independently review the clean preview diagnostics candidate including the shared process initialization, then qualify the Windows leaf recovery control and the exact healthy and stalled desktop controls on the first applicable native Windows and Ubuntu attempts. Retain the first protected Windows result. If the timeout recurs, inspect the pending exchange stage, interpreter eligibility and child reaping before choosing a correction.",
+      "plan": {
+        "outcome": "A real public CSV preview can safely precede cancellation of the admitted reviewed save; under a genuinely unavailable preview the profile remains protected and the original failure stage is independently visible.",
+        "change_types": [
+          "tooling",
+          "market-fixtures"
+        ],
+        "context": [
+          "apps/desktop/src-tauri/src/bridge_tests.rs",
+          "apps/desktop/src-tauri/src/local_import.rs",
+          "crates/worker-host/src/local_import.rs",
+          "project/checks.json"
+        ],
+        "hypotheses": [
+          "The protected first attempt and ordinary PR 160 Windows first attempt have the same execution-input digest and different results. The protected log establishes selection and timeout but does not locate the worker stage or explain the missing replacement. Record the last pending exchange stage, direct interpreter eligibility and child reaping for timed-out preview attempts.",
+          "The Windows-only leaf recovery control bypassed the ordinary process initialization and omitted the new exchange stage. Share the initializer and type-check the actual Windows test target when available, then verify the original leaf recovery behavior on native Windows."
+        ],
+        "risks": [
+          {
+            "failure": "Warming, silently retrying, substituting a preview or increasing a production deadline hides failure in the real public path.",
+            "checks": [
+              "rust-contracts-workers",
+              "local-folder-import",
+              "market-fixtures"
+            ]
+          },
+          {
+            "failure": "A stall is falsely described as an admitted save or a successful cancellation and writes unreviewed state.",
+            "checks": [
+              "rust-contracts-workers",
+              "project-state"
+            ]
+          },
+          {
+            "failure": "Portable checks omit the Windows leaf fixture and can miss a broken test build that prevents Windows preview and recovery qualification.",
+            "checks": [
+              "rust-contracts-workers",
+              "rust-lints"
+            ]
+          }
+        ],
+        "rollback": "Preserve the original recurrence, keep the prior accepted correction intact and revert changes that alter valid preview or save semantics.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "desktop",
+            "worker-host",
+            "application",
+            "worker-runtime"
+          ],
+          "entrypoints": [
+            "apps/desktop/src-tauri/src/bridge_tests.rs",
+            "apps/desktop/src-tauri/src/local_import.rs",
+            "crates/worker-host/src/local_import.rs",
+            "crates/worker-host/src/market.rs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance"
+            }
+          ],
+          "non_goals": [
+            "Unrelated CI scheduling, generic timing infrastructure, changes to financial data, new product operations or physical release acceptance."
+          ],
+          "open_questions": [
+            "The originals lack worker stage and cleanup observations. Determine whether the public operation can distinguish an absent hello from an absent response at the existing deadline, and leave native attribution pending."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "The production worker and public deadline, reviewed CSV identity and exact cancel-after-admission behavior.",
+            "The native Windows leaf witness, locked runtime equivalence and reap-before-recovery assertions."
+          ],
+          "change": [
+            "Expose bounded, non-content diagnostics on preview timeouts and verify the elapsed deadline, child reaping and save admission at the public desktop entry.",
+            "Initialize process state through the same constructor in the ordinary worker and the native Windows leaf fixture."
+          ],
+          "data_plan": "Use isolated synthetic CSV input and verify the destination profile and any cleanup.",
+          "cleanup": "Release owned workers, files and holds and retain the native originals."
         }
       }
     }

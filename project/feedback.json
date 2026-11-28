@@ -9907,6 +9907,57 @@
         "prevention": "The ordinary context and first launch now select the private-record HTTP 429 finding for M2-011 and omit the chart-label association for M0-151. An independent review also retained the original decision-note, market data and indicator matches."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "native-reviewed-save-preview-timeout-after-runtime-separation",
+      "source": "First ordinary protected Windows push 46143857792 at 24575d3f099665a143f806c6a8ff981e829d807c, core job 140975504684, native artifact 15262079563, after M0-170 integrated. The published Windows aggregate supplies the diagnostic locator. The original core producer test-report.json has SHA-256 9f054756210f155c5b0521324c6b0e530b049bfa353be92810eb12931ee934da in Actions artifact 15262079563.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M0-192"
+      ],
+      "observation": "The reviewed-save cancellation case selected the CSV, then its actual public preview returned retryable TIMEOUT after 6071 ms before save admission. Thirty sibling desktop tests passed. M0-170 had separated the ordinary preview runtime from the deterministic cancelled save. This is a recurrence at the same consumer; the unobserved worker startup stage and a downstream write outcome remain unknown. The first ordinary PR 160 Windows control passed all 31 desktop cases on the same reported execution-input digest. Neither original distinguishes startup, negotiation, transfer, response or teardown. A scoped Ubuntu control completed the real preview and cancelled the admitted save without creating its profile. In a separate desktop operation, two deliberate stalls at the ordinary 5-second attempt deadline distinguished waiting for hello from waiting for a response after verified CSV receipt. Both owned children were reaped and the stalled preview could not authorize a save. This exercises the new diagnostics; the protected Windows failure cause remains open.",
+      "regression_checks": [
+        "rust-contracts-workers",
+        "local-folder-import"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46143857792-1",
+          "source_commit": "24575d3f099665a143f806c6a8ff981e829d807c",
+          "report_sha256": "ebf3b76817b08afae351f21330aa8a446e87b514cb20f58a847adc59c1995900"
+        },
+        {
+          "run_id": "windows-change-46142026022-1",
+          "source_commit": "a64eaebf7dffb91af6c35250f8c876ca19406452",
+          "report_sha256": "d4f1d977cf1dfa0b50cbfae15b213319141347c24314965001ae6bdcbe88233f"
+        }
+      ],
+      "deferral_reason": null,
+      "resolution": null
+    },
+    {
+      "id": "native-reviewed-preview-leaf-fixture-missing-stage",
+      "source": "Ordinary PR 164 Windows Actions run 46147277892, attempt 1, PR head 372f93feda4f03191d4c336be6981ddefcd10491, producer source 0319d20a14ebb92b6aecd555f1d12b9745be6415, core artifact 15264532584 (SHA-256 f978b3f266c3cd741521ced875aded01a51894a2b5819945328eaeaf88b29165). Original rust-contracts-workers.log SHA-256 1a20a1a4cbdfef0b53b6777475a8036e647c76de3739935216e9aa1af08f3e7c and rust-lints.log SHA-256 aa38ebf0cc5f2bb417527c2add5f87b497f7b211e9d33d702e2073914cc58d0b.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M0-192"
+      ],
+      "observation": "Windows Rust tests and Clippy both ended with E0063 at the Process literal in windows_venv_reaps_owned_leaf_before_recovery. The Windows-only fixture omitted the new stage field, so the native worker and desktop runtime controls did not run in that Rust test suite. The portable tests did not compile that fixture.",
+      "regression_checks": [
+        "rust-contracts-workers",
+        "rust-lints"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46147277892-1",
+          "source_commit": "0319d20a14ebb92b6aecd555f1d12b9745be6415",
+          "report_sha256": "c6e3a1f6a3ba34c2158881600cec4f47f910db2c12c616359f7c744bfc9efde7"
+        }
+      ],
+      "deferral_reason": null,
+      "resolution": null
     }
   ]
 }

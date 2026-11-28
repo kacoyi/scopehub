@@ -2298,6 +2298,34 @@ const REVIEWED_SAVE_SHA256: &str =
     "c5de5a715559910c81af6741230851a9e66413adec6a095828b018aa4033d269";
 
 #[cfg(any(target_os = "linux", windows))]
+const STALL_AFTER_PREVIEW_SOURCE: &str = r#"
+import base64, hashlib, json, pathlib, sys, time
+print(json.dumps({'protocol_version':'1.1','type':'hello','message_id':'74237caa-395f-4d71-a07f-bb15f86fda88',
+    'timestamp_ms':0,'role':'market','worker_version':'fixture','supported_protocols':['1.0','1.1'],
+    'capabilities':['market.previewLocalImport']}), flush=True)
+header, chunk = map(json.loads, sys.stdin.buffer.read().splitlines())
+source = base64.b64decode(chunk['data'], validate=True)
+assert chunk['request_id'] == header['request_id'] and chunk['index'] == 0
+assert len(source) == header['byte_count'] and hashlib.sha256(source).hexdigest() == header['sha256']
+pathlib.Path('received').write_text(header['sha256'], encoding='ascii')
+time.sleep(30)
+"#;
+
+#[cfg(any(target_os = "linux", windows))]
+fn stalled_preview(fixture: &ImportFixture, profile: &Path, script: &str) -> State {
+    let module = fixture.0.join("python").join("worker_runtime");
+    std::fs::create_dir_all(&module).unwrap();
+    std::fs::write(module.join("local_import.py"), script).unwrap();
+    State {
+        local_import: LocalImport::new(Some(WorkerConfig {
+            root: fixture.0.clone(),
+            ..development_config().expect("development worker")
+        })),
+        ..state_with_local_profile(Some(profile))
+    }
+}
+
+#[cfg(any(target_os = "linux", windows))]
 #[tokio::test]
 async fn pending_local_import_stops_on_cancellation_selection_change_or_shutdown() {
     use scopehub_platform::local_folder::{Cancellation, FolderError};
@@ -2320,28 +2348,7 @@ async fn pending_local_import_stops_on_cancellation_selection_change_or_shutdown
         let selected = fixture.0.join("selected");
         fs::create_dir(&selected).unwrap();
         fs::write(selected.join("source.csv"), REVIEWED_SAVE_CSV).unwrap();
-        let module = fixture.0.join("python").join("worker_runtime");
-        fs::create_dir_all(&module).unwrap();
-        fs::write(module.join("local_import.py"), r#"
-import base64, hashlib, json, pathlib, sys, time
-print(json.dumps({'protocol_version':'1.1','type':'hello','message_id':'74237caa-395f-4d71-a07f-bb15f86fda88',
-    'timestamp_ms':0,'role':'market','worker_version':'fixture','supported_protocols':['1.0','1.1'],
-    'capabilities':['market.previewLocalImport']}), flush=True)
-header, chunk = map(json.loads, sys.stdin.buffer.read().splitlines())
-source = base64.b64decode(chunk['data'], validate=True)
-assert chunk['request_id'] == header['request_id'] and chunk['index'] == 0
-assert len(source) == header['byte_count'] and hashlib.sha256(source).hexdigest() == header['sha256']
-pathlib.Path('received').touch()
-time.sleep(30)
-"#).unwrap();
-        let config = development_config().expect("development worker");
-        let state = State {
-            local_import: LocalImport::new(Some(WorkerConfig {
-                root: fixture.0.clone(),
-                ..config
-            })),
-            ..state_with_local_profile(Some(&profile))
-        };
+        let state = stalled_preview(&fixture, &profile, STALL_AFTER_PREVIEW_SOURCE);
         let folders = state.local_folders();
         let ids = select_csv(&state, &selected).await;
         let folder_id = ids["folder_id"].as_str().unwrap().parse().unwrap();
@@ -2409,6 +2416,87 @@ time.sleep(30)
 }
 
 #[cfg(any(target_os = "linux", windows))]
+#[tokio::test]
+async fn stalled_public_csv_preview_reports_pending_stages_without_authorizing_save() {
+    use std::{fs, time::Instant};
+
+    let fixture = ImportFixture::new();
+    let profile = fixture.0.join("profile");
+    let source = fixture.0.join("source");
+    fs::create_dir(&source).unwrap();
+    fs::write(source.join("source.csv"), REVIEWED_SAVE_CSV).unwrap();
+    let before_hello = r#"
+import pathlib, time
+first = pathlib.Path('before-hello')
+if not first.exists():
+    first.touch()
+    time.sleep(30)
+"#;
+    let script = format!("{before_hello}{STALL_AFTER_PREVIEW_SOURCE}");
+    let state = stalled_preview(&fixture, &profile, &script);
+    let ids = select_csv(&state, &source).await;
+    let mut request = ids.clone();
+    request["mapping"] = equity_mapping();
+    let deadline = development_config().unwrap().deadline;
+    let started = Instant::now();
+    let error = tokio::time::timeout(
+        2 * deadline + Duration::from_secs(5),
+        execute_import(&state, PREVIEW_LOCAL_IMPORT, request.clone()),
+    )
+    .await
+    .expect("preview and child cleanup must finish within the test bound")
+    .unwrap_err();
+    let elapsed = started.elapsed();
+    eprintln!(
+        "stalled public preview elapsed_ms={} attempt_deadline_ms={} error={error:?}",
+        elapsed.as_millis(),
+        deadline.as_millis()
+    );
+    assert_eq!(error.code, ErrorCode::TIMEOUT);
+    assert!(error.retryable && elapsed >= 2 * deadline);
+    assert_eq!(error.details["interpreter_owned"], true);
+    assert_eq!(
+        error.details["worker_attempts"],
+        json!([
+            {"stage": "waiting_for_hello", "child_reaped": true},
+            {"stage": "waiting_for_response", "child_reaped": true}
+        ])
+    );
+    assert!(fixture.0.join("before-hello").is_file());
+    assert_eq!(
+        fs::read_to_string(fixture.0.join("received")).unwrap(),
+        REVIEWED_SAVE_SHA256
+    );
+    assert!(!profile.try_exists().unwrap());
+
+    request["expected_sha256"] = json!(REVIEWED_SAVE_SHA256);
+    let error = execute_import(&state, SAVE_LOCAL_IMPORT_MAPPING, request)
+        .await
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::INVALIDARGUMENT);
+    assert_eq!(
+        error.message,
+        "Preview this mapping and review a normalized bar before saving."
+    );
+    assert_eq!(
+        execute_import(&state, LOAD_LOCAL_IMPORT_MAPPING, ids)
+            .await
+            .unwrap()["status"],
+        "not_saved"
+    );
+    assert!(!profile.try_exists().unwrap());
+    let cleanup = Instant::now();
+    tokio::time::timeout(Duration::from_secs(3), state.shutdown())
+        .await
+        .expect("shutdown must release the selection");
+    fs::rename(&source, fixture.0.join("released")).unwrap();
+    eprintln!(
+        "stalled preview source_sha256={REVIEWED_SAVE_SHA256} save=review_required mapping=not_saved profile=absent selection_cleanup_ms={}",
+        cleanup.elapsed().as_millis()
+    );
+}
+
+#[cfg(any(target_os = "linux", windows))]
 #[test]
 fn cancelling_an_admitted_reviewed_save_keeps_the_profile_unwritten() {
     use std::{fs, task::Poll, time::Instant};
@@ -2441,14 +2529,22 @@ fn cancelling_an_admitted_reviewed_save_keeps_the_profile_unwritten() {
                 )
             });
         assert_eq!(shown["sha256"], REVIEWED_SAVE_SHA256);
+        assert_eq!(shown["byte_count"], REVIEWED_SAVE_CSV.len());
+        assert_eq!(shown["preview"]["file_sha256"], REVIEWED_SAVE_SHA256);
         let rows = shown["preview"]["rows"].as_array().unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["symbol"], "000418");
+        assert_eq!(rows[0]["normalized"]["trading_day"], "2026-11-19");
+        assert_eq!(rows[0]["normalized"]["open"], 4.0);
+        assert_eq!(rows[0]["normalized"]["high"], 6.0);
+        assert_eq!(rows[0]["normalized"]["low"], 3.0);
         assert_eq!(rows[0]["normalized"]["close"], 5.0);
         assert_eq!(rows[0]["normalized"]["volume"], 20.0);
+        assert!(!profile.try_exists().unwrap());
         eprintln!(
-            "preview phase=completed elapsed_ms={}",
-            started.elapsed().as_millis()
+            "preview phase=completed elapsed_ms={} source_sha256={REVIEWED_SAVE_SHA256} row={} profile=absent",
+            started.elapsed().as_millis(),
+            rows[0]["normalized"]
         );
         save["expected_sha256"] = shown["sha256"].clone();
         (ids, save)
@@ -2503,9 +2599,17 @@ fn cancelling_an_admitted_reviewed_save_keeps_the_profile_unwritten() {
                 .unwrap()["status"],
             "not_saved",
         );
-        assert!(!profile.exists());
+        assert!(!profile.try_exists().unwrap());
         eprintln!("save phase=cancelled mapping=not_saved profile=absent");
-        state.shutdown().await;
+        let cleanup = Instant::now();
+        tokio::time::timeout(Duration::from_secs(3), state.shutdown())
+            .await
+            .expect("shutdown must release the selection");
+        fs::rename(&source, fixture.0.join("released")).unwrap();
+        eprintln!(
+            "selection phase=released cleanup_ms={}",
+            cleanup.elapsed().as_millis()
+        );
     });
 }
 
