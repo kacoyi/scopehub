@@ -9878,10 +9878,22 @@
       "task_ids": [
         "M0-192"
       ],
-      "observation": "The reviewed-save cancellation case selected the CSV, then its actual public preview returned retryable TIMEOUT after 6071 ms before save admission. Thirty sibling desktop tests passed. M0-170 had separated the ordinary preview runtime from the deterministic cancelled save. This is a recurrence at the same consumer; the unobserved worker startup stage and a downstream write outcome remain unknown.",
+      "observation": "The reviewed-save cancellation case selected the CSV, then its actual public preview returned retryable TIMEOUT after 6071 ms before save admission. Thirty sibling desktop tests passed. M0-170 had separated the ordinary preview runtime from the deterministic cancelled save. This is a recurrence at the same consumer; the unobserved worker startup stage and a downstream write outcome remain unknown. The first ordinary PR 160 Windows control passed all 31 desktop cases on the same reported execution-input digest. Neither original distinguishes startup, negotiation, transfer, response or teardown. A scoped Ubuntu control completed the real preview and cancelled the admitted save without creating its profile. In a separate desktop operation, two deliberate stalls at the ordinary 5-second attempt deadline distinguished waiting for hello from waiting for a response after verified CSV receipt. Both owned children were reaped and the stalled preview could not authorize a save. This exercises the new diagnostics; the protected Windows failure cause remains open.",
       "regression_checks": [
         "rust-contracts-workers",
         "local-folder-import"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46143857792-1",
+          "source_commit": "24575d3f099665a143f806c6a8ff981e829d807c",
+          "report_sha256": "9f054756210f155c5b0521324c6b0e530b049bfa353be92810eb12931ee934da"
+        },
+        {
+          "run_id": "windows-change-46142026022-1",
+          "source_commit": "a64eaebf7dffb91af6c35250f8c876ca19406452",
+          "report_sha256": "d4f1d977cf1dfa0b50cbfae15b213319141347c24314965001ae6bdcbe88233f"
+        }
       ],
       "deferral_reason": null,
       "resolution": null

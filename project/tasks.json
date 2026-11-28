@@ -30068,11 +30068,21 @@
           "run_id": "windows-change-45848342284-1",
           "source_commit": "10024108d06f2d6adaf095b1ccb1a9d1bd531b82",
           "report_sha256": "23dbf3f6ac858b6cd0c8becceed7cc2812b3cf5f5b1a7221b7d0404ff523426e"
+        },
+        {
+          "run_id": "windows-change-46143857792-1",
+          "source_commit": "24575d3f099665a143f806c6a8ff981e829d807c",
+          "report_sha256": "9f054756210f155c5b0521324c6b0e530b049bfa353be92810eb12931ee934da"
+        },
+        {
+          "run_id": "windows-change-46142026022-1",
+          "source_commit": "a64eaebf7dffb91af6c35250f8c876ca19406452",
+          "report_sha256": "d4f1d977cf1dfa0b50cbfae15b213319141347c24314965001ae6bdcbe88233f"
         }
       ],
       "blocker": null,
       "closure_reason": null,
-      "next_action": "Compare original job 140975504684 and the successful PR 160 core original. Determine the first distinguishing worker stage and what changed after M0-170; retain and test the actual healthy and rejected paths from an isolated synthetic profile.",
+      "next_action": "Independently review the clean preview diagnostics candidate, qualify the exact healthy and stalled controls on the first applicable native Windows and Ubuntu attempts, and retain the first protected Windows result. If the timeout recurs, inspect the pending exchange stage, interpreter eligibility and child reaping before choosing a correction.",
       "plan": {
         "outcome": "A real public CSV preview can safely precede cancellation of the admitted reviewed save; under a genuinely unavailable preview the profile remains protected and the original failure stage is independently visible.",
         "change_types": [
@@ -30086,7 +30096,7 @@
           "project/checks.json"
         ],
         "hypotheses": [
-          "The earlier separation of the preview runtime and deterministic cancellation pool does not explain this recurrent native timeout on its own. Earlier worker startup or scheduling can be distinguished only by observed boundaries."
+          "The protected first attempt and ordinary PR 160 Windows first attempt have the same execution-input digest and different results. The protected log establishes selection and timeout but does not locate the worker stage or explain the missing replacement. Record the last pending exchange stage, direct interpreter eligibility and child reaping for timed-out preview attempts."
         ],
         "risks": [
           {
@@ -30134,7 +30144,7 @@
             "Unrelated CI scheduling, generic timing infrastructure, changes to financial data, new product operations or physical release acceptance."
           ],
           "open_questions": [
-            "Which stage in the new original is actually observed, and can a bounded current control distinguish worker readiness from a delayed or refused response?"
+            "The originals lack worker stage and cleanup observations. Determine whether the public operation can distinguish an absent hello from an absent response at the existing deadline, and leave native attribution pending."
           ]
         },
         "evolution": {
@@ -30143,7 +30153,7 @@
             "The production worker and public deadline, reviewed CSV identity and exact cancel-after-admission behavior."
           ],
           "change": [
-            "Correct the demonstrated recurrence and observe the first previously missing product stage."
+            "Expose bounded, non-content diagnostics on preview timeouts and verify the elapsed deadline, child reaping and save admission at the public desktop entry."
           ],
           "data_plan": "Use isolated synthetic CSV input and verify the destination profile and any cleanup.",
           "cleanup": "Release owned workers, files and holds and retain the native originals."

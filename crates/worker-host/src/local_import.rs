@@ -179,7 +179,19 @@ enum WorkerFailure {
 struct Process {
     runtime: Handle,
     child: Option<(Child, OwnedSemaphorePermit)>,
+    stage: ExchangeStage,
     terminal_error: Option<Error>,
+}
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ExchangeStage {
+    NotStarted,
+    WaitingForHello,
+    SendingSource,
+    WaitingForResponse,
+    WaitingForStdoutEof,
+    WaitingForExit,
 }
 
 impl Process {
@@ -431,7 +443,7 @@ async fn analyze(
         retry_check = None;
     }
     tokio::pin!(cancelled);
-    let mut retried = false;
+    let mut first_timeout = None;
     loop {
         let request_id = Uuid::new_v4().to_string();
         let request = Header {
@@ -446,6 +458,7 @@ async fn analyze(
         let mut process = Process {
             runtime: Handle::current(),
             child: None,
+            stage: ExchangeStage::NotStarted,
             terminal_error: None,
         };
         let attempt = tokio::select! {
@@ -470,18 +483,29 @@ async fn analyze(
             return Err(error);
         }
         let mut timeout = failure(ErrorCode::TIMEOUT);
-        if retried {
+        if first_timeout.is_some() {
             timeout.message =
                 "The local CSV preview timed out twice. Try running the preview again.".into();
         }
-        if !reaped {
-            return Err(timeout);
-        }
-        let Some(check_live) = retry_check.take() else {
+        let retry = if reaped { retry_check.take() } else { None };
+        let Some(check_live) = retry else {
+            if matches!(check, Check::Preview { .. }) {
+                let mut attempts = Vec::new();
+                if let Some(stage) = first_timeout {
+                    attempts.push(json!({"stage": stage, "child_reaped": true}));
+                }
+                attempts.push(json!({"stage": process.stage, "child_reaped": reaped}));
+                timeout
+                    .details
+                    .insert("worker_attempts".into(), json!(attempts));
+                timeout
+                    .details
+                    .insert("interpreter_owned".into(), json!(owns_interpreter));
+            }
             return Err(timeout);
         };
         check_live()?;
-        retried = true;
+        first_timeout = Some(process.stage);
     }
 }
 
@@ -495,6 +519,7 @@ async fn exchange(
     let permit = worker_slot()?;
     let child = python.spawn().map_err(worker_io)?;
     let (worker, _) = process.child.insert((child, permit));
+    process.stage = ExchangeStage::WaitingForHello;
     let mut input = worker.stdin.take().expect("piped stdin");
     let mut output = BufReader::new(worker.stdout.take().expect("piped stdout"));
     let hello = read_frame(&mut output).await.map_err(protocol_failure)?;
@@ -522,6 +547,7 @@ async fn exchange(
     {
         return Err(failure(ErrorCode::UNSUPPORTEDCAPABILITY));
     }
+    process.stage = ExchangeStage::SendingSource;
     input.write_all(header).await.map_err(worker_io)?;
     for (index, bytes) in content.chunks(CHUNK_BYTES).enumerate() {
         let chunk = encode(&json!({
@@ -534,12 +560,15 @@ async fn exchange(
     }
     drop(input);
 
+    process.stage = ExchangeStage::WaitingForResponse;
     let frame = read_frame(&mut output).await.map_err(protocol_failure)?;
     let result = decode(&frame, request);
     process.terminal_error = result.as_ref().err().cloned();
+    process.stage = ExchangeStage::WaitingForStdoutEof;
     if !output.fill_buf().await.map_err(worker_io)?.is_empty() {
         return Err(failure(ErrorCode::OUTPUTINVALID));
     }
+    process.stage = ExchangeStage::WaitingForExit;
     let status = worker.wait().await.map_err(worker_io)?;
     drop(process.child.take());
     if !status.success() {
