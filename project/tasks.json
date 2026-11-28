@@ -29845,7 +29845,12 @@
         "0004",
         "0007"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-188-e98553bb71dd0ccf.json",
+          "sha256": "0229a3d824d9543ce0144c11f27b608c74bba95b7ec9b5790b6583ffc7e91c9d"
+        }
+      ],
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46136445007-1",
