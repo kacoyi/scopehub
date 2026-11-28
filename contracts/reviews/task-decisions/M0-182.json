@@ -146,6 +146,15 @@
       },
       "supersedes": "6a74ebf98c2aa5a967620699f9cd3fe13eec8a449ebf1c639d420849d3e53388",
       "evidence_sha256": "5c8936274894ed4e437fd08175cc553f4b4c46bb0786f0c82caed266c5b369ee"
+    },
+    {
+      "kind": "request",
+      "source_commit": "93b579fbd4bdce5318676e3058a6239a565fcaa0",
+      "scope": "Inspect the final native qualification and its receipts for the two observed workspace fixture failures. Reconcile the reviewed source, both real ordinary PR 123 platforms, their first-attempt case outcomes and the distinct protected follow-up before task closure.",
+      "supersedes": "8492e797a5b3c1c03e3cf19c2d75ac1cf1cba3805a30ff945d29fe55557da2d4",
+      "requested_at": "2026-11-28T10:59:01.686022+00:00",
+      "request_id": "db3e3aa6b951f1583325d5773dfa9a700b7518b3b3a3ddc82de00fc5e8946dfb",
+      "evidence_sha256": "096bd94e46ba3bc76f1aa6446550352b803beab94de3520a618d047135aeffff"
     }
   ]
 }
