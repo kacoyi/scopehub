@@ -30006,9 +30006,7 @@
           "non_goals": [
             "Changing timing readers, budgets, or review engine, adding abstractions or new processes, and fabricating product or repository acceptance."
           ],
-          "open_questions": [
-            "Can the current policy field alone make both ordinary startup entries reflect current owner priorities?"
-          ]
+          "open_questions": []
         },
         "evolution": {
           "kind": "additive",
