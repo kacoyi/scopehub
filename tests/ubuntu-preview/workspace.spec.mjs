@@ -7503,9 +7503,13 @@ function isPrivateAdmissionRefusal({ observed, frame }) {
     && frame.error?.code === 'BUSY' && frame.error.retryable === true;
 }
 
-async function privateReplyDuring(page, stages, step, matches, action, timeout = privateReplyTimeoutMs) {
+function privateReplyDuring(page, stages, step, matches, action, timeout) {
+  return privateRequestReplyDuring(page, stages, step,
+    request => new URL(request.url()).pathname === endpoint && matches(request.postDataJSON()), action, timeout);
+}
+
+async function privateRequestReplyDuring(page, stages, step, matchesRequest, action, timeout = privateReplyTimeoutMs) {
   return test.step(step, async () => {
-    const matchesRequest = request => new URL(request.url()).pathname === endpoint && matches(request.postDataJSON());
     const observed = { step };
     stages.push(observed);
     try {
@@ -7664,6 +7668,88 @@ test('private record delete recovery hides its old title after pre-commit busy a
 test('private record delete recovery clears the pending resolution after a cancelled contended refocus read',
   ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'cancelled'));
 
+function firstPrivateRefocusReplyDuring(page, stages, firstDetail, focus, timeout) {
+  // A background retry can reuse the entire envelope, including request_id.
+  return privateRequestReplyDuring(page, stages, 'first corrected detail read delivery',
+    request => request === firstDetail(), focus, timeout);
+}
+
+test('private record refocus observer rejects a retry in place of the first request completion', async ({ page }, testInfo) => {
+  const envelope = { request_id: randomUUID(), message_id: randomUUID(), scope: { workspace_id: workspaceId },
+    intent: { operation: 'privateRecord.read', arguments: { record_id: 'synthetic-refocus' } } };
+  const refusal = { ok: false, error: { code: 'BUSY', retryable: true } };
+  let holdFirst = true;
+  const server = createHttpServer((request, response) => {
+    if (request.url !== endpoint) return response.end('Refocus observer control');
+    request.resume();
+    response.writeHead(429, { 'Content-Type': 'application/json' });
+    // Only the same-envelope retry delivers a complete BUSY response.
+    if (holdFirst) {
+      holdFirst = false;
+      response.flushHeaders();
+    } else {
+      response.end(JSON.stringify(refusal));
+    }
+  });
+  await once(server.listen(0, '127.0.0.1'), 'listening');
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const requests = new Map();
+  const stages = [];
+  const timeout = 3_000;
+  let firstDetail;
+  let started;
+  let sameEnvelope;
+  const dispatched = request => {
+    if (request.url() !== url + endpoint) return;
+    firstDetail ??= request;
+    requests.set(request, { request_id: request.postDataJSON().request_id });
+  };
+  const responded = response => {
+    const entry = requests.get(response.request());
+    if (entry) entry.http = response.status();
+  };
+  const finished = request => {
+    const entry = requests.get(request);
+    if (entry) entry.finishedAtMs = performance.now() - started;
+  };
+  const events = [['request', dispatched], ['response', responded], ['requestfinished', finished]];
+  for (const [event, observe] of events) page.on(event, observe);
+  try {
+    await page.goto(url, { timeout });
+    started = performance.now();
+    const observed = firstPrivateRefocusReplyDuring(page, stages, () => firstDetail, async () => {
+      const retry = await duringPageEvent(page, 'requestfinished', request => requests.has(request)
+        && request !== firstDetail, async () => {
+        const statuses = await page.evaluate(async ({ endpoint, envelope }) => {
+          const options = { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(envelope), signal: AbortSignal.timeout(5_000) };
+          const first = await fetch(endpoint, options);
+          const retry = await fetch(endpoint, options);
+          await retry.json();
+          return [first.status, retry.status];
+        }, { endpoint, envelope });
+        expect(statuses).toEqual([429, 429]);
+      }, timeout);
+      sameEnvelope = isDeepStrictEqual(retry.postDataJSON(), firstDetail.postDataJSON());
+      expect(requests.size).toBe(2);
+      expect(requests.get(firstDetail)).toEqual({ request_id: envelope.request_id, http: 429 });
+      expect(requests.get(retry).finishedAtMs).toBeLessThan(timeout);
+    }, timeout);
+    await expect(observed).rejects.toThrow('Timed out waiting for requestfinished.');
+    expect(sameEnvelope).toBe(true);
+  } finally {
+    for (const [event, observe] of events) page.off(event, observe);
+    const closed = once(server, 'close');
+    server.close();
+    server.closeAllConnections();
+    await closed;
+    await testInfo.attach('private-refocus-first-request-control', {
+      body: JSON.stringify({ timeoutMs: timeout, sameEnvelope, attempts: [...requests.values()], stages }),
+      contentType: 'application/json',
+    });
+  }
+});
+
 async function checkContendedPrivateRefocus(page, server, readDetail, stages, onCancelled) {
   const requests = new Map();
   let sawFocus = false;
@@ -7673,8 +7759,12 @@ async function checkContendedPrivateRefocus(page, server, readDetail, stages, on
     const payload = request.postDataJSON();
     const kind = readDetail(payload) ? 'detail' : payload?.type === 'snapshot' ? 'snapshot' : undefined;
     if (!kind) return;
-    requests.set(request, { kind, around: sawFocus ? 'after focus dispatch began' : 'before focus', request_id: payload.request_id });
-    if (sawFocus && kind === 'detail') firstDetail ??= request;
+    const entry = { kind, around: sawFocus ? 'after focus dispatch began' : 'before focus', request_id: payload.request_id };
+    if (sawFocus && kind === 'detail' && !firstDetail) {
+      firstDetail = request;
+      entry.firstDetail = true;
+    }
+    requests.set(request, entry);
   };
   const responded = response => {
     const entry = requests.get(response.request());
@@ -7720,14 +7810,14 @@ async function checkContendedPrivateRefocus(page, server, readDetail, stages, on
     const recovered = await duringPageEvent(page, 'requestfinished', request => refusal !== undefined
       && request !== firstDetail && requests.get(request)?.http === 200
       && request.postDataJSON()?.request_id === refusal.payload.request_id, async () => {
-      refusal = await privateReplyDuring(page, stages, 'reserved writer refuses the first corrected detail read',
-        payload => firstDetail?.postDataJSON().request_id === payload?.request_id && readDetail(payload), focus);
+      refusal = await firstPrivateRefocusReplyDuring(page, stages, () => firstDetail, focus);
       expect(isPrivateAdmissionRefusal(refusal), JSON.stringify(refusal.observed)).toBe(true);
       await holder.drain(written);
       expect(holder.evidence().stages.drained).toMatchObject({ ok: true, revision: 2 });
     }, privateReplyTimeoutMs, request => request !== firstDetail && refusal !== undefined
       && request.postDataJSON()?.request_id === refusal.payload.request_id);
     expect(recovered.postDataJSON()).toEqual(refusal.payload);
+    requests.get(recovered).recovered = true;
     return await recovered.response();
   } catch (error) {
     record.error = error.message.split('\n')[0];
