@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-191",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "16c0921237a49f64251837dc39ef478274c5764e",
+      "scope": "Independently compare the extracted CSV presentation with the original financial values, source locators, diagnostic distinction, accessible tables, disclosure keys, underlying publication path, dependencies and cleanup.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T12:30:57.193515+00:00",
+      "request_id": "11bdada74dfca581af6a418f31df38aab952d351b455244e0b54f3021d5d1e02",
+      "evidence_sha256": "82d13f18b681f08dbb5f64527ccd6164eabde5a237bff349a4f694260f3b0d14"
+    }
+  ]
+}
