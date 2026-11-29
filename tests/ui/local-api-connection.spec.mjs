@@ -25,8 +25,7 @@ async function installDesktopBridge(page, dispatch) {
 async function openApi(page) {
   const panel = page.getByRole('dialog', { name: 'Settings' });
   await control(page, 'Settings').click();
-  await control(panel, 'Data sources').click();
-  await control(panel, 'My data sources').click();
+  await expect(panel.getByRole('navigation', { name: 'Data sources' })).toBeVisible();
   await expect(control(panel, 'Choose local CSV folder')).toBeVisible();
   await control(panel, 'Local API connection').click();
   return panel;
@@ -171,7 +170,7 @@ test('a named local API survives reopen and reads only on explicit trial @profil
     await expect.soft(panel.getByRole('alert')).toHaveText('The saved connection changed. Reopen the form to load it.', { timeout: 1000 });
     expect(traffic).toHaveLength(7);
 
-    await control(panel, 'Back to my data sources').click();
+    await control(panel, 'My data sources').click();
     await expect(control(panel, 'Local API connection')).toBeFocused();
     await expect(control(panel, 'Choose local CSV folder')).toBeVisible();
     rejectNextStatus = true;
@@ -350,7 +349,7 @@ test('disconnects the named local API, rejects stale actions, and reopens with a
     const stale = { rejected, displayed: await oldPanel.getByRole('alert').innerText(), traffic: [...traffic] };
     await testInfo.attach('stale-window-rejection', { body: JSON.stringify(stale), contentType: 'application/json' });
 
-    await control(panel, 'Back to my data sources').click();
+    await control(panel, 'My data sources').click();
     await expect(control(panel, 'Local API connection')).toBeFocused();
     await control(panel, 'Local API connection').click();
     await expect(panel.getByLabel('Connection name')).toHaveValue('Replacement loopback');

@@ -9907,6 +9907,21 @@
         "prevention": "The ordinary context and first launch now select the private-record HTTP 429 finding for M2-011 and omit the chart-label association for M0-151. An independent review also retained the original decision-note, market data and indicator matches."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "personal-source-settings-light-field",
+      "severity": "minor",
+      "status": "open",
+      "source": "M1-048 paired Chromium walkthrough at 68651815520e78c388d25f2312487e9193df44a5, 1366 by 900 and 375 by 700, synthetic desktop workspace and chooser.",
+      "observation": "Opening chart-settings.tsx only offered the next category. After entering My data sources, the light Local API connection form rendered type rgb(23, 40, 65) on a dark rgb(19, 23, 34) input, while the dialog surface was rgb(237, 242, 248). Cancelling the chooser already preserved chart focus and viewport.",
+      "task_ids": [
+        "M1-048"
+      ],
+      "regression_checks": [
+        "local-import-ui"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
