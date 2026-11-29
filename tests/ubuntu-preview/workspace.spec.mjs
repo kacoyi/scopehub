@@ -2327,10 +2327,11 @@ test('indicator-preview bounds obsolete-status snapshot setup and preserves othe
 
       await withObsoleteStatusSnapshot(server, observation.holder = {}, async holder => {
         await expect(withObsoleteStatusSnapshot(server, observation.contended = {}, probe))
-          .rejects.toThrow(/last snapshot returned HTTP 429 BUSY/);
-        expect(observation.contended.snapshotAttempts.length).toBeGreaterThan(1);
-        expect(observation.contended.snapshotAttempts.every(attempt =>
-          attempt.admission === 'refused' && attempt.stages.written === undefined)).toBe(true);
+          .rejects.toThrow(/snapshot returned HTTP 429 BUSY/);
+        const attempts = observation.contended.snapshotAttempts;
+        expect(attempts.filter(attempt => attempt.admission === 'refused').length).toBeGreaterThan(1);
+        expect(attempts.slice(0, -1).every(attempt => attempt.admission === 'refused')).toBe(true);
+        expect(attempts.every(attempt => attempt.stages.written === undefined)).toBe(true);
         expect(holder.stages().drained).toBeUndefined();
         holder.release();
       });
@@ -2612,6 +2613,7 @@ async function exerciseObsoleteIndicator(browser, testInfo, {
 async function withObsoleteStatusSnapshot(server, observation, probe, afterRefusal) {
   const deadline = AbortSignal.timeout(5_000);
   const admission = AbortSignal.timeout(3_000);
+  const intervals = [100, 250, 500, 1_000];
   const attempts = observation.snapshotAttempts = [];
   try {
     for (;;) {
@@ -2662,7 +2664,7 @@ async function withObsoleteStatusSnapshot(server, observation, probe, afterRefus
         attempt.stages = holder.stages();
       }
       await afterRefusal?.(attempt, admission);
-      await delay(100, undefined, { signal: admission });
+      await delay(intervals[Math.min(attempts.length - 1, intervals.length - 1)], undefined, { signal: admission });
     }
   } catch (error) {
     if (!admission.aborted || (error !== admission.reason
@@ -2671,7 +2673,9 @@ async function withObsoleteStatusSnapshot(server, observation, probe, afterRefus
     const detail = last?.admission === 'refused' ? 'last snapshot returned HTTP 429 BUSY'
       : last?.http === undefined ? 'snapshot ownership and HTTP reply were withheld'
         : `last snapshot returned HTTP ${last.http} without a confirmed admission decision`;
-    throw new Error(`Tagged snapshot did not obtain writer admission after ${attempts.length} attempts: ${detail}.`, { cause: error });
+    const earlier = last?.admission !== 'refused' && attempts.some(attempt => attempt.admission === 'refused')
+      ? ' An earlier snapshot returned HTTP 429 BUSY.' : '';
+    throw new Error(`Tagged snapshot did not obtain writer admission after ${attempts.length} attempts: ${detail}.${earlier}`, { cause: error });
   }
 }
 
