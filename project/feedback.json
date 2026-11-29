@@ -9952,6 +9952,32 @@
         "prevention": "Run the complete local-api-connection check when changing the personal source entry, including its language switches."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "default-ui-review-flag-omission",
+      "severity": "minor",
+      "status": "open",
+      "source": "0088a67a2ec2ffbfaf02aa639b2f564a3f1a5756, scripts/review_acceptance.py selected_plan with the accepted M1-048 task from project/tasks.json.",
+      "observation": "The M1-048 UI plan selects independent review with its explicit flag. Removing just that flag returns false from selected_plan for the same theme and settings-entry work. An ordinary UI wording control also returns false. M1-048 itself received an independent decision.",
+      "task_ids": ["M0-196"],
+      "regression_checks": ["project-state", "python-contracts-workers"],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "chart-data-sources-entry-region",
+      "severity": "minor",
+      "status": "addressed",
+      "source": "Independent review of 4f016116bfec7de077d7d5deae127536306681d7. The reviewer opened Data sources on the default chart and inspected the Workspace panels rail.",
+      "observation": "The region contract grouped the Data sources trigger with the watchlist and data window controls. In chart-workspace.tsx the user opens Data sources from the header and reads the provider in the inspection panel. The workspace rail contains Watchlist and Data window.",
+      "task_ids": ["M2-042"],
+      "regression_checks": ["ubuntu-preview"],
+      "resolution": {
+        "cause": "The region description grouped the inspection content with its opener.",
+        "correction": "Name the header trigger and the inspection destination separately in the default chart contract.",
+        "prevention": "The preview opens Data sources inside the header, reads scopehub.synthetic in the panel and checks that closing it returns focus to the header trigger."
+      },
+      "deferral_reason": null
     }
   ]
 }
