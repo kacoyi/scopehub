@@ -97,6 +97,26 @@
       "requested_at": "2026-11-29T12:59:07.621140+00:00",
       "request_id": "add04fbfcec04b3ab4ff7b9e8cec769db72683fff7bb435c6bff8b0b620fd9d8",
       "evidence_sha256": "8578ceae93fab2129d51347e213a81a12c9c933fc8247f03b9737da6a1be3db8"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "22279252d0378e1dd507d013ce0c3c474c57f104",
+      "verdict": "approved",
+      "decision": "APPROVE M0-189 22279252d0378e1dd507d013ce0c3c474c57f104",
+      "scope": "APPROVE M0-189 22279252d0378e1dd507d013ce0c3c474c57f104",
+      "observation": "The Windows ZIP contains the timeout screenshot, but the referenced error-context.md and the case-level IPC trace are absent.",
+      "reviewer": "Independent Astra Standard (t1t4)",
+      "original_sha256": "4b9ade1ff8feb0037b96c37cc8308a0f407d76ac299c656bc9909777de3a4ba0",
+      "response_id": "a3ceeb99dad71e8c453c1036ba039887e72799a597d2340443377d4c7dfedefd",
+      "response_sha256": "71643cbd0336c10df1c38ee5a1de26a72a18b5e200222319d7e23e01f173eb58",
+      "legacy_response_sha256": "a279166b53d8b9bd99ea0fa37865270e5b7f47e2e81322b2bbfedb7cb228105b",
+      "observation_body_sha256": "422a9f4b8f5048807be4310f074dc5e069d2251d0a6ba26e9a257cbc276fe3ca",
+      "event": {
+        "id": "msg_027dcd8d1e4c7d78016b0c224914b087d0ad56c3f86b8ab72a",
+        "timestamp": "2026-11-29T13:02:13.485Z"
+      },
+      "supersedes": "add04fbfcec04b3ab4ff7b9e8cec769db72683fff7bb435c6bff8b0b620fd9d8",
+      "evidence_sha256": "e942fe840d9276160c115f922a0d1aa2c55bc298fa864a14bd60f0b50fd97285"
     }
   ]
 }
