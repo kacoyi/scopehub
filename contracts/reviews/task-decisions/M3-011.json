@@ -10,6 +10,26 @@
       "requested_at": "2026-11-29T12:02:36.519939+00:00",
       "request_id": "41164a0486e22596c5a37fd843fa3a09b8ec0cf215aebebedf97cdd61e28ee10",
       "evidence_sha256": "b089f8fe7f4325bb3cdd41a67dc14af06cdfb1376eac6bbcff9c24f93c32b716"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "verdict": "approved",
+      "decision": "APPROVE M3-011 1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "scope": "APPROVE M3-011 1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "observation": "In the controlled recovery, the first tagged snapshot received HTTP 429 before writing, and the retry wrote and drained as request 4 before the obsolete status read returned STALE_CONTEXT.",
+      "reviewer": "Independent Astra Standard (t1ss)",
+      "original_sha256": "60c45239a101133d041624641af458be961db0c0e6a201b7222ea3469d2bcc3d",
+      "response_id": "2ecf03359fcf4bca44582f573b407bdd7c0260e7c3d2c140387b0d2ea7da0efa",
+      "response_sha256": "f1be70ad155e0bfc1221f7bf606b1a321d35e0ffab428e1c135d9180f4898f19",
+      "legacy_response_sha256": "7fc14909149b919fd373d5db4091ecf37933fae4c925aab7e64a43e8f689f15d",
+      "observation_body_sha256": "517ae06c8bf4c7ad0a18468da74f89045d7a12b9093f4b02d64e6df019f7fce5",
+      "event": {
+        "id": "msg_0be5cdb6a07f84fa016b0c15db794887d08eb5522911556cf8",
+        "timestamp": "2026-11-29T12:09:19.171Z"
+      },
+      "supersedes": "41164a0486e22596c5a37fd843fa3a09b8ec0cf215aebebedf97cdd61e28ee10",
+      "evidence_sha256": "84fa8888cd96543ccc8ed9804029de3476d12480ded74084db03f96c7890eb54"
     }
   ]
 }
