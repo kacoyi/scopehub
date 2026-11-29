@@ -30,6 +30,15 @@
       },
       "supersedes": "3c7a7ace594d55c7081184b3ed6dfcb02ed714054cc2e4c31cf7533f8f5b9778",
       "evidence_sha256": "867fa62924828c9dd329fdf1e8a5bc0ddf9658bd14e5fd8b3f1a6ed2cb1632fa"
+    },
+    {
+      "kind": "request",
+      "source_commit": "a5310eb0b2f27a961636c37db73b303447d9efb3",
+      "scope": "Independently verify the combined ordinary handoff and source-bound review. Check that original measurements can settle a low-consequence question, destructive and permission work retains required review, and the November 29 UI review requirements still apply. Confirm reassessment before another patch on material expansion or two consecutive substantive review rounds, the advisory commit count, both maintenance stopping conditions, and M0-194's prospective trigger.",
+      "supersedes": "9639bfeb8c68fc18a04ca616df9a8bfee8449a6d2e9d1bd8df2ac292cea9e36b",
+      "requested_at": "2026-11-29T11:53:46.670339+00:00",
+      "request_id": "1eb6828e19390ed0228c421c82aa0f29a119cf5900526df2ef743729ebd18841",
+      "evidence_sha256": "2f072c69534735d4db7c9b63bcf43b6d5bc4df3f837b1e291bd59ccec011e6c3"
     }
   ]
 }
