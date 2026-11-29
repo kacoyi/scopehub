@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -342,47 +343,93 @@ test('frozen access refresh releases a silent native reply and ignores its late 
   }
 });
 
-test('a briefly missing live frozen revision can recover before a confirmed revocation', async ({ page }) => {
+test('a briefly missing live frozen revision can recover before a confirmed revocation', async ({ page }, testInfo) => {
+  const journal = testInfo.outputPath('frozen-consumer-ipc.jsonl');
+  const started = performance.now();
+  const record = (event, details = {}) => appendFileSync(journal,
+    JSON.stringify({ elapsed_ms: Math.round(performance.now() - started), event, ...details }) + '\n');
+
+  record('cargo-start');
   await buildPreview();
+  record('cargo-complete');
+  record('profile-start');
   await withProfile(async profile => {
+    record('profile-ready');
     const id = randomUUID();
+    record('seed-start');
     await seedDisplayOnlyChart(profile, id, {
       time_ms: Date.parse('2026-02-03T00:00:00Z'), trading_day: '2026-02-03', open: 73, high: 75, low: 72, close: 74,
       volume: 13, is_closed: true,
     });
-    await withWorkspaceTransport(profile, async ({ dispatch }) => {
+    record('seed-complete');
+    record('transport-start');
+    await withWorkspaceTransport(profile, async ({ dispatchResponse }) => {
+      record('transport-ready');
       let state = 'available';
       let chartReads = 0;
-      await nativeTransport(page, { optedIn: true }, ({ payload }) => {
-        if (payload.type === 'snapshot') return { result: restoreSnapshot(id) };
-        if (payload.type === 'frozen_chart_status') {
-          return { result: state === 'revoked' ? { available: false, revoked: true } : { available: state === 'available' } };
+      await nativeTransport(page, { optedIn: true }, async ({ payload }) => {
+        if (payload.type !== 'snapshot' && payload.type !== 'frozen_chart_status') {
+          expect(payload).toMatchObject({ type: 'frozen_chart', revision_id: id });
         }
-        expect(payload).toMatchObject({ type: 'frozen_chart', revision_id: id });
+        const request = { type: payload.type, request_id: payload.request_id, revision_id: payload.revision_id };
+        record('ipc-request', request);
+        if (payload.type === 'snapshot') {
+          record('ipc-reply', { ...request, source_status: 'available' });
+          return { result: restoreSnapshot(id) };
+        }
+        if (payload.type === 'frozen_chart_status') {
+          const result = state === 'revoked' ? { available: false, revoked: true } : { available: state === 'available' };
+          record('ipc-reply', { ...request, ...result });
+          return { result };
+        }
         chartReads += 1;
-        return dispatch(payload);
+        try {
+          const { status, body } = await dispatchResponse(payload);
+          record('ipc-reply', { ...request, status, ok: body?.ok, code: body?.error?.code });
+          return body;
+        } catch (error) {
+          record('ipc-error', { ...request, name: error.name, code: error.code ?? error.cause?.code });
+          throw error;
+        }
       });
       await page.clock.install();
+      record('navigation-start');
       await page.goto('/');
+      record('navigation-complete');
       const chart = page.getByRole('region', { name: 'Price chart' });
       const plotted = chart.getByRole('img', { name: /Candlestick and volume chart/ });
+      const selectedBar = chart.getByLabel('Selected bar').locator('b');
+      const expectedBar = ['73', '75', '72', '74', '13', '2026-02-03'];
       await expect(plotted).toBeVisible();
+      await expect(selectedBar).toHaveText(expectedBar);
+      record('initial-chart-visible');
       state = 'missing';
+      record('status-missing');
       await page.clock.fastForward(2200);
       await expect(chart.getByText('The published CSV is unavailable.')).toBeVisible();
       await expect(plotted).toHaveCount(0);
+      record('missing-chart-hidden');
       state = 'available';
+      record('status-restored');
       await page.clock.fastForward(2200);
       await expect(plotted).toBeVisible();
+      await expect(selectedBar).toHaveText(expectedBar);
       expect(chartReads).toBeGreaterThan(1);
+      record('recovered-chart-visible');
       state = 'revoked';
+      record('status-revoked');
       await page.clock.fastForward(2200);
       await expect(chart.getByText('Access to this published CSV was revoked.')).toBeVisible();
+      record('revocation-visible');
       state = 'available';
+      record('status-restored-after-revocation');
       await page.clock.fastForward(2200);
       await expect(plotted).toHaveCount(0);
+      record('revoked-chart-stays-hidden');
     });
+    record('transport-closed');
   });
+  record('profile-removed');
 });
 
 test('an outstanding native source invoke needs revision proof and a late reply stays inert', async ({ page, browser, baseURL }, testInfo) => {

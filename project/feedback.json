@@ -9980,6 +9980,33 @@
       "deferral_reason": null
     },
     {
+      "id": "indicator-acceptance-stale-response-loses-outcome-evidence",
+      "source": "Ordinary PR 123 Windows run 46139123990, attempt 1, at the fresh idempotency key after the committed acceptance replay. The archived workspace-timeframe journal identifies its first unobserved result.",
+      "severity": "major",
+      "status": "addressed",
+      "task_ids": [
+        "M3-010"
+      ],
+      "observation": "The previously accepted indicator replay matched the original receipt. The following fresh-key operation against the original stale workspace target produced no projected result for the fixture to inspect at workspace.spec.mjs:1885. Windows ended with 116 expected, two skipped and one unexpected. The original response status and any additional write are unknown.",
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46139123990-1",
+          "source_commit": "42f9ea81d0be476b1d6c92d31232cd33bb9ac8d9",
+          "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
+        }
+      ],
+      "regression_checks": [
+        "project-state",
+        "workspace-timeframe"
+      ],
+      "deferral_reason": null,
+      "resolution": {
+        "cause": "The consumer originally asserted the response before retaining its identity, status, body and durable records. Independent review also showed that a SQLite witness failure could discard an already parsed confirmation. The original Windows failure cannot identify a duplicate write or a missing response.",
+        "correction": "Preserve the actual request, HTTP status and decoded return before consulting the read-only SQLite witness. Record delivery and witness errors separately. The normal confirmation, replay, stale request and real admission refusal retain their own observations.",
+        "prevention": "The real two-window indicator workflow compares request and durable IDs, unchanged row counts on replay and rejection, and the affirmative write. A separately locked SQLite copy proves the HTTP receipt survives observation failure. Guarded run 46149426558 passed the applicable Windows and Ubuntu checks."
+      }
+    },
+    {
       "id": "indicator-acceptance-held-native-reply-keeps-controls-busy",
       "source": "Protected main 742430e69246c8869732f12bb33742895dfe2d54. Chromium rendered the built UI through a substituted Tauri delivery with a real Rust operation registry and isolated workspace. Retained observation SHA-256 6f61fbb76003a23de13c9ef165cb8fd1f65c714f1461fbdb55e4dd09cf52e08b.",
       "observation": "An on-time indicator.acceptVersion preparation reached awaiting_confirmation and a user cancellation left zero durable layers. Holding only the genuine response for 16,201 ms left Accept preview disabled with no alert after its 15-second deadline. Only releasing it allowed recovery. Neither trial confirmed the write.",
@@ -10061,6 +10088,29 @@
           "run_id": "20261128T134034.122443Z-4c533aa4",
           "source_commit": "34b2c61fd4efcb55b918593f55c9bacab9a56ae8",
           "report_sha256": "d0c38b9dcaab4c680cd67bc9ec62bb2b8168eb0323375151ed7d87e0a945d999"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "guarded-windows-live-frozen-consumer-times-out-without-phase-evidence",
+      "source": "Guarded PR 154 Windows run 46259808556, first attempt, on e24d269f. M0-189 maintenance follow-through at 22279252 records the original Windows artifact 15310167365, ZIP SHA-256 c3df3bbef718688d46a4021a0e10596e914e35280575397e7f8180fdc8e4b167. The affected consumer was delivered by M2-034 under frozen-access-refresh-admission-review.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The real-data desktop transport case for temporary frozen revision absence, recovery and confirmed revocation reached 45064 ms with a 45000 ms timeout, a blank screenshot and empty stdout and stderr. The result lists error-context.md, absent from the archive, and no case IPC journal survives. The following real bridge consumer passed in about 1.2 minutes. The indicator writer refusal passed in 7.0 seconds and the guarded Python check passed. The first missing boundary and product disposition are unknown.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T115930.420152Z-1a7a618c",
+          "source_commit": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
+          "report_sha256": "5c2253ef1f34f7ec7ecd24d041d6ebbdd1ffc711302c779029adc0e9b05f5299"
         }
       ],
       "resolution": null,
