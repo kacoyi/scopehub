@@ -30250,6 +30250,136 @@
           "cleanup": "Remove duplicate procedural wording only where its authoritative equivalent is discoverable."
         }
       }
+    },
+    {
+      "id": "M1-048",
+      "title": "Choose a personal data folder in one responsive chart settings window",
+      "milestone": "M1",
+      "status": "done",
+      "depends_on": [
+        "M1-036",
+        "M1-039",
+        "M1-040"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/chart-settings.tsx",
+        "apps/desktop/ui/src/chart-workspace.tsx",
+        "apps/desktop/ui/src/style.css",
+        "apps/desktop/ui/src/workspace-layout.css",
+        "apps/desktop/ui/src/model-chat.css",
+        "apps/desktop/ui/src/theme.css",
+        "apps/desktop/ui/src/i18n/locales/zh-Hans/market.json",
+        "tests/ui/local-import.spec.mjs",
+        "tests/ui/local-api-connection.spec.mjs",
+        "tests/ui/workspace-layout.spec.mjs",
+        "contracts/workbench-v1.json",
+        "project/development.json"
+      ],
+      "decision_refs": [
+        "0007",
+        "0023"
+      ],
+      "delivery": "current-contract",
+      "acceptance": [
+        "Open Settings from the chart and find Data sources, My data sources, the CSV folder action and the available local API entry together. Use side navigation at desktop width and a compact top group at narrow width. No horizontal scrolling is needed in the window.",
+        "Honor the active light or dark theme in the settings dialog. Keep the native chooser deliberate, guard pending selection, return focus on cancellation and preserve the chart viewport. Choosing a folder still opens the existing review and returning from API settings restores its opener.",
+        "Review the reference and candidate screenshots under matching viewport, theme and input conditions and replay the operation independently. Bind the design choice, consumer test and original walkthrough to their source."
+      ],
+      "checks": [
+        "ui-build",
+        "market-workflow",
+        "local-import-ui",
+        "local-api-connection",
+        "workspace-layout"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M1-048-396551e97dda1469.json",
+          "sha256": "897455465033f6c1da1945e48bf40be148645d0ca4ece21c651c73ad48bb29a0"
+        },
+        {
+          "path": "project/evidence/M1-048-0a33bc7f2209389c.json",
+          "sha256": "69783b315103e6f9d4405a4aecefef62abb6074b8a1b120f14bf1e59586219c5"
+        },
+        {
+          "path": "project/evidence/M1-048-c1a97fbc094a2773.json",
+          "sha256": "c69606b2e59eeb15c10f02b78b0df66c0da0de0a4edfa7af3c5a92bef13308ad"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The local task report passed all seven selected checks at 0afb410a9b6d14df1c9729b1535f4d13fcf35024. Independent Herdr review compared the screenshots and replayed the keyboard flow in four light/dark and wide/narrow combinations. It verified folder cancellation, API return and Escape focus. The two corrected bilingual API consumers passed against the portable Rust bridge. The paired screenshots and replay are retained under archives/observations/M1-048/0afb410a9b6d14df1c9729b1535f4d13fcf35024/manifest.json (SHA-256 50a6c8f497d19729ba99b393e8009ee125b8f67d00e0eb2d5e62a62303b6648c). Physical Windows use and the broader M1-030 delivery have separate acceptance.",
+      "plan": {
+        "outcome": "Settings opens directly on the personal data choices within their named hierarchy.",
+        "change_types": [
+          "ui"
+        ],
+        "independent_review": true,
+        "context": [
+          "contracts/market-data-v1.json#/onboarding",
+          "contracts/workbench-v1.json#/design_reference",
+          "project/delivery.json#/scenarios",
+          "apps/desktop/ui/src/chart-settings.tsx",
+          "tests/ui/local-import.spec.mjs",
+          "tests/ui/workspace-layout.spec.mjs"
+        ],
+        "hypotheses": [
+          "A persistent section label and direct folder action can expose the existing hierarchy without intermediate pages. A shared palette can cover the chart and its dialogs without moving theme ownership."
+        ],
+        "risks": [
+          {
+            "failure": "A pending chooser dismisses the settings, or cancelling or returning from API changes focus or chart state.",
+            "checks": [
+              "local-import-ui",
+              "local-api-connection"
+            ]
+          },
+          {
+            "failure": "The dialog loses theme contrast or puts important controls outside the narrow viewport.",
+            "checks": [
+              "workspace-layout",
+              "local-import-ui"
+            ]
+          }
+        ],
+        "rollback": "Revert the settings presentation, theme consumers and their coupled interaction assertions together. Saved workspaces, connections and data grants keep their existing representation.",
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/chart-settings.tsx",
+            "apps/desktop/ui/src/chart-workspace.tsx",
+            "tests/ui/local-import.spec.mjs",
+            "tests/ui/workspace-layout.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "contracts/market-data-v1.json",
+              "pointer": "/onboarding/my_data_sources"
+            },
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/design_reference"
+            }
+          ],
+          "non_goals": [
+            "Keep renderer qualification, AI panel placement, new UI libraries, provider integration and general UI enforcement outside this slice."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "replacement",
+          "preserve": [
+            "Settings > Data sources > My data sources, profile-bound native folder access, explicit API actions and chart restoration."
+          ],
+          "change": [
+            "Replace sequential category screens with one responsive window. Use one light and dark palette for the workspace and dialogs."
+          ],
+          "data_plan": "Presentation only. No changes to stored data, authority or transport.",
+          "cleanup": "Remove redundant settings page transitions and duplicated theme declarations."
+        }
+      }
     }
   ]
 }

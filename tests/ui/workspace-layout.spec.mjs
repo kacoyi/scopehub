@@ -203,7 +203,7 @@ async function expectManualArrangement(page, chart) {
   const inspection = panel(page, 'inspection');
   await expect(watchlist).toBeVisible();
   await expect(inspection.getByRole('table', { name: 'Historical bars' })).toBeVisible();
-  await expect(page.locator('[data-layout-theme="light"]')).toBeVisible();
+  await expect(page.locator('main.workstation[data-layout-theme="light"]')).toBeVisible();
   await expect(page.locator('[data-layout-dock="left"]').locator('[data-layout-panel="watchlist"]')).toBeVisible();
   await expect(page.locator('[data-layout-dock="bottom"]').locator('[data-layout-panel="inspection"]')).toBeVisible();
   const [watchBox, chartBox, dataBox] = await Promise.all([watchlist.boundingBox(), chart.boundingBox(), inspection.boundingBox()]);

@@ -6,6 +6,13 @@
     "visual": "Use a common type scale, spacing scale and control sizes. Keep information density, icon style, panel boundaries and semantic color roles consistent across light and dark themes. Apply the chosen rising and falling colors wherever price changes appear. Pair important states with a label, icon or other visible cue.",
     "interaction": "Keep navigation, toolbars, selection, keyboard focus and the behavior of opening, closing and returning from panels and dialogs consistent. Retain chart gestures on the chart and native folder selection for local data.",
     "workflows": "Use ScopeHub terminology and controls for the actions available. Source settings show the selected directory or API, connection state and refresh results. AI panels show cited evidence, action previews and any required confirmation.",
+    "personal_source_settings": {
+      "entry": "Settings > Data sources > My data sources",
+      "presentation": "The chart settings dialog opens with the data-source category, current location and available actions visible together. Keep the location beside the content at desktop width and above it at narrow width. Inherit the workspace theme in the dialog and its fields.",
+      "interaction": "Focus the folder chooser when available. An outstanding native choice keeps the window open. Cancelling it returns to the chooser. Returning from the local API form refocuses its opener. Dismissing settings restores the chart.",
+      "basis": "The owner requested a visible hierarchy and reachable actions in one window on 2026-11-29. Local folder selection and a profile-bound API follow the ScopeHub onboarding contract.",
+      "verification": {"task": "M1-048", "checks": ["local-import-ui", "local-api-connection"]}
+    },
     "comparison": {
       "method": "Compare one visible task at a time. Record the window size, display scale, theme and input method. Compare chart and panel proportions, text and state contrast, the initial focus, the result of the action and the return to the previous context.",
       "surfaces": "Review ScopeHub in its native desktop window for integrated acceptance. Identify each reference surface. Public Supercharts can supply observations of shared chart behavior. Identify desktop-only behavior separately.",
