@@ -39,6 +39,26 @@
       "requested_at": "2026-11-29T11:42:39.522357+00:00",
       "request_id": "f8a826653f91060c33349819fcc3db8578858a1e037f4b1bb6532b9f54a4a4e0",
       "evidence_sha256": "1dd8178558a8375810d0cfdb2ee0c837686b1d51a0ec532bbbb0f091d67e2bfb"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "97c77972be01ff365bba5461b7ad79411d0cb104",
+      "verdict": "approved",
+      "decision": "APPROVE M0-191 97c77972be01ff365bba5461b7ad79411d0cb104",
+      "scope": "APPROVE M0-191 97c77972be01ff365bba5461b7ad79411d0cb104",
+      "observation": "The clean merge passed all six selected local checks, including Rust-backed publication of all 502 bars and rejection of a late source declaration conflict before publication.",
+      "reviewer": "Independent Astra Standard (t1sj)",
+      "original_sha256": "9575ee60886c3039d12d17b9aaf6f544074ed51523d78713610ccb76fe876fa9",
+      "response_id": "4579da8d2f197178f500802bbe41f4cc21513f0e029c8eb30b2a029793ebd093",
+      "response_sha256": "4eb113b9a137d8396388d4af406e8a68ac04cae9d535740a2de3fdad3813f710",
+      "legacy_response_sha256": "43aa633224502fc92820d0af2325fe5e476ee5110d62fba580c8f330c136f9c5",
+      "observation_body_sha256": "ec49ecee773ecdf060fec3374649c5acf3ce5672e4d3b7f1f4074320cad15024",
+      "event": {
+        "id": "msg_0e9199ce8f3ddb2f016b0c104539ec87d091dc82f838166d8f",
+        "timestamp": "2026-11-29T11:45:30.122Z"
+      },
+      "supersedes": "f8a826653f91060c33349819fcc3db8578858a1e037f4b1bb6532b9f54a4a4e0",
+      "evidence_sha256": "b98d4b7a56545d020f41a7d1899396b951c61d2ae4ea3b89d6614dfee260b366"
     }
   ]
 }
