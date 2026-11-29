@@ -59,6 +59,15 @@
       },
       "supersedes": "4fe020b1d1ed7a338f1c7b6d76f23fbead65dc7f9aad39d4fc6e9f8932a61ca2",
       "evidence_sha256": "a631b94789664abc8a8618c9cadeb44b814ce5bd1c970baaa0eb0f5c35b65590"
+    },
+    {
+      "kind": "request",
+      "source_commit": "fb10738ac9d3a03a0c466016dbec59337c587661",
+      "scope": "Check the actual delta integrating PR 163 with protected main 278101bf. Compare both merge parents for preserved task and feedback records, all M1-048 and M2-042 behavior, the stale indicator receipt, committed versus refused writes and independent SQLite observations. Compare the first Ubuntu HTTP 429 setup failure in main run 46241549509 attempt 2 with the qualification boundary of this PR. Assess the current local regression and original Windows and Ubuntu evidence. Specify any remaining observed limit.",
+      "supersedes": "27fa42bea2b18b208263e065038f881128cc9d7f26c3de98e81561c2236843e2",
+      "requested_at": "2026-11-29T11:38:11.057562+00:00",
+      "request_id": "00feab707c2e41738e98423ab2ae60794cc383d40ae03dedd60384a7c5511ae3",
+      "evidence_sha256": "eccb7adcfa627a3033adfd8175721a14b4cca321aac0311c14bbb916dc6d23e4"
     }
   ]
 }
