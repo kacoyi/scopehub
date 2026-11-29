@@ -30850,8 +30850,17 @@
         "python-contracts-workers",
         "desktop-workspace-transport"
       ],
-      "evidence": [],
-      "next_action": "The coordinator obtains and records the M0-193 and renewed M3-009 independent decisions on the same composed source, then publishes and runs the guarded correction on fresh Windows and Ubuntu hosts. Compare both first attempts with the retained paired baseline.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-193-893a0328173937ea.json",
+          "sha256": "64586838c270174d4444ec6da105ab061002849a82239ff958a6b7b7a396e81d"
+        },
+        {
+          "path": "project/evidence/M0-193-495a6666a9ba2631.json",
+          "sha256": "7033bf735d5dad6cc77fce30b5369f64fc9423eb3c35e90e7eb895bbd6390ef9"
+        }
+      ],
+      "next_action": "Preserve the source-bound decisions and the passing local and Ubuntu task receipts. On first guarded run 46259808556, Windows passed the indicator writer-refusal case in 7.0 seconds; the separate briefly missing live frozen revision case reached its 45-second deadline. Trace that consumer using the original log and error context before a rerun. The ordinary Windows Python gate in run 46259776870 separately reached 1200.047 seconds. Requalify on the current protected base before closure.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
