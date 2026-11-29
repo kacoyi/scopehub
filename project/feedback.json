@@ -9980,6 +9980,33 @@
       "deferral_reason": null
     },
     {
+      "id": "indicator-acceptance-stale-response-loses-outcome-evidence",
+      "source": "Ordinary PR 123 Windows run 46139123990, attempt 1, at the fresh idempotency key after the committed acceptance replay. The archived workspace-timeframe journal identifies its first unobserved result.",
+      "severity": "major",
+      "status": "addressed",
+      "task_ids": [
+        "M3-010"
+      ],
+      "observation": "The previously accepted indicator replay matched the original receipt. The following fresh-key operation against the original stale workspace target produced no projected result for the fixture to inspect at workspace.spec.mjs:1885. Windows ended with 116 expected, two skipped and one unexpected. The original response status and any additional write are unknown.",
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46139123990-1",
+          "source_commit": "42f9ea81d0be476b1d6c92d31232cd33bb9ac8d9",
+          "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
+        }
+      ],
+      "regression_checks": [
+        "project-state",
+        "workspace-timeframe"
+      ],
+      "deferral_reason": null,
+      "resolution": {
+        "cause": "The consumer originally asserted the response before retaining its identity, status, body and durable records. Independent review also showed that a SQLite witness failure could discard an already parsed confirmation. The original Windows failure cannot identify a duplicate write or a missing response.",
+        "correction": "Preserve the actual request, HTTP status and decoded return before consulting the read-only SQLite witness. Record delivery and witness errors separately. The normal confirmation, replay, stale request and real admission refusal retain their own observations.",
+        "prevention": "The real two-window indicator workflow compares request and durable IDs, unchanged row counts on replay and rejection, and the affirmative write. A separately locked SQLite copy proves the HTTP receipt survives observation failure. Guarded run 46149426558 passed the applicable Windows and Ubuntu checks."
+      }
+    },
+    {
       "id": "obsolete-indicator-tagged-snapshot-refused-before-writer-ownership",
       "source": "Protected main run 46241549509, Ubuntu attempt 2, workspace-timeframe log and reporter attachment for the obsolete indicator inputs and open confirmations case. The first and third Ubuntu attempts passed the same case.",
       "severity": "major",
