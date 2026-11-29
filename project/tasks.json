@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-195",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30720,7 +30720,7 @@
       "id": "M0-195",
       "title": "Give reviewers and coordinators a stopping rule for development-tool rework",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-190"
       ],
@@ -30744,7 +30744,12 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-195-76293e21273bfa22.json",
+          "sha256": "14e0ae621b09a483165a71101fc22821f6d06c65e4295efd27334230e2870a8b"
+        }
+      ],
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46215249486-1",
@@ -30752,9 +30757,9 @@
           "report_sha256": "b4bcc92a20a2b4638976ec512ddebd301c046212aca2669e6e125ed945a90b66"
         }
       ],
-      "next_action": "Obtain a scoped independent decision on the combined source, including how the stopping rule and the November 29 UI review requirements work together. Then complete evidence attachment and restore product focus. M0-194 owns observation at the next qualifying case. The coordinator owns publication and protected verification. The original November 29 PR 166 Windows Python lane timed out after 1200.031 seconds in run 46215249486 and remains a separate protected verification observation.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
       "delivery": "current-contract",
       "plan": {
         "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
