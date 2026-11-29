@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-195",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "27a0e870b3279a0604e94ff3f6f5a8e7fd89a054",
+      "scope": "Read the ordinary handoff and source-bound review. Check the raw measurement and destructive worktree cases, consecutive substantive review rounds, the advisory commit count, and which decisions belong to the development AI and the owner. Trace the M0-194 trigger and both original maintenance stopping conditions.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T02:18:32.124403+00:00",
+      "request_id": "3c7a7ace594d55c7081184b3ed6dfcb02ed714054cc2e4c31cf7533f8f5b9778",
+      "evidence_sha256": "e4d66349fe887e1444b2d8c220aa434ca64935c398b303eb4c40e24d5b4c4b9c"
+    }
+  ]
+}
