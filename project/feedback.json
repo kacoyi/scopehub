@@ -9912,7 +9912,7 @@
       "id": "windows-note-fallback-holds-retryable-list-refusal",
       "source": "Ordinary Windows PR 164 run 46147277892. The workspace-timeframe reporter SHA-256 is 7a394652bf7d54a34b5dd9bd04bb133414413c58441e87e2becb921656f7106c. The observer-fallback-list-timeline attachment belongs to the first attempt. archives/runs/windows-change-46147277892-1/test-report.json",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "observation": "In the decision-note fallback list timeout and Reload case, the writer committed one deletion at revision 5 and two notes survived. The observer held HTTP 429 without a list. The case expected a withheld successful HTTP 200 containing both remaining notes and failed before it could distinguish Reload and late reply behavior. Protected main run 46146077083 held an HTTP 200 with both survivor IDs in the same case. On Linux the unchanged case passed; holding a real writer snapshot across the second list attempt then reproduced the original failure with the old assertions. The fixture selected the second attempt before checking its service reply. The corrective control holds the writer on purpose for the refused path and only withholds a single admitted reply with the two stored survivors for the timeout path.",
       "task_ids": [
         "M2-041"
@@ -9927,7 +9927,11 @@
           "report_sha256": "c6e3a1f6a3ba34c2158881600cec4f47f910db2c12c616359f7c744bfc9efde7"
         }
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The fallback fixture could withhold an authentic retryable HTTP 429 before the successful list reached the observer. Its timeout case then lacked the two surviving notes it was meant to delay.",
+        "correction": "Withhold an admitted HTTP 200 list only after matching both surviving note IDs. Exercise the retryable refusal and withheld success as separate consumer cases.",
+        "prevention": "The original Windows failure is retained. Guarded run 46151969837 and ordinary run 46151955274 passed on both platforms at 77c62664. The observer cases preserve one deletion at workspace revision 5 and distinguish Reload from late delivery."
+      },
       "deferral_reason": null
     }
   ]
