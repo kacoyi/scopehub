@@ -30870,7 +30870,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Run the targeted context and Herdr regressions against the retained baseline, then verify the exact-entrypoint change with both scoped checks.",
+      "next_action": "Obtain the independent decision on the requested source. Once PR 171 is on protected main, reconcile this branch with that protected tip and rerun pnpm check --task M0-198 on the host before archiving completion evidence. The local scoped report records the M0-199 review gate failure.",
       "blocker": null,
       "closure_reason": null,
       "plan": {

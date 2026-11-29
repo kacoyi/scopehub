@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-198",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "756118dfe2aaafd42581e5631cbf6325c2381365",
+      "scope": "Verify that ordinary M4-001 context and the Herdr implementation prompt recover the original findings through the five existing exact implementation entrypoints. Verify the M2-003 and M1-028 controls, direct-scope behavior, deduplication, evidence filters and projection limits.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T13:02:44.101679+00:00",
+      "request_id": "e2114c605236436dc005eaa1a387521ea8afe61cc68a8050c5390c3b56c1ffdb",
+      "evidence_sha256": "9308ef2c483210225b542db0e3bf6463134c0a458961d5644988741674db052f"
+    }
+  ]
+}
