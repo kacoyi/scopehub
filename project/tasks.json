@@ -30296,11 +30296,19 @@
         {
           "path": "project/evidence/M1-048-396551e97dda1469.json",
           "sha256": "897455465033f6c1da1945e48bf40be148645d0ca4ece21c651c73ad48bb29a0"
+        },
+        {
+          "path": "project/evidence/M1-048-0a33bc7f2209389c.json",
+          "sha256": "69783b315103e6f9d4405a4aecefef62abb6074b8a1b120f14bf1e59586219c5"
+        },
+        {
+          "path": "project/evidence/M1-048-c1a97fbc094a2773.json",
+          "sha256": "c69606b2e59eeb15c10f02b78b0df66c0da0de0a4edfa7af3c5a92bef13308ad"
         }
       ],
       "next_action": null,
       "blocker": null,
-      "closure_reason": "The local task report passed all seven selected checks at 0afb410a9b6d14df1c9729b1535f4d13fcf35024. Independent Herdr review compared the screenshots and replayed the keyboard flow in four light/dark and wide/narrow combinations. It verified folder cancellation, API return and Escape focus. The two corrected bilingual API consumers passed against the portable Rust bridge. The paired screenshots and replay are retained under archives/observations/M1-048/0afb410a9b6d14df1c9729b1535f4d13fcf35024/manifest.json (SHA-256 50a6c8f497d19729ba99b393e8009ee125b8f67d00e0eb2d5e62a62303b6648c). Physical Windows use and the broader M1-030 delivery have separate acceptance.",
+      "closure_reason": "The local task report passed all seven selected checks at 0afb410a9b6d14df1c9729b1535f4d13fcf35024. Independent Herdr review compared the screenshots and replayed the keyboard flow in four light/dark and wide/narrow combinations. It verified folder cancellation, API return and Escape focus. The two corrected bilingual API consumers passed against the portable Rust bridge. The paired screenshots and replay are retained under archives/observations/M1-048/0afb410a9b6d14df1c9729b1535f4d13fcf35024/manifest.json (SHA-256 50a6c8f497d19729ba99b393e8009ee125b8f67d00e0eb2d5e62a62303b6648c). Physical Windows use and the broader M1-030 delivery have separate acceptance. Both hosted task jobs passed all seven selected checks on the reviewed source in Actions 46227606247. The ordinary integration gate is recorded on PR 167.",
       "plan": {
         "outcome": "Settings opens directly on the personal data choices within their named hierarchy.",
         "change_types": [
