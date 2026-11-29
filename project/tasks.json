@@ -30849,9 +30849,13 @@
         {
           "path": "project/evidence/M0-189-4358458fea9d7cba.json",
           "sha256": "607112a3f4ac0b53466b574f7bb1fb4f4243d774755be4f1d641b0cb3de891f5"
+        },
+        {
+          "path": "project/evidence/M0-189-d501f081f4c5053e.json",
+          "sha256": "50f8a32f5fd593cdce3984edc16d8e8209932c77473473ea0ba1d25f25b6ab7e"
         }
       ],
-      "next_action": "Obtain independent review of the corrected November 29 follow-through and its originals. Retain the two November 28 projections through exact-byte protected intake before attaching their dates. At the next routine timing intake the coordinator records the next eligible Linux main-push comparison and checks for the M0-153 ordinary Windows Python diagnostic. The PR 154 coordinator retains the guarded Windows screenshot, results and logs and coordinates with the desktop workspace owner, who collects the missing error context and case IPC trace on the next reproduction on a current reviewed Windows head. See contracts/reviews/2026-11-29-maintenance-follow-through.json for outstanding branch, worktree and product evidence.",
+      "next_action": "Retain the independently reviewed November projections through protected intake before attaching their dates. The coordinator verified effective main protection for the November 29 inventory at 3346ef6e. Its supplemental projection is retained under coordinator-recovery/pickup-t1s4/20261129T112524Z/M0-189-corrected-review and 16 unique tips still require exact-head dispositions. At the next routine intake, compare the next eligible Linux main push and check the M0-153 ordinary Windows Python diagnostic. The PR 154 coordinator retains the Windows screenshot, results and logs and coordinates with the desktop workspace owner to collect the missing error context and case IPC trace on a current reviewed Windows head.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
