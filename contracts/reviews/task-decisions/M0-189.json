@@ -88,6 +88,15 @@
       },
       "supersedes": "41cd94e1ce06f0b2e6ee9a7c02538425c3b7e01b1ee72588b7a7edc49bcf99d7",
       "evidence_sha256": "bb066a09f6a77720c39eb50e0e41c88ac2dcb09e543057eca5efe997bd045fc5"
+    },
+    {
+      "kind": "request",
+      "source_commit": "22279252d0378e1dd507d013ce0c3c474c57f104",
+      "scope": "Independently verify the correction to the November 29 guarded PR 154 Windows handoff against artifact 15310167365 from run 46259808556 attempt 1. Verify the ZIP digest, timed-out case screenshot, Playwright results and check logs, absent error-context.md and absent case IPC trace, and ownership of collection on the next reproduction. Confirm that the scoped report matches the clean material, the prior originals and review history remain recoverable, M0-189 remains active, and the three periodic dates still depend on existing acceptance.",
+      "supersedes": "b1c3d12dc6f646030b47b35b9f6209c752d3264cf0838331bacab7549f2eabc9",
+      "requested_at": "2026-11-29T12:59:07.621140+00:00",
+      "request_id": "add04fbfcec04b3ab4ff7b9e8cec769db72683fff7bb435c6bff8b0b620fd9d8",
+      "evidence_sha256": "8578ceae93fab2129d51347e213a81a12c9c933fc8247f03b9737da6a1be3db8"
     }
   ]
 }
