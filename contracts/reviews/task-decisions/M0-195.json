@@ -10,6 +10,26 @@
       "requested_at": "2026-11-29T02:18:32.124403+00:00",
       "request_id": "3c7a7ace594d55c7081184b3ed6dfcb02ed714054cc2e4c31cf7533f8f5b9778",
       "evidence_sha256": "e4d66349fe887e1444b2d8c220aa434ca64935c398b303eb4c40e24d5b4c4b9c"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "27a0e870b3279a0604e94ff3f6f5a8e7fd89a054",
+      "verdict": "approved",
+      "decision": "APPROVE M0-195 27a0e870b3279a0604e94ff3f6f5a8e7fd89a054",
+      "scope": "APPROVE M0-195 27a0e870b3279a0604e94ff3f6f5a8e7fd89a054",
+      "observation": "Both the ordinary handoff and the source-bound review identify the development AI coordinator as responsible for reassessing a tooling proposal before the next patch when two consecutive review rounds require substantive changes.",
+      "reviewer": "Independent Astra Standard (t1sd)",
+      "original_sha256": "1341428f2c4b5c5228311e296dbc3bc8c594c669e41a42818d0602e7bae47ecf",
+      "response_id": "9639bfeb8c68fc18a04ca616df9a8bfee8449a6d2e9d1bd8df2ac292cea9e36b",
+      "response_sha256": "0f8f0c43f60efeeb591516795c650766fc55fdee7f68bb8d0a230e0e588514b6",
+      "legacy_response_sha256": "4d6680284964074fc6bc12e14beddb3d1491388bf764dd32fe8863566c7be0de",
+      "observation_body_sha256": "05885b856c0e1a3dd98c8c78c57da9ecf2a7d9f4bd86927bb53baa181125674b",
+      "event": {
+        "id": "msg_02ab645cc8075c74016b0c0d54d02c87d081870031d2fcc982",
+        "timestamp": "2026-11-29T11:33:02.638Z"
+      },
+      "supersedes": "3c7a7ace594d55c7081184b3ed6dfcb02ed714054cc2e4c31cf7533f8f5b9778",
+      "evidence_sha256": "867fa62924828c9dd329fdf1e8a5bc0ddf9658bd14e5fd8b3f1a6ed2cb1632fa"
     }
   ]
 }
