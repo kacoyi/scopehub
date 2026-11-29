@@ -1,0 +1,189 @@
+{
+  "task_id": "M0-189",
+  "observed_on": "2026-11-29",
+  "source_commit": "3346ef6e0b1f50e7c862981b17c1a318c801760d",
+  "previous_review": "contracts/reviews/2026-11-28-maintenance-follow-through.json",
+  "original_locations": {
+    "coordinator_recovery": "Primary checkout .reports/audit-20261127/coordinator-recovery",
+    "archive": "Configured ScopeHub archive root"
+  },
+  "scheduled_timing": {
+    "projection": "contracts/reviews/2026-11-28-scheduled-verification-timing.json",
+    "workflow_run": "46196874602",
+    "attempt": 1,
+    "event": "schedule",
+    "conclusion": "success",
+    "workflow_created_at": "2026-11-28T22:29:10Z",
+    "collection_at": "2026-11-28T22:30:09.159239+00:00",
+    "capture_source": "68651815520e78c388d25f2312487e9193df44a5",
+    "original": {
+      "manifest": "coordinator-recovery/actual-weekly-20261128.json",
+      "artifact_id": 15284181926,
+      "path": "archives/observations/repo-hygiene-20261125/coordinator-checkpoints/coordinator-recovery/weekly-20261128/46196874602/weekly.json",
+      "sha256": "e4c451946af8aee7826cbf56704aeda4927a6477865b0f469030057376b95b21",
+      "zip_sha256": "c80953bc27d2559205361fac0adc65a174d7120388b359f44d17c2f1a0053a1a"
+    },
+    "replay": {
+      "command": "pnpm project:timing --report <archived weekly.json>",
+      "path": ".reports/M0-189/due-followup/scheduled-timing-producer.json",
+      "sha256": "7f73be149afb226c968a1beeb46155d6ad71c6546bfa679c61256c02091483de",
+      "intake_command": "uv run python scripts/project.py verify-maintenance contracts/reviews/2026-11-28-scheduled-verification-timing.json --report .reports/M0-189/due-followup/scheduled-timing-producer.json"
+    },
+    "coverage": {
+      "runs": 24,
+      "runs_per_event": 12,
+      "platform_samples": 48,
+      "runs_with_compact": 24,
+      "input_issues": 0,
+      "unsuccessful_run_ids": ["45969084025", "46143857792", "46145748113", "46146766109", "46147277892", "46149688533", "46150649185"],
+      "limitations": "The seven unsuccessful workflows supply diagnostics. The archive contains neither a passing local fast observation nor comparable product timing. Its clean input set does not adjudicate the conflicting attempts in the earlier ordinary capture."
+    },
+    "comparison": {
+      "selection": "Group by event, platform, runner, architecture, Cargo cache and exact selected outcomes. Each group uses successful first-attempt full warm workflows, with 35 selected outcomes and 27 Linux or 28 Windows passes. The elapsed objective is 900 seconds.",
+      "windows": [
+        {
+          "event": "push",
+          "platform": "Linux",
+          "eligible_samples": 10,
+          "prior_run_ids": ["45979905726", "45990676162", "46136103045"],
+          "recent_run_ids": ["46138257618", "46146077083", "46151303969"],
+          "recent_elapsed_seconds": [1101, 957, 1063],
+          "prior_and_recent_elapsed_medians_seconds": [1108, 1063],
+          "prior_and_recent_harness_step_medians_seconds": [1029, 970],
+          "recent_breaches": 3,
+          "owner": "M0-189, verification-linux-warm-main-budget-45990676162"
+        },
+        {
+          "event": "push",
+          "platform": "Windows",
+          "eligible_samples": 10,
+          "prior_run_ids": ["45979905726", "45990676162", "46136103045"],
+          "recent_run_ids": ["46138257618", "46146077083", "46151303969"],
+          "recent_elapsed_seconds": [1025, 1038, 1248],
+          "prior_and_recent_elapsed_medians_seconds": [1219, 1038],
+          "prior_and_recent_harness_step_medians_seconds": [1174, 991],
+          "recent_breaches": 3,
+          "owner": "M0-141 retains the ordinary Windows main elapsed observation. M0-153 owns the Python process deadline separately."
+        },
+        {
+          "event": "pull_request",
+          "platform": "Linux",
+          "eligible_samples": 7,
+          "prior_run_ids": ["46147276214", "46149425510", "46151633967"],
+          "recent_run_ids": ["46151950645", "46151707205", "46151955274"],
+          "recent_elapsed_seconds": [911, 1105, 1236],
+          "prior_and_recent_elapsed_medians_seconds": [937, 1105],
+          "prior_and_recent_harness_step_medians_seconds": [861, 1037],
+          "recent_breaches": 3,
+          "owner": "M0-104 in PR 107 retains the Linux PR elapsed and harness growth follow-through. The 168-second elapsed increase is 17.9 percent and exceeds both review thresholds."
+        },
+        {
+          "event": "pull_request",
+          "platform": "Windows",
+          "eligible_samples": 7,
+          "prior_run_ids": ["46147276214", "46149425510", "46151633967"],
+          "recent_run_ids": ["46151707205", "46151955274", "46151950645"],
+          "recent_elapsed_seconds": [1258, 1100, 1285],
+          "prior_and_recent_elapsed_medians_seconds": [1282, 1258],
+          "prior_and_recent_harness_step_medians_seconds": [1234, 1209],
+          "recent_breaches": 3,
+          "owner": "M0-146 retains the Windows PR elapsed observations on parked PR 123. M0-128 owns partial-cache controls separately."
+        }
+      ],
+      "first_linux_main_follow_through": {
+        "run_id": "46136103045",
+        "source_commit": "7d29f9b5497ea6f428da80bb9e050cd19c941e49",
+        "elapsed_seconds": 1108,
+        "harness_step_seconds": 1029,
+        "python_seconds": 294.59,
+        "workspace_timeframe_seconds": 231.593,
+        "rust_contracts_seconds": 162.692,
+        "interpretation": "The first eligible observation after the retained three-run Linux main window is 35 seconds above its 1073-second elapsed median and 34 seconds above its 995-second harness-step median. It exceeds the elapsed objective by 208 seconds. The later window also has three breaches, and attribution and recovery remain open."
+      }
+    }
+  },
+  "windows_first_attempts": {
+    "diagnostic_index": "project/tasks.json (M0-189 diagnostic_reports)",
+    "ordinary": [
+      {
+        "workflow_run": "46260450601",
+        "event": "push",
+        "source_commit": "3346ef6e0b1f50e7c862981b17c1a318c801760d",
+        "diagnostic_run": "windows-change-46260450601-1",
+        "python_seconds": 1200.047,
+        "python_case_starts": 918,
+        "last_started_case": "test_scoped_pnpm_projection_requires_a_local_lock_and_package_identity",
+        "desktop_transport_pass_seconds": 83.969
+      },
+      {
+        "workflow_run": "46259776870",
+        "event": "pull_request",
+        "candidate_head": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
+        "source_commit": "68a4b08758f60afe3bbcc5c945bdde27791306bf",
+        "diagnostic_run": "windows-change-46259776870-1",
+        "python_seconds": 1200.047,
+        "python_case_starts": 899,
+        "last_started_case": "test_isolated_python_cli_preserves_dirty_state_when_ignored_roots_exhaust_budget",
+        "desktop_transport_pass_seconds": 162.594
+      }
+    ],
+    "ordinary_scope": "Both Ubuntu jobs and each Windows core, browser and recovery lane passed. Both Windows Python lanes failed at the 1200-second process limit, so both Windows aggregates and workflows failed. The Python logs end with one started case lacking an outcome and no terminal unittest summary or per-case duration inventory. The final lines identify where output stopped. Elapsed allocation and cause remain unmeasured. Both workflows are excluded from successful timing cohorts.",
+    "guarded_pr154": {
+      "workflow_run": "46259808556",
+      "task_id": "M0-193",
+      "source_commit": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
+      "diagnostic_run": "20261129T115930.420152Z-1a7a618c",
+      "python": "Passed in 1001.860 seconds at the check boundary. Unittest reports 923 cases in 1000.509 seconds with 116 skips.",
+      "desktop": "Failed in 462.797 seconds with 43 passes and one 45-second timeout in desktop-workspace.spec.mjs:345, a briefly missing live frozen revision can recover before a confirmed revocation. All seven indicator acceptance cases passed.",
+      "follow_through": "Keep this failure with the PR 154 coordinator and desktop workspace owner. Use the retained screenshot, context and IPC evidence to locate the first missing outcome on a current reviewed head. The guarded head and workload differ from the ordinary PR merge preview and are outside the ordinary full timing cohorts."
+    },
+    "prior_guarded_python": "PR 164's guarded Windows diagnostic 20261128T135633.775686Z-de46ea79 reached the process deadline at 1200.015 seconds with 910 case starts and no terminal inventory. Its last started case was test_registry_symlink_within_checkout_keeps_its_command_dependencies.",
+    "next_action": {
+      "owner": "M0-153, coordinated with the first affected product delivery",
+      "review_by": "2026-12-05",
+      "action": "At the next actionable ordinary Windows Python blockage, retain one same-input discovery observation with monotonic module or case start and end times, a terminal outcome or bounded timeout, and the report and inputs identities. Compare it with a completed matching observation to distinguish cumulative cost from one stalled segment. Keep the existing deadline and parked source intact. If a matching observation is unavailable at routine intake, record that gap."
+    }
+  },
+  "branch_census": {
+    "projection": "contracts/reviews/2026-11-29-branches-and-pull-requests.json",
+    "original": "coordinator-recovery/pickup-t1s4/20261129T112524Z/branches-post-163.json",
+    "observed_at": "2026-11-29T12:06:43.091673+00:00",
+    "observation": "One default branch, 27 in-use heads and 16 unique-history heads. All 27 open PR heads were outside main history. The producer returned no findings. Merged PR 163's head branch is absent and automatic merged-head deletion is enabled.",
+    "limitations": "The November 28 strict protection observation was verified against cf6c2392. The November 29 census reports main protected at 3346ef6e. The pinned account could not be selected in this session, so same-source effective protection is pending. The producer leaves all 16 unique tips pending exact-head dispositions.",
+    "parking": [
+      {
+        "pr": 145,
+        "head": "2870c088758368581f9986d4ed40464c08fd1a98",
+        "local_head": "cc774a83989aa5ca31b51e24a72d752155957ab4",
+        "decision": "coordinator-recovery/M0-155/parked-with-owner-priority/decision.json",
+        "decision_sha256": "d024a5f17fbd5854da3094515c1d73195a20c2025d25b7126447e39f454185de",
+        "bundle_sha256": "22489ebf0cec647472e3daf782770bb77d08f7dc017bff322fa86556cd2fde43",
+        "follow_through": "Closed without merge. The retained bundle lists both heads. Reader reconciliation remains parked and the earlier disputed attempts remain excluded."
+      },
+      {
+        "pr": 123,
+        "head": "31c123ea34c6e0ff515ee67cc37fe330ce7aa6d5",
+        "decision": "coordinator-recovery/M0-182/parked-public-and-local-history/decision.json",
+        "decision_sha256": "7027ef0b54cdf43cfd191d53248a32b0d822b0dadf163a942fc6cafdf1307f92",
+        "bundle_sha256": "ebe5c7bd64d2cacf80e754b08300357474fd03a8c4d92189dfecb6b3b3736974",
+        "follow_through": "Closed without merge. The bundle lists the tip under both retained ref names. The 826- and 866-second split controls remain historical. The whole-candidate indicator failure belongs to M3-010 and the smaller retirement fixture missed its separate deadline."
+      }
+    ],
+    "next_action": "At coordinator intake, pair the census with exact-source protection if still observable, or collect a new matching pair. Bring independently recoverable exact-head dispositions to the branch producer before changing custody."
+  },
+  "worktree_inventory": {
+    "original": "coordinator-recovery/pickup-t1p7/ordinary-retirement-after-34/inventory.json",
+    "sha256": "a73ff3bcd547cba50239a04a89898c2a11c30f9142ccaaa26776518857ec73a0",
+    "observed_at": "2026-11-28T14:39:00.147039+00:00",
+    "integration_tip": "81f59377ff4a7d23c419143cdc3993e63cd919e7",
+    "held": 171,
+    "candidates": 0,
+    "observation": "All 171 rows had incomplete process visibility and changes in integration refs, recovery refs and registration during the scan. There were 96 rows with unretained evidence and 93 without integration or a disposition. Holds overlap. The observation producer requires a canonical finding for this adverse report.",
+    "next_action": "The coordinator retains the holds and reobserves the exact live source, custody and idle state before any separately authorized retirement."
+  },
+  "dated_follow_through": {
+    "reviewed_on": "The November 28 original branch and timing entries and November 21 ledger dates are retained. The new projections await independent exact-byte protected intake. The November 29 census remains partial.",
+    "2026-11-30": "Coordinator checks the separate scheduled main verification through project:ci. The successful November 28 timing job supplies timing evidence only.",
+    "2026-12-05": "Coordinator compares the next eligible ordinary Linux push and checks whether an affected delivery has produced the timed Windows diagnostic. Record gaps for local fast, comparable product clocks and receipts, protection and exact-head dispositions, plus worktree coverage that remains held."
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "kind": "scopehub-periodic-review-v1",
+  "review_id": "verification-timing",
+  "observed_at": "2026-11-28T22:30:09.159239+00:00",
+  "source_commit": "68651815520e78c388d25f2312487e9193df44a5",
+  "report_sha256": "96de4a8d0b4f534f5011e3ffcf23d4e570cdbcad40d9485250822212688797ce",
+  "evidence": {
+    "objective_reviews": [
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "push",
+        "profile": "full",
+        "platform": "Linux",
+        "sample_count": 10,
+        "recent_runs": [
+          "46138257618",
+          "46146077083",
+          "46151303969"
+        ],
+        "recent_objective_breaches": 3
+      },
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "push",
+        "profile": "full",
+        "platform": "Windows",
+        "sample_count": 10,
+        "recent_runs": [
+          "46138257618",
+          "46146077083",
+          "46151303969"
+        ],
+        "recent_objective_breaches": 3
+      },
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "pull_request",
+        "profile": "full",
+        "platform": "Linux",
+        "sample_count": 7,
+        "recent_runs": [
+          "46151950645",
+          "46151707205",
+          "46151955274"
+        ],
+        "recent_objective_breaches": 3
+      },
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "pull_request",
+        "profile": "full",
+        "platform": "Windows",
+        "sample_count": 7,
+        "recent_runs": [
+          "46151707205",
+          "46151955274",
+          "46151950645"
+        ],
+        "recent_objective_breaches": 3
+      }
+    ],
+    "local_fast": null,
+    "product_delivery": null,
+    "pending": [
+      "passing comparable local fast timing",
+      "comparable product delivery timing"
+    ]
+  },
+  "findings": [
+    {
+      "id": "verification-linux-warm-main-budget-45990676162",
+      "fingerprint": "ba50d0cf7eeb129cecd2c1d108ecdda3b2e51d2bbf218b53db0c1980bba21f3b"
+    }
+  ],
+  "facts": {
+    "observed_at": "2026-11-28T22:30:09.159239+00:00",
+    "source_commit": "68651815520e78c388d25f2312487e9193df44a5",
+    "input_sha256": [
+      "7f73be149afb226c968a1beeb46155d6ad71c6546bfa679c61256c02091483de"
+    ],
+    "scopes": [
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "push",
+        "profile": "full",
+        "platform": "Linux",
+        "sample_count": 10,
+        "recent_runs": [
+          "46138257618",
+          "46146077083",
+          "46151303969"
+        ],
+        "recent_objective_breaches": 3
+      },
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "push",
+        "profile": "full",
+        "platform": "Windows",
+        "sample_count": 10,
+        "recent_runs": [
+          "46138257618",
+          "46146077083",
+          "46151303969"
+        ],
+        "recent_objective_breaches": 3
+      },
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "pull_request",
+        "profile": "full",
+        "platform": "Linux",
+        "sample_count": 7,
+        "recent_runs": [
+          "46151950645",
+          "46151707205",
+          "46151955274"
+        ],
+        "recent_objective_breaches": 3
+      },
+      {
+        "repository": "kacoyi/scopehub",
+        "event": "pull_request",
+        "profile": "full",
+        "platform": "Windows",
+        "sample_count": 7,
+        "recent_runs": [
+          "46151707205",
+          "46151955274",
+          "46151950645"
+        ],
+        "recent_objective_breaches": 3
+      }
+    ],
+    "captured_samples": [
+      {
+        "run_id": "45942278575",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45942278575",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "45956433002",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45956433002",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "45960739508",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45960739508",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "45969084025",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45969084025",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "45974201970",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45974201970",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "45979905726",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45979905726",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "45990676162",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "45990676162",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "46136103045",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "46136103045",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "46138257618",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "46138257618",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "46143857792",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "46143857792",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "46145748113",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46145748113",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46146077083",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "46146077083",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "46146496294",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46146496294",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46146766109",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46146766109",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46147276214",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46147276214",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46147277892",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46147277892",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46149425510",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46149425510",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46149688533",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46149688533",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46150649185",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46150649185",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151303969",
+        "platform": "Linux",
+        "event": "push"
+      },
+      {
+        "run_id": "46151303969",
+        "platform": "Windows",
+        "event": "push"
+      },
+      {
+        "run_id": "46151633967",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151633967",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151707205",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151707205",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151950645",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151950645",
+        "platform": "Windows",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151955274",
+        "platform": "Linux",
+        "event": "pull_request"
+      },
+      {
+        "run_id": "46151955274",
+        "platform": "Windows",
+        "event": "pull_request"
+      }
+    ],
+    "local_fast": null,
+    "product_delivery": null,
+    "input_complete": true,
+    "adverse": true
+  }
+}

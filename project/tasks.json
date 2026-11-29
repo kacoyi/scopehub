@@ -30847,7 +30847,7 @@
           "sha256": "a34cd9f956dfb0dd6b9caba2165601fdefae7fdd5ee84c4bcb57a049db58079c"
         }
       ],
-      "next_action": "Obtain independent review of the corrected ownership links and archive the scoped evidence. Attach the November 28 projections and dates only after exact-byte protected intake. At the next routine timing intake, the coordinator compares the first available comparable Linux main-push observation with the retained cohort and records the result or the remaining gap here.",
+      "next_action": "Obtain independent review of the November 29 follow-through and its originals. Retain the two November 28 projections through exact-byte protected intake before attaching their dates. At the next routine timing intake the coordinator records the next eligible Linux main-push comparison and routes any concrete Windows delivery blocker to its existing owner. See contracts/reviews/2026-11-29-maintenance-follow-through.json for the timed Windows diagnostic and outstanding branch, worktree and product evidence.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -30923,7 +30923,29 @@
           "data_plan": "Use existing retention for ordinary repository timing and Git metadata.",
           "cleanup": "Keep superseded observations attached to their original review."
         }
-      }
+      },
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46260450601-1",
+          "source_commit": "3346ef6e0b1f50e7c862981b17c1a318c801760d",
+          "report_sha256": "ccf553bb920a5c5dee6611267c5c7d56276274df63f6e182f2914a6040f58c39"
+        },
+        {
+          "run_id": "windows-change-46259776870-1",
+          "source_commit": "68a4b08758f60afe3bbcc5c945bdde27791306bf",
+          "report_sha256": "a85044b0306bd120bbaa2c8bee81edb328aa4d235e8ca1114e4238f52aa0ff76"
+        },
+        {
+          "run_id": "20261129T115930.420152Z-1a7a618c",
+          "source_commit": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
+          "report_sha256": "5c2253ef1f34f7ec7ecd24d041d6ebbdd1ffc711302c779029adc0e9b05f5299"
+        },
+        {
+          "run_id": "20261128T135633.775686Z-de46ea79",
+          "source_commit": "0b6884dbff2dd2541c3ed2f4cd9d1a4988333570",
+          "report_sha256": "b904701d543e372fcba98911b0874efc622687865d203be32e9779540da3b3db"
+        }
+      ]
     }
   ]
 }
