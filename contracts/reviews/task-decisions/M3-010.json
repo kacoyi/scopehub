@@ -68,6 +68,26 @@
       "requested_at": "2026-11-29T11:38:11.057562+00:00",
       "request_id": "00feab707c2e41738e98423ab2ae60794cc383d40ae03dedd60384a7c5511ae3",
       "evidence_sha256": "eccb7adcfa627a3033adfd8175721a14b4cca321aac0311c14bbb916dc6d23e4"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "fb10738ac9d3a03a0c466016dbec59337c587661",
+      "verdict": "approved",
+      "decision": "APPROVE M3-010 fb10738ac9d3a03a0c466016dbec59337c587661",
+      "scope": "APPROVE M3-010 fb10738ac9d3a03a0c466016dbec59337c587661",
+      "observation": "I verified that replay returned the original committed receipt and that independent SQLite reads showed the same single operation and indicator version after both the fresh-key stale rejection and the pre-admission refusal.",
+      "reviewer": "Independent Astra Standard (t1sh)",
+      "original_sha256": "eca766bb2fb72717563860b1eccded28732b28137fc609acb9bd44b8ba1f1fdb",
+      "response_id": "32d89e1bac839820381b600d7792d63953825bbe6eb27c1c6e4defc1b8e8dd70",
+      "response_sha256": "9d909ce164e7fa70839de10a9da49e826f2dd3cfe5af801de9357ff3ecccba15",
+      "legacy_response_sha256": "d67a21ec19f7d83bf96a2c74c16d459bb499a1a03c2beaf3a13358f0b811a7d1",
+      "observation_body_sha256": "5002eb8d9ed4952677b8354624cb4cc863bf5283c482d2c070096a7bb91ec63f",
+      "event": {
+        "id": "msg_0f3457c1c341878f016b0c0f8aaa0487d08d725ace25fd5b58",
+        "timestamp": "2026-11-29T11:42:33.823Z"
+      },
+      "supersedes": "00feab707c2e41738e98423ab2ae60794cc383d40ae03dedd60384a7c5511ae3",
+      "evidence_sha256": "8664e86ed2b8133ef4b9a1c37f160e9ea3b934d066318899e19dc1fbeeab269b"
     }
   ]
 }
