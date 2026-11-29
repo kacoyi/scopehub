@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M3-011",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30817,7 +30817,7 @@
       "id": "M3-011",
       "title": "Distinguish snapshot setup refusal from obsolete indicator status",
       "milestone": "M3",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M3-001",
         "M0-122",
@@ -30856,11 +30856,23 @@
         {
           "path": "project/evidence/M3-011-6087ca9ff9ced301.json",
           "sha256": "bf6465e876f4fe8957662847bb15747089c2fb6311dd9857c981584db89fcfdd"
+        },
+        {
+          "path": "project/evidence/M3-011-5c413a61406fbeb0.json",
+          "sha256": "3b46661797da1eabd3d9247bf3b7fb31c82197d604edd450ac5e0527ade5761d"
+        },
+        {
+          "path": "project/evidence/M3-011-093939b30f633bb4.json",
+          "sha256": "9ec81eb7ddf70043f89f8e89af13a4e8bae7f48383314f571fdf9d07ba2ed8d5"
+        },
+        {
+          "path": "project/evidence/M3-011-c4e5c6e70391c68f.json",
+          "sha256": "ec9d8fc56efcc92c465a47ad8ed7d073cdecf8bf0171a8afa8387c24e906ff05"
         }
       ],
       "blocker": null,
-      "closure_reason": null,
-      "next_action": "Review the composed M3-011 source against both parents and its matching local report. The coordinator publishes the candidate and dispatches the guarded native Windows task after approval, then records matching evidence and restores product focus to M2-003 at closure.",
+      "closure_reason": "Independent review approved source 02518bfa. The matching local Linux run and guarded run 46261963517 attempt 1 on Ubuntu and Windows passed the scoped checks. A real tagged snapshot was refused before entering the writer. Its retry recorded matching writer entry and drain, and the obsolete status controls recorded cancellation and STALE_CONTEXT. The independently expected accepted series and its input survived restart. The composed source also passed the M3-010 confirmation, replay, stale request, admission refusal and locked SQLite witness controls. The competing request in the original protected Ubuntu failure remains unknown.",
+      "next_action": null,
       "plan": {
         "outcome": "A real writer refusal is attributed to the initiating snapshot or the subsequent indicator status request using observed ownership. The last accepted series survives.",
         "change_types": [
