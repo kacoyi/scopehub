@@ -130,12 +130,20 @@
     "ordinary_scope": "Both Ubuntu jobs and each Windows core, browser and recovery lane passed. Both Windows Python lanes failed at the 1200-second process limit, so both Windows aggregates and workflows failed. The Python logs end with one started case lacking an outcome and no terminal unittest summary or per-case duration inventory. The final lines identify where output stopped. Elapsed allocation and cause remain unmeasured. Both workflows are excluded from successful timing cohorts.",
     "guarded_pr154": {
       "workflow_run": "46259808556",
+      "attempt": 1,
       "task_id": "M0-193",
       "source_commit": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
       "diagnostic_run": "20261129T115930.420152Z-1a7a618c",
+      "artifact": {
+        "id": 15310167365,
+        "path": "observations/repo-hygiene-20261125/guarded-native-intake-46259808556/verification-windows-latest.zip",
+        "sha256": "c3df3bbef718688d46a4021a0e10596e914e35280575397e7f8180fdc8e4b167",
+        "retained": "The timed-out case's test-failed-1.png and desktop-workspace-transport/results.json, the desktop transport, environment, project-state and Python check logs, test-report.json and verification-timing.json.",
+        "missing": "Playwright results and the desktop log reference error-context.md, which is absent from the ZIP. The timed-out case has empty stdout and stderr and no case IPC trace in the ZIP."
+      },
       "python": "Passed in 1001.860 seconds at the check boundary. Unittest reports 923 cases in 1000.509 seconds with 116 skips.",
       "desktop": "Failed in 462.797 seconds with 43 passes and one 45-second timeout in desktop-workspace.spec.mjs:345, a briefly missing live frozen revision can recover before a confirmed revocation. All seven indicator acceptance cases passed.",
-      "follow_through": "Keep this failure with the PR 154 coordinator and desktop workspace owner. Use the retained screenshot, context and IPC evidence to locate the first missing outcome on a current reviewed head. The guarded head and workload differ from the ordinary PR merge preview and are outside the ordinary full timing cohorts."
+      "follow_through": "The PR 154 coordinator retains the failed artifact and coordinates the next reproduction with the desktop workspace owner. The desktop workspace owner uses the retained screenshot, results and logs and collects the missing error context and case-level IPC trace on a current reviewed Windows head to locate the first missing outcome. The guarded head and workload differ from the ordinary PR merge preview and are outside the ordinary full timing cohorts."
     },
     "prior_guarded_python": "PR 164's guarded Windows diagnostic 20261128T135633.775686Z-de46ea79 reached the process deadline at 1200.015 seconds with 910 case starts and no terminal inventory. Its last started case was test_registry_symlink_within_checkout_keeps_its_command_dependencies.",
     "next_action": {
@@ -184,6 +192,6 @@
   "dated_follow_through": {
     "reviewed_on": "The November 28 original branch and timing entries and November 21 ledger dates are retained. The new projections await independent exact-byte protected intake. The November 29 census remains partial.",
     "2026-11-30": "Coordinator checks the separate scheduled main verification through project:ci. The successful November 28 timing job supplies timing evidence only.",
-    "2026-12-05": "Coordinator compares the next eligible ordinary Linux push and checks whether an affected delivery has produced the timed Windows diagnostic. Record gaps for local fast, comparable product clocks and receipts, protection and exact-head dispositions, plus worktree coverage that remains held."
+    "2026-12-05": "Coordinator compares the next eligible ordinary Linux push and checks whether M0-153 has obtained a timed ordinary Windows Python diagnostic with an affected delivery. Record gaps for local fast, comparable product clocks and receipts, protection and exact-head dispositions, plus worktree coverage that remains held."
   }
 }
