@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-042",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30385,7 +30385,7 @@
       "id": "M2-042",
       "title": "Bind the default chart regions and ScopeHub design choices to their consumer checks",
       "milestone": "M2",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-055",
         "M1-048"
@@ -30414,10 +30414,15 @@
         "market-workflow",
         "ubuntu-preview"
       ],
-      "evidence": [],
-      "next_action": "Exercise the default chart preview and compare the contract and planned follow-ups with the observed entry. Obtain a source-bound independent review.",
+      "evidence": [
+        {
+          "path": "project/evidence/M2-042-352046a7ce169a91.json",
+          "sha256": "9ad4401ef385dfdc33ac74b6d004286ce55db111726fc1382f86999a58a7153a"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "The five selected local task checks passed on ad03aefb546dfcfc7296f73a028877f6f04afd97. Moving the timeframe selector outside the header passed the earlier preview test and failed its region-scoped assertion. After the contract identified the header as the Data sources opener, an independent reviewer verified the provider, keyboard focus return and retained chart through the ordinary preview. Five matching wide and narrow image pairs are recorded in archives/observations/M2-042/ad03aefb546dfcfc7296f73a028877f6f04afd97/manifest.json (SHA-256 f6ceb8f0bd48d8f0f7a4e0ec29eb8004e25e00d8b95dbd8e5ef5b6a63a3e6747). M0-196, M2-043 and M1-049 retain their own acceptance. Renderer and native desktop qualification remain with their product tasks.",
       "plan": {
         "independent_review": true,
         "outcome": "An incoming AI can find the intended default region for a chart control and the evidence for an intentional ScopeHub choice.",
