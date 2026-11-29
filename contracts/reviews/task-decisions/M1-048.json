@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M1-048",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "552694571051916c10282505bc4974f10afd8789",
+      "scope": "Independently inspect matching 1366x900 and 375x700 light and dark chart settings images against the baseline. Replay the folder cancellation and API return on this candidate and check the contract, focus, theme and retained chart state.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T04:51:18.316931+00:00",
+      "request_id": "d9a120defb15c6dae316ff94b09d20b6744df73f7fd8b39b24ad3f6d78c6abb2",
+      "evidence_sha256": "92eb572e0870e41a3b5f936d92b5864388f23eb2d83d3f419472d3ef77910e34"
+    }
+  ]
+}
