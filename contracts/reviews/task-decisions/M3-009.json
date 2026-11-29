@@ -59,6 +59,15 @@
       },
       "supersedes": "e1aefeeedc99f0a04185bf063d20732a4387b3f764ef0c156e4d9cab444e948d",
       "evidence_sha256": "1623ca12ae487e37297be40be7623379cf154a5bbd91d242648e331d19eee1a4"
+    },
+    {
+      "kind": "request",
+      "source_commit": "cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "scope": "Renew independent review of the indicator acceptance recovery on the composed PR 154 source. Replay on-time preparation and cancellation, late and lost replies, committed readback with held output, and correlated rejection. Confirm dispatch counts, durable state and stale-reply handling with the scoped bridge fixture. Verify that the earlier decision and acceptance receipt remain available.",
+      "supersedes": "caa713407f34fb0fa465c7ee39a5459a3c79a78711aa41e92f451ccee82d3695",
+      "requested_at": "2026-11-29T11:43:56.123519+00:00",
+      "request_id": "e9f73c2362fa018ea486ad8e7787e2ff652f6e69f0d8b3072ebd01e407d90b43",
+      "evidence_sha256": "4f02b6a98576edb6efef8346968575a542c36bd44067f8f37e2dbc195de6c545"
     }
   ]
 }

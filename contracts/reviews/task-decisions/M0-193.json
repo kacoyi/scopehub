@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-193",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "scope": "Verify the scoped indicator bridge fixture on the composed PR 154 source. Check an unrelated Playwright selection, a Cargo setup failure, and missing or mismatched artifact reports. Replay the real writer-lock case and confirm retry classification, snapshot recovery, and bridge and profile cleanup. Compare the retained first-attempt Windows cutoff and Ubuntu control and state any remaining cold-host evidence gap.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T11:43:55.062810+00:00",
+      "request_id": "6e2eb694cd5e1208a08c249d198af34f823cea62bed40ec37d1d4ad8760a401a",
+      "evidence_sha256": "3262afdfd69361ebb6184102175b872dcdb2135177b3de8811ad1941a4b072d1"
+    }
+  ]
+}
