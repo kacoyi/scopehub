@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "task_id": "M2-042",
+  "events": [
+    {
+      "kind": "decision",
+      "source_commit": "4f016116bfec7de077d7d5deae127536306681d7",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M2-042 4f016116bfec7de077d7d5deae127536306681d7",
+      "scope": "CHANGES_REQUESTED M2-042 4f016116bfec7de077d7d5deae127536306681d7",
+      "observation": "I opened Data sources from the chart header and confirmed that the Workspace panels rail contained only Watchlist and Data window.",
+      "reviewer": "Independent read-only Herdr review t1s9",
+      "original_sha256": "955d58893346deb81347f40f0bb5f2a588bbc7de517644fdfb7105cd5eb7d94a",
+      "response_id": "b48c6d1defe8ede2dd5639d81ebc0be0be09c60b3de90fd4e11e7156168ccd5e",
+      "response_sha256": "2a5b23341297d78b74afc2d35d7dc852ea5a622c81220341f31f9b384ecf44ea",
+      "legacy_response_sha256": "5b6b2a8a80f7ca6e36632abe5260fc7f9691993cdd2f96c895b6c1e0b939882e",
+      "observation_body_sha256": "d1bba2e829443ad5757f25f52ab4db0d1ff60695410a54216d7b7d9f099fc0ba",
+      "event": {
+        "id": "msg_0bb1f8128b88b12c016b0bd6af52b487d099b53a7d1b954c03",
+        "timestamp": "2026-11-29T07:39:39.470Z"
+      },
+      "supersedes": null,
+      "evidence_sha256": "0b2118648da72ab476317606f5f124f9b9dfc13bcb8cf4afeb19505d0c3a710c"
+    }
+  ]
+}

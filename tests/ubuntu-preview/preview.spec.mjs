@@ -112,8 +112,14 @@ test('open the chart workspace, find symbols from the keyboard and inspect bars 
     '2024-01-04T14:30:00.000Z', '2024-01-04', '174.85', '174.91', '174.68', '174.72', '2600', 'Partial',
   ]);
   await page.screenshot({ path: testInfo.outputPath('stock-data-window.png'), fullPage: true });
-  await control(page, 'Watchlist').click();
-  await expect(watchlistSymbol(page, 'SIM.US.STOCK.001')).toBeVisible();
+  const sourceTrigger = control(topbar, 'Data sources');
+  await sourceTrigger.click();
+  const sources = page.getByRole('complementary', { name: 'Data sources', exact: true });
+  await expect(sources.getByText('scopehub.synthetic', { exact: true })).toBeVisible();
+  await control(sources, 'Close panel').click();
+  await expect(sourceTrigger).toBeFocused();
+  await control(panels, 'Watchlist').click();
+  await expect(watchlistSymbol(watchlist, 'SIM.US.STOCK.001')).toBeVisible();
   expect(await canvas.evaluate(node => node.isConnected)).toBe(true);
   await expectSeries(page, 'SIM.US.STOCK.001', '1d', 2);
   expect(calls).toHaveLength(requestsBeforePanels);

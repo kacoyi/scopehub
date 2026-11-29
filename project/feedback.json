@@ -9963,6 +9963,17 @@
       "regression_checks": ["project-state", "python-contracts-workers"],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "chart-data-sources-entry-region",
+      "severity": "minor",
+      "status": "open",
+      "source": "Independent review of 4f016116bfec7de077d7d5deae127536306681d7. The reviewer opened Data sources on the default chart and inspected the Workspace panels rail.",
+      "observation": "The region contract grouped the Data sources trigger with the watchlist and data window controls. In chart-workspace.tsx the user opens Data sources from the header and reads the provider in the inspection panel. The workspace rail contains Watchlist and Data window.",
+      "task_ids": ["M2-042"],
+      "regression_checks": ["ubuntu-preview"],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
