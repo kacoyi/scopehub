@@ -846,6 +846,20 @@ class DryRunTests(WorktreeFixture):
         self.assertNotIn('product_history', launch(paths, role='review'))
         self.assertFalse(self.log.exists())
 
+        with self.subTest('entrypoint must resolve within the checkout'):
+            directory_scope = ['product', *scope]
+            quotes_only = launch(directory_scope, entrypoints=paths[:1])['product_history']
+            self.assertEqual(paths[:1], quotes_only['observations'][0]['shared_paths'])
+            entry = self.worktree / paths[1]
+            target = self.root / 'transport.ts'
+            target.touch()
+            entry.unlink()
+            try:
+                entry.symlink_to(target)
+            except (NotImplementedError, OSError) as error:
+                self.skipTest(f'Fixture cannot create a file symlink: {error}')
+            self.assertEqual(quotes_only, launch(directory_scope, entrypoints=paths[:2])['product_history'])
+
     def test_previews_cached_family_models_without_executables(self):
         self.use_family_profiles()
         cache = self.codex_home / 'models_cache.json'

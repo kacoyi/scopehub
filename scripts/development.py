@@ -393,11 +393,7 @@ def product_history(root, task, tasks, items, development, *, limit):
                   for path in module['paths'] if isinstance(path, str) and path)
     result, files = {}, set()
     directory_limit = 'Directory scopes are too broad to identify shared files.'
-    implementation = task.get('plan', {}).get('implementation', {})
-    entries = implementation.get('entrypoints', []) if isinstance(implementation, dict) else []
-    if not isinstance(entries, list):
-        entries = []
-    for path in (*scope, *entries):
+    for path in scope:
         if not isinstance(path, str):
             continue
         relative = Path(path)
@@ -406,9 +402,21 @@ def product_history(root, task, tasks, items, development, *, limit):
         owned = any(path == owner or path.startswith(owner + '/') for owner in roots)
         if owned and (root / relative).is_file():
             files.add(path)
-        elif (path in scope and (owned or any(owner.startswith(path + '/') for owner in roots))
-              and (root / relative).is_dir()):
+        elif (owned or any(owner.startswith(path + '/') for owner in roots)) and (root / relative).is_dir():
             result['directory_scope'] = directory_limit
+
+    implementation = task.get('plan', {}).get('implementation', {})
+    entries = implementation.get('entrypoints', []) if isinstance(implementation, dict) else []
+    if isinstance(entries, list):
+        for path in entries:
+            if (not isinstance(path, str)
+                    or not any(path == owner or path.startswith(owner + '/') for owner in roots)):
+                continue
+            try:
+                if repository_path(root, path).is_file():
+                    files.add(path)
+            except (OSError, RuntimeError, ValueError):
+                continue
     if not files:
         return result
 
