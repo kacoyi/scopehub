@@ -9922,6 +9922,28 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "personal-source-api-journey-obsolete-chinese-navigation",
+      "severity": "minor",
+      "status": "open",
+      "source": "The first complete M1-048 local task report failed both cross-language local API consumers after the English journeys passed.",
+      "observation": "Two branches of local-api-connection.spec.mjs still clicked the removed Chinese Data sources category button after switching languages. The category now labels the persistent navigation. The held API reads, saved connection and disconnection still need the localized form reopened through the current entry.",
+      "task_ids": [
+        "M1-048"
+      ],
+      "regression_checks": [
+        "local-api-connection"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T045133.585937Z-95630d8b",
+          "source_commit": "39848f621f4390de18670bcc95e5bb9f3cb3b1ab",
+          "report_sha256": "66f6c8ab984def9790dd9d912e059f10fc1cf86c273e842cd39da5d77e369a54"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
