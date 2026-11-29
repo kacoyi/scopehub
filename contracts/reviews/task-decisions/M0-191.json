@@ -30,6 +30,15 @@
       },
       "supersedes": "11bdada74dfca581af6a418f31df38aab952d351b455244e0b54f3021d5d1e02",
       "evidence_sha256": "dae15b6f1e8771036be9ba49285a40ea1b9c6dc126d9e33b98e11541e9b5f52c"
+    },
+    {
+      "kind": "request",
+      "source_commit": "97c77972be01ff365bba5461b7ad79411d0cb104",
+      "scope": "Review the clean merge of the earlier PR 162 CSV preview-table extraction and protected main 278101bf. Inspect both parents and the only ledger conflict, the actual local import editor and table consumer, preserved numeric preview and rejected or discarded actions, and the current M1-048 source settings and M2-042 layout. Check the original local six-check report, the baseline/candidate layout controls and the existing accepted Windows and Ubuntu evidence. Determine if any new source change is required.",
+      "supersedes": "82a4c98ab632a4187cba98fa3b15c2c40b2fa3eaf0811795fc48daebdb3a033a",
+      "requested_at": "2026-11-29T11:42:39.522357+00:00",
+      "request_id": "f8a826653f91060c33349819fcc3db8578858a1e037f4b1bb6532b9f54a4a4e0",
+      "evidence_sha256": "1dd8178558a8375810d0cfdb2ee0c837686b1d51a0ec532bbbb0f091d67e2bfb"
     }
   ]
 }
