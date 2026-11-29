@@ -68,6 +68,26 @@
       "requested_at": "2026-11-29T11:43:56.123519+00:00",
       "request_id": "e9f73c2362fa018ea486ad8e7787e2ff652f6e69f0d8b3072ebd01e407d90b43",
       "evidence_sha256": "4f02b6a98576edb6efef8346968575a542c36bd44067f8f37e2dbc195de6c545"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "verdict": "approved",
+      "decision": "APPROVE M3-009 cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "scope": "APPROVE M3-009 cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "observation": "In my replay of the candidate component, a read-only retry displayed the committed version and its output hash while the first output reply was still held, and releasing the stale replies left both visible with exactly one approval dispatched.",
+      "reviewer": "Independent Astra Standard (t1sn)",
+      "original_sha256": "6af98f1adff062bee680042d50b876598613ef1ba12352f1abf6a00cc64e3895",
+      "response_id": "87b0f422deb7251df6b1a3a150d3bd793a261272ac2a47ff5c2378b3b9c2335d",
+      "response_sha256": "75d1d25ee442df1d001bdb8280f17673f1e6873d188cfecd74e6dfb324d25812",
+      "legacy_response_sha256": "4418eab9423b96543090545e689cc28839bb6a4a8e48bf70d6827587702ebd43",
+      "observation_body_sha256": "ceeeba01de4fc0317aca0191cd9a01cd9ca85da2ff7d1331de718f82fe4a4e00",
+      "event": {
+        "id": "msg_02aae2f5809ebd9a016b0c114908a487d0ad8a635aa6549156",
+        "timestamp": "2026-11-29T11:49:45.466Z"
+      },
+      "supersedes": "e9f73c2362fa018ea486ad8e7787e2ff652f6e69f0d8b3072ebd01e407d90b43",
+      "evidence_sha256": "82c00755c53eb7ef52eac17bc7cceff4ef5a62704e523af59125473bc34bce39"
     }
   ]
 }

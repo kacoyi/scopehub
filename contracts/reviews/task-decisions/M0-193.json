@@ -10,6 +10,26 @@
       "requested_at": "2026-11-29T11:43:55.062810+00:00",
       "request_id": "6e2eb694cd5e1208a08c249d198af34f823cea62bed40ec37d1d4ad8760a401a",
       "evidence_sha256": "3262afdfd69361ebb6184102175b872dcdb2135177b3de8811ad1941a4b072d1"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "verdict": "approved",
+      "decision": "APPROVE M0-193 cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "scope": "APPROVE M0-193 cd5aab60df5e4ce797fcdbeaf926992bfa96bed0",
+      "observation": "Replaying both retained native journals through the reviewed retry classifier allowed a second status read only for the explicitly marked, retryable writer refusal.",
+      "reviewer": "Independent Astra Standard (t1sm)",
+      "original_sha256": "72776c31ba8b7a5604909b7454a109a6404f45176e2fbfc8af0b5809820f9bb3",
+      "response_id": "afed91efbc65287ac5517c9089cac95a5e3309b125e53fe2b0b9b0e4a89cd472",
+      "response_sha256": "e83375dec093a95916ef6ccdb6658913f066386f0a3ea0eedb04155529be7182",
+      "legacy_response_sha256": "e07f91dff6870a30df742c24180b36687f6cdc4e50eefaf6d8a9108651af6e07",
+      "observation_body_sha256": "cac81403e3194566b5b2969058491f35723a293d028ed34790af186fd9fb5b7d",
+      "event": {
+        "id": "msg_0833ad764b58b47d016b0c11571ddc87d0871fe071d3ae01e8",
+        "timestamp": "2026-11-29T11:50:03.657Z"
+      },
+      "supersedes": "6e2eb694cd5e1208a08c249d198af34f823cea62bed40ec37d1d4ad8760a401a",
+      "evidence_sha256": "5520bd4fc7da30a16b4cb7dfe90f2ed35d4e11b121f63d1773ca50df637a844f"
     }
   ]
 }
