@@ -10005,6 +10005,33 @@
         "correction": "Preserve the actual request, HTTP status and decoded return before consulting the read-only SQLite witness. Record delivery and witness errors separately. The normal confirmation, replay, stale request and real admission refusal retain their own observations.",
         "prevention": "The real two-window indicator workflow compares request and durable IDs, unchanged row counts on replay and rejection, and the affirmative write. A separately locked SQLite copy proves the HTTP receipt survives observation failure. Guarded run 46149426558 passed the applicable Windows and Ubuntu checks."
       }
+    },
+    {
+      "id": "obsolete-indicator-tagged-snapshot-refused-before-writer-ownership",
+      "source": "Protected main run 46241549509, Ubuntu attempt 2, workspace-timeframe log and reporter attachment for the obsolete indicator inputs and open confirmations case. The first and third Ubuntu attempts passed the same case.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The tagged snapshot returned HTTP 429 before acquiring the writer, and the case ended before the intended obsolete-status probe. Both cancelledStatus and statusProbes were empty in the original attachment. The competing request is unknown.",
+      "task_ids": [
+        "M3-011"
+      ],
+      "regression_checks": [
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T083801.475922Z-5001a7db",
+          "source_commit": "278101bf0ec656350ae7329e6fb3209c155669f5",
+          "report_sha256": "1fb74c9ca0697fcf798c651d9bd185330b31b72657a71f79fcdba14f32909b55"
+        }
+      ],
+      "resolution": {
+        "cause": "The original tagged setup snapshot received HTTP 429 BUSY before writer entry. The fixture assumed setup admission and stopped before the cancellation or obsolete-status probes. The original trace does not identify the competing request.",
+        "correction": "Require a matching tagged writer entry before the status probes. Retry only a completed HTTP 429 BUSY setup refusal with no writer entry and keep the shared deadline. Preserve withheld admission and unexpected responses as separate outcomes and match the drain to the owning snapshot.",
+        "prevention": "The browser controls exercise admitted and refused setup, bounded persistent refusal, withheld admission, HTTP 403, refusal and cancellation of the status read, and the terminal stale result. They verify the accepted values and input after restart. The matching local and guarded Ubuntu and Windows runs passed on 02518bfa."
+      },
+      "deferral_reason": null
     }
   ]
 }

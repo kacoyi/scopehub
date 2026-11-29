@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "task_id": "M3-011",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "scope": "Replay protected Ubuntu run 46241549509 attempts 1, 2 and 3 and the controlled obsolete indicator fixture. Verify the tagged setup 429 before writer admission, shared deadline, withheld and unexpected replies, and fresh matching write and drain. Check the separate status refusal, cancellation, STALE_CONTEXT, exact accepted output after restart and fixture cleanup. Original competing request remains unknown.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T12:02:36.519939+00:00",
+      "request_id": "41164a0486e22596c5a37fd843fa3a09b8ec0cf215aebebedf97cdd61e28ee10",
+      "evidence_sha256": "b089f8fe7f4325bb3cdd41a67dc14af06cdfb1376eac6bbcff9c24f93c32b716"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "verdict": "approved",
+      "decision": "APPROVE M3-011 1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "scope": "APPROVE M3-011 1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "observation": "In the controlled recovery, the first tagged snapshot received HTTP 429 before writing, and the retry wrote and drained as request 4 before the obsolete status read returned STALE_CONTEXT.",
+      "reviewer": "Independent Astra Standard (t1ss)",
+      "original_sha256": "60c45239a101133d041624641af458be961db0c0e6a201b7222ea3469d2bcc3d",
+      "response_id": "2ecf03359fcf4bca44582f573b407bdd7c0260e7c3d2c140387b0d2ea7da0efa",
+      "response_sha256": "f1be70ad155e0bfc1221f7bf606b1a321d35e0ffab428e1c135d9180f4898f19",
+      "legacy_response_sha256": "7fc14909149b919fd373d5db4091ecf37933fae4c925aab7e64a43e8f689f15d",
+      "observation_body_sha256": "517ae06c8bf4c7ad0a18468da74f89045d7a12b9093f4b02d64e6df019f7fce5",
+      "event": {
+        "id": "msg_0be5cdb6a07f84fa016b0c15db794887d08eb5522911556cf8",
+        "timestamp": "2026-11-29T12:09:19.171Z"
+      },
+      "supersedes": "41164a0486e22596c5a37fd843fa3a09b8ec0cf215aebebedf97cdd61e28ee10",
+      "evidence_sha256": "84fa8888cd96543ccc8ed9804029de3476d12480ded74084db03f96c7890eb54"
+    },
+    {
+      "kind": "request",
+      "source_commit": "02518bfa82d68195d956d19fbdc4edfeb2653180",
+      "scope": "Compare parents 96f9ea6c and 3346ef6e and Linux run 20261129T121217.588262Z-fbd67c5b. Verify both ledgers, original decisions and receipts, and desktop entry. Check M3-010 confirmation, exact replay, stale rejection, pre-admission refusal and unchanged SQLite rows including the locked witness. Check M3-011 pre-writer refusal, recovery, tagged write and drain, status cancellation and refusal, shared deadline, withheld and unexpected replies, and accepted values after restart. Compare the protected Ubuntu failure with its unknown competing request. Assess this source for guarded Windows dispatch.",
+      "supersedes": "2ecf03359fcf4bca44582f573b407bdd7c0260e7c3d2c140387b0d2ea7da0efa",
+      "requested_at": "2026-11-29T12:15:48.427671+00:00",
+      "request_id": "a8b98f0caaf6c7660138383539e8b229259123c71547e9cd868eb0713ed6938c",
+      "evidence_sha256": "c15ec98ec5e21016521ccefb83472aeb0c9f934b6ceea3f419bbd92c88eb90d3"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "02518bfa82d68195d956d19fbdc4edfeb2653180",
+      "verdict": "approved",
+      "decision": "APPROVE M3-011 02518bfa82d68195d956d19fbdc4edfeb2653180",
+      "scope": "APPROVE M3-011 02518bfa82d68195d956d19fbdc4edfeb2653180",
+      "observation": "In the controlled Linux run, the first tagged snapshot received HTTP 429 before writing, and its retry wrote and drained as request 4 before the obsolete status read returned STALE_CONTEXT.",
+      "reviewer": "Independent Astra Standard (t1sw)",
+      "original_sha256": "ebcbc009629573c60cfbb7b4b549c9d51e9d563dcf556f8867723472893cd242",
+      "response_id": "e94dc5eecab4b0f79e01352afc701a20497602b0070606ff5eaca8ea102c1024",
+      "response_sha256": "dfc992b3416b58cc24f09a723f948fffd4ad32c0d145a10abcffceb7b52da393",
+      "legacy_response_sha256": "f6ad614272bf190b5e727b224aa366ba7ad8a0d83ab750bcfd7a89e50c45a584",
+      "observation_body_sha256": "485f566b9503dade9c99a8b1afdbfe9c67e67774ad841204bf5e40a795bbfb3e",
+      "event": {
+        "id": "msg_0b3229a6be373e33016b0c18804e4487d084ad9f0649748495",
+        "timestamp": "2026-11-29T12:20:39.613Z"
+      },
+      "supersedes": "a8b98f0caaf6c7660138383539e8b229259123c71547e9cd868eb0713ed6938c",
+      "evidence_sha256": "3ef4d5ec3f68e3b011995b3a1cc772727e107cc6ad9de6ddc35636fbd8fc359a"
+    }
+  ]
+}
