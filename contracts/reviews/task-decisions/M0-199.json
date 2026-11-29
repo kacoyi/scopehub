@@ -30,6 +30,15 @@
       },
       "supersedes": "0a898523e559743365a2231c96026385060ad0ef8001b3ba5c8edd723f889618",
       "evidence_sha256": "a2d9588f0bfb137cc01beb722024e3ef817d48df72a8e442efd0179ec1a77729"
+    },
+    {
+      "kind": "request",
+      "source_commit": "756118dfe2aaafd42581e5631cbf6325c2381365",
+      "scope": "Recheck the tracked five-finding audit on the M0-198 tooling source. Verify the ordinary handoff and dated facts, distinguish subsequent M0-198 activation from the two planned items, and preserve the closed intake definition and evidence.",
+      "supersedes": "5733ec4ed7aa9ce5b90de55d111e545fc7953c18c13ceeab69d3f74bb2cb829b",
+      "requested_at": "2026-11-29T13:05:49.247465+00:00",
+      "request_id": "97904fa4c1c682c73e493637a05f61702e142f26419d3774d64116dd514136e2",
+      "evidence_sha256": "0210d5838f2647f42a56e4fd8b4ece7d251cb5b7ebe8c3dd5f35c6894994f507"
     }
   ]
 }
