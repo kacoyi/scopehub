@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M3-011",
   "tasks": [
     {
       "id": "M0-001",
@@ -30680,6 +30680,111 @@
           }
         ],
         "rollback": "Restore the two original consumers and keep the concrete regression from each."
+      }
+    },
+    {
+      "id": "M3-011",
+      "title": "Distinguish snapshot setup refusal from obsolete indicator status",
+      "milestone": "M3",
+      "status": "active",
+      "depends_on": [
+        "M3-001",
+        "M0-122",
+        "M0-123"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence",
+        "contracts/reviews/task-decisions"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0017"
+      ],
+      "acceptance": [
+        "At the real obsolete indicator input workflow, establish that the tagged snapshot actually owns the writer before observing the refused status probe. Retain a successful admitted control and a refused setup control.",
+        "Keep explicit HTTP 429 BUSY, a withheld admission and a different error distinguishable. Preserve the operation deadline, independent accepted indicator output and stale-reply behavior on every applicable path.",
+        "Retain the original protected Ubuntu failure, source-bound independent review, and applicable local and native verification."
+      ],
+      "checks": [
+        "project-state",
+        "indicator-workflow",
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T083801.475922Z-5001a7db",
+          "source_commit": "278101bf0ec656350ae7329e6fb3209c155669f5",
+          "report_sha256": "1fb74c9ca0697fcf798c651d9bd185330b31b72657a71f79fcdba14f32909b55"
+        }
+      ],
+      "evidence": [],
+      "blocker": null,
+      "closure_reason": null,
+      "next_action": "Replay the protected run 46241549509 attempt 2 setup refusal before the first obsolete-status probe. Trace the tagged snapshot and the existing ownership journal, capture a positively admitted control, then verify the smallest evidenced correction.",
+      "plan": {
+        "outcome": "A real writer refusal is attributed to the initiating snapshot or the subsequent indicator status request using observed ownership. The last accepted series survives.",
+        "change_types": [
+          "indicators"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "project/delivery.json",
+          "contracts/decisions/0017-indicator-acceptance-and-restore.json"
+        ],
+        "hypotheses": [
+          "The fixture assumes that a newly tagged snapshot owns the writer before checking its admission result. The identity of the competing request in the original run is unknown."
+        ],
+        "risks": [
+          {
+            "failure": "Retrying an arbitrary failure hides the original refusal, extends the deadline, or suppresses a stale indicator regression.",
+            "checks": [
+              "workspace-timeframe",
+              "indicator-workflow"
+            ]
+          }
+        ],
+        "rollback": "Revert the scoped fixture and its regression together while retaining the protected failure, its independent controls and existing accepted behavior.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "indicators",
+            "application"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "contracts/decisions/0017-indicator-acceptance-and-restore.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "Changes to production writer admission, financial calculations, global timeouts or the indicator acceptance evidence in M3-010."
+          ],
+          "open_questions": [
+            "Can the real setup refusal be controlled with the existing writer and snapshot journal without changing production timing?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Persistent accepted values, status and cancellation semantics, and the original operation deadline."
+          ],
+          "change": [
+            "Distinguish setup admission from the status probe in the existing checked interaction."
+          ],
+          "data_plan": "The check uses synthetic workspace and indicator fixtures. Production storage remains in its existing format.",
+          "cleanup": "Remove superseded fixture assumptions after verifying the admitted and refused controls."
+        }
       }
     }
   ]

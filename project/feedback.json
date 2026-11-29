@@ -9978,6 +9978,29 @@
         "prevention": "The preview opens Data sources inside the header, reads scopehub.synthetic in the panel and checks that closing it returns focus to the header trigger."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "obsolete-indicator-tagged-snapshot-refused-before-writer-ownership",
+      "source": "Protected main run 46241549509, Ubuntu attempt 2, workspace-timeframe log and reporter attachment for the obsolete indicator inputs and open confirmations case. The first and third Ubuntu attempts passed the same case.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The tagged snapshot returned HTTP 429 before acquiring the writer, and the case ended before the intended obsolete-status probe. Both cancelledStatus and statusProbes were empty in the original attachment. The competing request is unknown.",
+      "task_ids": [
+        "M3-011"
+      ],
+      "regression_checks": [
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T083801.475922Z-5001a7db",
+          "source_commit": "278101bf0ec656350ae7329e6fb3209c155669f5",
+          "report_sha256": "1fb74c9ca0697fcf798c651d9bd185330b31b72657a71f79fcdba14f32909b55"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
