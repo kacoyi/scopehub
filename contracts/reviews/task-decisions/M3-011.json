@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M3-011",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "1874223c6f69979ecfaf58fae9e297af743d44bd",
+      "scope": "Replay protected Ubuntu run 46241549509 attempts 1, 2 and 3 and the controlled obsolete indicator fixture. Verify the tagged setup 429 before writer admission, shared deadline, withheld and unexpected replies, and fresh matching write and drain. Check the separate status refusal, cancellation, STALE_CONTEXT, exact accepted output after restart and fixture cleanup. Original competing request remains unknown.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T12:02:36.519939+00:00",
+      "request_id": "41164a0486e22596c5a37fd843fa3a09b8ec0cf215aebebedf97cdd61e28ee10",
+      "evidence_sha256": "b089f8fe7f4325bb3cdd41a67dc14af06cdfb1376eac6bbcff9c24f93c32b716"
+    }
+  ]
+}

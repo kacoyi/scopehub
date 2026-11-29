@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M3-011",
+  "task_definition_sha256": "191ed00265d02263ffc092990a764f817e9129ed5e36431b9dd1a0e192b3c688",
+  "run_id": "20261129T115930.416771Z-3ec25449",
+  "recorded_at": "2026-11-29T12:02:41.633442+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "852c961b5843c5d42e70dc03eb10f9a7e625ea74437786d23f5140125f75570f",
+    "file_count": 639,
+    "git_head": "1874223c6f69979ecfaf58fae9e297af743d44bd",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "6087ca9ff9ced301a0b39500a08322bd9a10f1962155202e115f9d1700042584",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/obsolete-indicator-snapshot-admission/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/obsolete-indicator-snapshot-admission/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "233a6a740ac6160ca1f860c11337fc1320a3de15dc64a9d8a49d7c9e1fabe958"
+    },
+    {
+      "id": "indicator-workflow",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/workspace.config.mjs",
+        "--grep",
+        "indicator-preview runs trusted Python once"
+      ],
+      "exit_code": 0,
+      "log_sha256": "3448bc61291382dd5b055a2404da4bfe8ccde7c94199970e94d8523a638f79ae"
+    },
+    {
+      "id": "workspace-timeframe",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/workspace.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "03bb6ff3b61c61a2d3f3af8db55340a8fe0c9b98e8d32dc5cc74f34a6fb3f2a9"
+    }
+  ],
+  "project_definition_sha256": "e46b3a902ab661c02111ca7359e4fb14684f97c745449064f27d9b9fe8652888",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "3eeb38fb34b1b8a5e478a1fe7325dbfefe157f46b61fe93cb3b38bb278942981"
+  ]
+}

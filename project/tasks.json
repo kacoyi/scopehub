@@ -30721,7 +30721,12 @@
           "report_sha256": "1fb74c9ca0697fcf798c651d9bd185330b31b72657a71f79fcdba14f32909b55"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M3-011-6087ca9ff9ced301.json",
+          "sha256": "bf6465e876f4fe8957662847bb15747089c2fb6311dd9857c981584db89fcfdd"
+        }
+      ],
       "blocker": null,
       "closure_reason": null,
       "next_action": "Independently review the committed obsolete-status snapshot fixture against the original protected Ubuntu refusal and the controlled admitted, refused and withheld cases. Verify the matching task on native Windows before closure.",
