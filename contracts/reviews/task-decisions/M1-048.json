@@ -10,6 +10,35 @@
       "requested_at": "2026-11-29T04:51:18.316931+00:00",
       "request_id": "d9a120defb15c6dae316ff94b09d20b6744df73f7fd8b39b24ad3f6d78c6abb2",
       "evidence_sha256": "92eb572e0870e41a3b5f936d92b5864388f23eb2d83d3f419472d3ef77910e34"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "552694571051916c10282505bc4974f10afd8789",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M1-048 552694571051916c10282505bc4974f10afd8789",
+      "scope": "CHANGES_REQUESTED M1-048 552694571051916c10282505bc4974f10afd8789",
+      "observation": "I verified that Settings opens directly on both personal source actions, but two Simplified Chinese API tests time out while trying to click the former Data sources button.",
+      "reviewer": "Independent read-only Herdr review t1s7",
+      "original_sha256": "d282f118b27ea52005818a9feb9ee4be3ea3ec0c55ac9901f59f650c70a33126",
+      "response_id": "d704bdea39e5c4dcf06c5ce6457f8f702335f70fd18ae1f60a3666fb6b7e56a1",
+      "response_sha256": "8fca43db2d44a50e1dcebd4def726bbee9b56f79def889a85ee5907e3877fe3a",
+      "legacy_response_sha256": "75d6c53734bd0e7b8d7582bb1fcd42ce563e37f34b37dd23f9205173f0682b9a",
+      "observation_body_sha256": "eefa89d067baa6e50e9f7f3ae8143ef3412cc183cd60226fe6887daf7175348b",
+      "event": {
+        "id": "msg_09ccd142b1c67ea5016b0baff739c087d0b09423055bc183c8",
+        "timestamp": "2026-11-29T04:54:32.254Z"
+      },
+      "supersedes": "d9a120defb15c6dae316ff94b09d20b6744df73f7fd8b39b24ad3f6d78c6abb2",
+      "evidence_sha256": "8493039d32f3e36d58b40855e8365c673c9cc74ad29c425c91969296466e8cea"
+    },
+    {
+      "kind": "request",
+      "source_commit": "0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "scope": "Recheck both Chinese local API reopen consumers through the current region and confirm the prior visual and interaction findings on the corrected candidate.",
+      "supersedes": "d704bdea39e5c4dcf06c5ce6457f8f702335f70fd18ae1f60a3666fb6b7e56a1",
+      "requested_at": "2026-11-29T04:57:38.197630+00:00",
+      "request_id": "e638f835de24c5de2ade0dee22d1ff1192237a37b4be2881bc15440492359d7a",
+      "evidence_sha256": "c33a2e7367bca8fe8cc0a41fc53ef6f10b1a7f93cf89cad3a98835ec420e44b3"
     }
   ]
 }
