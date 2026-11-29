@@ -97,6 +97,26 @@
       "requested_at": "2026-11-29T13:14:27.597801+00:00",
       "request_id": "079a97eccb3e25fe2b67c8055cdfaca298284795392ce428c13d2120a2005fc0",
       "evidence_sha256": "d4db902f6aa94a2570fb374e4a6138001b11594d2ee2bad587a262abe4cc06b5"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "a72609d27c3c6e046754e2f3c4fdeae927f9ca88",
+      "verdict": "approved",
+      "decision": "APPROVE M3-009 a72609d27c3c6e046754e2f3c4fdeae927f9ca88",
+      "scope": "APPROVE M3-009 a72609d27c3c6e046754e2f3c4fdeae927f9ca88",
+      "observation": "The held-output case exposed a read-only retry after 15,017 ms and retained exactly one approved operation.",
+      "reviewer": "Independent Astra Standard (t1tf)",
+      "original_sha256": "8e23709e88cb96a5762fcdb044646959de8c36088b4eb016088b1b0f258e2593",
+      "response_id": "e328774aeb2ba27504e565f3e6fe18639daf064ef52b5d368d97a7759d325ac8",
+      "response_sha256": "10f43d1b4136296e55e1f05e4574f95480bc4025ad570df498a5b1af02cc5bc8",
+      "legacy_response_sha256": "f542cca1897bf020e61db12944875303fcb0d6ea363b3300e0f546b773466461",
+      "observation_body_sha256": "494925b7cac4d83c6241affa738453a610d759a5d2ab41c186b293023ce7f9cc",
+      "event": {
+        "id": "msg_0fafa26b4860ac1e016b0c26980f3087d0ae84796fad3eecc8",
+        "timestamp": "2026-11-29T13:20:39.812Z"
+      },
+      "supersedes": "079a97eccb3e25fe2b67c8055cdfaca298284795392ce428c13d2120a2005fc0",
+      "evidence_sha256": "b96efafafae3f369a250fc0e529dc1ae6e11ade22ef7215598873aa6e62a9af2"
     }
   ]
 }
