@@ -53,12 +53,8 @@
 .workstation[data-layout-theme] .topbar { flex-wrap: wrap; }
 .workstation[data-layout-theme] .up { color: var(--layout-gain); }
 .workstation[data-layout-theme] .down { color: var(--layout-loss); }
-.workstation[data-layout-theme="light"] {
-  --layout-background: #f7f9fc; --surface: #edf2f8; --line: #b5c2d4; --muted: #44536a; --accent: #255995;
-  --layout-error: #8e2338;
-  color-scheme: light; color: #172841; background: var(--layout-background);
-}
-.workstation[data-layout-theme="light"] :is(button:hover, button[aria-pressed="true"], button[aria-expanded="true"], .search-option[aria-selected="true"]) { background: #d6e2f3; }
+.workstation[data-layout-theme="light"] { color: var(--text); background: var(--layout-background); }
+.workstation[data-layout-theme="light"] :is(button:hover, button[aria-pressed="true"], button[aria-expanded="true"], .search-option[aria-selected="true"]) { background: var(--control-hover); }
 .workstation[data-layout-theme="light"] .primary { background: #b3cff5; }
 .workstation[data-layout-theme="light"] .primary:hover { background: #9bbfec; }
 .workstation[data-layout-theme="light"] :is(dd, .bar-detail b, .chart-footer a) { color: #344b6e; }

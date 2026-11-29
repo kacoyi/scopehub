@@ -9907,6 +9907,77 @@
         "prevention": "The ordinary context and first launch now select the private-record HTTP 429 finding for M2-011 and omit the chart-label association for M0-151. An independent review also retained the original decision-note, market data and indicator matches."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "personal-source-settings-light-field",
+      "severity": "minor",
+      "status": "addressed",
+      "source": "M1-048 paired Chromium walkthrough at 68651815520e78c388d25f2312487e9193df44a5, 1366 by 900 and 375 by 700, synthetic desktop workspace and chooser.",
+      "observation": "Opening chart-settings.tsx only offered the next category. After entering My data sources, the light Local API connection form rendered type rgb(23, 40, 65) on a dark rgb(19, 23, 34) input, while the dialog surface was rgb(237, 242, 248). Cancelling the chooser already preserved chart focus and viewport.",
+      "task_ids": [
+        "M1-048"
+      ],
+      "regression_checks": [
+        "local-import-ui"
+      ],
+      "resolution": {
+        "cause": "The settings dialog inherited a light surface while the API input still used a literal dark background.",
+        "correction": "The common theme supplies both the input background and text. The category stays visible alongside the current source controls.",
+        "prevention": "The local import UI consumer checks actual text contrast in both themes, the narrow layout, native picker cancellation and focus."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "personal-source-api-journey-obsolete-chinese-navigation",
+      "severity": "minor",
+      "status": "addressed",
+      "source": "The first complete M1-048 local task report failed both cross-language local API consumers after the English journeys passed.",
+      "observation": "Two branches of local-api-connection.spec.mjs still clicked the removed Chinese Data sources category button after switching languages. The category now labels the persistent navigation. The held API reads, saved connection and disconnection still need the localized form reopened through the current entry.",
+      "task_ids": [
+        "M1-048"
+      ],
+      "regression_checks": [
+        "local-api-connection"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T045133.585937Z-95630d8b",
+          "source_commit": "39848f621f4390de18670bcc95e5bb9f3cb3b1ab",
+          "report_sha256": "66f6c8ab984def9790dd9d912e059f10fc1cf86c273e842cd39da5d77e369a54"
+        }
+      ],
+      "resolution": {
+        "cause": "The English and Chinese API tests encoded different copies of the retired category clicks.",
+        "correction": "Both enter through the current location in the persistent navigation using localized role names. The saved, stale and disconnected API assertions still exercise the controlled Rust bridge.",
+        "prevention": "Run the complete local-api-connection check when changing the personal source entry, including its language switches."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "default-ui-review-flag-omission",
+      "severity": "minor",
+      "status": "open",
+      "source": "0088a67a2ec2ffbfaf02aa639b2f564a3f1a5756, scripts/review_acceptance.py selected_plan with the accepted M1-048 task from project/tasks.json.",
+      "observation": "The M1-048 UI plan selects independent review with its explicit flag. Removing just that flag returns false from selected_plan for the same theme and settings-entry work. An ordinary UI wording control also returns false. M1-048 itself received an independent decision.",
+      "task_ids": ["M0-196"],
+      "regression_checks": ["project-state", "python-contracts-workers"],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "chart-data-sources-entry-region",
+      "severity": "minor",
+      "status": "addressed",
+      "source": "Independent review of 4f016116bfec7de077d7d5deae127536306681d7. The reviewer opened Data sources on the default chart and inspected the Workspace panels rail.",
+      "observation": "The region contract grouped the Data sources trigger with the watchlist and data window controls. In chart-workspace.tsx the user opens Data sources from the header and reads the provider in the inspection panel. The workspace rail contains Watchlist and Data window.",
+      "task_ids": ["M2-042"],
+      "regression_checks": ["ubuntu-preview"],
+      "resolution": {
+        "cause": "The region description grouped the inspection content with its opener.",
+        "correction": "Name the header trigger and the inspection destination separately in the default chart contract.",
+        "prevention": "The preview opens Data sources inside the header, reads scopehub.synthetic in the panel and checks that closing it returns focus to the header trigger."
+      },
+      "deferral_reason": null
     }
   ]
 }
