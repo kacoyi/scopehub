@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-199",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "1c57bae80992a34f2373f9798cbf61b4562dcd5e",
+      "scope": "Verify all five owner findings and their next actions through normal repository handoff and task contexts from a fresh checkout. Preserve the observed periodic dates, parked histories, six PRs, open workstreams and the conditional product design decision.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T12:45:47.531165+00:00",
+      "request_id": "0a898523e559743365a2231c96026385060ad0ef8001b3ba5c8edd723f889618",
+      "evidence_sha256": "cfe912e3763515cc30bc1b059b602c9bd9bc4950dfc515850cc72e8a0f4da964"
+    }
+  ]
+}
