@@ -393,7 +393,11 @@ def product_history(root, task, tasks, items, development, *, limit):
                   for path in module['paths'] if isinstance(path, str) and path)
     result, files = {}, set()
     directory_limit = 'Directory scopes are too broad to identify shared files.'
-    for path in scope:
+    implementation = task.get('plan', {}).get('implementation', {})
+    entries = implementation.get('entrypoints', []) if isinstance(implementation, dict) else []
+    if not isinstance(entries, list):
+        entries = []
+    for path in (*scope, *entries):
         if not isinstance(path, str):
             continue
         relative = Path(path)
@@ -402,7 +406,8 @@ def product_history(root, task, tasks, items, development, *, limit):
         owned = any(path == owner or path.startswith(owner + '/') for owner in roots)
         if owned and (root / relative).is_file():
             files.add(path)
-        elif (owned or any(owner.startswith(path + '/') for owner in roots)) and (root / relative).is_dir():
+        elif (path in scope and (owned or any(owner.startswith(path + '/') for owner in roots))
+              and (root / relative).is_dir()):
             result['directory_scope'] = directory_limit
     if not files:
         return result
@@ -475,7 +480,7 @@ def product_history(root, task, tasks, items, development, *, limit):
             if original := next(diagnostic_commands((item,)), None):
                 row['original_diagnostic'] = original
             result['observations'].append(row)
-    if ambiguous:
+    if ambiguous and (ranked or not files.isdisjoint(scope)):
         result['directory_scope'] = directory_limit
         result['directory_only_tasks'] = len(ambiguous)
     return result
