@@ -9952,6 +9952,17 @@
         "prevention": "Run the complete local-api-connection check when changing the personal source entry, including its language switches."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "default-ui-review-flag-omission",
+      "severity": "minor",
+      "status": "open",
+      "source": "0088a67a2ec2ffbfaf02aa639b2f564a3f1a5756, scripts/review_acceptance.py selected_plan with the accepted M1-048 task from project/tasks.json.",
+      "observation": "The M1-048 UI plan selects independent review with its explicit flag. Removing just that flag returns false from selected_plan for the same theme and settings-entry work. An ordinary UI wording control also returns false. M1-048 itself received an independent decision.",
+      "task_ids": ["M0-196"],
+      "regression_checks": ["project-state", "python-contracts-workers"],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

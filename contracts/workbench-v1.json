@@ -6,6 +6,24 @@
     "visual": "Use a common type scale, spacing scale and control sizes. Keep information density, icon style, panel boundaries and semantic color roles consistent across light and dark themes. Apply the chosen rising and falling colors wherever price changes appear. Pair important states with a label, icon or other visible cue.",
     "interaction": "Keep navigation, toolbars, selection, keyboard focus and the behavior of opening, closing and returning from panels and dialogs consistent. Retain chart gestures on the chart and native folder selection for local data.",
     "workflows": "Use ScopeHub terminology and controls for the actions available. Source settings show the selected directory or API, connection state and refresh results. AI panels show cited evidence, action previews and any required confirmation.",
+    "default_regions": {
+      "scope": "These regions describe the built-in chart. Users choose the regions and placement in a saved or blank workbench.",
+      "topbar": "Choose the instrument, timeframe and chart style. Show the active data mode and provide entry to detailed settings.",
+      "chart_tools": "Group crosshair, pan, zoom and fit controls on the left tool rail. Keep chart gestures local to the chart.",
+      "price_canvas": "Keep the price plot, axes and volume together. Preserve the current chart when inspecting an instrument or opening settings.",
+      "inspection": "Workspace panel controls open the watchlist, data window and source information. The default wide view places the watchlist to the right of the plot. At narrow widths users can dismiss the panel and return to the chart.",
+      "chart_footer": "Keep the chart's time, series status, recovery and sample replay actions with the displayed series.",
+      "settings": "Group detailed configuration in the host. The personal source entry follows the recorded ScopeHub choice below.",
+      "protected_confirmation": "Keep the action, affected data or recipient and the explicit decision in a host-owned review surface. Preserve the user's ability to decline."
+    },
+    "scopehub_choices": {
+      "personal_source_onboarding": {
+        "decision": "/design_reference/personal_source_settings",
+        "source_requirement": "contracts/market-data-v1.json#/onboarding/my_data_sources",
+        "reference_observation": "contracts/reviews/2026-11-22-tradingview-desktop-reference.json#/observations",
+        "reference_scope": "The retained TradingView comparison observed public chart geometry and symbol search. ScopeHub's personal folder and API workflow is specified by its own onboarding contract."
+      }
+    },
     "personal_source_settings": {
       "entry": "Settings > Data sources > My data sources",
       "presentation": "The chart settings dialog opens with the data-source category, current location and available actions visible together. Keep the location beside the content at desktop width and above it at narrow width. Inherit the workspace theme in the dialog and its fields.",

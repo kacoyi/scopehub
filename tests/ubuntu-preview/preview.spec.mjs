@@ -32,10 +32,18 @@ test('open the chart workspace, find symbols from the keyboard and inspect bars 
 
   await page.goto('/');
   const entry = control(page, 'Open offline sample');
+  const topbar = page.locator('main.workstation > header');
+  const searchButton = control(topbar, 'Search symbols');
+  const periods = topbar.getByRole('group', { name: 'Timeframe', exact: true });
+  const chartTools = page.getByRole('navigation', { name: 'Chart tools', exact: true });
+  const panels = page.getByRole('navigation', { name: 'Workspace panels', exact: true });
+  const watchlist = page.getByRole('complementary', { name: 'Watchlist', exact: true });
+  const priceChart = page.getByRole('region', { name: 'Price chart', exact: true });
   await expect(entry).toBeVisible();
   await expect(page.getByText('No data source', { exact: true }).first()).toBeVisible();
-  await expect(control(page, 'Search symbols')).toBeVisible();
-  await expect(control(page, 'Watchlist')).toHaveAttribute('aria-expanded', 'true');
+  await expect(searchButton).toBeVisible();
+  await expect(periods).toBeVisible();
+  await expect(control(panels, 'Watchlist')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.chart canvas')).toHaveCount(0);
   expect(calls).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('unconfigured.png'), fullPage: true });
@@ -49,8 +57,8 @@ test('open the chart workspace, find symbols from the keyboard and inspect bars 
   await expect(page.getByText('Offline sample', { exact: true }).first()).toBeVisible();
   await expect.poll(() => painted(page, 'candlestick')).toBeGreaterThan(20);
   const [plot, crosshair, symbols, watchlistRow] = await Promise.all([
-    page.locator('.chart').boundingBox(), control(page, 'Crosshair').boundingBox(),
-    control(page, 'Search symbols').boundingBox(), watchlistSymbol(page, 'SIM.CN.FUTURE.001').boundingBox(),
+    priceChart.locator('.chart').boundingBox(), control(chartTools, 'Crosshair').boundingBox(),
+    searchButton.boundingBox(), watchlistSymbol(watchlist, 'SIM.CN.FUTURE.001').boundingBox(),
   ]);
   expect(symbols.y + symbols.height).toBeLessThanOrEqual(plot.y + 1);
   expect(crosshair.x + crosshair.width).toBeLessThanOrEqual(plot.x + 1);
@@ -58,7 +66,6 @@ test('open the chart workspace, find symbols from the keyboard and inspect bars 
   expect(plot.width).toBeGreaterThan(page.viewportSize().width / 2);
   await page.screenshot({ path: testInfo.outputPath('futures-candles.png'), fullPage: true });
 
-  const searchButton = control(page, 'Search symbols');
   await searchButton.click();
   const dialog = page.getByRole('dialog', { name: 'Search symbols' });
   const input = dialog.getByLabel('Search symbols', { exact: true });
@@ -81,21 +88,22 @@ test('open the chart workspace, find symbols from the keyboard and inspect bars 
   await page.screenshot({ path: testInfo.outputPath('symbol-search.png'), fullPage: true });
   await input.press('Enter');
   await expect(dialog).toHaveCount(0);
-  await control(page, '5m').click();
+  await control(periods, '5m').click();
   await expectSeries(page, 'SIM.CN.STOCK.001', '5m', 8);
-  await control(page, 'Close-price line').click();
+  await control(topbar.getByRole('group', { name: 'Chart style' }), 'Close-price line').click();
   await expect.poll(() => painted(page, 'line')).toBeGreaterThan(20);
 
   await watchlistSymbol(page, 'SIM.US.STOCK.001').click();
-  await control(page, '1d').click();
+  await control(periods, '1d').click();
   await expectSeries(page, 'SIM.US.STOCK.001', '1d', 2);
   await expect.poll(() => painted(page, 'line')).toBeGreaterThan(20);
   const canvas = await page.locator('.chart canvas').first().elementHandle();
   const requestsBeforePanels = calls.length;
-  await control(page, 'Data window').click();
-  await expect(control(page, 'Watchlist')).toHaveAttribute('aria-expanded', 'false');
-  await expect(control(page, 'Data window')).toHaveAttribute('aria-expanded', 'true');
-  const rows = page.getByRole('table', { name: 'Historical bars' }).locator('tbody tr');
+  await control(panels, 'Data window').click();
+  await expect(control(panels, 'Watchlist')).toHaveAttribute('aria-expanded', 'false');
+  await expect(control(panels, 'Data window')).toHaveAttribute('aria-expanded', 'true');
+  const dataPanel = page.getByRole('complementary', { name: 'Data window', exact: true });
+  const rows = dataPanel.getByRole('table', { name: 'Historical bars' }).locator('tbody tr');
   await expect(rows).toHaveCount(2);
   await expect(rows.first().getByRole('cell')).toHaveText([
     '2024-01-03T14:30:00.000Z', '2024-01-03', '175', '175.02', '174.8', '174.85', 'Unknown', 'Closed',
