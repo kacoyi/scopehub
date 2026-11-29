@@ -59,6 +59,15 @@
       },
       "supersedes": "97904fa4c1c682c73e493637a05f61702e142f26419d3774d64116dd514136e2",
       "evidence_sha256": "11b12b3b5e0dcd52d2d1becf7660e34cdc362486f895264eab67bf3414ea97c9"
+    },
+    {
+      "kind": "request",
+      "source_commit": "12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "scope": "Recheck the M0-199 maintenance intake at the M0-198 entrypoint correction source. Verify the ordinary read-only handoff exposes the five dated findings, their owners and next actions, the two open workstreams, the follow-up task statuses and the existing product focus. Preserve the closed intake definition and evidence.",
+      "supersedes": "5f55cc0c7115f88f1ebfe5fd2e92e8debcfb3bcd31681880c6fa775e4713153f",
+      "requested_at": "2026-11-29T13:13:08.295762+00:00",
+      "request_id": "74eae08a504dbedbe3675172aab8d6d9a411696e2f01363374acd0eb38f75f17",
+      "evidence_sha256": "0fb062b74b3538b23d4da3bd6b27abe537ae85ec4e27486dbd6fb81fd7316f22"
     }
   ]
 }

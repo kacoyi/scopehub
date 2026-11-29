@@ -30,6 +30,15 @@
       },
       "supersedes": "e2114c605236436dc005eaa1a387521ea8afe61cc68a8050c5390c3b56c1ffdb",
       "evidence_sha256": "7906d69a98f87d78379b979de3977363552225fb2e16503557c86079411c2f90"
+    },
+    {
+      "kind": "request",
+      "source_commit": "12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "scope": "Verify that repository_path admits eligible in-checkout implementation entrypoints and that Herdr skips a harmless outside-target link while retaining a valid sibling. Verify ordinary M4-001 context, the Herdr implementation prompt, no-match and direct-scope controls, and unchanged module and evidence filters, deduplication, ranking and limits.",
+      "supersedes": "4ad78c5a0a35a27b7be9a28e935ccbc502a7b10fdb37fbec3518dbd53e7a5c01",
+      "requested_at": "2026-11-29T13:13:07.132421+00:00",
+      "request_id": "b2117646750065f70d0c68e8bffe4cf50a2c1eb83516236b83f1367c14f1de86",
+      "evidence_sha256": "a9c05abd4a7c0dbbd26e3d408247532b80ed4390178409a9b04899e6f3f85114"
     }
   ]
 }
