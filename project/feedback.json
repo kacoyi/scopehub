@@ -10005,6 +10005,30 @@
         "correction": "Preserve the actual request, HTTP status and decoded return before consulting the read-only SQLite witness. Record delivery and witness errors separately. The normal confirmation, replay, stale request and real admission refusal retain their own observations.",
         "prevention": "The real two-window indicator workflow compares request and durable IDs, unchanged row counts on replay and rejection, and the affirmative write. A separately locked SQLite copy proves the HTTP receipt survives observation failure. Guarded run 46149426558 passed the applicable Windows and Ubuntu checks."
       }
+    },
+    {
+      "id": "indicator-acceptance-exact-replay-admission-refused",
+      "severity": "major",
+      "status": "open",
+      "source": "Ordinary PR 171 Windows run 46264553806 attempt 1, indicator-preview attachment in workspace-timeframe/results.json, after protected M3-010. The separate Windows Python timeout has its own owner.",
+      "observation": "The real confirmation returned HTTP 200. The next request reused its persisted idempotency key and returned HTTP 429 BUSY with retryable true before the expected replay reply. Both independently read durable snapshots agreed on the original request, a single version, operation and replay row, and unchanged selection. The run did not observe a subsequent admitted replay.",
+      "task_ids": [
+        "M3-012"
+      ],
+      "regression_checks": [
+        "project-state",
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "deferral_reason": null,
+      "resolution": null,
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46264553806-1",
+          "source_commit": "4aed90c6ee758535533e309d2b02e6e5605d96b5",
+          "report_sha256": "2b67bd120a255b23ad8dbb8de51e4b6349354695066b19d265c33f91d42be8f6"
+        }
+      ]
     }
   ]
 }

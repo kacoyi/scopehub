@@ -30812,6 +30812,47 @@
           "cleanup": "Use the existing fixture lifecycle to release the server, fixture files and any held writer."
         }
       }
+    },
+    {
+      "id": "M3-012",
+      "title": "Recover exact indicator acceptance replay after an observed admission refusal",
+      "milestone": "M3",
+      "status": "planned",
+      "depends_on": [
+        "M3-010"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "crates/application/src/workspace/indicators/accepted.rs",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0017"
+      ],
+      "acceptance": [
+        "Retain the original Windows confirmation, exact-key replay refusal and durable state. Distinguish a refusal before admission from a committed action whose reply was lost, and identify the earliest observable boundary through the actual consumer.",
+        "On a controlled refusal and the admitted replay, preserve request and operation identities, one committed version, one accepted workspace change and its original receipt. Keep the stale fresh-key rejection, refusal and cancellation controls observable.",
+        "Verify the focused interaction, the scoped harness and the reviewed native Windows result. Assign any unresolved first-attempt result to its existing owner with preserved originals."
+      ],
+      "checks": [
+        "project-state",
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46264553806-1",
+          "source_commit": "4aed90c6ee758535533e309d2b02e6e5605d96b5",
+          "report_sha256": "2b67bd120a255b23ad8dbb8de51e4b6349354695066b19d265c33f91d42be8f6"
+        }
+      ],
+      "evidence": [],
+      "next_action": "Reproduce the normal exact replay and its refused admission from the PR 171 Windows observation. Identify whether the collecting fixture or the product consumer owns recovery before changing either.",
+      "blocker": null,
+      "closure_reason": null
     }
   ]
 }
