@@ -2294,8 +2294,60 @@ test('indicator-preview rejects obsolete inputs and open confirmations without r
   await exerciseObsoleteIndicator(browser, testInfo);
 });
 
+test('indicator-preview recovers a refused obsolete-status snapshot setup without replacing accepted output', async ({ browser }, testInfo) => {
+  await exerciseObsoleteIndicator(browser, testInfo, { contendSnapshot: true });
+});
+
+test('indicator-preview bounds obsolete-status snapshot setup and preserves other errors', async ({}, testInfo) => {
+  const profile = await makeProfile();
+  const observation = {};
+  let uploads = 0;
+  const disconnected = Promise.withResolvers();
+  const withheld = createHttpServer((request, response) => {
+    uploads++;
+    request.resume();
+    response.once('close', disconnected.resolve);
+  });
+  const probe = () => { throw new Error('The status probe ran without confirmed snapshot ownership.'); };
+  try {
+    await once(withheld.listen(0, '127.0.0.1'), 'listening');
+    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
+      await expect(withObsoleteStatusSnapshot({
+        ...server, url: `http://127.0.0.1:${withheld.address().port}`,
+      }, observation.withheld = {}, probe)).rejects.toThrow(/after 1 attempts: snapshot ownership and HTTP reply were withheld/);
+      expect(uploads).toBe(1);
+      await indicatorReplyWithin(disconnected.promise, 'Withheld snapshot upload did not disconnect');
+      expect(observation.withheld.snapshotWritten).toBeUndefined();
+      await expect(withObsoleteStatusSnapshot({ ...server, capability: 'invalid' },
+        observation.denied = {}, probe)).rejects.toThrow('Unexpected tagged snapshot setup response (HTTP 403).');
+      expect(observation.denied.snapshotAttempts).toMatchObject([
+        { http: 403, body: { ok: false, error: { code: 'PERMISSION_DENIED', retryable: false } } },
+      ]);
+      expect(observation.denied.snapshotWritten).toBeUndefined();
+
+      await withObsoleteStatusSnapshot(server, observation.holder = {}, async holder => {
+        await expect(withObsoleteStatusSnapshot(server, observation.contended = {}, probe))
+          .rejects.toThrow(/last snapshot returned HTTP 429 BUSY/);
+        expect(observation.contended.snapshotAttempts.length).toBeGreaterThan(1);
+        expect(observation.contended.snapshotAttempts.every(attempt =>
+          attempt.admission === 'refused' && attempt.stages.written === undefined)).toBe(true);
+        expect(holder.stages().drained).toBeUndefined();
+        holder.release();
+      });
+    }, { snapshotGate: true });
+  } finally {
+    withheld.closeAllConnections();
+    await new Promise(resolve => withheld.close(resolve));
+    try {
+      await testInfo.attach('obsolete-status-snapshot-setup', { body: JSON.stringify(observation), contentType: 'application/json' });
+    } finally {
+      await profile.close();
+    }
+  }
+});
+
 async function exerciseObsoleteIndicator(browser, testInfo, {
-  reservePort = freePort, prepareProfile = makeProfile, forwardReady, observation = {},
+  reservePort = freePort, prepareProfile = makeProfile, forwardReady, contendSnapshot = false, observation = {},
 } = {}) {
   const port = await reservePort();
   const profile = await prepareProfile();
@@ -2366,6 +2418,12 @@ async function exerciseObsoleteIndicator(browser, testInfo, {
           layer_id: saved.layer_id, version_id: saved.version_id, document: expect.any(Object),
         } } });
         readSaved = original.body.result;
+        observation.acceptedValues = readSaved.document.artifact.result.series.map(series =>
+          [series.id, series.points.map(point => point.value)]);
+        expect(observation.acceptedValues).toEqual([
+          ['mean', [null, 2, 4, 6, 8, 10]],
+          ['standard-deviation', [null, 1, 1, 1, 1, 1]],
+        ]);
 
         const held = Promise.withResolvers();
         const release = Promise.withResolvers();
@@ -2431,18 +2489,12 @@ async function exerciseObsoleteIndicator(browser, testInfo, {
           const accept = editor.getByRole('button', { name: 'Accept preview' });
           await expect(accept).toHaveCount(0);
 
-          const holder = server.tagSnapshot();
-          const snapshotReply = post(server, snapshot, holder.headers, AbortSignal.timeout(5_000));
-          void snapshotReply.catch(() => {});
           const cancelledRead = new AbortController();
           const obsolete = status(waiting.task_id);
           observation.cancelledStatus = [];
           observation.statusProbes = [];
           let terminal;
-          try {
-            observation.snapshotWritten = await Promise.race([holder.wait('written'), snapshotReply.then(response => {
-              throw new Error(`The tagged snapshot settled before it owned the writer (HTTP ${response.status}).`);
-            })]);
+          const probeStatus = async holder => {
             await expect(readIndicatorAfterAdmission(server, obsolete, {
               signal: cancelledRead.signal,
               observe(frame) {
@@ -2460,13 +2512,32 @@ async function exerciseObsoleteIndicator(browser, testInfo, {
                 holder.release();
                 observation.snapshotDrained = await holder.wait('drained', signal);
                 expect(observation.snapshotDrained).toMatchObject({
-                  request_id: observation.snapshotWritten.request_id, ok: true, revision: 1,
+                  id: observation.snapshotWritten.id, request_id: observation.snapshotWritten.request_id,
+                  ok: true, revision: 1,
                 });
               },
             });
-          } finally {
-            holder.release();
-            await Promise.allSettled([snapshotReply.then(responseStatus)]);
+          };
+          if (contendSnapshot) {
+            const competing = observation.competingSnapshot = {};
+            await withObsoleteStatusSnapshot(server, competing, async holder => {
+              await withObsoleteStatusSnapshot(server, observation, probeStatus, async (attempt, signal) => {
+                if (competing.snapshotDrained) return;
+                expect(attempt).toMatchObject({ http: 429, body: busy });
+                expect(attempt.stages.written).toBeUndefined();
+                expect(observation.cancelledStatus).toEqual([]);
+                expect(observation.statusProbes).toEqual([]);
+                holder.release();
+                competing.snapshotDrained = await holder.wait('drained', signal);
+                expect(competing.snapshotDrained).toMatchObject({
+                  id: competing.snapshotWritten.id, request_id: competing.snapshotWritten.request_id, ok: true,
+                });
+              });
+            });
+            expect(observation.snapshotAttempts[0]).toMatchObject({ admission: 'refused' });
+            expect(observation.snapshotWritten.request_id).not.toBe(competing.snapshotWritten.request_id);
+          } else {
+            await withObsoleteStatusSnapshot(server, observation, probeStatus);
           }
           expect(terminal).toMatchObject({ http: 200, body: { ok: false, error: {
             code: 'STALE_CONTEXT', retryable: false,
@@ -2535,6 +2606,72 @@ async function exerciseObsoleteIndicator(browser, testInfo, {
     } finally {
       await profile.close();
     }
+  }
+}
+
+async function withObsoleteStatusSnapshot(server, observation, probe, afterRefusal) {
+  const deadline = AbortSignal.timeout(5_000);
+  const admission = AbortSignal.timeout(3_000);
+  const attempts = observation.snapshotAttempts = [];
+  try {
+    for (;;) {
+      admission.throwIfAborted();
+      const holder = server.tagSnapshot();
+      const stopWaiting = new AbortController();
+      const stopRequest = new AbortController();
+      const waiting = AbortSignal.any([admission, stopWaiting.signal]);
+      const reading = AbortSignal.any([deadline, stopRequest.signal]);
+      const attempt = { tag: holder.id };
+      attempts.push(attempt);
+      const reply = post(server, snapshot, holder.headers, reading).then(async response => {
+        attempt.http = response.status;
+        const body = await response.json();
+        if (body?.ok !== true) attempt.body = body;
+        return { http: response.status, body };
+      });
+      let setup;
+      try {
+        setup = await Promise.race([
+          holder.wait('written', waiting).then(written => ({ written })),
+          reply.then(frame => ({ frame })),
+        ]);
+        if (setup.written) {
+          attempt.admission = 'written';
+          observation.snapshotWritten = setup.written;
+          expect(setup.written).toMatchObject({ id: holder.id, request_id: expect.any(Number) });
+          await probe(holder);
+          expect(await reply).toMatchObject({ http: 200, body: { ok: true } });
+          return;
+        }
+        const { frame } = setup;
+        if (frame.http === 429 && isDeepStrictEqual(frame.body, busy)) {
+          // The writer hook publishes 'written' before 'finished' over the same IPC channel.
+          await holder.wait('finished', waiting);
+          if (!holder.stages().written) {
+            attempt.admission = 'refused';
+          }
+        }
+        if (attempt.admission !== 'refused') {
+          throw new Error(`Unexpected tagged snapshot setup response (HTTP ${frame.http}).`, { cause: frame });
+        }
+      } finally {
+        stopWaiting.abort();
+        holder.release();
+        if (!setup) stopRequest.abort();
+        await Promise.allSettled([reply]);
+        attempt.stages = holder.stages();
+      }
+      await afterRefusal?.(attempt, admission);
+      await delay(100, undefined, { signal: admission });
+    }
+  } catch (error) {
+    if (!admission.aborted || (error !== admission.reason
+      && !(error?.code === 'ABORT_ERR' && error.cause === admission.reason))) throw error;
+    const last = attempts.at(-1);
+    const detail = last?.admission === 'refused' ? 'last snapshot returned HTTP 429 BUSY'
+      : last?.http === undefined ? 'snapshot ownership and HTTP reply were withheld'
+        : `last snapshot returned HTTP ${last.http} without a confirmed admission decision`;
+    throw new Error(`Tagged snapshot did not obtain writer admission after ${attempts.length} attempts: ${detail}.`, { cause: error });
   }
 }
 

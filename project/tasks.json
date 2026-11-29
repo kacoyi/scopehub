@@ -30724,7 +30724,7 @@
       "evidence": [],
       "blocker": null,
       "closure_reason": null,
-      "next_action": "Replay the protected run 46241549509 attempt 2 setup refusal before the first obsolete-status probe. Trace the tagged snapshot and the existing ownership journal, capture a positively admitted control, then verify the smallest evidenced correction.",
+      "next_action": "Independently review the committed obsolete-status snapshot fixture against the original protected Ubuntu refusal and the controlled admitted, refused and withheld cases. Verify the matching task on native Windows before closure.",
       "plan": {
         "outcome": "A real writer refusal is attributed to the initiating snapshot or the subsequent indicator status request using observed ownership. The last accepted series survives.",
         "change_types": [
@@ -30736,7 +30736,7 @@
           "contracts/decisions/0017-indicator-acceptance-and-restore.json"
         ],
         "hypotheses": [
-          "The fixture assumes that a newly tagged snapshot owns the writer before checking its admission result. The identity of the competing request in the original run is unknown."
+          "A separately tagged real snapshot reproduced the setup refusal while it held the writer. The refused tag never reached the writer and the obsolete status probes never ran. The identity of the competing request in the original protected run remains unknown."
         ],
         "risks": [
           {
@@ -30771,7 +30771,7 @@
             "Changes to production writer admission, financial calculations, global timeouts or the indicator acceptance evidence in M3-010."
           ],
           "open_questions": [
-            "Can the real setup refusal be controlled with the existing writer and snapshot journal without changing production timing?"
+            "Which request occupied admission in the original protected run? The retained trace does not identify it."
           ]
         },
         "evolution": {
