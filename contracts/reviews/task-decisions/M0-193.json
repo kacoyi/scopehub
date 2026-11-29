@@ -30,6 +30,15 @@
       },
       "supersedes": "6e2eb694cd5e1208a08c249d198af34f823cea62bed40ec37d1d4ad8760a401a",
       "evidence_sha256": "5520bd4fc7da30a16b4cb7dfe90f2ed35d4e11b121f63d1773ca50df637a844f"
+    },
+    {
+      "kind": "request",
+      "source_commit": "a72609d27c3c6e046754e2f3c4fdeae927f9ca88",
+      "scope": "Review the PR 154 composition on protected base 3346ef6e and preserve the earlier writer-refusal decision, local and Ubuntu receipts, and original guarded Windows failure. Verify the frozen consumer through real Rust chart reads, temporary absence, recovery of the same OHLCV and confirmed revocation at the existing deadline. Inspect the monotonic phase and IPC journal and the single-case artifact allowlist with the setup-error control. State the remaining Windows attribution and qualification gaps.",
+      "supersedes": "afed91efbc65287ac5517c9089cac95a5e3309b125e53fe2b0b9b0e4a89cd472",
+      "requested_at": "2026-11-29T13:14:26.521782+00:00",
+      "request_id": "e55d776852d49523fec6489f7d227afdb819a820ddd8ba8ff37967d8a6237cc8",
+      "evidence_sha256": "d29354a1f7f958c43b7607d6ea3cc6dc0656909e27eb969551893696c8963433"
     }
   ]
 }

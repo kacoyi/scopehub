@@ -88,6 +88,15 @@
       },
       "supersedes": "e9f73c2362fa018ea486ad8e7787e2ff652f6e69f0d8b3072ebd01e407d90b43",
       "evidence_sha256": "82c00755c53eb7ef52eac17bc7cceff4ef5a62704e523af59125473bc34bce39"
+    },
+    {
+      "kind": "request",
+      "source_commit": "a72609d27c3c6e046754e2f3c4fdeae927f9ca88",
+      "scope": "Renew source-bound approval for the composed PR 154 material. Compare the indicator product files and existing indicator test bodies with cd5aab60. Verify the shared desktop fixture changes preserve on-time completion, cancellation, late or lost approval, held output, read-only recovery with one durable approval, and correlated refusal. Retain the earlier approval and receipt as historical evidence.",
+      "supersedes": "87b0f422deb7251df6b1a3a150d3bd793a261272ac2a47ff5c2378b3b9c2335d",
+      "requested_at": "2026-11-29T13:14:27.597801+00:00",
+      "request_id": "079a97eccb3e25fe2b67c8055cdfaca298284795392ce428c13d2120a2005fc0",
+      "evidence_sha256": "d4db902f6aa94a2570fb374e4a6138001b11594d2ee2bad587a262abe4cc06b5"
     }
   ]
 }
