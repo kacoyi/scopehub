@@ -30271,7 +30271,7 @@
         "0030"
       ],
       "acceptance": [
-        "Use the first real development-tool proposal after integration that materially expands or receives two consecutive substantive requests for changes. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
+        "Use the first real development-tool proposal after integration that materially expands or is returned for substantive changes in two consecutive review rounds. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
         "Identify the affected delivery or agreed maintenance obligation and the consequences of a wrong result. Compare the simplest sufficient alternative, including original observations when applicable. Record what the coordinator chose, why, the stopping condition and what actually happened at the affected entry.",
         "Verify the required behavior and checks. Trace any unresolved defect to its original evidence, owner and reopening condition. If the coordinator missed the trigger or a required check was lost, retain the observation and reassess the correction on the next comparable case."
       ],
@@ -30314,7 +30314,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Check the ordinary and source-bound review and handoff on the committed source, retain the independent reading and task results, and restore product focus. M0-194 owns observation at the next qualifying case.",
+      "next_action": "When Herdr admits a new review, obtain a source-bound independent reading of the rule and the conditional follow-up. Attach the matching check evidence after approval and restore product focus. M0-194 owns observation at the next qualifying case.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
