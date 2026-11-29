@@ -68,6 +68,26 @@
       "requested_at": "2026-11-29T12:48:37.101443+00:00",
       "request_id": "41cd94e1ce06f0b2e6ee9a7c02538425c3b7e01b1ee72588b7a7edc49bcf99d7",
       "evidence_sha256": "92f0710b4b3595dbb15ccd0e07129c958f09455179333652eda82a42280809a7"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "688474370cf0d7c81e13a4a58dafa2ba4d5c42f9",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-189 688474370cf0d7c81e13a4a58dafa2ba4d5c42f9",
+      "scope": "CHANGES_REQUESTED M0-189 688474370cf0d7c81e13a4a58dafa2ba4d5c42f9",
+      "observation": "The guarded PR 154 Windows artifact contains the failure screenshot, references an absent error-context file, and contains no IPC trace for the timed-out case.",
+      "reviewer": "Independent Astra Standard (t1t1)",
+      "original_sha256": "86b76744f1fc3b0d1174663fa320b30ae25c6f1ff4c62c7dea9c628e425e8b8a",
+      "response_id": "b1c3d12dc6f646030b47b35b9f6209c752d3264cf0838331bacab7549f2eabc9",
+      "response_sha256": "5871b4450a31715565829c1c4e99543a83ec91aead0a07049a462a8a755ca01a",
+      "legacy_response_sha256": "178fbeddcd1299aab8d61f12b6197b6dbadb783969895147359ec6aac0f6d2a7",
+      "observation_body_sha256": "b0dae8bcb5a619deec4b89172ce8e2f0925e449420c8eb0c4aedfc22e36ad978",
+      "event": {
+        "id": "msg_0678a679894a5b64016b0c1ff95f8087d0bd1d9cd664ba09c3",
+        "timestamp": "2026-11-29T12:52:26.369Z"
+      },
+      "supersedes": "41cd94e1ce06f0b2e6ee9a7c02538425c3b7e01b1ee72588b7a7edc49bcf99d7",
+      "evidence_sha256": "bb066a09f6a77720c39eb50e0e41c88ac2dcb09e543057eca5efe997bd045fc5"
     }
   ]
 }
