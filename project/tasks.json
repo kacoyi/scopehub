@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-199",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30908,7 +30908,7 @@
       "id": "M0-199",
       "title": "Recover all five November maintenance findings from a fresh repository checkout",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [],
       "scope": [
         "contracts/reviews",
@@ -30929,10 +30929,15 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Trace all five dated observations from the ordinary maintenance handoff in a fresh checkout. Verify the task contexts, preserved historical records and independent review before archiving the source-bound receipt.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-199-bd29e02137b5cd0a.json",
+          "sha256": "94e008a6d15f659ee4cbf60de076414ee9c93482d21afb87243bc8639adb5a89"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "A fresh checkout exposed all five dated findings through the existing maintenance handoff and all three planned follow-ups through ordinary task context. Independent review approved the material. The scoped project and Python checks passed. The coordinator restored M2-003 as the product focus.",
       "plan": {
         "outcome": "A fresh developer can find the five reviewed gaps and their accountable follow-up through the normal repository entry.",
         "change_types": [
