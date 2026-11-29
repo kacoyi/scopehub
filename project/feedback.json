@@ -10026,7 +10026,7 @@
       "id": "directory-scope-misses-validated-product-entrypoints",
       "source": "scripts/development.py product_history at 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M4-001 task, feedback and module records at that revision.",
       "severity": "minor",
-      "status": "open",
+      "status": "addressed",
       "observation": "The M4-001 directory scopes returned no historical findings. With the same files, checks, finding records and a limit of three, including its five existing implementation entrypoints in the current task's candidate files returned text-model-terminal-frame-ends-writer, text-model-poll-loss-clears-transcript and text-model-route-ack-loss-leaves-stale-grant. M2-003 still returned none. Both M1-028 and M1-030 lacked implementation entrypoints at this revision.",
       "task_ids": [
         "M0-198"
@@ -10035,7 +10035,11 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The history router used exact task scope files. Directory-scoped product plans did not contribute their validated implementation entrypoints.",
+        "correction": "The router also admits existing product files that pass the task-plan repository path check. Each invalid entry is skipped independently.",
+        "prevention": "Ordinary context and the first Herdr implementation prompt recover the original M4-001 findings in order. Controls cover a mixed invalid and valid plan, direct-file matches, duplicate paths, a directory with no match and a plan without entrypoints."
+      },
       "deferral_reason": null
     }
   ]

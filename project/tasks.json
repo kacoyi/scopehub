@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-198",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30847,7 +30847,7 @@
       "id": "M0-198",
       "title": "Route product failure history through validated implementation entrypoints",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-183"
       ],
@@ -30869,10 +30869,15 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Obtain and record both independent decisions on the shared M0-198 and M0-199 request source. Once PR 171 is on protected main, reconcile this branch with that protected tip, confirm both decisions qualify, and run pnpm check --task M0-198 on the unrestricted host before archiving completion evidence.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-198-acfe0764c67dae2f.json",
+          "sha256": "fddf55827220b511ac87381880b2e934565aa186e83e29a39b97750bdcaa8645"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Independent review approved exact-file entrypoint matching and the preserved audit intake. M4-001 recovered three historical findings, with two exposed by ordinary context and one by the Herdr implementation prompt. The targeted controls and the full local task selection passed. The product focus returns to M2-003.",
       "plan": {
         "outcome": "A developer starting M4-001 sees the relevant prior text-model failures and their original records through ordinary context and the Herdr implementation prompt.",
         "change_types": [
