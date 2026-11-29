@@ -30812,6 +30812,97 @@
           "cleanup": "Use the existing fixture lifecycle to release the server, fixture files and any held writer."
         }
       }
+    },
+    {
+      "id": "M0-197",
+      "title": "Surface consecutive tooling review revisions that need coordinator reassessment",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [],
+      "scope": [
+        "scripts/review_acceptance.py",
+        "scripts/development.py",
+        "scripts/project.py",
+        "tests/project/test_review_acceptance.py",
+        "tests/project/test_development.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "The coordinator's ordinary status or review entry surfaces reassessment_needed for the same tooling proposal after two consecutive substantive changes_requested decisions. Intervening review requests do not count as decisions. The output identifies the task and evidence for both decisions.",
+        "Exercise a single changes request, an intervening approval, another proposal and a non-tooling task as controls. The advisory preserves existing decision history and authorization. Scope expansion remains a separate reason for coordinator judgment."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Use the M0-195 stopping rule on PR 166 and two actual decision rounds to exercise the ordinary entry and controls. M0-194 retains the separate observation of the first qualifying case after integration.",
+      "blocker": null,
+      "closure_reason": null
+    },
+    {
+      "id": "M0-198",
+      "title": "Route product failure history through validated implementation entrypoints",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-183"
+      ],
+      "scope": [
+        "scripts/development.py",
+        "scripts/herdr.py",
+        "tests/project/test_development.py",
+        "tests/project/test_herdr.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "An exact product file named in plan.implementation.entrypoints can surface relevant prior failures at ordinary task context and the first implementation prompt when task.scope contains only directories. Compare with the M4-001 case recorded on 3346ef6e.",
+        "Preserve the current file and check evidence filters, limits and exact-scope matches. Include a directory-only plan without matching evidence and a plan without entrypoints. Both retain their existing behavior."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Compare the directory-scoped M4-001 context with its five existing validated entrypoints. Reproduce the missed history before changing product_history and verify the normal Herdr launch projection.",
+      "blocker": null,
+      "closure_reason": null
+    },
+    {
+      "id": "M2-044",
+      "title": "Assess shared recovery behavior for uncertain workspace writes",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [],
+      "scope": [
+        "apps/desktop/ui/src/indicator-acceptance.tsx",
+        "apps/desktop/ui/src/private-records.tsx",
+        "tests/ui/desktop-workspace.spec.mjs",
+        "tests/ubuntu-preview/workspace.spec.mjs"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Compare at least two real product consumers using retained observations of definite pre-write refusal, a committed write followed by a failed read, and a late or superseded response where each applies. Identify who owns the request and how the last accepted state is recovered.",
+        "Record the engineering decision and its evidence in the task. A shared operation requires matching semantics at real callers, including idempotency and authority. If the callers require different behavior, document that distinction and close the investigation on the evidence."
+      ],
+      "checks": [
+        "project-state",
+        "desktop-workspace-transport",
+        "workspace-timeframe"
+      ],
+      "evidence": [],
+      "next_action": "Start with the M2-041 and M0-188 private-record experiences and the M3-009, M3-010 and M3-011 indicator evidence. Compare product behavior separately from verification-fixture contention before choosing whether to extract code.",
+      "blocker": null,
+      "closure_reason": null
     }
   ]
 }
