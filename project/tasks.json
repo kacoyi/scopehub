@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-199",
   "tasks": [
     {
       "id": "M0-001",
@@ -30903,6 +30903,104 @@
       "next_action": "Start with the M2-041 and M0-188 private-record experiences and the M3-009, M3-010 and M3-011 indicator evidence. Compare product behavior separately from verification-fixture contention before choosing whether to extract code.",
       "blocker": null,
       "closure_reason": null
+    },
+    {
+      "id": "M0-199",
+      "title": "Recover all five November maintenance findings from a fresh repository checkout",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [],
+      "scope": [
+        "contracts/reviews",
+        "project/delivery.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Starting from an ordinary Git checkout at the candidate, project status and the existing maintenance handoff lead to a tracked record of all five November 29 observations, their owners and next actions. The three new follow-ups are individually available through project context.",
+        "Check the dated three overdue reviews, the physical retirement batch and both existing parked histories, the six named integration pull requests, and the two open workstream outcomes against their sources. The three follow-up tasks remain planned, including a design investigation with an evidence-based decision, and the existing product focus stays available."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Trace all five dated observations from the ordinary maintenance handoff in a fresh checkout. Verify the task contexts, preserved historical records and independent review before archiving the source-bound receipt.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "A fresh developer can find the five reviewed gaps and their accountable follow-up through the normal repository entry.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/delivery.json",
+          "project/feedback.json",
+          "project/tasks.json",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "scripts/development.py"
+        ],
+        "hypotheses": [
+          "The earlier coordinator handoff was ignored by Git. The existing maintenance directions, task ledger and dated review records can carry the observations through a fresh checkout."
+        ],
+        "risks": [
+          {
+            "failure": "Recording the audit could imply a completed repair, an automatic merge, a disposable worktree or a requirement to create a shared framework.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the intake records and restore the previous handoff while retaining the dated originals. Existing task histories and product data remain independently recoverable.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": "/outcomes"
+            }
+          ],
+          "non_goals": [
+            "Implementing the three planned follow-ups, changing acceptance or permissions, retiring references, or integrating the six pending pull requests."
+          ],
+          "open_questions": [
+            "Can each observation and its engineering owner be recovered using tracked sources without a previous checkout's local reports?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "The accepted maintenance agreement, completed task definitions, pending periodic reviews and ordinary financial product focus."
+          ],
+          "change": [
+            "Point ordinary maintenance navigation at the dated record and register the newly identified engineering follow-ups."
+          ],
+          "data_plan": "Read tracked project records and public pull request identities. No stored product data or schema migration is involved.",
+          "cleanup": "Retain the previous local audit as its dated original. Use the ordinary task ledger for future follow-through."
+        }
+      }
     }
   ]
 }
