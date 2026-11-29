@@ -148,7 +148,8 @@ function importedFixture({ payload, requestId }, invalidPart) {
 const test = base.extend({
   pickerLocale: ['en', { option: true }],
   sampleChart: [false, { option: true }],
-  mockNative: async ({ page, baseURL, pickerLocale, sampleChart }, use) => {
+  workspaceTheme: [undefined, { option: true }],
+  mockNative: async ({ page, baseURL, pickerLocale, sampleChart, workspaceTheme }, use) => {
     const choices = [];
     const calls = [];
     const saved = new Map();
@@ -173,6 +174,17 @@ const test = base.extend({
         return null;
       }
       expect(command).toBe('execute_operation');
+      if (workspaceTheme && args.payload.type === 'snapshot') return {
+        workspace: { id: 'main', revision: 0, timeframe: '1d', style: 'candlestick', layers: [],
+          instrument_id: null, dataset: null, visible_range: null },
+        selection_revision: 0, undo: null,
+        layouts: { active: { name: null, definition: { version: 1, panels: [], theme: workspaceTheme,
+          gain_color: '#138a61', loss_color: '#b73348', link_selection: true, pinned_instrument: null } }, saved: [], undo: null },
+      };
+      if (workspaceTheme && args.operation === 'market.localApiConnection') {
+        expect(args.payload).toEqual({ action: 'status' });
+        return { action: 'status', connection: null };
+      }
       if (args.operation === 'instrument.search') return {
         instruments: sampleChart ? sampleFixtures.filter(item => item.scenario === 'normal' && item.history.dataset.timeframe === '1m')
           .map(item => item.instrument) : [],
@@ -217,8 +229,9 @@ const test = base.extend({
       expect(args.operation).toBe('market.previewLocalImport');
       return importedFixture(args, invalidParts.get(args.payload.file_id));
     });
-    await page.addInitScript(() => {
+    await page.addInitScript(themedWorkspace => {
       window.isTauri = true;
+      if (themedWorkspace) window.__SCOPEHUB_DESKTOP_WORKSPACE__ = true;
       window.__TAURI_INTERNALS__ = {
         async invoke(command, args) {
           const reply = await window.testNativeInvoke(command, args);
@@ -226,7 +239,7 @@ const test = base.extend({
           return reply;
         },
       };
-    });
+    }, Boolean(workspaceTheme));
     await use({ calls, choices, changedHeaders, invalidParts, cancelSaveAs });
     expect(pageErrors).toEqual([]);
     expect(requests.every(url => new URL(url).origin === baseURL && !new URL(url).pathname.startsWith('/__scopehub/'))).toBe(true);
@@ -236,14 +249,67 @@ const test = base.extend({
 async function openPersonalSources(page, labels = { settings: 'Settings', sources: 'Data sources', personal: 'My data sources' }) {
   await control(page, labels.settings).click();
   const dialog = page.getByRole('dialog', { name: labels.settings, exact: true });
-  await control(dialog, labels.sources).click();
-  await control(dialog, labels.personal).click();
-  await expect(dialog.getByRole('heading', { name: labels.personal, exact: true })).toBeVisible();
+  const location = dialog.getByRole('navigation', { name: labels.sources });
+  await expect(control(location, labels.personal)).toHaveAttribute('aria-current', 'page');
   return dialog;
 }
 
+for (const theme of ['light', 'dark']) {
+  test.describe(`Personal source settings in the ${theme} workspace`, () => {
+    test.use({ workspaceTheme: theme });
+
+    test('keeps the folder action and readable API fields in the responsive settings window', async ({ page, mockNative }, testInfo) => {
+      await page.goto('/');
+      await expect(page.locator('main.workstation')).toHaveAttribute('data-layout-theme', theme);
+      const settings = control(page, 'Settings');
+      for (const width of [1366, 375]) {
+        await page.setViewportSize({ width, height: width === 1366 ? 900 : 700 });
+        const dialog = await openPersonalSources(page);
+        const nav = dialog.getByRole('navigation', { name: 'Data sources' });
+        const choose = control(dialog, 'Choose local CSV folder');
+        await expect(choose).toBeFocused();
+        await expect(choose).toBeInViewport();
+        const api = control(dialog, 'Local API connection');
+        await expect(api).toBeInViewport();
+        expect(mockNative.choices).toHaveLength(0);
+        mockNative.choices.push(null);
+        await choose.press('Enter');
+        await expect.poll(() => mockNative.choices.length).toBe(0);
+        await expect(dialog.getByRole('status')).toHaveText('No CSV folder selected');
+        await expect(choose).toBeFocused();
+        const menu = await nav.boundingBox();
+        const folder = await choose.boundingBox();
+        if (width === 1366) expect(menu.x + menu.width).toBeLessThanOrEqual(folder.x);
+        else expect(menu.y + menu.height).toBeLessThanOrEqual(folder.y);
+        await testInfo.attach(`personal-sources-${theme}-${width}`, { body: await page.screenshot(), contentType: 'image/png' });
+        await api.press('Enter');
+        const input = dialog.getByLabel('Connection name', { exact: true });
+        await expect(input).toBeEnabled();
+        await expect(input).toHaveCSS('color-scheme', theme);
+        const contrast = await input.evaluate(element => {
+          function luminance(rgb) {
+            const channels = rgb.match(/\d+/g).map(value => Number(value) / 255)
+              .map(s => s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4);
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+          }
+          const style = getComputedStyle(element);
+          const values = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+          return (values[0] + 0.05) / (values[1] + 0.05);
+        });
+        expect(contrast).toBeGreaterThanOrEqual(4.5);
+        expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+        await control(nav, 'My data sources').press('Enter');
+        await expect(api).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(settings).toBeFocused();
+      }
+      expect(mockNative.calls.filter(call => call.command === 'choose_local_csv_folder')).toHaveLength(2);
+    });
+  });
+}
+
 test.describe('Simplified Chinese desktop source selection', () => {
-  test.use({ locale: 'zh-CN', pickerLocale: 'zh-Hans' });
+  test.use({ locale: 'zh-CN', pickerLocale: 'zh-Hans', viewport: { width: 375, height: 700 } });
 
   test('opens My data sources in Chinese and sends the effective language to the chooser', async ({ page, mockNative }, testInfo) => {
     await page.goto('/');
@@ -338,6 +404,10 @@ test.describe('My data sources in the ordinary chart', () => {
     await choose.press('Enter');
     await expect(dialog.getByRole('status')).toHaveText('Waiting for folder selection…');
     await expect(choose).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await choose.press('Enter');
+    expect(chooserCalls()).toHaveLength(1);
     picker.resolve(null);
     await expect(dialog.getByRole('status')).toHaveText('No CSV folder selected');
     await expect(choose).toBeFocused();
