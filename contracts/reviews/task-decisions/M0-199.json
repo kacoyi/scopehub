@@ -68,6 +68,26 @@
       "requested_at": "2026-11-29T13:13:08.295762+00:00",
       "request_id": "74eae08a504dbedbe3675172aab8d6d9a411696e2f01363374acd0eb38f75f17",
       "evidence_sha256": "0fb062b74b3538b23d4da3bd6b27abe537ae85ec4e27486dbd6fb81fd7316f22"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "verdict": "approved",
+      "decision": "APPROVE M0-199 12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "scope": "APPROVE M0-199 12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "observation": "The read-only status and handoff led to all five dated findings, and all three follow-up task contexts opened successfully.",
+      "reviewer": "Independent Astra Standard (t1tc)",
+      "original_sha256": "a30ec5df2b144a4fe06588f111f6fd6f997fe1c97675e4f2490951a45967c8ce",
+      "response_id": "0e6afe1cafba59b24c83a50df979069dc8eae661887cd3a7f0b6492567c99d69",
+      "response_sha256": "8583beeecb0c8eea87f0cec3ee734a4f7c047b3528824d75776899bb4ff98887",
+      "legacy_response_sha256": "f5125482ba7b6012e3447836569e0a00cdb6bd96d7843396859d65b122edd3c5",
+      "observation_body_sha256": "df90dc5fbb0b702366298485262b85c7e9ed2275aeb10b92383ac1c88e7fe0d0",
+      "event": {
+        "id": "msg_0814a0f3d1bcca5e016b0c25b3590487d0a30ec6472a61eb3b",
+        "timestamp": "2026-11-29T13:16:44.038Z"
+      },
+      "supersedes": "74eae08a504dbedbe3675172aab8d6d9a411696e2f01363374acd0eb38f75f17",
+      "evidence_sha256": "20978f4493650f39f6539a02ca282c6a9f672f8e1a526aba57ae75fdbae96260"
     }
   ]
 }

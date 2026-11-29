@@ -39,6 +39,26 @@
       "requested_at": "2026-11-29T13:13:07.132421+00:00",
       "request_id": "b2117646750065f70d0c68e8bffe4cf50a2c1eb83516236b83f1367c14f1de86",
       "evidence_sha256": "a9c05abd4a7c0dbbd26e3d408247532b80ed4390178409a9b04899e6f3f85114"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "verdict": "approved",
+      "decision": "APPROVE M0-198 12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "scope": "APPROVE M0-198 12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "observation": "Herdr skipped an entrypoint that resolved outside the checkout and preserved the finding from a valid file in the same plan.",
+      "reviewer": "Independent Astra Standard (t1tb)",
+      "original_sha256": "c5efb735d4f493dd75c176693a1ab5a1f35c9e6761d5639caa0a926f34c7c65e",
+      "response_id": "1e8a36d60612eac435208aa0aadb80115a6a4fb698dbc5a96812838baabf8eac",
+      "response_sha256": "78fb742a8057d110505bfdc3b35480906e9c47a02e882792d3ca99ed93f683d3",
+      "legacy_response_sha256": "499cf39d1d052fcc51b7c4472013c4c158d72a9908a288a5735c5b7badf3037b",
+      "observation_body_sha256": "0b46b0b78012daa12ebc6f220e875e83e8f0c30a1865fa42bd481ba72e4ebdcd",
+      "event": {
+        "id": "msg_0a078beed39511bf016b0c26f4503087d08d435363161c95fd",
+        "timestamp": "2026-11-29T13:22:03.864Z"
+      },
+      "supersedes": "b2117646750065f70d0c68e8bffe4cf50a2c1eb83516236b83f1367c14f1de86",
+      "evidence_sha256": "b9aa6e1f16c83de937ae687af033788ed9630c1e55df04afbdbd27095c1fdc81"
     }
   ]
 }
