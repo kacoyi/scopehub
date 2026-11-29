@@ -59,6 +59,15 @@
       },
       "supersedes": "059adc57acbbe0adb15dc0ad3d59ed9bc5a62616ced381e9061aadd259fcbf8d",
       "evidence_sha256": "738073d921a034d1a2a9a35fe64a301edab8868392f3e68435861c75e1d6e05f"
+    },
+    {
+      "kind": "request",
+      "source_commit": "688474370cf0d7c81e13a4a58dafa2ba4d5c42f9",
+      "scope": "Check the November 29 follow-through against original November 28 projections and protected main. Verify measured timing cohorts and next observation, Windows and product results, both parked histories, actual census and the outstanding acceptance and dates.",
+      "supersedes": "4ab29c6851af1c63d8ea581307ea9cc12fbdf51286751e097356fe6f66a1b2ef",
+      "requested_at": "2026-11-29T12:48:37.101443+00:00",
+      "request_id": "41cd94e1ce06f0b2e6ee9a7c02538425c3b7e01b1ee72588b7a7edc49bcf99d7",
+      "evidence_sha256": "92f0710b4b3595dbb15ccd0e07129c958f09455179333652eda82a42280809a7"
     }
   ]
 }
