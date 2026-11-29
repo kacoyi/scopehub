@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M1-048",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30255,7 +30255,7 @@
       "id": "M1-048",
       "title": "Choose a personal data folder in one responsive chart settings window",
       "milestone": "M1",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M1-036",
         "M1-039",
@@ -30292,10 +30292,15 @@
         "local-api-connection",
         "workspace-layout"
       ],
-      "evidence": [],
-      "next_action": "Review the paired light and dark images and replay the source selection journey on the candidate. Archive the task checks before closure.",
+      "evidence": [
+        {
+          "path": "project/evidence/M1-048-396551e97dda1469.json",
+          "sha256": "897455465033f6c1da1945e48bf40be148645d0ca4ece21c651c73ad48bb29a0"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "The local task report passed all seven selected checks at 0afb410a9b6d14df1c9729b1535f4d13fcf35024. Independent Herdr review compared the screenshots and replayed the keyboard flow in four light/dark and wide/narrow combinations. It verified folder cancellation, API return and Escape focus. The two corrected bilingual API consumers passed against the portable Rust bridge. The paired screenshots and replay are retained under archives/observations/M1-048/0afb410a9b6d14df1c9729b1535f4d13fcf35024/manifest.json (SHA-256 50a6c8f497d19729ba99b393e8009ee125b8f67d00e0eb2d5e62a62303b6648c). Physical Windows use and the broader M1-030 delivery have separate acceptance.",
       "plan": {
         "outcome": "Settings opens directly on the personal data choices within their named hierarchy.",
         "change_types": [

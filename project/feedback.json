@@ -9911,7 +9911,7 @@
     {
       "id": "personal-source-settings-light-field",
       "severity": "minor",
-      "status": "open",
+      "status": "addressed",
       "source": "M1-048 paired Chromium walkthrough at 68651815520e78c388d25f2312487e9193df44a5, 1366 by 900 and 375 by 700, synthetic desktop workspace and chooser.",
       "observation": "Opening chart-settings.tsx only offered the next category. After entering My data sources, the light Local API connection form rendered type rgb(23, 40, 65) on a dark rgb(19, 23, 34) input, while the dialog surface was rgb(237, 242, 248). Cancelling the chooser already preserved chart focus and viewport.",
       "task_ids": [
@@ -9920,13 +9920,17 @@
       "regression_checks": [
         "local-import-ui"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The settings dialog inherited a light surface while the API input still used a literal dark background.",
+        "correction": "The common theme supplies both the input background and text. The category stays visible alongside the current source controls.",
+        "prevention": "The local import UI consumer checks actual text contrast in both themes, the narrow layout, native picker cancellation and focus."
+      },
       "deferral_reason": null
     },
     {
       "id": "personal-source-api-journey-obsolete-chinese-navigation",
       "severity": "minor",
-      "status": "open",
+      "status": "addressed",
       "source": "The first complete M1-048 local task report failed both cross-language local API consumers after the English journeys passed.",
       "observation": "Two branches of local-api-connection.spec.mjs still clicked the removed Chinese Data sources category button after switching languages. The category now labels the persistent navigation. The held API reads, saved connection and disconnection still need the localized form reopened through the current entry.",
       "task_ids": [
@@ -9942,7 +9946,11 @@
           "report_sha256": "66f6c8ab984def9790dd9d912e059f10fc1cf86c273e842cd39da5d77e369a54"
         }
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The English and Chinese API tests encoded different copies of the retired category clicks.",
+        "correction": "Both enter through the current location in the persistent navigation using localized role names. The saved, stale and disconnected API assertions still exercise the controlled Rust bridge.",
+        "prevention": "Run the complete local-api-connection check when changing the personal source entry, including its language switches."
+      },
       "deferral_reason": null
     }
   ]
