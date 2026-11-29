@@ -10,6 +10,26 @@
       "requested_at": "2026-11-29T12:45:47.531165+00:00",
       "request_id": "0a898523e559743365a2231c96026385060ad0ef8001b3ba5c8edd723f889618",
       "evidence_sha256": "cfe912e3763515cc30bc1b059b602c9bd9bc4950dfc515850cc72e8a0f4da964"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "1c57bae80992a34f2373f9798cbf61b4562dcd5e",
+      "verdict": "approved",
+      "decision": "APPROVE M0-199 1c57bae80992a34f2373f9798cbf61b4562dcd5e",
+      "scope": "APPROVE M0-199 1c57bae80992a34f2373f9798cbf61b4562dcd5e",
+      "observation": "I traced all five findings through the ordinary maintenance handoff and independently opened all three planned task contexts.",
+      "reviewer": "Independent Astra Standard (t1t0)",
+      "original_sha256": "d308e9ed38fbee31d2c24d184657088db51a1c62fc29087fda46e5f933753334",
+      "response_id": "5733ec4ed7aa9ce5b90de55d111e545fc7953c18c13ceeab69d3f74bb2cb829b",
+      "response_sha256": "250eab72db5bf3af0f6b2558e7dbb742c1ab29df9b6b6e4d07c67e8d54188fa0",
+      "legacy_response_sha256": "b859143268cbbe47a64507589ce91d687468d4a2b302050887f135df83a8d06c",
+      "observation_body_sha256": "07f74c4967639e27d7510f0bed90b8d0f6ccb1c63f9e4d4537e009c822d2a485",
+      "event": {
+        "id": "msg_094bc69385def05a016b0c1ef3a23c87d0b2e79d534e92a5fe",
+        "timestamp": "2026-11-29T12:47:56.665Z"
+      },
+      "supersedes": "0a898523e559743365a2231c96026385060ad0ef8001b3ba5c8edd723f889618",
+      "evidence_sha256": "a2d9588f0bfb137cc01beb722024e3ef817d48df72a8e442efd0179ec1a77729"
     }
   ]
 }
