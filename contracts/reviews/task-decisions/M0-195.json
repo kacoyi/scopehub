@@ -39,6 +39,26 @@
       "requested_at": "2026-11-29T11:53:46.670339+00:00",
       "request_id": "1eb6828e19390ed0228c421c82aa0f29a119cf5900526df2ef743729ebd18841",
       "evidence_sha256": "2f072c69534735d4db7c9b63bcf43b6d5bc4df3f837b1e291bd59ccec011e6c3"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "a5310eb0b2f27a961636c37db73b303447d9efb3",
+      "verdict": "approved",
+      "decision": "APPROVE M0-195 a5310eb0b2f27a961636c37db73b303447d9efb3",
+      "scope": "APPROVE M0-195 a5310eb0b2f27a961636c37db73b303447d9efb3",
+      "observation": "The ordinary handoff and the source-bound review returned the same seven review rules, including coordinator reassessment before another patch and independent review of qualifying UI changes.",
+      "reviewer": "Independent Astra Standard (t1sr)",
+      "original_sha256": "123c6d9a96b3226e8d474e6ae5a328659206f64f64a91a6cfb9ac97140d80184",
+      "response_id": "27c331e2a76efa6f4e8d7c03c85e884c35b12d3b207fe6fa0f56af758042df28",
+      "response_sha256": "f94a7bd1fb249377546091631d396b6a3ce5cbc0f8731b22747f3c26f072cd44",
+      "legacy_response_sha256": "49e866549609b7d2b1ff5f0cc9044549bc955428afefd5481df8ab2185125075",
+      "observation_body_sha256": "69e25e189c1cc10ab63548733167f9e1318598536d2b22e6e00d14b969108536",
+      "event": {
+        "id": "msg_09d62309ef17e261016b0c136a903887d0ae6e1cc159cdfd90",
+        "timestamp": "2026-11-29T11:58:58.027Z"
+      },
+      "supersedes": "1eb6828e19390ed0228c421c82aa0f29a119cf5900526df2ef743729ebd18841",
+      "evidence_sha256": "53e2fe1cbbef6f21e35a25895d54db66b6b2b6f5c15c1512d2146db70f0cc78b"
     }
   ]
 }
