@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M2-042",
+  "task_definition_sha256": "8ae7cc367f78e73924bf593f6fba28ed193f80b314d6109a8567b374d2c483cb",
+  "run_id": "20261129T074249.158363Z-23b445a0",
+  "recorded_at": "2026-11-29T07:46:04.566889+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "bee6e3f758729807612718d9bb2472b6432f15b7dfe49e7c37390845732d4287",
+    "file_count": 639,
+    "git_head": "ad03aefb546dfcfc7296f73a028877f6f04afd97",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "352046a7ce169a914cd4621eae63c28213089222089dee397426c324fc9f21c0",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/default-workbench-frontend-followup/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/default-workbench-frontend-followup/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "c996e0c42a6ae0d68b6b9226308d30453faff7f74ed1b57bc5a5d47d3f14a6a4"
+    },
+    {
+      "id": "ui-build",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "exit_code": 0,
+      "log_sha256": "49947ae645b374581cb9e108fbaaa77d458479f50abb77c692d7fab7903bfa46"
+    },
+    {
+      "id": "market-workflow",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/market-workflow.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "5135e5e85df54b0ea6d59f88969bf437c3c1702400af677d6f7ab4478b3fe7f7"
+    },
+    {
+      "id": "ubuntu-preview",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/playwright.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "dfc18d2bd6d265dc85e923ff5bc0a0d158bd9d55d5e85713fb9eca996d0e0090"
+    }
+  ],
+  "project_definition_sha256": "4f75f2a325a89c343d897a643ce069c0c5d1c094846091e2ce3bd3386071e766",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee."
+}
