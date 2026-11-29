@@ -9907,6 +9907,22 @@
         "prevention": "The ordinary context and first launch now select the private-record HTTP 429 finding for M2-011 and omit the chart-label association for M0-151. An independent review also retained the original decision-note, market data and indicator matches."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "development-tool-review-reassessment-not-visible",
+      "severity": "minor",
+      "status": "open",
+      "source": "Owner follow-up on 2026-11-29. Retained PR 145 history at cc774a83989aa5ca31b51e24a72d752155957ab4, contracts/reviews/task-decisions/M0-155.json#/events. Ordinary M0-190 verification and handoff on protected 68651815520e78c388d25f2312487e9193df44a5.",
+      "observation": "The retained M0-155 review history has 25 decisions requesting changes and seven approvals. Its last five decisions requested changes. The owner redirected the work toward product delivery. The protected verification and handoff entries conveyed risk-based review guidance without identifying when the coordinator should reassess a growing tooling proposal. The owner requested guidance now and a follow-up on the next real case, with development agents owning implementation and architecture and the owner providing experience feedback, necessary inputs and reserved decisions.",
+      "task_ids": [
+        "M0-194"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
