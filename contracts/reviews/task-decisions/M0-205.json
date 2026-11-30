@@ -10,6 +10,26 @@
       "requested_at": "2026-11-30T11:59:10.653481+00:00",
       "request_id": "d79464ec38c767b961d5ebf88a180421da3c4dc77f111e32e57c00d589267cec",
       "evidence_sha256": "32895e68584364a51c103e58be8c9d32ab9721a57594f66b4534e605f2c42925"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "a0b167a2f7fb348d62efa0f169bce1cc2169a046",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-205 a0b167a2f7fb348d62efa0f169bce1cc2169a046",
+      "scope": "CHANGES_REQUESTED M0-205 a0b167a2f7fb348d62efa0f169bce1cc2169a046",
+      "observation": "The repository-cleanup closure lists PRs #67 and #69 as untouched drafts, but both had already merged into protected main at 39fc10e6 and bdfa58c4.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "0095d20714f0c1f2fc3910ad5b94c53a3f42a3dbab10fae3f75b5629ad9beb52",
+      "response_id": "e10b8e1bb4293b5a244a56408bc627153dbf3e9df89f15e725732d0f45bf710c",
+      "response_sha256": "e4c4d987f0566e9a7ab7fa5621062305cb23075f44b376974c36788ade20b699",
+      "legacy_response_sha256": "eb8e0fe43a21ef0cbee90c937a92f5f20bd512ac70ced226f229403b9f78845c",
+      "observation_body_sha256": "bfa19602bf97614a9254f544f5757db6c44badb7033ee3a29b286d69dcd34f0d",
+      "event": {
+        "id": "msg_004bc276134b8438016b0d656ebb1487d0a5ad57fdb0e5a705",
+        "timestamp": "2026-11-30T12:00:55.061Z"
+      },
+      "supersedes": "d79464ec38c767b961d5ebf88a180421da3c4dc77f111e32e57c00d589267cec",
+      "evidence_sha256": "b761c5969ffe431e28d2331854e75e097cd5012edfedd3910f230325e7b37a47"
     }
   ]
 }
