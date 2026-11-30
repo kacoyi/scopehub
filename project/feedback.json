@@ -10021,6 +10021,34 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "deadline-failures-and-budget-assignment-missing-from-overview",
+      "severity": "major",
+      "status": "open",
+      "source": "Owner investigation on November 30, 2026. Protected 51bd31d6 overview and full timing status, weekly 46196874602, first main and PR 162 timeout originals, and recurring_main_push_budget in project/delivery.json.",
+      "observation": "Ordinary project:status --overview reports the first due item and no also_urgent while full timing status carries budget assignment signals. Local retained-failure counts do not represent hosted Windows results. The successful first-attempt timing window excludes finite check timeouts and reruns. The main-push recurrence rule names M0-139 and M0-141 absent from the protected ledger. Three legacy five-producer captures have been reported as input issues; verify their identity and preserve the originals.",
+      "task_ids": [
+        "M0-201"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46334141001-1",
+          "source_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+          "report_sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
+        },
+        {
+          "run_id": "windows-change-46334698682-1",
+          "source_commit": "2c1c1c0f530c72294eea8232053edf296120eedf",
+          "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

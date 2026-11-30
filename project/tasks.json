@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-201",
   "tasks": [
     {
       "id": "M0-001",
@@ -31064,6 +31064,118 @@
           ],
           "data_plan": "No persistent data or wire format changes. The original synthetic fixtures and temporary worker resources keep their established lifecycle.",
           "cleanup": "Remove the old inline test body after the moved suite passes through the existing Cargo entrypoint."
+        }
+      }
+    },
+    {
+      "id": "M0-201",
+      "title": "Route hosted verification deadline breaches to the coordinator from ordinary status",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M0-195"
+      ],
+      "scope": [
+        "scripts/development.py",
+        "scripts/project.py",
+        "scripts/timing.py",
+        "scripts/integration.py",
+        "tests/project",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "With real retained first-attempt timeout and rerun evidence, ordinary read-only overview and timing show the affected scope, owner or assignment route, and due review. A passing repeat cannot erase a first failure or enter the first-success sample as a replacement. Keep successful timing medians and local matching-input counts truthful.",
+        "Resolve the dangling protected recurrence ownership and the historical four/five-producer mismatch using retained, attributable originals. Demonstrate that ordinary integration preserves previous applicable protection and directs a concrete current blocker to its accountable repair. Do not silently delete, recast or invent measurement."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46334141001-1",
+          "source_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+          "report_sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
+        },
+        {
+          "run_id": "windows-change-46334698682-1",
+          "source_commit": "2c1c1c0f530c72294eea8232053edf296120eedf",
+          "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
+        }
+      ],
+      "next_action": "Reproduce the hidden budget and original failed attempt at the public entries, correct the existing routing and ownership in small steps, and verify negative controls and protected integration.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "The ordinary coordinator handoff identifies an overdue timing review, an actual owned or unassigned hosted deadline breach and its original attempt while preserving product focus and evidence semantics.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/development.py",
+          "scripts/timing.py",
+          "scripts/integration.py",
+          "project/delivery.json"
+        ],
+        "hypotheses": [
+          "Existing offline timing and maintenance data can supply an actionable, source-bound signal without a new service or a speculative global merge veto."
+        ],
+        "risks": [
+          {
+            "failure": "A historic or foreign attempt could be presented as a current failure, contaminate a successful median, hide a due review, weaken existing protected integration or suppress a genuine bad input.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the routing and policy repair as one reviewed change while keeping the original failed reports and unresolved assignment.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/development.py",
+            "scripts/timing.py",
+            "scripts/integration.py",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "New timing infrastructure, a blanket veto on unrelated delivery, deletion of historic originals, automatic reruns, or resuming the retired timing proposal."
+          ],
+          "open_questions": [
+            "Which proposed change is sufficient on the current protected source and ordinary entry?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Source-bound evidence, all required platforms, checks and failure outcomes."
+          ],
+          "change": [
+            "The ordinary coordinator handoff identifies an overdue timing review, an actual owned or unassigned hosted deadline breach and its original attempt while preserving product focus and evidence semantics."
+          ],
+          "data_plan": "Retain original reports and logs with their original run and source identities. No product data changes.",
+          "cleanup": "Remove superseded implementation paths when the verified ordinary entry takes over. Retain historical failures and required recovery records."
         }
       }
     }
