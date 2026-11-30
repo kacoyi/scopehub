@@ -255,9 +255,23 @@ class HostedTimingTests(unittest.TestCase):
             view = timing.timing_view([{**samples[0], **change}], hosted=clocks)
             self.assertEqual([], timing.budget_follow_up(view, [], {})['hosted_deadline_failures'])
         contradicted = dict(samples[1], ci=samples[0]['ci'], run_id=samples[0]['run_id'])
-        view = timing.timing_view([samples[0], contradicted], hosted=clocks)
-        self.assertEqual([], view['samples'])
+        producer = dict(samples[0], profile='ci-windows-python', selected=['project-state'],
+                        checks=[row for row in samples[0]['checks'] if row['id'] == 'project-state'])
+        *siblings, aggregate = self.split_windows_jobs()
+        split = timing.hosted_timing(dict(hosted_run(), conclusion='failure'),
+                                    [*siblings, dict(aggregate, conclusion='failure')])
+        for pair in ([samples[0], producer], [producer, samples[0]]):
+            view = timing.timing_view(pair, hosted=[split])
+            failures = timing.budget_follow_up(view, [], {})['hosted_deadline_failures']
+            self.assertEqual([2], [row['selected_check_count'] for row in failures])
+            self.assertEqual([], view['input_issues'])
+            self.assertIsNone(next(row['job'] for row in view['samples'] if row['profile'] == producer['profile']))
+        view = timing.timing_view([samples[0], producer, contradicted], hosted=[split])
+        self.assertEqual([producer['profile']], [row['profile'] for row in view['samples']])
         self.assertIn('Conflicting complete timing samples', view['input_issues'][0]['error'])
+        unbound = timing.timing_view([samples[0], producer], hosted=clocks)
+        self.assertEqual([], unbound['samples'])
+        self.assertIn('Conflicting complete timing samples', unbound['input_issues'][0]['error'])
 
     def split_windows_jobs(self, *, scoped=False):
         full = 'Run uv run python scripts/check.py --require-windows'
@@ -1936,6 +1950,52 @@ class RecentTimingTests(unittest.TestCase):
             rejected = timing.offline_budget_status(peer, [finding], {})
             self.assertEqual('pending', rejected['budget_recovery'][0]['recovery']['status'])
             self.assertTrue(any(note.get('authenticated_conclusions') == ['failure'] for note in rejected['input_issues']))
+
+    def test_linked_deadline_retains_owner_with_missing_and_foreign_captures(self):
+        root, (before, _, _) = self.recovery_fixture()
+        policy = root / 'project/branch-protection.json'
+        policy.parent.mkdir()
+        policy.write_text('{"repository":"fixture/scopehub"}', encoding='utf-8')
+        run, samples, clock = self.budget_run(11, '20:00', head=before, event='push')
+        windows = next(row for row in samples if row['platform'] == 'Windows')
+        check_id = windows['selected'][0]
+        windows['checks'] = [
+            dict(row, status='failed', exit_code=None, reason_code='timeout', duration_seconds=1200.031)
+            if row['id'] == check_id else row for row in windows['checks']
+        ]
+        windows.update(report_status='failed', coverage_complete=False, working_tree_dirty=False,
+                       inputs_sha256='b' * 64)
+        clock.update(conclusion='failure')
+        next(row for row in clock['jobs'] if row['platform'] == 'Windows')['conclusion'] = 'failure'
+        locator = {'run_id': windows['run_id'], 'source_commit': before, 'report_sha256': 'c' * 64}
+        owner = {'task_id': 'M0-200', 'branch': 'codex/windows-python-suite-headroom'}
+        finding = {'id': 'hosted-timeout', 'status': 'open', 'diagnostic_reports': [locator],
+                   'hosted_deadline_repair': {**owner, 'check_id': check_id}}
+        shared = timing.shared_timing_directory(root)
+        path = shared / f"ci-push-{run['id']}-1.json"
+        self.write_archive(path, samples, [clock])
+        timing.index_capture(path, samples)
+        for run_id in range(12, 12 + timing.MAX_RECENT):
+            self.write_archive(shared / f'ci-push-{run_id}-1.json', [], [])
+
+        view = timing.offline_budget_status(root, [finding], {})
+        original, = view['hosted_deadline_failures']
+        self.assertEqual((owner, locator, 1200.031),
+                         (original['owner'], original['original'], original['duration_seconds']))
+        self.assertEqual([], view['hosted_deadline_unavailable'])
+
+        foreign = 'other/project'
+        self.write_archive(path, [dict(row, ci={**row['ci'], 'repository': foreign}) for row in samples],
+                           [dict(clock, repository=foreign)])
+        view = timing.offline_budget_status(root, [finding], {})
+        foreign_deadline, = view['hosted_deadline_failures']
+        self.assertIsNone(foreign_deadline['owner'])
+        path.unlink()
+        for result in (view, timing.offline_budget_status(root, [finding], {})):
+            unavailable, = result['hosted_deadline_unavailable']
+            self.assertEqual((owner, locator, 'timing_unavailable'),
+                             (unavailable['owner'], unavailable['original'], unavailable['status']))
+            self.assertNotIn('duration_seconds', unavailable)
 
     def test_new_collects_index_exact_linked_captures_and_preserve_missing_and_conflicting_inputs(self):
         root, (before, repair, after) = self.recovery_fixture()

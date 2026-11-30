@@ -47,6 +47,7 @@ PLATFORMS = {'ubuntu-latest': 'Linux', 'windows-latest': 'Windows'}
 LEGACY_WINDOWS_LANES = ('core', 'browser', 'python')
 WINDOWS_PRODUCERS = {lane: f'Windows change checks ({lane})' for lane in (*LEGACY_WINDOWS_LANES, 'recovery')}
 HISTORICAL_WORKSPACE_PRODUCERS = {**WINDOWS_PRODUCERS, 'workspace': 'Windows change checks (workspace)'}
+WINDOWS_PRODUCER_PROFILES = {f'ci-windows-{lane}': job for lane, job in HISTORICAL_WORKSPACE_PRODUCERS.items()}
 WINDOWS_AGGREGATE_MARKER = 'Require successful Windows lane jobs'
 WINDOWS_RECOVERY_MARKER = 'Require successful Windows lane jobs (four producers)'
 WINDOWS_WORKSPACE_MARKER = 'Require successful Windows lane jobs (PR workspace producer)'
@@ -710,11 +711,18 @@ def deadline_check(check):
             and check['exit_code'] is None and duration(check['duration_seconds']) is not None)
 
 
-def coalesce_samples(samples, issues):
+def coalesce_samples(samples, issues, *, clocks=None):
     observations = {}
+    clocks = clocks or {}
     for sample in samples:
         ci = sample['ci']
         key = (*ci_key(ci), sample['platform']) if ci else ('local', sample['run_id'], sample['platform'])
+        if ci and sample['platform'] == 'Windows' and (producer := WINDOWS_PRODUCER_PROFILES.get(sample['profile'])):
+            clock = clocks.get(ci_key(ci))
+            # A complete split clock establishes a separate job for this producer scope.
+            if (clock and any(job.get('name') == producer for job in clock.get('sibling_jobs', ()))
+                    and clock_capture_complete(clock)):
+                key = (*key, sample['profile'])
         group = observations.get(key)
         if group is None:
             observations[key] = [sample]
@@ -762,12 +770,12 @@ def coalesce_samples(samples, issues):
 
 def merge_samples(samples, hosted, issues):
     clocks = attempt_clocks(hosted, issues)
-    for group in coalesce_samples(samples, issues):
+    for group in coalesce_samples(samples, issues, clocks=clocks):
         if len(group) > 1:
             continue
         sample = group[0]
         ci = sample['ci']
-        run = clocks.get(ci_key(ci)) if ci else None
+        run = clocks.get(ci_key(ci)) if ci and sample['profile'] not in WINDOWS_PRODUCER_PROFILES else None
         jobs = [job for job in run['jobs'] if job['platform'] == sample['platform']] if run else []
         job = jobs[0] if len(jobs) == 1 and not jobs[0]['identity_issues']['conflicts'] else None
         seconds = {key: sample['seconds'][key] for key in ('harness', 'check_work')}
@@ -1174,12 +1182,17 @@ def measure_budget_recovery(scope, repair, reports, growth_baseline, samples, an
             'comparisons': comparisons, 'next_action': None if recovered else action}, cutoffs
 
 
-def hosted_deadline_failures(samples, feedback, indexed_conflicts):
+def hosted_deadline_follow_up(root, samples, feedback, indexed_conflicts):
     owners = defaultdict(list)
     for item in feedback:
         if repair := item.get('hosted_deadline_repair'):
             for locator in item['diagnostic_reports']:
-                owners[(*report_key(locator), repair['check_id'])].append((item['id'], locator, repair))
+                owners[(*report_key(locator), repair['check_id'])].append({
+                    'feedback_id': item['id'], 'original': locator, 'check_id': repair['check_id'],
+                    'owner': {key: repair[key] for key in ('task_id', 'branch')},
+                    'feedback_status': item['status'],
+                })
+    repository = read_json(root / 'project/branch-protection.json')['repository'] if owners else None
 
     attempts = defaultdict(list)
     for row in samples:
@@ -1206,7 +1219,7 @@ def hosted_deadline_failures(samples, feedback, indexed_conflicts):
                 'check_status': check['status'], 'reason_code': check['reason_code'],
                 'duration_seconds': check['duration_seconds'], 'workflow_conclusion': row['workflow_conclusion']}
 
-    failures = []
+    failures, observed_owners = [], set()
     for rows in attempts.values():
         rows.sort(key=lambda row: int(row['ci']['run_attempt']))
         seen = set()
@@ -1219,25 +1232,35 @@ def hosted_deadline_failures(samples, feedback, indexed_conflicts):
                     continue
                 seen.add(check_id)
                 ci = row['ci']
-                related = owners[(*report_key(row), check_id)]
-                finding, original, owner = related[0] if len(related) == 1 else (None, None, None)
-                if owner:
-                    owner = {key: owner[key] for key in ('task_id', 'branch')}
+                owner_key = (*report_key(row), check_id)
+                related = owners.get(owner_key, ()) if ci['repository'] == repository else ()
+                assignment = related[0] if len(related) == 1 else None
+                if assignment:
+                    observed_owners.add(owner_key)
                 repeats = [outcome(later, result) for later in rows[index + 1:] for result in later['checks']
                            if result['id'] == check_id and (result['status'] == 'failed'
-                                                          or result['status'] == 'passed' and result['exit_code'] == 0)]
+                               or (result['status'] == 'passed' and result['exit_code'] == 0
+                                   and sample_eligible(later) and later['job']['conclusion'] == 'success'))]
                 failures.append({
                     **outcome(row, check), **{key: ci[key] for key in ('repository', 'event', 'head_sha')},
                     **{key: row[key] for key in ('platform', 'profile', 'arch', 'inputs_sha256')},
                     'check_id': check_id, 'selected_check_count': len(row['selected']),
-                    'status': 'assigned' if owner else 'assignment_needed',
-                    'owner': owner, 'feedback_id': finding, 'original': original, 'repeats': repeats,
+                    'status': 'assigned' if assignment else 'assignment_needed',
+                    **(assignment or {'owner': None, 'feedback_id': None, 'original': None}), 'repeats': repeats,
                     'command': f"pnpm project:timing --run {ci['run_id']} --attempt {ci['run_attempt']}",
                 })
-    return sorted(failures, key=lambda row: (int(row['hosted_run_id']), int(row['attempt'])), reverse=True)
+    unavailable = [{**assignment, 'repository': repository, 'status': 'timing_unavailable'}
+                   for key in owners.keys() - observed_owners for assignment in owners[key]
+                   if assignment['feedback_status'] == 'open']
+    unavailable.sort(key=lambda row: (report_key(row['original']), row['feedback_id']))
+    return sorted(failures, key=lambda row: (int(row['hosted_run_id']), int(row['attempt'])), reverse=True), unavailable
 
 
-def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=frozenset()):
+def budget_follow_up(view, feedback, tasks, *, root=ROOT):
+    indexed_conflicts = {report_key(note) for note in view.get('input_issues', ()) if isinstance(note, dict)
+                         and note.get('linked_timing_conflict') is True
+                         and short_label(note.get('run_id')) and commit_id(note.get('source_commit'))}
+
     @cache
     def ancestor(base, head):
         try:
@@ -1348,20 +1371,22 @@ def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=froz
     ]
     opened = [entry for _, _, _, entry in tracked.values() if entry['feedback_status'] != 'addressed']
     recovery = [entry for _, _, _, entry in tracked.values() if entry['recovery']]
-    deadlines = hosted_deadline_failures(view.get('samples', ()), feedback, indexed_conflicts)
+    deadlines, unavailable = hosted_deadline_follow_up(root, view.get('samples', ()), feedback, indexed_conflicts)
     needs_task = any(row['status'] == 'assignment_needed' for row in [*breaches, *growth, *opened])
     routing = ('Link the observed reports to verification-budget feedback and assign an open corrective task.'
                if needs_task else next((row['next_action'] for row in [*breaches, *growth] if row['next_action']), None))
     pending = next((row['recovery']['next_action'] for row in recovery if row['recovery']['next_action']), None)
     deadline_action = ('Inspect the retained hosted check deadline and assign corrective work.'
                        if any(row['status'] == 'assignment_needed' for row in deadlines) else None)
+    restore = 'Restore matching retained timing for the linked hosted deadlines.' if unavailable else None
     return {
         'hosted_deadline_failures': deadlines,
+        'hosted_deadline_unavailable': unavailable,
         'repeated_breaches': breaches,
         'sustained_growth': growth,
         'open_feedback': opened,
         'budget_recovery': recovery,
-        'next_action': ' '.join(action for action in (deadline_action, routing, pending) if action) or None,
+        'next_action': ' '.join(action for action in (deadline_action, restore, routing, pending) if action) or None,
     }
 
 
@@ -1508,7 +1533,7 @@ def linked_timing_keys(feedback):
     keys = set()
     for item in feedback:
         scope = item.get('verification_budget', {})
-        if scope.get('event') in NORMAL_EVENTS:
+        if scope.get('event') in NORMAL_EVENTS or (item['status'] == 'open' and item.get('hosted_deadline_repair')):
             keys.update(report_key(row) for row in item.get('diagnostic_reports', ()))
             keys.update(report_key(row) for row in scope.get('growth_baseline', ()))
     return keys
@@ -1531,7 +1556,8 @@ def require_plain_index_directory(directory):
 
 def sample_belongs_to_capture(sample, path):
     ci = sample['ci']
-    return (ci and sample_identity_complete(sample) and ci['checkout_sha'] == sample['source_commit']
+    return (ci and sample['profile'] not in WINDOWS_PRODUCER_PROFILES
+            and sample_identity_complete(sample) and ci['checkout_sha'] == sample['source_commit']
             and ci['run_attempt'] == '1' and path.name == f"ci-{ci['event']}-{ci['run_id']}-1.json")
 
 
@@ -1672,16 +1698,13 @@ def retained_budget_inputs(root, feedback=()):
 
 
 def budget_status(samples, hosted, issues, feedback, tasks, *, root=ROOT):
-    indexed_conflicts = {report_key(note) for note in issues if isinstance(note, dict)
-                         and note.get('linked_timing_conflict') is True
-                         and short_label(note.get('run_id')) and commit_id(note.get('source_commit'))}
     try:
         view = timing_view(samples, hosted=hosted, issues=issues)
-        follow_up = budget_follow_up(view, feedback, tasks, root=root, indexed_conflicts=indexed_conflicts)
+        follow_up = budget_follow_up(view, feedback, tasks, root=root)
     except TIMING_INPUT_ERRORS as error:
-        view = {'objective_reviews': [], 'reviews': []}
-        follow_up = budget_follow_up(view, feedback, tasks, root=root, indexed_conflicts=indexed_conflicts)
         issues.append({'error': str(error)})
+        view = {'objective_reviews': [], 'reviews': [], 'input_issues': issues}
+        follow_up = budget_follow_up(view, feedback, tasks, root=root)
     return {**follow_up, 'timing_available': any(row['sample_count'] for row in view['objective_reviews']),
             'elapsed_observations': [
                 {key: row[key] for key in (*BUDGET_SCOPE, 'sample_count', 'status')}
@@ -1702,19 +1725,22 @@ def offline_budget_status(root, feedback, tasks):
 
 
 def capture_observations(identity, samples, hosted, issues, *, conclusion=None):
-    groups = coalesce_samples([row for row in samples if ci_key(row['ci'] or {}) == identity], issues)
-    ambiguous = any(len(group) > 1 for group in groups)
     # Retain distinct observations for diagnostics and future attempts. Incompatible complete clocks
     # must remain visibly incompatible even if an exact retry agrees with one of them.
     clocks = list({(clock_capture_complete(clock), clock_signature(clock), clock.get('head_branch'),
                     clock.get('authenticated_failure')): clock
                    for clock in hosted if ci_key(clock) == identity}.values())
-    clock = attempt_clocks(clocks, issues).get(identity)
+    by_attempt = attempt_clocks(clocks, issues)
+    clock = by_attempt.get(identity)
+    groups = coalesce_samples([row for row in samples if ci_key(row['ci'] or {}) == identity],
+                              issues, clocks=by_attempt)
+    ambiguous = any(len(group) > 1 for group in groups)
     outcome = conclusion or (clock['conclusion'] if clock else None)
     diagnostic = outcome not in {None, 'success'}
     # Failed artifacts can carry complete diagnostic identity despite failed or skipped check outcomes.
     qualify = sample_identity_complete if diagnostic else sample_eligible
-    present = {group[0]['platform'] for group in groups if qualify(group[0])}
+    present = {group[0]['platform'] for group in groups
+               if group[0]['profile'] not in WINDOWS_PRODUCER_PROFILES and qualify(group[0])}
     missing = set(PLATFORMS.values()) - present
     complete_clock = (clock is not None and clock['conclusion'] == outcome
                       and (clock_capture_complete(clock) if diagnostic else clock_complete(clock)))
@@ -2167,7 +2193,8 @@ def main():
     try:
         if args.save and args.summary and args.save.resolve() == args.summary.resolve():
             raise TimingError('The review archive and job summary must use different files.')
-        for path in args.report if args.report is not None else local_paths(ROOT):
+        paths = args.report if args.report is not None else local_paths(ROOT)
+        for path in paths:
             try:
                 manual = args.report is not None or (
                     path.parent == ROOT / '.reports/timing' and not CI_TIMING_NAME.fullmatch(path.name))
@@ -2228,9 +2255,15 @@ def main():
                 workflows.append(inspect_hosted(run, args.attempt, repository, samples))
         if args.recent is not None:
             recent = inspect_recent(repository, args.recent, samples, workflows, issues)
-        view = timing_view(samples, hosted=workflows, issues=list(issues))
         tasks = {task['id']: task for task in read_json(ROOT / 'project/tasks.json')['tasks']}
         feedback = read_json(ROOT / 'project/feedback.json')['items']
+        if not any((args.report, args.actions, args.run, args.recent is not None)):
+            directories = timing_directories(ROOT, issues)
+            linked_samples, linked_clocks = linked_capture_inputs(directories, linked_timing_keys(feedback), paths, issues)
+            samples.extend(linked_samples)
+            workflows.extend(linked_clocks)
+            workflows.extend(retained_failures_for_clocks(directories, workflows, paths, issues))
+        view = timing_view(samples, hosted=workflows, issues=list(issues))
         view.update(weekly_review=weekly_review(), recent_collection=recent,
                     budget_follow_up=budget_follow_up(view, feedback, tasks))
         archive_identity = None

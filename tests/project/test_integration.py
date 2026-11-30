@@ -837,6 +837,21 @@ class IntegrationHistoryTests(IntegrationFixture):
             self.assertIn('did not succeed', failed['workflow']['reason'])
             self.assertFalse(failed['technical_ready'])
             self.assertEqual([dict(deadline, current_attempt='2')], failed['hosted_deadline_follow_up'])
+
+            runs[:] = [run]
+            windows_steps[:] = windows_job['steps']
+            baseline = integration.inspect(self.root, 1)
+            self.assertEqual('passed', baseline['workflow']['status'])
+            repeat = {'attempt': '2', 'job_id': '1001', 'check_status': 'passed', 'workflow_conclusion': 'success'}
+            first_timeout = dict(deadline, attempt='1', job_id='991', repeats=[repeat], feedback_status='open')
+            with patch.object(timing, 'offline_budget_status', return_value={'hosted_deadline_failures': [
+                    dict(first_timeout, source_commit='9' * 40), dict(first_timeout, head_sha='9' * 40),
+                    dict(first_timeout, repository='other/project'), dict(first_timeout, owner=None),
+                    dict(first_timeout, feedback_status='addressed'),
+                    dict(first_timeout, repeats=[dict(repeat, job_id='1002')]), first_timeout]}):
+                passed = integration.inspect(self.root, 1)
+            self.assertEqual([dict(first_timeout, current_attempt='2', advisory=True)], passed['hosted_deadline_follow_up'])
+            self.assertEqual(baseline['technical_ready'], passed['technical_ready'])
         windows_steps[:] = windows_job['steps']
         runs[:] = [run]
         queries.clear()

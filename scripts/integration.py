@@ -731,21 +731,30 @@ def assess(*, source, pr, final_pr, base_current, workflow, jobs, policy, protec
 
 def current_pr_deadlines(root, project, repository, workflow):
     run, checkout = workflow.get('run'), workflow.get('checkout')
-    if not run or not checkout or run['conclusion'] != 'failure':
+    if not run or not checkout or run['conclusion'] not in {'failure', 'success'}:
+        return []
+    passed = run['conclusion'] == 'success'
+    attempt = str(run['run_attempt'])
+    if passed and (attempt == '1' or workflow['status'] != 'passed'):
         return []
     budget = timing.offline_budget_status(root, project['feedback']['items'], project['tasks'])
     checks = {str(row['job_id']) for row in workflow['required_checkouts']}
     routes = []
-    for row in budget['hosted_deadline_failures']:
+    for row in budget.get('hosted_deadline_failures', ()):
         if (row['repository'], row['event'], row['hosted_run_id'], row['head_sha'], row['source_commit']) != (
                 repository, 'pull_request', str(run['id']), run['head_sha'], checkout['commit']):
             continue
         if row['profile'] not in {'full', workflow['expected_profile']}:
             continue
-        if any(result['attempt'] == str(run['run_attempt']) and result['job_id'] in checks
-               and result['reason_code'] == 'timeout'
-               for result in (row, *row['repeats'])):
-            routes.append({**row, 'current_attempt': str(run['run_attempt'])})
+        if passed:
+            if (row['owner'] and row.get('feedback_status') == 'open' and row['attempt'] == '1'
+                    and any(result['attempt'] == attempt and result['job_id'] in checks
+                            and result['check_status'] == 'passed' and result['workflow_conclusion'] == 'success'
+                            for result in row['repeats'])):
+                routes.append({**row, 'current_attempt': attempt, 'advisory': True})
+        elif any(result['attempt'] == attempt and result['job_id'] in checks
+                 and result['reason_code'] == 'timeout' for result in (row, *row['repeats'])):
+            routes.append({**row, 'current_attempt': attempt})
     return routes
 
 

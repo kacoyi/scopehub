@@ -819,8 +819,9 @@ def project_overview(state, *, read_only=False):
         if row['status'] == 'assignment_needed':
             assignment_scopes[tuple(row['scope'][key] for key in scope_keys)] = None
     deadlines = budget.get('hosted_deadline_failures', ())
+    unavailable = budget.get('hosted_deadline_unavailable', ())
     timing_summary = {}
-    if timing_review or assignment_scopes or deadlines:
+    if timing_review or assignment_scopes or deadlines or unavailable:
         timing_summary['verification_timing'] = {
             'review': action(timing_review) if timing_review else None,
             'assignment_needed': [dict(zip(scope_keys, scope, strict=True)) for scope in assignment_scopes],
@@ -828,6 +829,8 @@ def project_overview(state, *, read_only=False):
             'hosted_deadline_assignment_needed': sum(row['status'] == 'assignment_needed' for row in deadlines),
             'details_command': navigation('status'),
         }
+    if unavailable:
+        timing_summary['verification_timing']['hosted_deadline_unavailable'] = unavailable
     if deadlines:
         original = deadlines[0]
         deadline = {key: original[key] for key in (*scope_keys, 'check_id', 'hosted_run_id', 'attempt',
