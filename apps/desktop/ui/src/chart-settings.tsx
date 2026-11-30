@@ -5,91 +5,82 @@ import { t } from './i18n';
 import { WorkspaceIcon } from './workspace-icons';
 import type { LocalSourceActions } from './workspace-panels';
 
-type Page = 'settings' | 'sources' | 'personal' | 'api';
-
-export function ChartSettings({ localActions }: { localActions: LocalSourceActions | undefined }) {
+export function ChartSettings({ localActions, theme }: {
+  localActions: LocalSourceActions | undefined;
+  theme: 'light' | 'dark' | undefined;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const next = useRef<HTMLButtonElement>(null);
+  const folder = useRef<HTMLButtonElement>(null);
+  const location = useRef<HTMLButtonElement>(null);
   const apiEntry = useRef<HTMLButtonElement>(null);
-  const returningFromApi = useRef(false);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const heading = useId();
-  const [page, setPage] = useState<Page>('settings');
+  const category = useId();
+  const [apiOpen, setApiOpen] = useState(false);
   const choosing = localActions?.choosing ?? false;
 
-  function focusPage() {
-    const target = returningFromApi.current ? apiEntry.current : next.current;
-    returningFromApi.current = false;
-    (target ?? closeButton.current)?.focus();
-  }
-
   useLayoutEffect(() => {
-    if (dialog.current?.open) focusPage();
-  }, [page]);
-
-  const close = () => dialog.current?.close();
+    if (dialog.current?.open) (apiOpen ? location.current : apiEntry.current)?.focus();
+  }, [apiOpen]);
 
   async function choose() {
     if (!localActions || choosing || !trigger.current) return;
-    if (await localActions.choose(trigger.current)) close();
-    else next.current?.focus();
+    if (await localActions.choose(trigger.current)) dialog.current?.close();
+    else folder.current?.focus();
+  }
+
+  function openSettings() {
+    dialog.current?.showModal();
+    (folder.current ?? location.current)?.focus();
   }
 
   return <>
     <button type="button" ref={trigger} className="icon-button" aria-haspopup="dialog"
-      aria-label={t('Settings')} title={t('Settings')} onClick={() => {
-        dialog.current?.showModal();
-        focusPage();
-      }}>
+      aria-label={t('Settings')} title={t('Settings')} onClick={openSettings}>
       <WorkspaceIcon name="settings" />
     </button>
-    <dialog ref={dialog} className="symbol-dialog chart-settings" aria-labelledby={heading}
-      onCancel={event => { if (choosing) event.preventDefault(); }}
-      onClose={() => setPage('settings')}>
+    <dialog ref={dialog} className="symbol-dialog chart-settings" data-layout-theme={theme ?? 'dark'}
+      aria-labelledby={heading} onCancel={event => { if (choosing) event.preventDefault(); }}
+      onClose={() => setApiOpen(false)}>
       <div className="dialog-heading">
         <h2 id={heading}>{t('Settings')}</h2>
-        <button type="button" ref={closeButton} className="icon-button" aria-label={t('Close')} disabled={choosing} onClick={close}>
-          <WorkspaceIcon name="close" />
-        </button>
+        <button type="button" className="icon-button" aria-label={t('Close')} disabled={choosing}
+          onClick={() => dialog.current?.close()}><WorkspaceIcon name="close" /></button>
       </div>
       <div className="chart-settings-body">
-        {page !== 'settings' && <button type="button" className="secondary-button" disabled={choosing}
-          onClick={() => {
-            returningFromApi.current = page === 'api';
-            setPage(page === 'api' ? 'personal' : page === 'personal' ? 'sources' : 'settings');
-          }}>
-          {t(page === 'api' ? 'Back to my data sources' : page === 'personal' ? 'Back to data sources' : 'Back to settings')}
-        </button>}
-        {page === 'settings' && <button type="button" ref={next} className="secondary-button"
-          onClick={() => setPage('sources')}>{t('Data sources')}</button>}
-        {page === 'sources' && <>
-          <h3>{t('Data sources')}</h3>
-          <button type="button" ref={next} className="secondary-button" onClick={() => setPage('personal')}>{t('My data sources')}</button>
-        </>}
-        {page === 'personal' && <>
-          <h3>{t('My data sources')}</h3>
-          <h4>{t('Local CSV folder')}</h4>
-          {localActions ? <>
-            {localActions.folderName !== undefined && <strong className="csv-folder-name">{localActions.folderName}</strong>}
-            <p role="status">{choosing ? t('Waiting for folder selection…') : localActions.resume
-              ? t('Folder available in this session') : t('No CSV folder selected')}</p>
-            <div className="local-source-actions">
-              <button type="button" ref={next} className="secondary-button" aria-disabled={choosing} onClick={() => void choose()}>
-                {t('Choose local CSV folder')}
+        <nav className="settings-nav" aria-labelledby={category}>
+          <span id={category}><WorkspaceIcon name="database" />{t('Data sources')}</span>
+          <button type="button" ref={location} aria-current={apiOpen ? undefined : 'page'} disabled={choosing}
+            onClick={() => { if (apiOpen) setApiOpen(false); else folder.current?.focus(); }}>
+            {t('My data sources')}
+          </button>
+        </nav>
+        <div className="settings-content">
+          {apiOpen ? <LocalApiSettings /> : <>
+            <h3>{t('Local CSV folder')}</h3>
+            {localActions ? <>
+              {localActions.folderName !== undefined && <strong className="csv-folder-name">{localActions.folderName}</strong>}
+              <p role="status">{choosing ? t('Waiting for folder selection…') : localActions.resume
+                ? t('Folder available in this session') : t('No CSV folder selected')}</p>
+              <div className="local-source-actions">
+                <button type="button" ref={folder} className="primary" aria-disabled={choosing} onClick={() => void choose()}>
+                  {t('Choose local CSV folder')}
+                </button>
+                {localActions.resume && <button type="button" className="secondary-button" disabled={choosing} onClick={() => {
+                  if (!trigger.current) return;
+                  dialog.current?.close();
+                  localActions.resume?.(trigger.current);
+                }}>{t('Resume CSV review')}</button>}
+                {localActions.error && <p role="alert">{localActions.error}</p>}
+              </div>
+            </> : <p>{t('Local CSV selection is available in the desktop app.')}</p>}
+            {isTauri() && <div className="settings-api-entry">
+              <button type="button" ref={apiEntry} disabled={choosing} onClick={() => setApiOpen(true)}>
+                {t('Local API connection')}<WorkspaceIcon name="arrow" />
               </button>
-              {localActions.resume && <button type="button" className="secondary-button" disabled={choosing} onClick={() => {
-                if (!trigger.current) return;
-                close();
-                localActions.resume?.(trigger.current);
-              }}>{t('Resume CSV review')}</button>}
-              {localActions.error && <p role="alert">{localActions.error}</p>}
-            </div>
-          </> : <p>{t('Local CSV selection is available in the desktop app.')}</p>}
-          {isTauri() && <button type="button" ref={apiEntry} className="secondary-button" disabled={choosing}
-            onClick={() => setPage('api')}>{t('Local API connection')}</button>}
-        </>}
-        {page === 'api' && <LocalApiSettings />}
+            </div>}
+          </>}
+        </div>
       </div>
     </dialog>
   </>;
