@@ -30,6 +30,15 @@
       },
       "supersedes": "a3c6bc3d6282a63b78fde22d3d42e41397a808ae4254cf30eeb1a8c8272f054d",
       "evidence_sha256": "c52d8b1725e8d2c24e472aa5f8d7a68032197b0ff950e83eea871239dc1e8154"
+    },
+    {
+      "kind": "request",
+      "source_commit": "3f8eb4f25fe44110a52b17ebece4de84ac40d70f",
+      "scope": "Independently recheck PR 175 at this exact source. Verify assertion trace and duration after the next case exits, times out or interrupts, unfinished accounting without a terminal outcome, and import-time SkipTest parity. Compare ordered identities, outcomes, skips and duration coverage through ordinary discovery and the real harness, including unusual unittest outcomes and descendant cleanup. Use .reports/m0-200/review-correction.json for local evidence and prior Windows originals. The coordinator owns corrected native observations and final disposition.",
+      "supersedes": "ff62800a22ea91f8b38598423c795eef1fc8389d8928e8b1904a3de85df76dae",
+      "requested_at": "2026-11-30T03:07:47.571678+00:00",
+      "request_id": "89d525eef27ab79c36b6280b3c34dc999c3baf5e1107fa3067ebb704a959efcb",
+      "evidence_sha256": "02c6d4b29f137799a3b54b4a3bd4104a08350f633b598effd78ee6fcbf1b95e9"
     }
   ]
 }
