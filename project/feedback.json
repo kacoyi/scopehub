@@ -10410,6 +10410,46 @@
       "deferral_reason": null
     },
     {
+      "id": "tooling-review-reassessment-missing-from-handoff",
+      "source": "November 29 maintenance review of 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M0-195 rule and M0-194 observation on PR 166 (kacoyi/scopehub).",
+      "severity": "minor",
+      "status": "addressed",
+      "observation": "The M0-195 rule calls for reassessment after two consecutive substantive review returns. The ordinary review and status projections on the inspected sources show review state without a distinct signal for that sequence. M0-194 tracks observation of a real qualifying case after integration.",
+      "task_ids": [
+        "M0-197"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": {
+        "cause": "The ordinary review and status entries did not surface consecutive substantive returns on the same tooling proposal.",
+        "correction": "The ordinary status and task handoff now show reassessment_needed with the task and both decision IDs when two consecutive changes_requested decisions concern the same proposal.",
+        "prevention": "The M0-158 replay checks both public entries. Controls cover a single return, intervening approval, another proposal and non-tooling work. When the optional ancestry query times out or cannot start, the entries still report the original review state."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "directory-scope-misses-validated-product-entrypoints",
+      "source": "scripts/development.py product_history at 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M4-001 task, feedback and module records at that revision.",
+      "severity": "minor",
+      "status": "addressed",
+      "observation": "The M4-001 directory scopes returned no historical findings. With the same files, checks, finding records and a limit of three, including its five existing implementation entrypoints in the current task's candidate files returned text-model-terminal-frame-ends-writer, text-model-poll-loss-clears-transcript and text-model-route-ack-loss-leaves-stale-grant. M2-003 still returned none. Both M1-028 and M1-030 lacked implementation entrypoints at this revision.",
+      "task_ids": [
+        "M0-198"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": {
+        "cause": "The history router used exact task scope files. Directory-scoped product plans did not contribute their validated implementation entrypoints.",
+        "correction": "The router also admits existing product files that pass the task-plan repository path check. Each invalid entry is skipped independently.",
+        "prevention": "Ordinary context and the first Herdr implementation prompt recover the original M4-001 findings in order. Controls cover a mixed invalid and valid plan, direct-file matches, duplicate paths, a directory with no match and a plan without entrypoints."
+      },
+      "deferral_reason": null
+    },
+    {
       "id": "private-record-contended-peer-refocus-native-completion-timeout",
       "source": "Ordinary PR 154 Windows run 46136445007 attempt 1, submitted head 0706a846085d1a414894616a994169ec6779d642, tested 071761ffe33bfa4cb6d86614f0001f1d306577b1. The original workspace-timeframe private-deletion-peer-recovery attachment and Ubuntu peer are independently archived.",
       "severity": "major",

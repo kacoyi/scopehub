@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "task_id": "M0-197",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "scope": "Review the ordinary task handoff and full status reminder. Replay the two retained M0-158 returns and check the single return, pending request, intervening approval, replacement source and non-tooling controls. Confirm that review validation and the M0-195 stopping rule are preserved.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T01:15:08.981343+00:00",
+      "request_id": "540a6b8d4abe331d1273b6efd8845dbc32adfab7564434f5eb6a8ce8889f9763",
+      "evidence_sha256": "4360e40e861ef6f46dd4ae5fe968a46d5808db1a1d82c21eefeb566bc8178409"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-197 b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "scope": "CHANGES_REQUESTED M0-197 b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "observation": "An injected Git ancestry timeout during the M0-158 replay caused both the ordinary handoff and full status commands to fail.",
+      "reviewer": "Independent Astra Standard (t1tp)",
+      "original_sha256": "c19f9bb48c384105baf13034ae9b79517191cbe99f2de8faf9f4fee0be9320c4",
+      "response_id": "7d85afd931d56c0b2b7ee60d7f892b4b47f75adfe96cdbe90aa7b7674aece685",
+      "response_sha256": "d7132aa0c22e2f1135c16b9a7cd840bbefe4a8894f64419edfa8e2c611c2d4ba",
+      "legacy_response_sha256": "162d5320da2c8be6ac12a294ec42474e359462a18186e336452a833a1612dc4c",
+      "observation_body_sha256": "3bcad9ba4d4943931c7cf95e28afd69edcf9cbe33d7afa44e2cd25d542bf7de4",
+      "event": {
+        "id": "msg_0979bfaf1ccd16b2016b0cd0a1425887d09b564b893c8fc412",
+        "timestamp": "2026-11-30T01:26:00.791Z"
+      },
+      "supersedes": "540a6b8d4abe331d1273b6efd8845dbc32adfab7564434f5eb6a8ce8889f9763",
+      "evidence_sha256": "9358fa6eb7c94b7dd4f8066d4be3dc78bd16443e5ea29e377ce28abc809efda9"
+    },
+    {
+      "kind": "request",
+      "source_commit": "264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "scope": "Recheck the first changes request on the corrected source. Replay the two retained M0-158 returns through ordinary task handoff and full status with real Git, an ancestry timeout and a Git launch error. Confirm that only the advisory is omitted on uncertainty, including the pending-request ancestry probe, and that ordinary review validation still rejects invalid records. Verify the M0-195 policy and existing controls.",
+      "supersedes": "7d85afd931d56c0b2b7ee60d7f892b4b47f75adfe96cdbe90aa7b7674aece685",
+      "requested_at": "2026-11-30T01:30:34.505002+00:00",
+      "request_id": "4fb6c77364165ff0332eb4b5602a31197c7699acde5c8e35cc42bf92fdfe25c1",
+      "evidence_sha256": "dccb5756fae69e374deae87d07aad547ec191ab907a4a0aad0f4e111bdfc1b2a"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "verdict": "approved",
+      "decision": "APPROVE M0-197 264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "scope": "APPROVE M0-197 264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "observation": "In the retained M0-158 replay, both ordinary handoff and full status returned the two expected decision IDs and preserved every other review field when the Git ancestry query timed out or failed to launch.",
+      "reviewer": "Independent Astra Standard (t1tv)",
+      "original_sha256": "4f402448e7db919b2c7f30ad1d5479efb6630f3d9b789b483acec7fd73135108",
+      "response_id": "a329a59a3e97f55e2258106c27dd9a07b33de2c24b21ca00b88cc50572779cb3",
+      "response_sha256": "601bb265d2ca6d36f2e0886503c9914c22d2f162df3c68d797d5315427168396",
+      "legacy_response_sha256": "673aa8f8cac42632146f75bcc93f3c08a9ded11c3f3737f1bf15992b8dfc6fbd",
+      "observation_body_sha256": "f1992aeccf12d174ac51a672a4fb9e6e9e2c80668baaa6dc62d74d2fe0d9b70d",
+      "event": {
+        "id": "msg_04090d6cb52a42a2016b0cd2c2984487d08cd16749b4c0cf2a",
+        "timestamp": "2026-11-30T01:35:04.857Z"
+      },
+      "supersedes": "4fb6c77364165ff0332eb4b5602a31197c7699acde5c8e35cc42bf92fdfe25c1",
+      "evidence_sha256": "fa7c5f920574e82eca40c0f2add533427b60fef09bbf956c67f5931318e52f33"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "verdict": "approved",
+      "decision": "APPROVE M0-197 85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "scope": "APPROVE M0-197 85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "observation": "On the reviewed merge commit, both task handoff and full status returned the two retained M0-158 decision IDs in order and preserved every other review field when the Git ancestry check timed out or failed to start.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "3154b6b2c5301e24832464776dace9abdcd82863f134355c48f632a78fa169aa",
+      "response_id": "ae3150ab773b43dbd855e5df660bfac3519d58eaf7cf2b51b166c8c5339be582",
+      "response_sha256": "8822628879291954d2db9e3c6aaba4402e666cf03157454f2c31f44e37f929bc",
+      "legacy_response_sha256": "bcbf5b86034890499341b0a6580476272f3fc52766793ef34d6df908762a2541",
+      "observation_body_sha256": "9be03d08ae79f314e1e7dd420d2ad81737727ad8aeb1e2ada965ee3e6524ef72",
+      "event": {
+        "id": "msg_08522e2d77c36e23016b0d1b07a52c87d0a687aa0a28a75c79",
+        "timestamp": "2026-11-30T06:43:29.322Z"
+      },
+      "supersedes": "a329a59a3e97f55e2258106c27dd9a07b33de2c24b21ca00b88cc50572779cb3",
+      "evidence_sha256": "d226801dce7385f307715e33aedda5e5effda5182aea1d5c4b089ffcf9f620c0"
+    }
+  ]
+}

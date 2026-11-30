@@ -32416,6 +32416,462 @@
       }
     },
     {
+      "id": "M0-197",
+      "title": "Surface consecutive tooling review revisions that need coordinator reassessment",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [],
+      "scope": [
+        "scripts/review_acceptance.py",
+        "scripts/development.py",
+        "scripts/project.py",
+        "tests/project/test_review_acceptance.py",
+        "tests/project/test_development.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "The coordinator's ordinary status or review entry surfaces reassessment_needed for the same tooling proposal after two consecutive substantive changes_requested decisions. Intervening review requests do not count as decisions. The output identifies the task and evidence for both decisions.",
+        "Exercise a single changes request, an intervening approval, another proposal and a non-tooling task as controls. The advisory preserves existing decision history and authorization. Scope expansion remains a separate reason for coordinator judgment."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-197-426c32ba237d342f.json",
+          "sha256": "8544150134f76f590e2a78883cdc2de7825fd679ecb957d9cd5867c2fda7f24a"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "The ordinary task handoff shows the coordinator the two review decisions that warrant reassessment.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/review_acceptance.py",
+          "scripts/project.py",
+          "tests/project/test_review_acceptance.py",
+          "contracts/reviews/task-decisions/M0-158.json"
+        ],
+        "hypotheses": [
+          "The existing review projection can use validated decision order and exact source ancestry to identify consecutive returns for one tooling proposal."
+        ],
+        "risks": [
+          {
+            "failure": "A request, approval, unrelated proposal or non-tooling return could incorrectly trigger or suppress the reminder.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the advisory projection and regression. Preserve every retained request and decision.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/review_acceptance.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/review"
+            }
+          ],
+          "non_goals": [
+            "Change the stop policy, assess material expansion, modify review authorization, or record the M0-194 field observation."
+          ],
+          "open_questions": [
+            "Do two retained substantive returns and an intervening request reproduce the missing reminder through the normal handoff?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Existing review verdicts, validation, authorization, history and output when no advisory applies."
+          ],
+          "change": [
+            "Show the task and two decision identities when consecutive returns for a tooling proposal warrant reassessment."
+          ],
+          "data_plan": "Read existing validated review events and their Git sources. The history format stays unchanged.",
+          "cleanup": "Use the existing review projection and retain the before and after observations."
+        }
+      }
+    },
+    {
+      "id": "M0-198",
+      "title": "Route product failure history through validated implementation entrypoints",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-183"
+      ],
+      "scope": [
+        "scripts/development.py",
+        "scripts/herdr.py",
+        "tests/project/test_development.py",
+        "tests/project/test_herdr.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "An exact product file named in plan.implementation.entrypoints can surface relevant prior failures at ordinary task context and the first implementation prompt when task.scope contains only directories. Compare with the M4-001 case recorded on 3346ef6e.",
+        "Preserve the current file and check evidence filters, limits and exact-scope matches. Include a directory-only plan without matching evidence and a plan without entrypoints. Both retain their existing behavior."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-198-acfe0764c67dae2f.json",
+          "sha256": "fddf55827220b511ac87381880b2e934565aa186e83e29a39b97750bdcaa8645"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent review approved exact-file entrypoint matching and the preserved audit intake. M4-001 recovered three historical findings, with two exposed by ordinary context and one by the Herdr implementation prompt. The targeted controls and the full local task selection passed. The product focus returns to M2-003.",
+      "plan": {
+        "outcome": "A developer starting M4-001 sees the relevant prior text-model failures and their original records through ordinary context and the Herdr implementation prompt.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/development.json",
+          "project/feedback.json",
+          "scripts/development.py",
+          "scripts/herdr.py"
+        ],
+        "hypotheses": [
+          "History considers only the current scope, so the directory-only M4-001 scope cannot share exact files despite its five recorded implementation entrypoints.",
+          "Including the existing product entrypoints in the candidate set recovers the same findings as naming those files directly in scope."
+        ],
+        "risks": [
+          {
+            "failure": "Directories, missing files or development-tooling paths become history candidates.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Duplicate paths, broader ranking or changed projection limits displace relevant observations or affect tasks without evidence.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "The local handoff lacks a valid task plan, traceable evidence or a clean source for independent review.",
+            "checks": [
+              "project-state"
+            ]
+          }
+        ],
+        "rollback": "Revert the candidate file selection and its targeted regression together. Retain the finding and original observations.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/development.py",
+            "scripts/herdr.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/herdr"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Directory scanning, a new index, changes to completed task scopes, or changes to product runtime behavior."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Exact-scope matching, historical task and per-finding check filters, ranking, stable deduplication and caller limits."
+          ],
+          "change": [
+            "Admit eligible exact implementation entrypoints from the current task alongside its exact scope files."
+          ],
+          "data_plan": "Read the existing task, module and feedback records. Preserve original findings and receipts.",
+          "cleanup": "Keep both projections on the existing shared helper."
+        }
+      }
+    },
+    {
+      "id": "M2-044",
+      "title": "Assess shared recovery behavior for uncertain workspace writes",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [],
+      "scope": [
+        "apps/desktop/ui/src/indicator-acceptance.tsx",
+        "apps/desktop/ui/src/private-records.tsx",
+        "tests/ui/desktop-workspace.spec.mjs",
+        "tests/ubuntu-preview/workspace.spec.mjs"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Compare at least two real product consumers using retained observations of definite pre-write refusal, a committed write followed by a failed read, and a late or superseded response where each applies. Identify who owns the request and how the last accepted state is recovered.",
+        "Record the engineering decision and its evidence in the task. A shared operation requires matching semantics at real callers, including idempotency and authority. If the callers require different behavior, document that distinction and close the investigation on the evidence."
+      ],
+      "checks": [
+        "project-state",
+        "desktop-workspace-transport",
+        "workspace-timeframe"
+      ],
+      "evidence": [],
+      "next_action": "Start with the M2-041 and M0-188 private-record experiences and the M3-009, M3-010 and M3-011 indicator evidence. Compare product behavior separately from verification-fixture contention before choosing whether to extract code.",
+      "blocker": null,
+      "closure_reason": null
+    },
+    {
+      "id": "M0-199",
+      "title": "Recover all five November maintenance findings from a fresh repository checkout",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [],
+      "scope": [
+        "contracts/reviews",
+        "project/delivery.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Starting from an ordinary Git checkout at the candidate, project status and the existing maintenance handoff lead to a tracked record of all five November 29 observations, their owners and next actions. The three new follow-ups are individually available through project context.",
+        "Check the dated three overdue reviews, the physical retirement batch and both existing parked histories, the six named integration pull requests, and the two open workstream outcomes against their sources. The three follow-up tasks remain planned, including a design investigation with an evidence-based decision, and the existing product focus stays available."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-199-bd29e02137b5cd0a.json",
+          "sha256": "94e008a6d15f659ee4cbf60de076414ee9c93482d21afb87243bc8639adb5a89"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "A fresh checkout exposed all five dated findings through the existing maintenance handoff and all three planned follow-ups through ordinary task context. Independent review approved the material. The scoped project and Python checks passed. The coordinator restored M2-003 as the product focus.",
+      "plan": {
+        "outcome": "A fresh developer can find the five reviewed gaps and their accountable follow-up through the normal repository entry.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/delivery.json",
+          "project/feedback.json",
+          "project/tasks.json",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "scripts/development.py"
+        ],
+        "hypotheses": [
+          "The earlier coordinator handoff was ignored by Git. The existing maintenance directions, task ledger and dated review records can carry the observations through a fresh checkout."
+        ],
+        "risks": [
+          {
+            "failure": "Recording the audit could imply a completed repair, an automatic merge, a disposable worktree or a requirement to create a shared framework.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the intake records and restore the previous handoff while retaining the dated originals. Existing task histories and product data remain independently recoverable.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": "/outcomes"
+            }
+          ],
+          "non_goals": [
+            "Implementing the three planned follow-ups, changing acceptance or permissions, retiring references, or integrating the six pending pull requests."
+          ],
+          "open_questions": [
+            "Can each observation and its engineering owner be recovered using tracked sources without a previous checkout's local reports?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "The accepted maintenance agreement, completed task definitions, pending periodic reviews and ordinary financial product focus."
+          ],
+          "change": [
+            "Point ordinary maintenance navigation at the dated record and register the newly identified engineering follow-ups."
+          ],
+          "data_plan": "Read tracked project records and public pull request identities. No stored product data or schema migration is involved.",
+          "cleanup": "Retain the previous local audit as its dated original. Use the ordinary task ledger for future follow-through."
+        }
+      }
+    },
+    {
+      "id": "M0-191",
+      "title": "Separate reviewed CSV evidence presentation from the import editor lifecycle",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M1-034"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/local-import-editor.tsx",
+        "apps/desktop/ui/src/local-import-preview-tables.tsx",
+        "tests/ui/local-import.spec.mjs",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "At the normal local import screen, preserve source line locators, raw header/row values, normalized financial bars and diagnostic distinctions in the supported languages. Verify the accepted and rejected cases from the public UI and actual Rust publication entry.",
+        "Keep the mapping, file identity, cancel, permission, chart selection and durable publication lifecycle under their existing owners. Demonstrate the boundary with real consumer assertions and first-attempt outcomes.",
+        "Obtain independent review of the exact refactor and retain affected local and applicable hosted checks."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "local-import-ui",
+        "local-import-publication"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-191-23369aed8c15e0cb.json",
+          "sha256": "2d5e20d9161dd6bfe2126225703eb9366651c6bbb2334ccd6bd614a96115e52d"
+        },
+        {
+          "path": "project/evidence/M0-191-2ac0502db1fc9a5c.json",
+          "sha256": "be92a2e63bc7ac3ed6307d7470da937805d9d01cbcfb5eb49b9280ffa340193b"
+        },
+        {
+          "path": "project/evidence/M0-191-0132b1f59ee6c61f.json",
+          "sha256": "fda6c7a177f8f64f989181886ad47375a6870fd4f19d7ae0ab13dc13db3f86e3"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent review accepted the extracted preview presentation. Guarded Windows and Ubuntu run 46147291593 passed all six selected checks on fa6cfe8c. Each host passed the four Rust-backed local publication cases, including all 502 normalized bars and rejection of a late source declaration conflict. The local import UI selection passed 21 cases on each host and reported 19 omissions. Mapping, authorization, cancellation and publication remain owned by the existing lifecycle.",
+      "plan": {
+        "outcome": "CSV presentation can be maintained separately while the existing user flow preserves financial values, row identity, authorization and pending operations.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/ui/src/local-import-editor.tsx",
+          "apps/desktop/ui/src/local-import-transport.ts",
+          "tests/ui/local-import.spec.mjs",
+          "scripts/check_local_import_publication.py"
+        ],
+        "hypotheses": [
+          "The editor currently owns both table and diagnostic presentation and the asynchronous mapping and publication workflow. Presentation can accept existing preview values directly without assuming ownership of a request, financial normalization or saved state."
+        ],
+        "risks": [
+          {
+            "failure": "An extracted view changes source lines, empty or unknown values, rendering order, localized diagnostics or the mapped chart.",
+            "checks": [
+              "local-import-ui",
+              "market-workflow"
+            ]
+          },
+          {
+            "failure": "Remounting resets disclosure or binds an old preview to a different file, mapping or publication.",
+            "checks": [
+              "ui-build",
+              "local-import-publication"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous component boundary while preserving the existing user interactions, originals and public checks.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/local-import-editor.tsx",
+            "tests/ui/local-import.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/evolution"
+            }
+          ],
+          "non_goals": [
+            "Changing financial semantics, the transport contract, async request or publication policies, permissions, locales or database storage."
+          ],
+          "open_questions": [
+            "Which existing display state and helpers belong together without splitting a single user action across owners?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Mapping approvals, row/source identities, frozen and normalized values, localization, focus, cancellation and publication."
+          ],
+          "change": [
+            "Group the presentation of reviewed CSV evidence behind a small product-local interface."
+          ],
+          "data_plan": "Preserve existing wire and persisted data; verification uses the current synthetic inputs and Rust-backed local fixtures.",
+          "cleanup": "Remove moved implementations from the editor and any imports made obsolete by the extraction."
+        }
+      }
+    },
+    {
       "id": "M0-188",
       "title": "Recover the native contended private-record refocus journey",
       "milestone": "M0",

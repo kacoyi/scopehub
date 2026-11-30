@@ -22,6 +22,24 @@ from tests.project.test_continuity import ProjectFixture
 
 
 class ProductHistoryContextTests(unittest.TestCase):
+    def test_directory_scope_routes_history_through_implementation_entrypoints(self):
+        root = Path(__file__).resolve().parents[2]
+        context = task_context(root, 'M4-001', read_only=True)
+        history = context['product_history']['observations']
+        self.assertEqual([
+            'text-model-terminal-frame-ends-writer',
+            'text-model-poll-loss-clears-transcript',
+        ], [row['id'] for row in history])
+        for row in history:
+            self.assertEqual(['apps/desktop/ui/src/model-chat.tsx'], row['shared_paths'])
+            self.assertEqual('pnpm check --task M4-007', row['check_command'])
+            _, _, path, pointer = shlex.split(row['full_record'])
+            self.assertEqual(row['id'], resolve_source(root, {'path': path, 'pointer': pointer})['id'])
+        for task_id in ('M2-003', 'M1-028'):
+            with self.subTest(task_id=task_id):
+                context = task_context(root, task_id, read_only=True)
+                self.assertEqual({'directory_scope'}, context['product_history'].keys())
+
     def test_decision_note_context_routes_the_prior_observation_and_consumer(self):
         root = Path(__file__).resolve().parents[2]
         context = task_context(root, 'M2-040', read_only=True)
