@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-205",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -33463,7 +33463,7 @@
       "id": "M0-205",
       "title": "Attach protected 2026-11-30 periodic review records, refresh maintenance handoff, and fix mixed-root scheduling test",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-204"
       ],
@@ -33488,10 +33488,15 @@
         "python-types",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Commit the revised M0-205 candidate, run pnpm check --task M0-205, obtain independent Astra approval, and integrate PR #180.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-205-66b861b37f9b6242.json",
+          "sha256": "cecd584941e3fefca76cba68055718a0551dcc7c34eb366cdbc2f90485aa02b6"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Attached all four protected 2026-11-30 periodic review records from PR #179 in project/delivery.json, refreshed both open maintenance workstream next_action handoffs accurately without premature closure (preserving M2-003 product focus and distinguishing ordinary maintenance items M2-045/M2-046/M0-194/next --dispositions observation from post-closure fresh owner instruction), and fixed mixed-root local_feedback_history validation in tests/project/test_verification_scheduling.py; fresh local M0-205 checks passed on 33d72037 and independent Astra review approved fe2331a449e9035fba946286d9f6317fc62a4064.",
       "plan": {
         "outcome": "All four protected 2026-11-30 periodic review records are attached in project/delivery.json, the stale engagement handoff next_actions accurately state integrated progress and remaining closure gates without premature acceptance, and python-contracts-workers passes cleanly with real periodic review records attached.",
         "change_types": [
