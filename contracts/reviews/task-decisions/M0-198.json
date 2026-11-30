@@ -59,6 +59,26 @@
       },
       "supersedes": "b2117646750065f70d0c68e8bffe4cf50a2c1eb83516236b83f1367c14f1de86",
       "evidence_sha256": "b9aa6e1f16c83de937ae687af033788ed9630c1e55df04afbdbd27095c1fdc81"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "verdict": "approved",
+      "decision": "APPROVE M0-198 85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "scope": "APPROVE M0-198 85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "observation": "On the reviewed merge commit, ordinary M4-001 context returned the terminal-frame and poll-loss findings for model-chat.tsx, and the Herdr implementation dry run returned only the terminal-frame finding.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "3aca49e9439b63290f5e07e9c5156e4d575a5ecc865007a2ac7cc00a20b6d891",
+      "response_id": "afe3dd05d8fccad10100ebb046ea2a55ff01b88bba18da61b37190b66b952660",
+      "response_sha256": "adc6b54a6df0ffc6147e6985d80edad4be330bba5127a58900a7e19227f253eb",
+      "legacy_response_sha256": "864411bf724f2be1fa469b12f8dacab0d0fd65b86d14e71477949090970d3d5b",
+      "observation_body_sha256": "e344a07c04cbae68f2bbeed96ad6eb424bf384a59c13d3eafdea6166d4b43dd8",
+      "event": {
+        "id": "msg_0a95d82922e371e8016b0d1ae0b8d487d0a84b916d6c8a89bc",
+        "timestamp": "2026-11-30T06:42:48.052Z"
+      },
+      "supersedes": "1e8a36d60612eac435208aa0aadb80115a6a4fb698dbc5a96812838baabf8eac",
+      "evidence_sha256": "0888e5bf2b09fbda71dbeb206e73338c5f7a20faa60b5f26459a1208b8545a35"
     }
   ]
 }

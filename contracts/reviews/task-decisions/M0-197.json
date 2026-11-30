@@ -59,6 +59,26 @@
       },
       "supersedes": "4fb6c77364165ff0332eb4b5602a31197c7699acde5c8e35cc42bf92fdfe25c1",
       "evidence_sha256": "fa7c5f920574e82eca40c0f2add533427b60fef09bbf956c67f5931318e52f33"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "verdict": "approved",
+      "decision": "APPROVE M0-197 85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "scope": "APPROVE M0-197 85c051f558c1b58238ff0099f7abb71a2c3277e0",
+      "observation": "On the reviewed merge commit, both task handoff and full status returned the two retained M0-158 decision IDs in order and preserved every other review field when the Git ancestry check timed out or failed to start.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "3154b6b2c5301e24832464776dace9abdcd82863f134355c48f632a78fa169aa",
+      "response_id": "ae3150ab773b43dbd855e5df660bfac3519d58eaf7cf2b51b166c8c5339be582",
+      "response_sha256": "8822628879291954d2db9e3c6aaba4402e666cf03157454f2c31f44e37f929bc",
+      "legacy_response_sha256": "bcbf5b86034890499341b0a6580476272f3fc52766793ef34d6df908762a2541",
+      "observation_body_sha256": "9be03d08ae79f314e1e7dd420d2ad81737727ad8aeb1e2ada965ee3e6524ef72",
+      "event": {
+        "id": "msg_08522e2d77c36e23016b0d1b07a52c87d0a687aa0a28a75c79",
+        "timestamp": "2026-11-30T06:43:29.322Z"
+      },
+      "supersedes": "a329a59a3e97f55e2258106c27dd9a07b33de2c24b21ca00b88cc50572779cb3",
+      "evidence_sha256": "d226801dce7385f307715e33aedda5e5effda5182aea1d5c4b089ffcf9f620c0"
     }
   ]
 }
