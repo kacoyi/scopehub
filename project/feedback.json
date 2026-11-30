@@ -10191,6 +10191,199 @@
       "deferral_reason": null
     },
     {
+      "id": "indicator-acceptance-held-native-reply-keeps-controls-busy",
+      "source": "Protected main 742430e69246c8869732f12bb33742895dfe2d54. Chromium rendered the built UI through a substituted Tauri delivery with a real Rust operation registry and isolated workspace. Retained observation SHA-256 6f61fbb76003a23de13c9ef165cb8fd1f65c714f1461fbdb55e4dd09cf52e08b.",
+      "observation": "An on-time indicator.acceptVersion preparation reached awaiting_confirmation and a user cancellation left zero durable layers. Holding only the genuine response for 16,201 ms left Accept preview disabled with no alert after its 15-second deadline. Only releasing it allowed recovery. Neither trial confirmed the write.",
+      "severity": "major",
+      "status": "addressed",
+      "task_ids": [
+        "M3-009"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "indicator-workflow"
+      ],
+      "resolution": {
+        "cause": "The indicator action awaited the desktop transport without settling the current interaction when delivery exceeded the reply budget.",
+        "correction": "Bound the wait, keep the original confirmation and selection identities, and reconcile uncertain writes through authoritative workspace reads.",
+        "prevention": "A real prepared candidate with its reply held past the deadline, timely preparation and cancellation, and delayed approval exercise the desktop, request counts and persisted state."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-readback-reports-success-before-accepted-output",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Independent Astra Standard on 77b2b33311188b9c52e42f6b26bcb104ffd8008d. Original response SHA-256 9555b3d99a45aceed2d715ab87cf0c17a62b31924f564cf17d7ab31853d4c040.",
+      "observation": "After the user approved once, the workspace snapshot and layer list supplied revision 1 and its committed version. With the accepted-output reply held for 36.6 seconds, the panel claimed the workspace was reloaded while showing no accepted layer, error or retry. With on-time output the same flow displayed the version.",
+      "task_ids": [
+        "M3-009"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "indicator-workflow"
+      ],
+      "resolution": {
+        "cause": "Recovery treated a returned workspace revision and accepted-layer list as sufficient while required indicator output was still pending.",
+        "correction": "Finish recovery after the required accepted output becomes available. Preserve the explicit read-only retry on failure and ignore superseded replies.",
+        "prevention": "The desktop holds an accepted-output reply for a committed layer, verifies the recovery state and retries reading it, then releases the stale reply and checks version, input and output identities."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-approval-transport-failure-skips-authoritative-readback",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Independent Astra Standard on 77b2b33311188b9c52e42f6b26bcb104ffd8008d. Original response SHA-256 9555b3d99a45aceed2d715ab87cf0c17a62b31924f564cf17d7ab31853d4c040.",
+      "observation": "An independent UI probe rejected delivery immediately after the simulated commit. With one explicit approval dispatch and no correlated refusal, the panel reported failure, re-enabled Accept preview, and offered no readback. The real isolated SQLite controls separately verified the one-write committed case.",
+      "task_ids": [
+        "M3-009"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "indicator-workflow"
+      ],
+      "resolution": {
+        "cause": "The desktop treated a transport rejection after approval dispatch as if the application had acknowledged that no mutation occurred.",
+        "correction": "Distinguish a correlated application refusal from unknown delivery and reconcile the latter without issuing another approval.",
+        "prevention": "A real SQLite commit followed by a lost approval reply retains one operation, one version and one active layer. A correlated refusal and cancelled preparation each leave zero writes."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "native-indicator-writer-check-spends-action-deadline-compiling-bridge",
+      "source": "Guarded M3-009 run 46150672565 on 34b2c61f. Windows desktop-workspace-transport log SHA-256 8ee279e039c8a71e4ef64eee50f7ab4b7c55573c24ebf064f9d3f433db32da2a. The first-attempt reporter measured 120010 ms. archives/runs/20261128T134038.991962Z-a8e03577/test-report.json",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The Windows guarded task ran 44 desktop transport cases. Its native indicator status writer-refusal case stopped in cargo build of the locked desktop bridge after 120010 ms. The last output was compiler progress and the writer lock case never ran. The other 43 desktop cases passed. Ubuntu reached and passed the same case in 10845 ms. A different published-revocation consumer previously had this cold preparation failure.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261128T134038.991962Z-a8e03577",
+          "source_commit": "34b2c61fd4efcb55b918593f55c9bacab9a56ae8",
+          "report_sha256": "78991bc1f0be25bda61639c6f6a6315afa43cdcf06c338e6f4931a5bb57c1ea6"
+        },
+        {
+          "run_id": "20261128T134034.122443Z-4c533aa4",
+          "source_commit": "34b2c61fd4efcb55b918593f55c9bacab9a56ae8",
+          "report_sha256": "d0c38b9dcaab4c680cd67bc9ec62bb2b8168eb0323375151ed7d87e0a945d999"
+        }
+      ],
+      "resolution": {
+        "cause": "The first locked local_import_bridge Cargo build consumed the 120-second subprocess budget inside the indicator status case before the writer-lock interaction began.",
+        "correction": "Prepare and validate the exact locked native executable within the indicator-scoped fixture before starting the action.",
+        "prevention": "Guarded run 46339262006 passed the first real status case on Windows in 6949 ms and Ubuntu in 6459 ms, preserving writer refusal, read recovery and owned cleanup."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "guarded-windows-live-frozen-consumer-times-out-without-phase-evidence",
+      "source": "Guarded PR 154 Windows run 46259808556, first attempt, on e24d269f. M0-189 maintenance follow-through at 22279252 records the original Windows artifact 15310167365, ZIP SHA-256 c3df3bbef718688d46a4021a0e10596e914e35280575397e7f8180fdc8e4b167. The affected consumer was delivered by M2-034 under frozen-access-refresh-admission-review.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The real-data desktop transport case for temporary frozen revision absence, recovery and confirmed revocation reached 45064 ms with a 45000 ms timeout, a blank screenshot and empty stdout and stderr. The result lists error-context.md, absent from the archive, and no case IPC journal survives. The following real bridge consumer passed in about 1.2 minutes. The indicator writer refusal passed in 7.0 seconds and the guarded Python check passed. The first missing boundary and product disposition are unknown.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T115930.420152Z-1a7a618c",
+          "source_commit": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
+          "report_sha256": "5c2253ef1f34f7ec7ecd24d041d6ebbdd1ffc711302c779029adc0e9b05f5299"
+        }
+      ],
+      "resolution": {
+        "cause": "The original 46259808556 report contains no evidence of the first stopped phase or the product outcome.",
+        "correction": "Retain the case-local phase and IPC journal on failure and collect the matching Playwright screenshot and error context when present.",
+        "prevention": "Run 46333998839 demonstrated the journal at the known Cargo cutoff. Run 46339262006 separately passed the full frozen interaction on both platforms with the bounded preparation fixture. The earlier cutoff remains unclassified."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "guarded-windows-live-frozen-consumer-times-out-in-cargo-preparation",
+      "source": "Guarded PR 154 run 46333998839, first attempt, on 1dbcc82a390ad588acf817b5322df2349cd5a6ab. Under archives/runs/20261130T011932.449821Z-d5d3962f/desktop-workspace-transport, results.json SHA-256 is afa26d3731e5c8ee6b984988c9ca07b1c5dbef78c40c4ca6460630409e1971b4. Under browser/desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation, the screenshot test-failed-1.png SHA-256 is a24cca4eaaaa01c2bde82e985e7a5ec84cdd39d82989fd1978b770adcb05a5aa, error-context.md SHA-256 is f576162f177e41f1032edef4523f841b1d934fcd9e3c916aab314f959dae4006, and frozen-consumer-ipc.jsonl SHA-256 is 796d3433f937d0ee2cbc12612fd0c983a49e1e830de7751eec0fe48b16d85de7. The earlier Windows original remains linked by guarded-windows-live-frozen-consumer-times-out-without-phase-evidence.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Windows ran 44 desktop cases and passed 43, including indicator writer refusal and all seven indicator acceptance controls. The live frozen revision case timed out after 45085 ms against a 45000 ms deadline. The entire retained phase journal is cargo-start at elapsed_ms 0. There is no Cargo completion, IPC or navigation event. The paired Ubuntu first attempt passed and its journal recorded Cargo completion at 25968 ms followed by the complete interaction. The separate Windows python-contracts-workers check reached 1200.016 seconds. The Windows trace locates the observed preparation cutoff and establishes no product outcome.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261130T011932.449821Z-d5d3962f",
+          "source_commit": "1dbcc82a390ad588acf817b5322df2349cd5a6ab",
+          "report_sha256": "a0d3eb7450d69fad8bd839d5ba93d758f085166b3692b3879b25926eeb6f270d"
+        },
+        {
+          "run_id": "20261130T011844.495307Z-95c4b996",
+          "source_commit": "1dbcc82a390ad588acf817b5322df2349cd5a6ab",
+          "report_sha256": "d06cf06cfeddd50c7380cf00021db6ecb2b42270aa45d9df8a024dc3cdbc44a6"
+        }
+      ],
+      "resolution": {
+        "cause": "The only recorded phase before the 45-second cutoff was the workspace_bridge Cargo start inside the Playwright case.",
+        "correction": "Prepare only the locked workspace_bridge in a separate bounded fixture and keep the original interaction deadline and failure journal.",
+        "prevention": "In guarded run 46339262006 the first Windows build finished in 78 seconds and recovery and confirmed revocation took 1778 ms. Ubuntu built in 33.55 seconds and passed the same action in 975 ms. Both original scoped reports and the two earlier failure records remain available."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-peer-note-observer-busy-on-first-post-delete-detail",
+      "source": "Ordinary PR 154 Windows run 46339260431 attempt 1, published head 437bef79918ab80e767dda507c5eb52838541897. archives/runs/windows-change-46339260431-1/workspace-timeframe/results.json has SHA-256 987b49dbbd87cca0e6e6de2a91379583daf7a26b7c95146a3cb776303c552710. The reporter embeds both decision-note-window-timeline attachments for the no-hold and held-peer paths.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The no-hold control received DATA_UNAVAILABLE for the deleted detail and showed the empty list. In the held-peer path the deleting window committed at revision 5 at 7686 ms, then retried its list request from HTTP 429 to 200 with an empty list. The observer received a revision-5 snapshot at 7728 ms and its first read of the deleted detail returned retryable HTTP 429 BUSY at 7759 ms. It issued no detail retry or fallback snapshot or list and remained on Reload with the busy notice. The expected empty-list assertion expired after five seconds. The witness retained one revision-5 tombstone, zero notes and zero outcomes. PR 165 at 6d7ebd9cb2332a4d06829c716e6f13614e91a73e exercises refusal and withheld delivery of a subsequent fallback list. M2-041 guarded run 46337941840 on 45f6422d8bfc266d400f16a699f4ed5f61a69f76 covers that later boundary on both hosts.",
+      "task_ids": [
+        "M2-045"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46339260431-1",
+          "source_commit": "a9d869e7cac5e74e137983a6d63af2f27cd97b58",
+          "report_sha256": "0961ad8ced92e4c292a711c568c6b0656a24c21bfa85b8512038821e022aaeb6"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-private-record-changed-target-draft-timeout",
+      "source": "Ordinary PR 154 Windows run 46339260431 attempt 1, published head 437bef79918ab80e767dda507c5eb52838541897. archives/runs/windows-change-46339260431-1/workspace-timeframe/results.json has SHA-256 987b49dbbd87cca0e6e6de2a91379583daf7a26b7c95146a3cb776303c552710. The retained screenshot under browser/workspace-private-record-r-e1fa4-ft-against-a-changed-target/test-failed-1.png has SHA-256 5bc01278ac84cc980a35ade10f847bd03208c8d2793f1d408638489426e47680.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The changed-target browser case first reported a case timeout at 60080 ms with a 60000 ms limit and no failing await location. Its retained screenshot shows the origin correction form with the original title and the synthetic unsaved draft, with Review save and Discard draft still visible. The expected sequence is a confirmed peer correction followed by origin refocus, a changed-target notice with both the peer version and the intact draft, then a new review. The report has no request journal or persisted revision witness. The peer commit, refocus, and first missing transition are unconfirmed. The listed error context and second screenshot are absent from the downloaded original. PR 159 at 256349cebe61706a7b9280285a888d39ba69d0e1 tests request delivery for pending deletion recovery. M0-188 has separate native results. M0-202 independently verified the late callback control locally on 894b51e40eec7fbcb6f7af444e099252ad603756. Neither scope exercises the changed-target draft case.",
+      "task_ids": [
+        "M2-046"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46339260431-1",
+          "source_commit": "a9d869e7cac5e74e137983a6d63af2f27cd97b58",
+          "report_sha256": "0961ad8ced92e4c292a711c568c6b0656a24c21bfa85b8512038821e022aaeb6"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
       "id": "tooling-review-reassessment-missing-from-handoff",
       "source": "November 29 maintenance review of 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M0-195 rule and M0-194 observation on PR 166 (kacoyi/scopehub).",
       "severity": "minor",

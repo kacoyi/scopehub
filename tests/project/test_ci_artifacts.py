@@ -387,6 +387,10 @@ class PublicationTests(ProjectFixture):
             'runs/fixture/market-workflow/results.json': b'{}\n',
             'runs/fixture/workspace-timeframe/results.json': b'{}\n',
             'runs/fixture/desktop-workspace-transport/results.json': b'{}\n',
+            'runs/fixture/desktop-workspace-transport/browser/desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation/'
+            'frozen-consumer-ipc.jsonl': b'{"event":"cargo-start"}\n',
+            'runs/fixture/desktop-workspace-transport/browser/desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation/'
+            'error-context.md': b'Synthetic frozen chart failure\n',
             'runs/fixture/market-workflow/browser/market-workflow-symbols/synthetic-market-workflow.png': b'synthetic PNG',
             'runs/fixture/market-worker-interruption/results.json': b'{}',
             'runs/fixture/market-recovery-ui/results.json': b'{}',
@@ -409,6 +413,9 @@ class PublicationTests(ProjectFixture):
             'runs/fixture/market-recovery/browser/market-closed-bar-repair-gap/worker-data.json',
             'runs/fixture/market-recovery/browser/other-case/verified-closed-bar-repair.png',
             'runs/fixture/workspace-timeframe/browser/workspace-restore/workspace.sqlite3',
+            'runs/fixture/desktop-workspace-transport/browser/desktop-workspace-other/error-context.md',
+            'runs/fixture/desktop-workspace-transport/browser/desktop-workspace-other/frozen-consumer-ipc.jsonl',
+            'runs/fixture/desktop-workspace-transport/browser/desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation/trace.zip',
             '.private',
         ]:
             self.write(relative, self.sentinel)
