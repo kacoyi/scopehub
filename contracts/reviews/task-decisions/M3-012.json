@@ -19,6 +19,26 @@
       "requested_at": "2026-11-30T01:27:15.775144+00:00",
       "request_id": "cc60327fc357ae7f0749cb4dc42fc62b7b23a896f0521ff686411a3c3e48a2a6",
       "evidence_sha256": "cc7916e0cc3a889c0215bf50d77f425792b850bc188784300db02b1c6a648450"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "07f728e9b6760406a6c680e00fa715f98ad0dfe2",
+      "verdict": "approved",
+      "decision": "APPROVE M3-012 07f728e9b6760406a6c680e00fa715f98ad0dfe2",
+      "scope": "APPROVE M3-012 07f728e9b6760406a6c680e00fa715f98ad0dfe2",
+      "observation": "The Linux fixture retried the identical request after a controlled HTTP 429 and received a correlated HTTP 200 with the original receipt and unchanged SQLite state.",
+      "reviewer": "Independent Astra Standard (t1tt)",
+      "original_sha256": "b80a4aee1c83fcb7db15452d5be5610a6bf0b78a2e5f9460ba51961a7053e087",
+      "response_id": "d7a6338773bf03809f39eb47febaab59697cdd917315cfec3cfc6c4049c2eded",
+      "response_sha256": "0a2fca8a4f74fd6402f80bcb15345d210f12b5148841f1370fc883185dacc51b",
+      "legacy_response_sha256": "d2a67b0170ef82cd7c0847c03936d5a7e6aec70c9b163405a5032c30909c1521",
+      "observation_body_sha256": "5ebed339b747c44d8605ec6462eadf6cc56e63a6945a222207d475f505edac44",
+      "event": {
+        "id": "msg_0bdcfe0b96e91dbb016b0cd216e02487d083d8414c2a7446ae",
+        "timestamp": "2026-11-30T01:32:18.648Z"
+      },
+      "supersedes": "cc60327fc357ae7f0749cb4dc42fc62b7b23a896f0521ff686411a3c3e48a2a6",
+      "evidence_sha256": "4e7b573dfc9b2f5d92864c21d7a347b00216bde12827275c5abdd9925f7dafa2"
     }
   ]
 }
