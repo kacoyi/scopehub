@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-189",
+  "task_definition_sha256": "eb298355e8c08b2f0dced89d3bfdd4bc167ae219d2fd0716cf56189a17c21d2a",
+  "run_id": "20261130T015003.801033Z-2a37a1eb",
+  "recorded_at": "2026-11-30T01:53:15.696502+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "72e79d9b42a40254902dcfd296382561d7ec64d62a876d58710fbe64e22f4fda",
+    "file_count": 639,
+    "git_head": "25608fb87acd239f8df430e2be99d3182fe0d296",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "428437811353d1f7978caa73c196490a022b75ba09004218a656bddb6d800caf",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/audit-maintenance-followthrough/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/audit-maintenance-followthrough/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "4b636fe55bc5e2eae1bf0114d4564f8de78f1129678666c43133239b87a30ccf"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/audit-maintenance-followthrough/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-t",
+        ".",
+        "-p",
+        "test_*.py",
+        "-v",
+        "--durations",
+        "0"
+      ],
+      "exit_code": 0,
+      "log_sha256": "daf23805e16485ec91bfee7447ee498c9bab589299ab51ea83f38ae683fdf20c"
+    }
+  ],
+  "project_definition_sha256": "024809bca785f3d70b775db81f14aa240ce19df855c1310fdfb01475bbe6c481",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "6afe59b45a9869e14be33c73bf724a03a6b76bfe22526fabc5fbc3b7e0fa11ae",
+    "ba50d0cf7eeb129cecd2c1d108ecdda3b2e51d2bbf218b53db0c1980bba21f3b"
+  ]
+}

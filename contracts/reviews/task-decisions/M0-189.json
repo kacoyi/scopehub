@@ -117,6 +117,15 @@
       },
       "supersedes": "add04fbfcec04b3ab4ff7b9e8cec769db72683fff7bb435c6bff8b0b620fd9d8",
       "evidence_sha256": "e942fe840d9276160c115f922a0d1aa2c55bc298fa864a14bd60f0b50fd97285"
+    },
+    {
+      "kind": "request",
+      "source_commit": "25608fb87acd239f8df430e2be99d3182fe0d296",
+      "scope": "Review the exact November maintenance intake on PR 161 against the digest-bound originals in 2026-11-30-maintenance-follow-through.json. Verify both merge parents, retained M2-003 focus and prior evidence, the eligible and excluded Linux runs, M0-153 timeout ownership, the 17-tip inventory and both parked bundles, the historical worktree holds and pending service, and the clean scoped receipt. Reproduce the three public projections and confirm that date attachment requires their exact bytes on protected history.",
+      "supersedes": "a3ceeb99dad71e8c453c1036ba039887e72799a597d2340443377d4c7dfedefd",
+      "requested_at": "2026-11-30T01:53:48.730707+00:00",
+      "request_id": "2b0b90f311b5cf95d409c0fbad21da33fc9ee2984b4b21c0de932e046e5676a8",
+      "evidence_sha256": "8ed69356400ff4069feb860f6501bbc8dbb080e73f068254cd511b83797fb3d4"
     }
   ]
 }
