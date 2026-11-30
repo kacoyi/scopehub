@@ -7790,8 +7790,11 @@ test('private record delete recovery hides its old title after pre-commit busy a
 test('private record delete recovery clears the pending resolution after a cancelled contended refocus read',
   ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'cancelled'));
 
-test('private record delete recovery keeps late refocus content hidden after switching to the correcting window',
-  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'late'));
+for (const callbackDelayMs of [0, 20]) {
+  const delayLabel = callbackDelayMs ? ` with a ${callbackDelayMs} ms route delay` : '';
+  test(`private record delete recovery keeps late refocus content hidden after switching to the correcting window${delayLabel}`,
+    ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'late', callbackDelayMs));
+}
 
 function firstPrivateRefocusReplyDuring(page, stages, firstDetail, focus, timeout) {
   // A background retry can reuse the entire envelope, including request_id.
@@ -7959,22 +7962,39 @@ async function checkContendedPrivateRefocus(page, server, readDetail, stages, on
   }
 }
 
-async function deliverPrivateRefocusAfterPeerCorrection(page, peer, server, readDetail, stages, correctPeer) {
+async function deliverPrivateRefocusAfterPeerCorrection(page, peer, server, readDetail, stages, correctPeer, callbackDelayMs) {
   const url = server.url + endpoint;
   const release = Promise.withResolvers();
-  const observation = { step: 'hold the original detail reply across peer correction and focus switch', focused: [] };
+  const startDelayedHold = callbackDelayMs ? Promise.withResolvers() : undefined;
+  const allowSnapshots = Promise.withResolvers();
+  const observation = { step: 'hold the original detail reply across peer correction and focus switch',
+    focused: [], callbackDelayMs, heldSnapshots: 0 };
   stages.push(observation);
   let armed = false;
   let heldRequest;
   const hold = async route => {
     const request = route.request();
-    if (!armed || heldRequest || !readDetail(request.postDataJSON())) return route.continue();
+    const payload = request.postDataJSON();
+    if (payload?.type === 'snapshot' && !observation.upstream) {
+      // Focus also queues a snapshot. Give the old detail read writer admission first.
+      observation.heldSnapshots++;
+      await allowSnapshots.promise;
+    }
+    if (!armed || !readDetail(payload)) return route.continue();
+    armed = false;
+    if (startDelayedHold) {
+      // Keep the delayed case independent of how quickly the browser reports focus.
+      await startDelayedHold.promise;
+      await delay(callbackDelayMs);
+    }
     heldRequest = request;
+    observation.heldRequestId = payload.request_id;
     const response = await route.fetch({ timeout: privateReplyTimeoutMs });
     try {
       const frame = await response.json();
       observation.upstream = { http: response.status(), requestId: frame.result?.request_id,
         revision: frame.result?.outcome?.result?.workspace_revision };
+      allowSnapshots.resolve();
       await release.promise;
       await route.fulfill({ response });
     } finally {
@@ -7989,8 +8009,10 @@ async function deliverPrivateRefocusAfterPeerCorrection(page, peer, server, read
         await page.bringToFront();
         await focusPrivateRecords(page);
         observation.focused.push('origin');
-        await expect.poll(() => observation.upstream).toEqual({
-          http: 200, requestId: heldRequest?.postDataJSON().request_id, revision: 1,
+        startDelayedHold?.resolve();
+        await expect.poll(() => Boolean(heldRequest && observation.upstream)).toBe(true);
+        expect(observation.upstream).toEqual({
+          http: 200, requestId: heldRequest.postDataJSON().request_id, revision: 1,
         });
         // Chromium can report focus in both isolated contexts. Drive the
         // same focus event the panel consumes after bringing each page forward.
@@ -8005,12 +8027,14 @@ async function deliverPrivateRefocusAfterPeerCorrection(page, peer, server, read
       revision: late.outcome?.result?.workspace_revision };
     return late;
   } finally {
+    startDelayedHold?.resolve();
+    allowSnapshots.resolve();
     release.resolve();
     await page.unrouteAll({ behavior: 'wait' });
   }
 }
 
-async function checkPrivatePeerCorrection(browser, testInfo, refocus) {
+async function checkPrivatePeerCorrection(browser, testInfo, refocus, callbackDelayMs) {
   const contendedRefocus = refocus === 'refused' || refocus === 'cancelled';
   const profile = await makeProfile();
   const stages = [];
@@ -8118,7 +8142,8 @@ async function checkPrivatePeerCorrection(browser, testInfo, refocus) {
                 await expect(peer.getByText(corrected, { exact: true })).toBeVisible();
               };
               if (refocus === 'late') {
-                const late = await deliverPrivateRefocusAfterPeerCorrection(pageA, pageB, origin, readDetail, stages, correctPeer);
+                const late = await deliverPrivateRefocusAfterPeerCorrection(pageA, pageB, origin, readDetail, stages,
+                  correctPeer, callbackDelayMs);
                 expect(late.observed.http).toBe(200);
                 expect(late.outcome).toEqual(detail.outcome);
                 expect(late.payload.request_id).not.toBe(detail.payload.request_id);

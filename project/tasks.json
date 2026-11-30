@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-188",
   "tasks": [
     {
       "id": "M0-001",
@@ -30961,7 +30961,7 @@
       "id": "M0-188",
       "title": "Recover the native contended private-record refocus journey",
       "milestone": "M0",
-      "status": "done",
+      "status": "active",
       "depends_on": [
         "M2-011"
       ],
@@ -31014,9 +31014,9 @@
           "report_sha256": "9a329658b60f2e932e34412a65efbff5328cc6fdb925dd6b83ca6049d4290692"
         }
       ],
-      "next_action": null,
+      "next_action": "Obtain an independent decision on the exact corrected fixture, then qualify the reviewed source on native Windows and Ubuntu and retain both first-attempt results before closing M0-188.",
       "blocker": null,
-      "closure_reason": "Native Windows and Ubuntu passed all seven task checks on the independently reviewed source in guarded run 46143664379. Ordinary and contended peer refocus, cancellation and a missing first completion each passed on their first attempt on both platforms. The actual browser request, the distinct retry with the same envelope, the competing writer, peer revision and SQLite state are covered. The original Windows observation stopped after the ungranted read. Its exact missing transition remains unknown. Protected integration and its first native run remain with the coordinator.",
+      "closure_reason": null,
       "plan": {
         "outcome": "The native private-record refocus verification reports the actual dispatch, admission and visible result after a peer correction and preserves the private record and authorization boundary.",
         "change_types": [
@@ -31033,13 +31033,21 @@
           "The original Windows journal stops after the peer commit and ungranted HTTP 403. It has no origin focus dispatch, tagged snapshot admission, detail HTTP response or terminal delivery observation.",
           "The original contention fixture tags only the first browser snapshot and blocks the detail route until that snapshot reaches the writer. A competing authorized reservation on Linux exposed the route's writer-wait timeout. Establish a real writer reservation before dispatching focus and retain the browser request, response and terminal events so a native divergence can be attributed to its first missing stage.",
           "The historical M2-011 finding established the value of proving the peer commit and unchanged deletion retry through the separate service and SQLite. The M2-039 HTTP 429 finding established the need to distinguish ordinary focus from a controlled admission refusal and verify the holder. Neither identified the missing dispatch or completion boundary in the original Windows run.",
-          "A background read retry reuses the complete logical envelope. Independent review reproduced a false first completion when the fixture matched by request_id. Withhold the first HTTP 429 body while a distinct Playwright Request carrying the same envelope completes a 429 response. The first-attempt observer must report a bounded missing completion."
+          "A background read retry reuses the complete logical envelope. Independent review reproduced a false first completion when the fixture matched by request_id. Withhold the first HTTP 429 body while a distinct Playwright Request carrying the same envelope completes a 429 response. The first-attempt observer must report a bounded missing completion.",
+          "The late-response fixture can capture an undefined expected request ID before its route callback runs. A delayed callback should reach the same peer correction and visible recovery as immediate delivery once the fixture waits for both observations."
         ],
         "risks": [
           {
             "failure": "A verification change can attribute a retry's terminal event to the first request or hide a missing retry, stale private content, permission error or lost update under contention.",
             "checks": [
               "project-state",
+              "workspace-timeframe",
+              "private-record-lifecycle"
+            ]
+          },
+          {
+            "failure": "The late refocus assertion can time out with a valid correlated response, or a weaker assertion can admit the wrong reply and miss stale private content.",
+            "checks": [
               "workspace-timeframe",
               "private-record-lifecycle"
             ]
@@ -31079,7 +31087,8 @@
             "Normal focus, peer ownership, the explicit confirmation flow, revision checks, ungranted read refusal and synthetic fixture cleanup."
           ],
           "change": [
-            "Use a proven origin writer reservation for the contended refocus control. Bind the first attempt's terminal delivery to its Playwright Request object, compare the full retry envelope separately, and retain the cancellation path's discarded recovery projection and unchanged SQLite state."
+            "Use a proven origin writer reservation for the contended refocus control. Bind the first attempt's terminal delivery to its Playwright Request object, compare the full retry envelope separately, and retain the cancellation path's discarded recovery projection and unchanged SQLite state.",
+            "In the late refocus fixture, compare the HTTP status, request ID and revision after the held request and upstream response are observed. Exercise immediate and delayed callbacks through the same two-window journey."
           ],
           "data_plan": "Use existing isolated synthetic SQLite profiles and ordinary permission decisions. Preserve private user data and the persisted format.",
           "cleanup": "Close listeners, database readers and spawned services on success, refusal, timeout and test exit."
