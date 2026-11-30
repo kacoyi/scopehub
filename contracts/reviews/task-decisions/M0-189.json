@@ -126,6 +126,26 @@
       "requested_at": "2026-11-30T01:53:48.730707+00:00",
       "request_id": "2b0b90f311b5cf95d409c0fbad21da33fc9ee2984b4b21c0de932e046e5676a8",
       "evidence_sha256": "8ed69356400ff4069feb860f6501bbc8dbb080e73f068254cd511b83797fb3d4"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "25608fb87acd239f8df430e2be99d3182fe0d296",
+      "verdict": "approved",
+      "decision": "APPROVE M0-189 25608fb87acd239f8df430e2be99d3182fe0d296",
+      "scope": "APPROVE M0-189 25608fb87acd239f8df430e2be99d3182fe0d296",
+      "observation": "I reproduced all eight projections across the three periodic reviews from their original inputs and verified that all three review dates remained November 21.",
+      "reviewer": "Independent Astra Standard (t1v4)",
+      "original_sha256": "702f15a5c61d5f43b0142b84ecb7ea992281b81c94a9bd9627593b3c4e961b35",
+      "response_id": "13b4732b31fb1c7c115bd44aa49e825cc883b1fd9f2830ae854ae0eba85a88dd",
+      "response_sha256": "7007e3fb4b1ed2f2cb14f3318a9d7d49e92faf122d96098737a6670de403c5d0",
+      "legacy_response_sha256": "3135a0cb91a393b00524ee2e9869dd0f78f3c05b16348b01d96ebfda45320264",
+      "observation_body_sha256": "d2ba9001574191524b4deaf8117589cfdf324e221d5932d9a52d8341d4f5319a",
+      "event": {
+        "id": "msg_048881d995ff269a016b0cd84e683887d0801aa39615666c40",
+        "timestamp": "2026-11-30T01:58:52.427Z"
+      },
+      "supersedes": "2b0b90f311b5cf95d409c0fbad21da33fc9ee2984b4b21c0de932e046e5676a8",
+      "evidence_sha256": "07a3c1506065b2a7974d5ede00ea8e9fa044176699e440bae1a7ebb02610148b"
     }
   ]
 }
