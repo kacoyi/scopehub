@@ -10042,9 +10042,9 @@
         }
       ],
       "resolution": {
-        "cause": "The fixture withheld the second fallback list response by attempt number. In the retained first Windows attempt that response was HTTP 429 without a list, even though the deleting window had already committed revision 5.",
-        "correction": "Forward the real retryable refusal and journal writer admission separately from browser delivery. Withhold only a request-matched completed HTTP 200 that carries the two persisted survivor IDs. Exercise the ordinary deadline, Reload, and late delivery through the existing decision-note consumer.",
-        "prevention": "The controlled writer hold shows sustained refusal with Busy and Reload, and the separate pre-admission delete refusal proves unchanged storage. The admitted controls check the survivor IDs, one durable deletion, and the newer selection after late delivery. The first Windows and Ubuntu observations in guarded run 46337941840 passed these controls."
+        "cause": "The fallback fixture could withhold an authentic retryable HTTP 429 before the successful list reached the observer. Its timeout case then lacked the two surviving notes it was meant to delay.",
+        "correction": "Withhold an admitted HTTP 200 list only after matching both surviving note IDs. Exercise the retryable refusal and withheld success as separate consumer cases.",
+        "prevention": "The original Windows failure is retained. Guarded run 46151969837 and ordinary run 46151955274 passed on both platforms at 77c62664. The observer cases preserve one deletion at workspace revision 5 and distinguish Reload from late delivery."
       },
       "deferral_reason": null
     }

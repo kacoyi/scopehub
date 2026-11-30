@@ -31121,7 +31121,7 @@
       ],
       "next_action": null,
       "blocker": null,
-      "closure_reason": "Scoped pre-integration acceptance passed. Independent review approved composed source 342e943e82daf580be94a23286b15de3ad29f776. Guarded run 46337941840 passed all four task checks on hosted Windows and Ubuntu at 45f6422d8bfc266d400f16a699f4ed5f61a69f76 with identical execution inputs to the reviewed source. Both first-attempt reports show one committed deletion at revision 5, a forwarded retryable HTTP 429 with no list, and a withheld HTTP 200 carrying precisely the two stored survivor IDs. Reload restored both notes after the ordinary deadline. The released late reply preserved the newer selection. Sustained list refusal showed Busy and Reload, and the separate pre-admission delete refusal preserved the note, outcome and revision 2 without a deletion marker. The original failed Windows report and earlier local receipts remain bound to their own source. Windows skipped two POSIX-only controls. Protected verification of the integration head and physical Windows acceptance have separate evidence.",
+      "closure_reason": "The independently reviewed two-window note workflow distinguishes a refused list from a delayed admitted list of both surviving notes. Three task receipts cover local, Windows and Ubuntu execution. The first guarded and ordinary native runs passed at 77c62664.",
       "plan": {
         "outcome": "The observer journal identifies which response the timeout case actually withheld and the ordinary note entry recovers without a second mutation.",
         "change_types": [
