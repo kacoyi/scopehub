@@ -216,6 +216,10 @@ def execute(name, argv, env, run_dir, timeout=900, *, cancel=None):
     if print_check({'id': name, 'status': 'running', 'timeout_seconds': timeout}):
         cancel = lambda: True
     private = name in PRIVATE_CHECK_LOGS
+    suite_dir = None
+    if name == 'python-contracts-workers' and argv[1:3] == ['-m', 'scripts.python_suite']:
+        suite_dir = run_dir / 'python-suite'
+        env = {**env, 'SCOPEHUB_PYTHON_SUITE_DIR': str(suite_dir)}
     # Check launchers can leave the initial process group on Linux.
     exit_code, reason = run_logged([executable, *argv[1:]], cwd=ROOT, env=env,
                                   log_path=os.devnull if private else log_path, timeout=timeout, cancel=cancel,
@@ -226,6 +230,18 @@ def execute(name, argv, env, run_dir, timeout=900, *, cancel=None):
             log_path.write_bytes(redacted_check_log(exit_code))
         elif reason == 'cleanup_failed' and sys.platform == 'linux':
             seal_unconfirmed_log(log_path)
+        if (suite_dir is not None and suite_dir.is_dir() and reason != 'cleanup_failed'
+                and (reason is not None or not (suite_dir / 'published').is_file())):
+            if __package__:
+                from .python_suite import append_incomplete_suite
+            else:
+                from python_suite import append_incomplete_suite
+            with log_path.open('ab') as output:
+                try:
+                    append_incomplete_suite(suite_dir, output)
+                except (ValueError, OSError) as error:
+                    output.write(f'\nCannot recover Python suite progress: {error}\n'
+                                 .encode('utf-8', errors='replace'))
         log_sha256 = file_digest(log_path)
         tail = log_tail(log_path) if exit_code != 0 or reason is not None or interrupted() else None
     interrupted_finalization = interrupted() or (
@@ -372,8 +388,7 @@ TASK_CHECKS_WITHOUT_BROWSER_OR_CARGO_BUILD = {
     'project-state': ['{python}', 'scripts/project.py', 'check'],
     'architecture': ['{python}', 'scripts/check_architecture.py'],
     'python-types': ['{python}', '-m', 'mypy'],
-    'python-contracts-workers': ['{python}', '-m', 'unittest', 'discover', '-s', 'tests', '-t', '.',
-                                 '-p', 'test_*.py', '-v', '--durations', '0'],
+    'python-contracts-workers': ['{python}', '-m', 'scripts.python_suite'],
     'dependency-review': ['{python}', 'scripts/dependencies.py'],
 }
 PROFILE_CHECKS_WITHOUT_BROWSER_OR_CARGO_BUILD = {

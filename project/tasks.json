@@ -31108,7 +31108,7 @@
           "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
         }
       ],
-      "next_action": "Compare a complete and interrupted ordinary suite at the retained sources, implement the smallest coverage-preserving speed repair, and obtain local, independent and native observations.",
+      "next_action": "Use the local inventory comparison and interruption controls in .reports/m0-200/implementation.json for separate source-bound review. The coordinator owns native guarded and ordinary observations, the first protected push and final disposition. Keep the Windows deadline pending native evidence.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -31118,11 +31118,13 @@
         ],
         "context": [
           "scripts/check.py",
+          "scripts/python_suite.py",
           "project/checks.json",
+          "tests/project/test_python_suite.py",
           "tests/project/test_worktree_retirement.py"
         ],
         "hypotheses": [
-          "Serial governance cases dominate the Windows wall time. Reducing measured redundant fixture work or running independent modules with bounded concurrency may restore headroom without weakening the check."
+          "Two complete Windows originals attribute 1027.890 and 1139.926 case seconds to tests.project. Four module workers ordered by canonical case count model 272.761 and 299.152 seconds with no contention or launch overhead. Measure the actual check and complete workflow on native first attempts."
         ],
         "risks": [
           {
@@ -31133,7 +31135,7 @@
             ]
           }
         ],
-        "rollback": "Revert the execution or fixture change and restore the original discovery route. Retain every failed attempt and the inspection record.",
+        "rollback": "Restore the prior unittest command in the catalog and build-setup projection. Remove the module runner and its recovery hook together. Retain original passing and failed attempts.",
         "independent_review": true,
         "implementation": {
           "modules": [
@@ -31141,8 +31143,9 @@
           ],
           "entrypoints": [
             "scripts/check.py",
+            "scripts/python_suite.py",
             "project/checks.json",
-            "tests/project/test_worktree_retirement.py"
+            "tests/project/test_python_suite.py"
           ],
           "rules": [
             {
@@ -31158,19 +31161,19 @@
             "Reviving the retired timing PRs, skipping tests, changing financial behavior, raising a timeout, or treating a retry as a first passing observation."
           ],
           "open_questions": [
-            "Which proposed change is sufficient on the current protected source and ordinary entry?"
+            "Do native first attempts confirm repeatable headroom with up to four workers, comparable skips and complete cleanup under the ordinary workflow?"
           ]
         },
         "evolution": {
           "kind": "additive",
           "preserve": [
-            "Source-bound evidence, all required platforms, checks and failure outcomes."
+            "Canonical unittest discovery, class and module fixtures, exact check selection, per-case outcomes, skips, durations, terminal counts, process-tree ownership and existing deadlines."
           ],
           "change": [
-            "Ordinary Windows verification of the current product change and protected main produces the entire Python suite inventory and failure diagnostics with repeatable headroom."
+            "Ordinary Windows verification schedules up to four fresh module processes under the existing check Job Object and restores actionable unfinished-case details to the digest-bound log after cleanup."
           ],
           "data_plan": "Retain original reports and logs with their original run and source identities. No product data changes.",
-          "cleanup": "Remove superseded implementation paths when the verified ordinary entry takes over. Retain historical failures and required recovery records."
+          "cleanup": "Reuse serial unittest for non-Windows and unsupported discovery layouts. Keep per-module output and progress in the run directory with the original check report."
         }
       }
     }
