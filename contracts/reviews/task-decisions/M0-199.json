@@ -68,6 +68,26 @@
       "requested_at": "2026-11-30T01:30:35.729317+00:00",
       "request_id": "68dadf4298366ac824512d1ec314003d8dc4cb3ddcae9cd5ac81316f047939fd",
       "evidence_sha256": "aa4fe32c9b23b8ce8ade778f6e364ec746c50f6b94e64fb73b117fbbe293e81c"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "verdict": "approved",
+      "decision": "APPROVE M0-199 264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "scope": "APPROVE M0-199 264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "observation": "I traced all five findings to their owners and next actions through the ordinary maintenance handoff and verified that a Git launch error or timeout at either ancestry check removed only the optional reminder.",
+      "reviewer": "Independent Astra Standard (t1tw)",
+      "original_sha256": "e47f0361b9632209c9d76b155712a371dac7382840ed013c76c93ffd18a2f698",
+      "response_id": "909412b2b1a71f465102ddd084fa4954667900480dabbabcf9ce7169dbfc4414",
+      "response_sha256": "9b47498449cac52e8c6efacb06263cd49a5f3cc2b78a0f536a1a96c4f86acf46",
+      "legacy_response_sha256": "993fae980f7ac255c89ab05c26142f4eed0edda0b24873c00ade30397fda791f",
+      "observation_body_sha256": "d011cf9edb31ea8ad35f51c59975c943fb9c789c117b9c257024f589e8a04a9d",
+      "event": {
+        "id": "msg_0cab0240188a33ff016b0cd2ae902487d0841022213e52da98",
+        "timestamp": "2026-11-30T01:34:45.711Z"
+      },
+      "supersedes": "68dadf4298366ac824512d1ec314003d8dc4cb3ddcae9cd5ac81316f047939fd",
+      "evidence_sha256": "0669270ca2971876b07a5efe062a3639ecc1e05049af2f8d3ea72022023fc3fd"
     }
   ]
 }
