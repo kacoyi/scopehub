@@ -828,10 +828,11 @@ class IntegrationHistoryTests(IntegrationFixture):
             runs[:] = [foreign, dict(run, conclusion='failure')]
             deadline = {'repository': 'fixture/project', 'event': 'pull_request', 'hosted_run_id': '100',
                         'head_sha': head, 'source_commit': '7' * 40, 'attempt': '2', 'reason_code': 'timeout',
-                        'owner': {'task_id': 'M0-200'}, 'repeats': [], 'profile': 'full', 'job_id': '1001'}
+                        'owner': {'task_id': 'M0-200'}, 'repeats': [], 'profile': 'full', 'platform': 'Windows',
+                        'job_id': '1001'}
             with patch.object(timing, 'offline_budget_status', return_value={'hosted_deadline_failures': [
                     dict(deadline, source_commit='9' * 40), dict(deadline, attempt='1'),
-                    dict(deadline, job_id='1002'), deadline]}):
+                    dict(deadline, job_id='1002'), dict(deadline, job_id='1000'), deadline]}):
                 failed = integration.inspect(self.root, 1)
             self.assertEqual('failed', failed['workflow']['status'])
             self.assertIn('did not succeed', failed['workflow']['reason'])
@@ -848,7 +849,8 @@ class IntegrationHistoryTests(IntegrationFixture):
                     dict(first_timeout, source_commit='9' * 40), dict(first_timeout, head_sha='9' * 40),
                     dict(first_timeout, repository='other/project'), dict(first_timeout, owner=None),
                     dict(first_timeout, feedback_status='addressed'),
-                    dict(first_timeout, repeats=[dict(repeat, job_id='1002')]), first_timeout]}):
+                    dict(first_timeout, repeats=[dict(repeat, job_id='1002')]),
+                    dict(first_timeout, repeats=[dict(repeat, job_id='1000')]), first_timeout]}):
                 passed = integration.inspect(self.root, 1)
             self.assertEqual([dict(first_timeout, current_attempt='2', advisory=True)], passed['hosted_deadline_follow_up'])
             self.assertEqual(baseline['technical_ready'], passed['technical_ready'])

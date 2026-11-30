@@ -738,21 +738,23 @@ def current_pr_deadlines(root, project, repository, workflow):
     if passed and (attempt == '1' or workflow['status'] != 'passed'):
         return []
     budget = timing.offline_budget_status(root, project['feedback']['items'], project['tasks'])
-    checks = {str(row['job_id']) for row in workflow['required_checkouts']}
+    checks = {platform: str(row['job_id']) for row in workflow['required_checkouts']
+              for label, platform in timing.PLATFORMS.items() if row['name'] == f'verify ({label})'}
     routes = []
     for row in budget.get('hosted_deadline_failures', ()):
         if (row['repository'], row['event'], row['hosted_run_id'], row['head_sha'], row['source_commit']) != (
                 repository, 'pull_request', str(run['id']), run['head_sha'], checkout['commit']):
             continue
-        if row['profile'] not in {'full', workflow['expected_profile']}:
+        job_id = checks.get(row['platform'])
+        if job_id is None or row['profile'] not in {'full', workflow['expected_profile']}:
             continue
         if passed:
             if (row['owner'] and row.get('feedback_status') == 'open' and row['attempt'] == '1'
-                    and any(result['attempt'] == attempt and result['job_id'] in checks
+                    and any(result['attempt'] == attempt and result['job_id'] == job_id
                             and result['check_status'] == 'passed' and result['workflow_conclusion'] == 'success'
                             for result in row['repeats'])):
                 routes.append({**row, 'current_attempt': attempt, 'advisory': True})
-        elif any(result['attempt'] == attempt and result['job_id'] in checks
+        elif any(result['attempt'] == attempt and result['job_id'] == job_id
                  and result['reason_code'] == 'timeout' for result in (row, *row['repeats'])):
             routes.append({**row, 'current_attempt': attempt})
     return routes

@@ -30,6 +30,35 @@
       },
       "supersedes": "d948ce8744530c930e22192114500759ff3b0f782b238c7a3ca9260d27fafa1d",
       "evidence_sha256": "32caae815c7a5e4722709d8026b071708a4a4dd2c2443441b82d82cda78fae0c"
+    },
+    {
+      "kind": "request",
+      "source_commit": "c1ecbb80809bfb2a2694014a58d829b0d8ff623d",
+      "scope": "Re-review M0-201 after 468c74ac. Replay 45702463807 with its Python producer and the 45546767887/45606747991 conflict controls. Verify both assigned timeouts after shared-index turnover in clean read-only status, including unavailable capture and foreign repository controls. Replay PR 162 attempt 2 and check the original timeout advisory against changed input, head, checkout, repository and incomplete clocks. Verify the dormant binding and active-scope gates. Preserve originals. No publishing or CI reruns.",
+      "supersedes": "fb7c860d0054882633a4e3ba3a00a3c9e4264074c297717b2fe591e8fb9d52e7",
+      "requested_at": "2026-11-30T02:51:33.012697+00:00",
+      "request_id": "dd2934dcb23e677f6d91b09502b37a12d46f6d254bdabacdee8eaac0286da2e1",
+      "evidence_sha256": "af5e1fe70fb5bbc925a2531a01978982217b4dbe08b222ef36688258549f24af"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "c1ecbb80809bfb2a2694014a58d829b0d8ff623d",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-201 c1ecbb80809bfb2a2694014a58d829b0d8ff623d",
+      "scope": "CHANGES_REQUESTED M0-201 c1ecbb80809bfb2a2694014a58d829b0d8ff623d",
+      "observation": "Swapping only the two protected job IDs in the retained PR 162 attempt 2 clock made integration cite Ubuntu job 141584290780 as the successful Windows retry for the original timeout.",
+      "reviewer": "Independent Astra Standard (t1vv)",
+      "original_sha256": "7ed095b7cf32db021b7539167c60373b3f58dbce948b8b685d6e93e12c7e7286",
+      "response_id": "0196a8bd0c1456c6ffa19bfbe298c95320e2cce67136516e76fb7ccc812815b2",
+      "response_sha256": "50b17ec58ab29f226fe363ea1f9daf32bbb469e7d8b56202c60783fd3b4bd53b",
+      "legacy_response_sha256": "ad8bdea9000ebedf55df0638c7103b72c5dcbd6908f857ec91d62a7aff6bae96",
+      "observation_body_sha256": "ad1f10f0ec5b738476994ed164083c718329d6d195c33decb943e5261ae9c797",
+      "event": {
+        "id": "msg_09c793209e8614f2016b0ce5fd238087d0b9ae9c3484c5238b",
+        "timestamp": "2026-11-30T02:57:14.052Z"
+      },
+      "supersedes": "dd2934dcb23e677f6d91b09502b37a12d46f6d254bdabacdee8eaac0286da2e1",
+      "evidence_sha256": "f2c7471fd9d6ecd6a46fc850fd25e25307b58f10e527d4e08107ab2e46b3e469"
     }
   ]
 }
