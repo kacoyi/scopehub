@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-203",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -31820,7 +31820,7 @@
       "id": "M0-203",
       "title": "Prebuild local_import_bridge in workspace globalSetup before parallel workers start",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-193"
       ],
@@ -31847,10 +31847,15 @@
         "python-contracts-workers",
         "workspace-timeframe"
       ],
-      "evidence": [],
-      "next_action": "Run pnpm check --task M0-203, record the matching receipt, obtain independent read-only review, and verify Linux and Windows CI before merging.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-203-abe75ae0e9abcf64.json",
+          "sha256": "3ae95fde4efe1e68dc5962017b24bf146d2285d3b787b38f3df4ffe27fae1aeb"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Prebuilt scopehub-desktop example local_import_bridge (--features portable-test-bridge) once in tests/ubuntu-preview/workspace.setup.mjs before spawning parallel Playwright workers, added strict prebuilt admission validation and standalone fallback in tests/ubuntu-preview/workspace_local_import_bridge.mjs, passed full local task verification (project/evidence/M0-203-abe75ae0e9abcf64.json, workspace-timeframe 163s), and obtained independent read-only Astra approval on 26339f4ef793545ba23eb3465b18e105c3300c73. Hosted Linux and Windows verification runs on the PR.",
       "plan": {
         "outcome": "Parallel Windows and Linux workspace-timeframe workers execute revocationTest cases against a single prebuilt local_import_bridge binary without concurrent Cargo relinking (LNK1104).",
         "change_types": [
