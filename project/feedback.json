@@ -10112,6 +10112,34 @@
       }
     },
     {
+      "id": "indicator-acceptance-exact-replay-admission-refused",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Ordinary PR 171 Windows run 46264553806 attempt 1, indicator-preview attachment in workspace-timeframe/results.json, after protected M3-010. The separate Windows Python timeout has its own owner.",
+      "observation": "The real confirmation returned HTTP 200. The next request reused its persisted idempotency key and returned HTTP 429 BUSY with retryable true before the expected replay reply. Both independently read durable snapshots agreed on the original request, a single version, operation and replay row, and unchanged selection. The run did not observe a subsequent admitted replay.",
+      "task_ids": [
+        "M3-012"
+      ],
+      "regression_checks": [
+        "project-state",
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "deferral_reason": null,
+      "resolution": {
+        "cause": "PR 171 Windows run 46264553806 attempt 1 captured a committed HTTP 200 confirmation and an exact-key HTTP 429 BUSY refusal at the bridge before writer admission. The one-shot fixture stopped at that refusal. Its two SQLite reads agreed on the original committed request and unchanged state. The original attachment (SHA-256 62b286c20752513c4642c06924626a5f1095cb5ad370bff3703caa409f1d0707) does not identify the competing request or exact admission guard.",
+        "correction": "The collecting fixture records every attempt and resends the identical request only after the canonical retryable HTTP 429 BUSY response within the existing deadline. It requires a request-correlated committed outcome with the original receipt and independently compares the SQLite witness after each attempt. Committed same-approval recovery remains a separate command. Fresh-key STALE_CONTEXT remains an admitted failed outcome under HTTP 200, and unauthorized same-key replay remains HTTP 403 PERMISSION_DENIED at the bridge.",
+        "prevention": "The local witness and both first-attempt native indicator-preview attachments for dispatch 46335681755 record the tagged snapshot refusal followed by a correlated admitted replay with unchanged counts, revisions and identities. The Windows attachment SHA-256 is a617cf2eb41efc884014e794aff18ae63bd8d1cf66374cc4182d895b6f93a699 and the Ubuntu attachment SHA-256 is a51e6a8512a63adef6031d27e556c674606bea55c38bfbde9469c76941a57038. The original failure and the source-bound independent approval remain available."
+      },
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46264553806-1",
+          "source_commit": "4aed90c6ee758535533e309d2b02e6e5605d96b5",
+          "report_sha256": "2b67bd120a255b23ad8dbb8de51e4b6349354695066b19d265c33f91d42be8f6"
+        }
+      ]
+    },
+    {
       "id": "development-tool-review-reassessment-not-visible",
       "severity": "minor",
       "status": "open",

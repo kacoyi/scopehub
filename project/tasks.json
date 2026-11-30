@@ -31304,6 +31304,135 @@
       }
     },
     {
+      "id": "M3-012",
+      "title": "Recover exact indicator acceptance replay after an observed admission refusal",
+      "milestone": "M3",
+      "status": "done",
+      "depends_on": [
+        "M3-010"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "crates/application/src/workspace/indicators/accepted.rs",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0017"
+      ],
+      "acceptance": [
+        "Retain the original Windows confirmation, exact-key replay refusal and durable state. Distinguish a refusal before admission from a committed action whose reply was lost, and identify the earliest observable boundary through the actual consumer.",
+        "On a controlled refusal and the admitted replay, preserve request and operation identities, one committed version, one accepted workspace change and its original receipt. Keep the stale fresh-key rejection, refusal and cancellation controls observable.",
+        "Verify the focused interaction, the scoped harness and the reviewed native Windows result. Assign any unresolved first-attempt result to its existing owner with preserved originals."
+      ],
+      "checks": [
+        "project-state",
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46264553806-1",
+          "source_commit": "4aed90c6ee758535533e309d2b02e6e5605d96b5",
+          "report_sha256": "2b67bd120a255b23ad8dbb8de51e4b6349354695066b19d265c33f91d42be8f6"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M3-012-f3cbecc5a6b30fe6.json",
+          "sha256": "30b8709594c7d3216d4afe01b9b5eddfbc69e4b54520a52887db1f69832364b6"
+        },
+        {
+          "path": "project/evidence/M3-012-168a6aba1569bcca.json",
+          "sha256": "793756851767fce4c30ad112b0fd900db61019abe35dc364b27d2af056002867"
+        },
+        {
+          "path": "project/evidence/M3-012-ef2e91abe7a7ec59.json",
+          "sha256": "3bb33b9b132d2491f9c8a8d1dd040c87175c563a5989ef2dfa68db065ab48fca"
+        },
+        {
+          "path": "project/evidence/M3-012-73b4a82470b3a816.json",
+          "sha256": "68258e7405583559a0115cefae47116703d7c378fbc518a7142a2cdfafc85335"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent review approved 07f728e9b6760406a6c680e00fa715f98ad0dfe2. Task dispatch 46335681755 attempt 1, admitted against protected base 51bd31d6558d2fc9f3e81c9ffc7ea02e68339648, passed environment, project-state, workspace-timeframe and indicator-workflow on Windows and Ubuntu at that candidate. The indicator-preview attachments agree with the local witness. Ordinary exact replay returned the original committed outcome, and the controlled replay reused the identical request after HTTP 429 BUSY and obtained a correlated HTTP 200 with the same receipt. The SQLite witnesses agreed on workspace revision 1, selection revision 0, and one operation, replay row, version, layer state and attachment. The admitted fresh-key STALE_CONTEXT result, the bridge PERMISSION_DENIED result, the separate same-approval recovery, the locked SQLite witness and indicator cancellation remained covered. Windows skipped the POSIX controls “handoff subprocess diagnostics distinguish termination by signal” and “terminal SIGINT and SIGTERM remove the handoff and reap the writer before relaunch”. Ubuntu ran both. The original PR 171 Windows failure remains retained. The competing request and exact admission guard in that run remain unknown. The dispatch covered the selected task checks. Release, physical Windows use and protected integration have separate gates.",
+      "plan": {
+        "outcome": "After a browser confirms a frozen indicator, the collecting fixture records any explicit admission refusals and obtains a correlated admitted exact replay with the original receipt and unchanged durable state.",
+        "change_types": [
+          "indicators"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "apps/desktop/ui/ubuntu-workspace.mjs",
+          "apps/desktop/ui/src/indicator-acceptance.tsx",
+          "crates/application/src/workspace/indicators/accepted.rs"
+        ],
+        "hypotheses": [
+          "The embedded Windows indicator-preview attachment with SHA-256 62b286c20752513c4642c06924626a5f1095cb5ad370bff3703caa409f1d0707 records HTTP 200 confirmation followed by the HTTP bridge's pre-writer BUSY refusal for the persisted key. Both independent SQLite witnesses identify the original request and one operation, version and replay row. The specific competing request and admission guard are unknown.",
+          "The Linux baseline obtained an admitted replay, and a tagged snapshot made the original one-shot collector fail with HTTP 429 and the unchanged durable witness. The browser requests confirmation and refreshes accepted layers after success. The collecting fixture issues the exact-key replay and now recovers its receipt after the explicit refusal within the existing deadline."
+        ],
+        "risks": [
+          {
+            "failure": "A refusal, an ambiguous delivery failure or an admitted error is counted as a successful replay or causes an unsafe write retry.",
+            "checks": [
+              "project-state",
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "Recovery changes a receipt or request binding, adds a version or operation, bypasses authorization, or loses the stale and cancellation controls.",
+            "checks": [
+              "workspace-timeframe",
+              "indicator-workflow"
+            ]
+          }
+        ],
+        "rollback": "Revert the fixture recovery and keep the original diagnostic. Existing indicator data and product behavior require no rollback.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "indicators",
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "contracts/contract.json",
+              "pointer": "/operation_authorization/replay"
+            },
+            {
+              "path": "contracts/worker-runtime-v1.json",
+              "pointer": "/protocol/error_handling/busy"
+            }
+          ],
+          "non_goals": [
+            "Changing product authorization, confirmation, admission, committed reply recovery or persistence.",
+            "Changing M3-010 and M3-011 records or introducing shared retry infrastructure for M2-044."
+          ],
+          "open_questions": [
+            "Does the first reviewed native Windows run observe a correlated admitted replay and preserve each control?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "The browser confirmation, separate committed reply recovery, fresh-key stale rejection, authorized bridge boundary, cancellation and durable witness."
+          ],
+          "change": [
+            "Record every exact replay attempt and resend the same request only after the explicit HTTP admission refusal, within the original request budget."
+          ],
+          "data_plan": "Use only the fixture's synthetic profile. Verify the same durable rows after every attempt.",
+          "cleanup": "Drain and release the tagged snapshot and use the existing profile and service disposal."
+        }
+      }
+    },
+    {
       "id": "M0-194",
       "title": "Observe a proportionate decision on the next development-tool proposal that needs reassessment",
       "milestone": "M0",
