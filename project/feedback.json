@@ -10005,6 +10005,22 @@
         "correction": "Preserve the actual request, HTTP status and decoded return before consulting the read-only SQLite witness. Record delivery and witness errors separately. The normal confirmation, replay, stale request and real admission refusal retain their own observations.",
         "prevention": "The real two-window indicator workflow compares request and durable IDs, unchanged row counts on replay and rejection, and the affirmative write. A separately locked SQLite copy proves the HTTP receipt survives observation failure. Guarded run 46149426558 passed the applicable Windows and Ubuntu checks."
       }
+    },
+    {
+      "id": "development-tool-review-reassessment-not-visible",
+      "severity": "minor",
+      "status": "open",
+      "source": "Owner follow-up on 2026-11-29. Retained PR 145 history at cc774a83989aa5ca31b51e24a72d752155957ab4, contracts/reviews/task-decisions/M0-155.json#/events. Ordinary M0-190 verification and handoff on protected 68651815520e78c388d25f2312487e9193df44a5.",
+      "observation": "The retained M0-155 review history has 25 decisions requesting changes and seven approvals. Its last five decisions requested changes. The owner redirected the work toward product delivery. The protected verification and handoff entries conveyed risk-based review guidance without identifying when the coordinator should reassess a growing tooling proposal. The owner requested guidance now and a follow-up on the next real case, with development agents owning implementation and architecture and the owner providing experience feedback, necessary inputs and reserved decisions.",
+      "task_ids": [
+        "M0-194"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
