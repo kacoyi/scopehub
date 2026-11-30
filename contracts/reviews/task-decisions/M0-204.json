@@ -19,6 +19,26 @@
       "requested_at": "2026-11-30T11:12:06.084824+00:00",
       "request_id": "24f86689bcc4c28c07d01f068b4ea65a19738ca4f81fab29d3ef09f2ab4edfc7",
       "evidence_sha256": "3921e40b18816d1db684c3ee66ec21ee97449824ca5ae38be433f6be3a04eacf"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "64e22ee74e008a3c743b53d069341f4d481fa236",
+      "verdict": "approved",
+      "decision": "APPROVE M0-204 64e22ee74e008a3c743b53d069341f4d481fa236",
+      "scope": "APPROVE M0-204 64e22ee74e008a3c743b53d069341f4d481fa236",
+      "observation": "All 17 diagnostic locators resolved against the archive, all four M0-206 finding fingerprints matched, and all four periodic review records verified against the five archived originals.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "d78b4aa129051305b3ce077e5407e2ca1034d1891ffe1c81c8a18fac6d1f013b",
+      "response_id": "390508ecfad99ed73afafaf6121465928a7e21786aaab5d1838e0ead697378f8",
+      "response_sha256": "e808b870bbd9c39fd7a3d517bbe745925d6c2401d538d333274811bea329d206",
+      "legacy_response_sha256": "7ce8445dd8bcd18707409045bdbf3415fbb4761b5ee8d16a65dae1aff5f3fff0",
+      "observation_body_sha256": "5081ae90c0955941858856beed40cf2b799bf0040efa156e9ddb351e9c83e205",
+      "event": {
+        "id": "msg_0484a7d803adf3f1016b0d5a74390c87d0926a09ea61ab324f",
+        "timestamp": "2026-11-30T11:13:59.186Z"
+      },
+      "supersedes": "24f86689bcc4c28c07d01f068b4ea65a19738ca4f81fab29d3ef09f2ab4edfc7",
+      "evidence_sha256": "400f3d5ddaf8a87f3c406c6cdb3aaaf5ab821c8b7cc3292e71d149cb9e006258"
     }
   ]
 }
