@@ -146,6 +146,15 @@
       },
       "supersedes": "9b0b0e825b6f0f2d8a58f05f37b4f855eb7f117e563ab4cf0a9f8f6d9494b7c9",
       "evidence_sha256": "09203f13f13c7dd6f7e1b073d4d699ab26a12bb74513a03e4f6503beddd6385a"
+    },
+    {
+      "kind": "request",
+      "source_commit": "7ecf484330ca59fa65a44cd2bbc292bf0c6385f4",
+      "scope": "Review the PR 159 merge with protected main b836c3776dc9af11a201a8301712765cf4e58a34. Confirm the accepted M0-188 task, addressed finding, ordered receipts and all prior decisions are preserved, and assess the shared workspace suite where the protected decision-note fixture and the reviewed private-record tests coexist. Check the combined source for interaction with the ordinary, contended and cancelled private refocus controls.",
+      "supersedes": "2b8d5d181d9f0305da93efa7e2469f9468f5e114978719a016a35ef201f2618f",
+      "requested_at": "2026-11-30T06:13:31.442889+00:00",
+      "request_id": "008756f7f37ff05239160181e3f5fd8cf80b5119606cebe2efdfc14b3f27767f",
+      "evidence_sha256": "99642c1db0bcac65208095034352e8474ea62809715068083e471a3e8dd134f2"
     }
   ]
 }

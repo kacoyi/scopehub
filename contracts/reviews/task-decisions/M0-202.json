@@ -30,6 +30,15 @@
       },
       "supersedes": "abb39beb92fb3bee08bf17ca7075e80976b128a0a32a5e25b28b273b0b98657e",
       "evidence_sha256": "77c8226de8513b5ac85784476e2f7389545de1b7b1c1f6a29b993bb8d493b4ba"
+    },
+    {
+      "kind": "request",
+      "source_commit": "7ecf484330ca59fa65a44cd2bbc292bf0c6385f4",
+      "scope": "Review the M0-202 material on the PR 159 merge with protected main b836c3776dc9af11a201a8301712765cf4e58a34. Inspect the shared browser suite against both parents, confirm the reviewed private-refocus correction still covers exact request correlation and body-free recovery, and inspect the first-attempt Windows and Ubuntu receipts and 20 ms observations from guarded run 46344925485 as evidence on b0d15add. Distinguish the separate ordinary Windows legacy Python failure in 46344924960 and the future protected checks on the integration head.",
+      "supersedes": "346ac5f668454e37ee33538d9a072c7736b0f134f3592d395f3186869d65e846",
+      "requested_at": "2026-11-30T06:13:32.565981+00:00",
+      "request_id": "183f790a3988a5b7fddf90bb1d8350ab4f71bf9212801e40fbba1098c0ec95a3",
+      "evidence_sha256": "7917fc7970d3d3815e35080d65126c7b0be87174ce9b6e67195f3583f5a1f965"
     }
   ]
 }
