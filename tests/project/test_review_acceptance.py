@@ -493,6 +493,8 @@ class TaskReviewTests(ProjectFixture):
         record = json.loads(file.read_bytes())
         record['events'][0]['observation'] = 'Changed local projection with unchanged original SHA.'
         file.write_bytes(project.json_bytes(record))
+        self.command('context', TASK, '--phase', 'handoff', error='public evidence digest mismatch')
+        self.command('status', error='public evidence digest mismatch')
         self.command('check', error='public evidence digest mismatch')
         self.command('history', '--base', base, error='public evidence digest mismatch')
 
@@ -627,6 +629,108 @@ class TaskReviewTests(ProjectFixture):
         self.assertEqual('passed', self.command('history', '--base', base)['status'])
         self.assertFalse(self.command(*args)['recorded'])
         self.assertEqual('approved', self.command('context', TASK)['independent_review']['status'])
+
+    def test_handoff_reminds_coordinator_after_two_consecutive_tooling_returns(self):
+        path = self.root / 'project/delivery.json'
+        delivery = project.read_json(path)
+        delivery['change_types'].append({
+            'id': 'ui', 'triggers': ['Synthetic interface change.'], 'checks': ['project-state'],
+        })
+        path.write_bytes(project.json_bytes(delivery))
+        _, source = self.open_review()
+
+        def handoff():
+            return self.command('context', TASK, '--phase', 'handoff')['independent_review']
+
+        first = self.review(source, 'CHANGES_REQUESTED')['decision']
+        self.assertNotIn('reassessment_needed', handoff())
+
+        (self.root / 'implementation.py').write_text('value = 2\n', encoding='utf-8')
+        revision = self.commit()
+        request = self.command('review', TASK, '--source', revision, '--request',
+                               'Recheck the persisted value.', '--supersedes', first['response_id'])['request']
+        self.assertNotIn('reassessment_needed', handoff())
+
+        time = datetime.fromisoformat(request['requested_at'])
+        second = self.review(
+            revision, 'CHANGES_REQUESTED', observation='The revised reader still returned the previous value.',
+            supersedes=request['request_id'], event=('msg_second_return', (time + timedelta(seconds=1)).isoformat()),
+        )['decision']
+        view = handoff()
+        self.assertEqual('changes_requested', view['status'])
+        expected = {'task_id': TASK, 'decision_ids': [first['response_id'], second['response_id']]}
+        self.assertEqual(expected, view['reassessment_needed'])
+        self.assertEqual(expected, self.command('status')['independent_review'][TASK]['reassessment_needed'])
+        self.assertNotIn('reassessment_needed',
+                         self.command('context', 'M0-002', '--phase', 'handoff').get('independent_review', {}))
+
+        ledger = self.ledger()
+        plan = task_by_id(ledger, TASK)['plan']
+        plan['change_types'] = ['ui']
+        self.save_ledger(ledger)
+        self.assertNotIn('reassessment_needed', handoff())
+        plan['change_types'] = ['tooling']
+        self.save_ledger(ledger)
+
+        (self.root / 'implementation.py').write_text('value = 3\n', encoding='utf-8')
+        revision = self.commit()
+        with patch.object(review_acceptance, 'datetime', wraps=datetime) as clock:
+            clock.now.return_value = time + timedelta(seconds=2)
+            request = self.command('review', TASK, '--source', revision, '--request',
+                                   'Check the correction.', '--supersedes', second['response_id'])['request']
+        view = handoff()
+        self.assertEqual('pending', view['status'])
+        self.assertEqual(expected, view['reassessment_needed'])
+
+        def status():
+            return self.command('status')['independent_review'][TASK]
+
+        git_run = subprocess.run
+        for read_view in (handoff, status):
+            normal = read_view()
+            self.assertEqual(expected, normal.pop('reassessment_needed'))
+            for pair in ((source, second['source_commit']), (second['source_commit'], revision)):
+                probe = ['merge-base', '--is-ancestor', *pair]
+                for failure in (subprocess.TimeoutExpired(probe, 30), OSError('Git could not start')):
+                    with self.subTest(entry=read_view.__name__, probe=probe, failure=type(failure).__name__):
+                        def run(command, *args, **kwargs):
+                            if command[-4:] == probe:
+                                raise failure
+                            return git_run(command, *args, **kwargs)
+
+                        with patch.object(subprocess, 'run', side_effect=run):
+                            self.assertEqual(normal, read_view())
+
+        approval = self.review(
+            revision, supersedes=request['request_id'],
+            event=('msg_approved_correction', (time + timedelta(seconds=3)).isoformat()),
+        )['decision']
+        self.assertNotIn('reassessment_needed', handoff())
+        self.review(revision, 'CHANGES_REQUESTED', observation='A new replay found a different saved value.',
+                    supersedes=approval['response_id'],
+                    event=('msg_later_return', (time + timedelta(seconds=4)).isoformat()))
+        self.assertNotIn('reassessment_needed', handoff())
+
+    def test_handoff_does_not_pair_returns_on_replacement_proposals(self):
+        base, source = self.open_review()
+        first = self.review(source, 'CHANGES_REQUESTED')['decision']
+        self.commit()
+        prior = self.git('rev-parse', 'HEAD')
+
+        self.git('checkout', '--detach', base)
+        (self.root / 'implementation.py').write_text('value = 3\n', encoding='utf-8')
+        replacement = self.commit()
+        self.git('checkout', prior, '--', f'{review_acceptance.DIRECTORY}/{TASK}.json')
+        request = self.command('review', TASK, '--source', replacement, '--request',
+                               'Review the replacement implementation.', '--supersedes', first['response_id'])
+        time = datetime.fromisoformat(request['request']['requested_at'])
+        second = self.review(
+            replacement, 'CHANGES_REQUESTED', observation='The replacement also needed a correction.',
+            supersedes=request['current_entry_id'], event=('msg_replacement_return', (time + timedelta(seconds=1)).isoformat()),
+        )['decision']
+        view = self.command('context', TASK, '--phase', 'handoff')['independent_review']
+        self.assertEqual(second['response_id'], view['response_id'])
+        self.assertNotIn('reassessment_needed', view)
 
     def test_review_markup_cannot_supply_an_observation(self):
         base, source = self.open_review()
