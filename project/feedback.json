@@ -10047,6 +10047,43 @@
         "prevention": "The original Windows failure is retained. Guarded run 46151969837 and ordinary run 46151955274 passed on both platforms at 77c62664. The observer cases preserve one deletion at workspace revision 5 and distinguish Reload from late delivery."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "windows-python-suite-deadline-timeout",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Protected main Windows runs 45969084025 and 46334141001 and ordinary PR Windows run 46334698682, each timing out in python-contracts-workers at 1200s while windows_browser also exceeded the 900s wall objective and project:status --overview omitted both hosted deadline failures and overdue timing breaches.",
+      "observation": "The serial python-contracts-workers suite grew to 923 tests spawning ~27,000 git/python subprocesses across tests.project.* and repeatedly hit its 1200s Windows timeout around test 780-805 (runs 45969084025, 46334141001 and 46334698682). Meanwhile windows_browser carried 11 browser checks (1011-1247s) while windows_recovery carried only market-recovery (333s). Governance checks missed recurring deadline failures because timing excluded failed runs without surfacing hosted check timeouts, retained historical five-lane captures produced input_issues, and project:status --overview omitted verification_budget status and hosted deadline alerts.",
+      "task_ids": [
+        "M0-200"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-45969084025-1",
+          "source_commit": "770b2481d79de4801d644e711beecfe68adb5195",
+          "report_sha256": "5a4df558d52ae6ae90844c794664585ed7a13f3c8b74a0ddbd7b3405214d2adf"
+        },
+        {
+          "run_id": "windows-change-46334141001-1",
+          "source_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+          "report_sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
+        },
+        {
+          "run_id": "windows-change-46334698682-1",
+          "source_commit": "2c1c1c0f530c72294eea8232053edf296120eedf",
+          "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
+        }
+      ],
+      "resolution": {
+        "cause": "Serial unittest execution across 923 tests spawned ~27,000 git/python subprocesses and repeatedly hit the 1200s Windows check deadline while windows_browser carried 11 browser checks (1011-1247s) against an underloaded windows_recovery lane (333s). Timing excluded failed runs without routing check-deadline timeouts, historical five-lane captures produced input_issues, and project:status --overview omitted verification_budget and deadline signals.",
+        "correction": "Added bounded sharded cross-platform parallel runner scripts/python_suite.py with crash/timeout recovery, batched Git object reads via git cat-file --batch, cached JSON Schema validators by content digest, reused a lazy per-worker baseline Git template in test_worktree_retirement, removed the 1200s Windows override in favor of the unified 900s limit, rebalanced Windows browser (5 checks) and recovery (7 checks) lanes within the existing four-lane topology, and surfaced active hosted_deadline_failures and budget alerts across timing, project:status --overview, and failed PR integration.",
+        "prevention": "PR #177 run 46352482331 passed all Linux and native Windows jobs with python-contracts-workers completing in 320.61s on Windows and 107.19s on hosted Linux (44.38s locally), windows_browser in 836s, windows_recovery in 609s, and both Linux (833s) and Windows (880s) total workflow times under the 900s objective. Regression tests cover sharding parity, hook preservation, abnormal zero-exit crashes, timeout recovery, disjoint four-lane partitioning, historical five-lane compatibility, and deadline prioritization/clearing."
+      },
+      "deferral_reason": null
     }
   ]
 }

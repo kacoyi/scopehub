@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-200",
+  "task_definition_sha256": "927d3d02ed78b31950a5b839c7551270f000d800b897e3ab8c799f36e78363f2",
+  "run_id": "20261130T042012.802730Z-9276a298",
+  "recorded_at": "2026-11-30T04:35:26.449441+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "cdff43c668d0ee4a6551f395a43c58319d54da3c937eb6ccd2f4debffa0f8918",
+    "file_count": 642,
+    "git_head": "44fdc0c2b67730c9dca32357c6162fbdbd181343",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "b6c70770b542117df49f4ce1fb053b84570795f1ded26e48d4fb465d073fed9d",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-1020-azure",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "python_executable": "/home/runner/work/scopehub/scopehub/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/runner/work/scopehub/scopehub/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "f0168619c696c3f66a7ac47b02dbe2970343b22851a652283d85ce9742f1a6f5"
+    },
+    {
+      "id": "architecture",
+      "status": "passed",
+      "command": [
+        "/home/runner/work/scopehub/scopehub/.venv/bin/python",
+        "scripts/check_architecture.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "21394e146442aeb8b6a2927b16e5377ec5098398d42b0b7ad4f232b27003b445"
+    },
+    {
+      "id": "python-types",
+      "status": "passed",
+      "command": [
+        "/home/runner/work/scopehub/scopehub/.venv/bin/python",
+        "-m",
+        "mypy"
+      ],
+      "exit_code": 0,
+      "log_sha256": "2d6b2fd3da664bcd3c10a511fd2cb9bf5f7517722cb0753d911d03540bfa3cbf"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/runner/work/scopehub/scopehub/.venv/bin/python",
+        "-m",
+        "scripts.python_suite"
+      ],
+      "exit_code": 0,
+      "log_sha256": "427236adc79f248c912284bf6afc91782c04aaaa15430da3b9b52d56a0a9e416"
+    }
+  ],
+  "project_definition_sha256": "d04ef5c4037e01f46fd7efedab76108dbaad9aad826e7797a0726f6a195e436c",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "a38c9efa4173726da7a8ca782323f27fb30233290aa62ea5cdfa6f7ac0bfbda4",
+    "e15f28818661ae61078637dee70c9f919c5c3b7cb0ca5a2e14a5ba0fa754e7d1"
+  ],
+  "ci": {
+    "provider": "github-actions",
+    "repository": "kacoyi/scopehub",
+    "run_id": "46352482331",
+    "run_attempt": "1",
+    "event": "pull_request",
+    "head_sha": "4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839",
+    "checkout_sha": "44fdc0c2b67730c9dca32357c6162fbdbd181343",
+    "run_url": "https://github.com/kacoyi/scopehub/actions/runs/46352482331"
+  }
+}

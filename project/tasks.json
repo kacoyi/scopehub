@@ -31185,6 +31185,166 @@
           "cleanup": "Remove any temporary narrowing or injection used solely to reproduce the discovery."
         }
       }
+    },
+    {
+      "id": "M0-200",
+      "title": "Restore Windows Python suite headroom, rebalance browser/recovery lanes, and close deadline governance gaps",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [],
+      "scope": [
+        "scripts/python_suite.py",
+        "scripts/check.py",
+        "scripts/verification_scope.py",
+        "scripts/review_acceptance.py",
+        "scripts/project.py",
+        "scripts/timing.py",
+        "scripts/development.py",
+        "scripts/integration.py",
+        "project/checks.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence",
+        "tests/project/test_python_suite.py",
+        "tests/project/test_worktree_retirement.py",
+        "tests/project/test_recovery.py",
+        "tests/project/test_verification_scheduling.py",
+        "tests/project/test_verification_scope.py",
+        "tests/project/test_timing.py",
+        "tests/project/test_development.py",
+        "tests/project/test_integration.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Run canonical python-contracts-workers discovery through scripts.python_suite with bounded sharded worker execution on both Linux and Windows, Git blob batching, cached schema validators, and a lazy per-worker baseline Git template in test_worktree_retirement, removing the 1200s Windows timeout override in favor of the unified 900s limit while preserving exact unittest outcomes, module/class hooks, crash/timeout recovery, and process-tree cleanup.",
+        "Rebalance the existing four Windows CI lanes (core, browser, python, recovery) disjointly without adding workflow jobs or changing the four-lane aggregate schema so browser and recovery lanes stay under the 900s objective.",
+        "Surface active hosted check-deadline timeouts and unassigned timing budget breaches in timing, project:status --overview (prioritizing assignment_needed over assigned and clearing addressed failures without suppressing new recurrences), and failed-workflow project:integration (matching exact platform job IDs), while validating retained historical five-lane captures with zero input_issues and clarifying ongoing-maintenance guidance for blocking CI timeouts.",
+        "Obtain independent exact-source review and passing local and native hosted Linux/Windows verification receipts."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-200-b6c2e1e53323033d.json",
+          "sha256": "65dabb9c83f380d0270f955af1f403d82db8c7ac3e0a0a951effb9599bb60b2d"
+        },
+        {
+          "path": "project/evidence/M0-200-b6c70770b542117d.json",
+          "sha256": "719f32aad3035b441f414796145084774df6b73ddb728fdfd4692201611cc50c"
+        },
+        {
+          "path": "project/evidence/M0-200-16ba13c1a828cc40.json",
+          "sha256": "aa157fc78344357c517e79e3e6a97a3783aaf8590e5dc7e538f29329f972901c"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent exact-source review approved 4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839. Local verification and hosted Linux/Windows PR #177 run 46352482331 passed every required check with python-contracts-workers completing in 320.61s on Windows and 107.19s on hosted Linux (44.38s locally), windows_browser in 836s, windows_recovery in 609s, and both Linux (833s) and Windows (880s) total workflow times under the 900s objective.",
+      "plan": {
+        "outcome": "python-contracts-workers completes well inside its unified 900s timeout on both Windows and Linux, all four Windows CI lanes finish well below the 900s objective, and hosted check-deadline timeouts surface cleanly in project:timing, project:status --overview, and failed PR inspection.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/check.py",
+          "scripts/project.py",
+          "scripts/review_acceptance.py",
+          "scripts/verification_scope.py",
+          "scripts/timing.py",
+          "scripts/development.py",
+          "scripts/integration.py",
+          "project/checks.json",
+          "project/delivery.json",
+          "project/feedback.json",
+          "tests/project/test_worktree_retirement.py"
+        ],
+        "hypotheses": [
+          "Batching repeated git object reads via git cat-file --batch, caching compiled JSON Schema validators by content digest, reusing a lazy per-worker baseline Git repo in test_worktree_retirement, and running hook-free test modules in sharded bounded workers across both Windows and Linux eliminates both the straggler bottleneck and the 1200s Windows timeout without weakening any test assertion.",
+          "Moving local-import-ui and the five market preview checks alongside market-recovery in the existing Windows recovery lane balances browser and recovery harnesses without adding runners or modifying workflow topology.",
+          "Surfacing active hosted_deadline_failures in budget_follow_up, prioritizing assignment_needed over assigned in project_overview, clearing addressed linked failures while catching new unlinked timeouts, and tolerating retained historical five-lane captures closes the recurring governance blind spot without schema bloat."
+        ],
+        "risks": [
+          {
+            "failure": "Sharded parallel execution alters test counts, splits module/class setup hooks, hides an abnormal worker os._exit(0), loses pre-timeout diagnostics, or leaks descendant processes.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Rebalanced Windows lanes omit or duplicate a required change check, or fail to satisfy build/cache prerequisites.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Hosted deadline routing lets assigned failures mask unassigned ones, keeps addressed historical failures permanently urgent, drops producer/aggregate reports during coalescing, or matches swapped Linux/Windows job IDs.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Git blob batching or validator caching returns stale or unvalidated content on invalid paths or mutated schema files.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Restore serial unittest discovery in project/checks.json, revert the Windows browser/recovery check partition in scripts/check.py, and restore the prior timing, overview, and integration routing helpers.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/python_suite.py",
+            "scripts/check.py",
+            "scripts/verification_scope.py",
+            "scripts/review_acceptance.py",
+            "scripts/project.py",
+            "scripts/timing.py",
+            "scripts/development.py",
+            "scripts/integration.py"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Adding a fifth Windows CI lane or changing the GitHub Actions workflow topology, changing project.schema.json, or weakening any existing test assertion including M0-115's 20,000-entry default coverage."
+          ],
+          "open_questions": [
+            "Measure exact native Windows python-contracts-workers, windows_browser, windows_recovery, and total workflow wall times on the first full hosted PR run."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "All 923+ existing test assertions and discovery semantics, four-lane Windows aggregate schema, strict four-lane new capture validation, unrelated PR isolation from offline timing queries, and immutable completed task/decision history."
+          ],
+          "change": [
+            "Replace serial python-contracts-workers invocation with sharded bounded parallel execution (scripts.python_suite) and a unified 900s timeout, batch git object reads and cache schema validators, rebalance Windows browser and recovery lane check sets, and wire active hosted check-deadline timeouts and timing budget status into timing, overview, and failed PR inspection."
+          ],
+          "data_plan": "No persistent product schema or project schema changes. Retained historical five-lane captures remain untouched on disk and validate read-only during timing review.",
+          "cleanup": "Remove the superseded windows_timeout_seconds=1200 override from project/checks.json and clean up per-run python-suite temporary journals inside scripts/check.py after publishing or recovering diagnostics."
+        }
+      }
     }
   ]
 }
