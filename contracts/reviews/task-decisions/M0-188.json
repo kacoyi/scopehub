@@ -97,6 +97,26 @@
       "requested_at": "2026-11-30T02:18:26.290725+00:00",
       "request_id": "5bd7054f09028614e008605425626b7b42ac34910376ee2bf06057869a5251ee",
       "evidence_sha256": "0db215ae603abceffcbb49a6861d45b91d4a41e73acccb1734f7d9a527b8578a"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "894b51e40eec7fbcb6f7af444e099252ad603756",
+      "verdict": "approved",
+      "decision": "APPROVE M0-188 894b51e40eec7fbcb6f7af444e099252ad603756",
+      "scope": "APPROVE M0-188 894b51e40eec7fbcb6f7af444e099252ad603756",
+      "observation": "I verified in the retained two-window Chromium traces that both the immediate and 20 ms callbacks held one origin snapshot, delivered the matching HTTP 200 revision 1 reply after the peer committed revision 2, and kept the old content hidden through recovery.",
+      "reviewer": "Independent Astra Standard (t1vd)",
+      "original_sha256": "bb2fefc8ca545f16134f9ad658cdf73c38cfd99408078cdc83d81544d86ed2a4",
+      "response_id": "98ba5bc6f1ac35c1f7ee5c1458b3da40c068364125deba6070255fcb4f20d567",
+      "response_sha256": "8617fda489c59832ff400ed14fa414a6587c3097de7c985c55eda9a3dffa9454",
+      "legacy_response_sha256": "c8f4cd9575371633808c9716782a43b8d5e34b35a025147f9c54a7f4f04929ed",
+      "observation_body_sha256": "fd26b01a41498b59dc85a90268e98e1ea35be4af9f485d46204d7c2c67222493",
+      "event": {
+        "id": "msg_0fbeef8418b8713a016b0cde51660c87d08b9bb74580951157",
+        "timestamp": "2026-11-30T02:24:28.510Z"
+      },
+      "supersedes": "5bd7054f09028614e008605425626b7b42ac34910376ee2bf06057869a5251ee",
+      "evidence_sha256": "f27e979fb787238446746a4a2e64c4e811a078b4276556cda47f0bb9dc59efb2"
     }
   ]
 }
