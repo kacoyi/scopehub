@@ -20,6 +20,8 @@ import { formatNumber, getLocale, message, t } from './i18n';
 
 const localRevisionReplyDeadlineMs = 15_000;
 
+export const unmappedColumnReason = 'No supported bar field is mapped to this column.';
+
 export type LocalImportMessage = ReturnType<typeof message> | string | { readonly render: () => string };
 
 // The protocol carries English diagnostics. Recognize application-owned

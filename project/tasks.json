@@ -32752,6 +32752,124 @@
           "cleanup": "Retain the previous local audit as its dated original. Use the ordinary task ledger for future follow-through."
         }
       }
+    },
+    {
+      "id": "M0-191",
+      "title": "Separate reviewed CSV evidence presentation from the import editor lifecycle",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M1-034"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/local-import-editor.tsx",
+        "apps/desktop/ui/src/local-import-preview-tables.tsx",
+        "tests/ui/local-import.spec.mjs",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "At the normal local import screen, preserve source line locators, raw header/row values, normalized financial bars and diagnostic distinctions in the supported languages. Verify the accepted and rejected cases from the public UI and actual Rust publication entry.",
+        "Keep the mapping, file identity, cancel, permission, chart selection and durable publication lifecycle under their existing owners. Demonstrate the boundary with real consumer assertions and first-attempt outcomes.",
+        "Obtain independent review of the exact refactor and retain affected local and applicable hosted checks."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "local-import-ui",
+        "local-import-publication"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-191-23369aed8c15e0cb.json",
+          "sha256": "2d5e20d9161dd6bfe2126225703eb9366651c6bbb2334ccd6bd614a96115e52d"
+        },
+        {
+          "path": "project/evidence/M0-191-2ac0502db1fc9a5c.json",
+          "sha256": "be92a2e63bc7ac3ed6307d7470da937805d9d01cbcfb5eb49b9280ffa340193b"
+        },
+        {
+          "path": "project/evidence/M0-191-0132b1f59ee6c61f.json",
+          "sha256": "fda6c7a177f8f64f989181886ad47375a6870fd4f19d7ae0ab13dc13db3f86e3"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent review accepted the extracted preview presentation. Guarded Windows and Ubuntu run 46147291593 passed all six selected checks on fa6cfe8c. Each host passed the four Rust-backed local publication cases, including all 502 normalized bars and rejection of a late source declaration conflict. The local import UI selection passed 21 cases on each host and reported 19 omissions. Mapping, authorization, cancellation and publication remain owned by the existing lifecycle.",
+      "plan": {
+        "outcome": "CSV presentation can be maintained separately while the existing user flow preserves financial values, row identity, authorization and pending operations.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/ui/src/local-import-editor.tsx",
+          "apps/desktop/ui/src/local-import-transport.ts",
+          "tests/ui/local-import.spec.mjs",
+          "scripts/check_local_import_publication.py"
+        ],
+        "hypotheses": [
+          "The editor currently owns both table and diagnostic presentation and the asynchronous mapping and publication workflow. Presentation can accept existing preview values directly without assuming ownership of a request, financial normalization or saved state."
+        ],
+        "risks": [
+          {
+            "failure": "An extracted view changes source lines, empty or unknown values, rendering order, localized diagnostics or the mapped chart.",
+            "checks": [
+              "local-import-ui",
+              "market-workflow"
+            ]
+          },
+          {
+            "failure": "Remounting resets disclosure or binds an old preview to a different file, mapping or publication.",
+            "checks": [
+              "ui-build",
+              "local-import-publication"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous component boundary while preserving the existing user interactions, originals and public checks.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/local-import-editor.tsx",
+            "tests/ui/local-import.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/evolution"
+            }
+          ],
+          "non_goals": [
+            "Changing financial semantics, the transport contract, async request or publication policies, permissions, locales or database storage."
+          ],
+          "open_questions": [
+            "Which existing display state and helpers belong together without splitting a single user action across owners?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Mapping approvals, row/source identities, frozen and normalized values, localization, focus, cancellation and publication."
+          ],
+          "change": [
+            "Group the presentation of reviewed CSV evidence behind a small product-local interface."
+          ],
+          "data_plan": "Preserve existing wire and persisted data; verification uses the current synthetic inputs and Rust-backed local fixtures.",
+          "cleanup": "Remove moved implementations from the editor and any imports made obsolete by the extraction."
+        }
+      }
     }
   ]
 }
