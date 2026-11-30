@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M3-012",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "d8608ae8b7e1ecb36a6c504597f170db54f09108",
+      "scope": "Independently inspect the PR 171 Windows indicator-preview attachment and the Vite HTTP admission guards. Verify that the fixture alone issues the exact-key replay, records only the canonical 429 as a retryable refusal, and returns the original committed receipt on a correlated admitted attempt within the original deadline. Verify unchanged SQLite counts and identities, authorization, the separate same-approval recovery, fresh-key staleness, cancellation, and the limits of the original Windows attribution.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T01:20:27.085676+00:00",
+      "request_id": "51f577cb83d7fabcafd86f38e602904237bbac27cf50db106da83067045862fd",
+      "evidence_sha256": "27fc2244f3db3ab25fcfa476d1c06a988f1d51345ff91ced733d13cd0450a494"
+    }
+  ]
+}

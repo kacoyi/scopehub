@@ -30849,7 +30849,12 @@
           "report_sha256": "2b67bd120a255b23ad8dbb8de51e4b6349354695066b19d265c33f91d42be8f6"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M3-012-f3cbecc5a6b30fe6.json",
+          "sha256": "30b8709594c7d3216d4afe01b9b5eddfbc69e4b54520a52887db1f69832364b6"
+        }
+      ],
       "next_action": "Obtain independent review and an ordinary native Windows result for the exact fixture candidate. Inspect the indicator-preview attachment for the correlated committed replay, the controlled refusal followed by admission and the unchanged SQLite witness.",
       "blocker": null,
       "closure_reason": null,
