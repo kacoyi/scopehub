@@ -30,6 +30,15 @@
       },
       "supersedes": "d79464ec38c767b961d5ebf88a180421da3c4dc77f111e32e57c00d589267cec",
       "evidence_sha256": "b761c5969ffe431e28d2331854e75e097cd5012edfedd3910f230325e7b37a47"
+    },
+    {
+      "kind": "request",
+      "source_commit": "cf42defa1402d6e4a903b8ec093bb52f494563f0",
+      "scope": "Re-review M0-205 candidate cf42defa1402d6e4a903b8ec093bb52f494563f0 against base c1cb27ad0b741f85a6b96b124a3afc64b2130d3c: removed premature engagement closure claims (keeping repository-cleanup and ongoing-maintenance honestly open with accurate post-Nov-30 next_action text and exact 21 open PR list), retained all four protected 2026-11-30 periodic review attachments in project/delivery.json, and fixed mixed-root local_feedback_history validation in tests/project/test_verification_scheduling.py.",
+      "supersedes": "e10b8e1bb4293b5a244a56408bc627153dbf3e9df89f15e725732d0f45bf710c",
+      "requested_at": "2026-11-30T12:03:54.550843+00:00",
+      "request_id": "307c4da53a20eac74b37f0e4690e4d9cbdc58f22107b15717787726e643874ae",
+      "evidence_sha256": "c98d7cfd5a4df7021ebd5a0ec551aff15ed0db849e12d8125198419bdbe2d8cc"
     }
   ]
 }
