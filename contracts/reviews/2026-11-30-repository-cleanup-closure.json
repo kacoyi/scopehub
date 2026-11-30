@@ -1,0 +1,102 @@
+{
+  "workstream_id": "repository-cleanup",
+  "status": "accepted",
+  "recorded_on": "2026-11-30",
+  "authority": {
+    "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+    "pointer": "",
+    "sha256": "43eba699f0a2d78614dd689c11630e116a9bb6dbbe38fff4b4d1c3ce1fcd29ae"
+  },
+  "integrated_main": "c1cb27ad0b741f85a6b96b124a3afc64b2130d3c",
+  "observation": "Whole-repository technical debt audit, targeted defect repairs, and physical repository hygiene cleanup met the repository-cleanup acceptance criteria on protected main c1cb27ad0b741f85a6b96b124a3afc64b2130d3c. All queued priority defect and architecture PRs from the November 29 audit intake plus a newly diagnosed Windows CI parallel build race were verified on Ubuntu and Windows CI, independently reviewed by Astra (gpt-6.2-astra), and integrated serially into main: PR #166 (M0-195, 51bd31d6), PR #157 (M0-186, 97f901a5), PR #165 (M2-041, b164c64b), PR #177 (M0-200, b836c377), PR #154 (M3-009 and M0-193, 8cafeadb), PR #178 (M0-203 fixing the MSVC LNK1104 race on local_import_bridge.exe, 4db7977a), PR #173 (M0-197, M0-198, and M0-199 combining #171 and #172, 488133d0), PR #162 (M0-191, ecaf594b), PR #159 (M0-188 and M0-202, 80762415), PR #174 (M3-012, 4f304037), and PR #179 (M0-204 protected periodic review intake, c1cb27ad). Superseded draft PR #161 was retired with both remote and local tips preserved in verified recovery bundles. Local repository hygiene reduced registered worktrees from 184 checkouts to the single primary checkout (~183 GB freed on primary storage) after archiving 544+ unique run directories, 100+ recovery snapshots, and three verified Git bundles under the developer archive (worktree retirement bundle SHA-256 32fecb3642a00f4cf482696c4591f1ca7d935597a5ae4eedd880eca0682f65e0, 18 unique remote branches bundle SHA-256 614a2d5c3d8fd57b4b2e7a130f73c701380acc35679e3a583d8fac9293f545a3, and PR #161 local tip bundle SHA-256 df1d17cabce7a20af5205a62172ad72eea8bdad33414ced60fde8194f70f81d0). Explicit observed limits remain tracked honestly in the ledger with zero unassigned findings: open defects M2-045 (reproduced on main push 46400829306), M2-046, M4-014 (local-csv-observation-cutoff), M0-119 (m0-105 Linux browser concurrent admission), M5-001 (same-user-profile-restore), M0-196, M0-194, M0-206 (four 2026-11-30 hosted timing budget findings), planned investigation M2-044, untouched future V1 draft PRs (#36 and #61-#71), and separate physical Windows desktop and release-artifact acceptance gates.",
+  "integrated_deliveries": [
+    {
+      "pr": 166,
+      "tasks": [
+        "M0-195"
+      ],
+      "merge_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648"
+    },
+    {
+      "pr": 157,
+      "tasks": [
+        "M0-186"
+      ],
+      "merge_commit": "97f901a57e85442344b5eec4e0f854869e235458"
+    },
+    {
+      "pr": 165,
+      "tasks": [
+        "M2-041"
+      ],
+      "merge_commit": "b164c64b669ff9aea48c7c796476992717b905a2"
+    },
+    {
+      "pr": 177,
+      "tasks": [
+        "M0-200"
+      ],
+      "merge_commit": "b836c3776dc9af11a201a8301712765cf4e58a34"
+    },
+    {
+      "pr": 154,
+      "tasks": [
+        "M3-009",
+        "M0-193"
+      ],
+      "merge_commit": "8cafeadbf070e28eed47823c7787ce9a0ce2dc21"
+    },
+    {
+      "pr": 178,
+      "tasks": [
+        "M0-203"
+      ],
+      "merge_commit": "4db7977a578e0b6cd4a9124880181de16648bf5b"
+    },
+    {
+      "pr": 173,
+      "tasks": [
+        "M0-197",
+        "M0-198",
+        "M0-199"
+      ],
+      "merge_commit": "488133d0eb095340039298bd1106203dcfb05c2b"
+    },
+    {
+      "pr": 162,
+      "tasks": [
+        "M0-191"
+      ],
+      "merge_commit": "ecaf594b0264430aca160394f3aae9f35428a288"
+    },
+    {
+      "pr": 159,
+      "tasks": [
+        "M0-188",
+        "M0-202"
+      ],
+      "merge_commit": "80762415e6763d413737d991b7478aae39b8d790"
+    },
+    {
+      "pr": 174,
+      "tasks": [
+        "M3-012"
+      ],
+      "merge_commit": "4f3040376cd415aedb336447f88be97523d17f1a"
+    },
+    {
+      "pr": 179,
+      "tasks": [
+        "M0-204"
+      ],
+      "merge_commit": "c1cb27ad0b741f85a6b96b124a3afc64b2130d3c"
+    }
+  ],
+  "observed_limits": [
+    "Open major findings remain assigned to unfinished tasks: M2-045 (windows-peer-note-observer-busy-on-first-post-delete-detail, reproduced on main push 46400829306), M2-046 (windows-private-record-changed-target-draft-timeout), and M4-014 (local-csv-observation-cutoff).",
+    "Open minor findings remain assigned to planned tasks: M0-119 (m0-105-linux-browser-concurrent-admission), M5-001 (same-user-profile-restore), M0-196 (default-ui-review-flag-omission), M0-194 (development-tool-review-reassessment-not-visible), and M0-206 (four 2026-11-30 hosted verification_budget findings).",
+    "One deferred minor finding remains tracked on planned task M0-144 (m0-132-repeated-worker-schema-reference-resolution), accounting for all 12 non-addressed findings reported by project:status --overview (11 open + 1 deferred, 0 unassigned).",
+    "Shared consumer recovery investigation M2-044 and future V1 draft PRs (#36 and #61-#71) remain untouched outside this maintenance cleanup.",
+    "Physical Windows desktop installation, runtime stability soak, and release-artifact acceptance remain separate release gates."
+  ]
+}

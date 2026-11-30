@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-205",
   "tasks": [
     {
       "id": "M0-001",
@@ -33456,6 +33456,117 @@
           ],
           "data_plan": "CI workflow and harness scheduling only; no persisted application data affected.",
           "cleanup": "Close the four 2026-11-30 verification_budget findings after comparable post-repair observations meet <=900s."
+        }
+      }
+    },
+    {
+      "id": "M0-205",
+      "title": "Attach protected 2026-11-30 periodic review records and close maintenance engagement workstreams",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M0-204"
+      ],
+      "scope": [
+        "project/delivery.json",
+        "contracts/reviews/2026-11-30-repository-cleanup-closure.json",
+        "contracts/reviews/2026-11-30-ongoing-maintenance-closure.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Attach all four protected 2026-11-30 periodic review records landed by PR #179 (weekly-regression-continuity, verification-timing, branches-and-pull-requests, and worktrees-and-evidence) in project/delivery.json and advance their reviewed_on dates to 2026-11-30.",
+        "Record digest-bound accepted closure documents under contracts/reviews/ for both repository-cleanup and ongoing-maintenance that account for all integrated work, recovery bundles, and explicit observed limits (including all open findings, M0-206 timing overruns, untouched V1 draft PRs, and separate physical Windows/release gates).",
+        "Verify project:check passes, project:history passes against c1cb27ad0b741f85a6b96b124a3afc64b2130d3c, and project:status --overview reports engagement.status == ended with open_count == 0, unassigned_findings == 0, budget_assignment_needed == [], and also_urgent == null."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Commit the M0-205 closeout candidate, run pnpm check --task M0-205, obtain independent Astra approval, and integrate PR #180.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "All four protected 2026-11-30 periodic review observations are attached in project/delivery.json and both repository-cleanup and ongoing-maintenance engagement workstreams are closed honestly with digest-bound acceptance records and explicit observed limits.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/delivery.json",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "contracts/reviews/2026-11-29-maintenance-audit-intake.json",
+          "scripts/project.py",
+          "scripts/development.py"
+        ],
+        "hypotheses": [
+          "Because PR #179 (c1cb27ad0b741f85a6b96b124a3afc64b2130d3c) landed all four exact 2026-11-30 periodic review JSON bytes on protected origin/main, project/delivery.json can attach each review_record and advance reviewed_on cleanly under require_protected_observation.",
+          "Replacing open next_action strings with next_action: null and digest-bound accepted closure objects transitions maintenance.engagement.status to ended with open_count == 0 while keeping all open defects and product focus M2-003 intact."
+        ],
+        "risks": [
+          {
+            "failure": "A periodic review attachment or engagement closure digest could fail schema or protected-observation verification in project:check.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A closure record could overstate scope or omit open findings, timing overruns, untouched V1 PRs, or separate physical/release gates.",
+            "checks": [
+              "project-state",
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the M0-205 commit to restore the previous periodic review dates and open engagement workstreams in project/delivery.json without disturbing the retained records from PR #179.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/periodic_reviews"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": "/engagement"
+            }
+          ],
+          "non_goals": [
+            "Starting subsequent V1 product feature implementation (M1-028..031, M2-003, M4-001, M5-001) or altering runtime application code."
+          ],
+          "open_questions": [
+            "Does project:status --overview report engagement.status == ended, open_count == 0, unassigned_findings == 0, and budget_assignment_needed == []?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "All completed tasks, accepted ADRs, retained periodic review records from PR #179, open findings, scheduled weekly CI cadence, and ledger product focus M2-003."
+          ],
+          "change": [
+            "Attach the four protected 2026-11-30 periodic review records in project/delivery.json and close repository-cleanup and ongoing-maintenance with digest-bound acceptance closure records."
+          ],
+          "data_plan": "Tracked JSON governance records only; no user database, private profile records, or runtime persistence schemas change.",
+          "cleanup": "Retire the temporary maintenance-closeout-20261130 worktree and local branch after PR #180 merges and main push CI is verified."
         }
       }
     }

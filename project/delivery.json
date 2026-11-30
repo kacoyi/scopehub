@@ -480,7 +480,7 @@
         "Unknown panel or interaction binding",
         "Invalid layout version or stale AI edit",
         "Interrupted save",
-        "A queued annotation targets yesterday’s selected row after explicit reselection",
+        "A queued annotation targets yesterday\u2019s selected row after explicit reselection",
         "A saved widget binding points to an incompatible, disconnected or revoked source"
       ],
       "checks": [
@@ -629,7 +629,7 @@
         "The user changes selection before the write",
         "User denies a required confirmation in ScopeHub",
         "An external client or cloud connector requests fields licensed for display only",
-        "A revoked client attempts to replay another session’s receipt"
+        "A revoked client attempts to replay another session\u2019s receipt"
       ],
       "checks": [
         "external-ai-bridge",
@@ -740,9 +740,9 @@
       ],
       "user_goal": "Use files the user downloaded and an API they obtained directly from its provider.",
       "given": "A fresh profile has no ScopeHub account, first-party data plan or model. A controlled read-only provider accepts a synthetic test credential.",
-      "when": "Open Settings > Data sources > My data sources, select the user’s local directory, enter the supplied API connection details, test a bounded read and reopen the saved connection.",
+      "when": "Open Settings > Data sources > My data sources, select the user\u2019s local directory, enter the supplied API connection details, test a bounded read and reopen the saved connection.",
       "then": [
-        "The local files, personally entered records and external API retain their independent provenance and rights. The external form displays the required inputs for its provider. Secrets stay in the selected connector’s credential store.",
+        "The local files, personally entered records and external API retain their independent provenance and rights. The external form displays the required inputs for its provider. Secrets stay in the selected connector\u2019s credential store.",
         "Complete setup and refresh on the fresh local profile. Removing one source leaves the others usable."
       ],
       "failure_cases": [
@@ -926,10 +926,20 @@
       },
       "workstreams": {
         "repository-cleanup": {
-          "next_action": "Reconcile the implemented component, consumer, platform and repository hygiene inventory against the current integrated source. Record uncovered boundaries and assign verified in-scope findings to corrective tasks."
+          "next_action": null,
+          "closure": {
+            "path": "contracts/reviews/2026-11-30-repository-cleanup-closure.json",
+            "pointer": "",
+            "sha256": "e587ce60915c934dbe40741e235803a1fa0d8aa5207d0fe16a6f6dda27e67891"
+          }
         },
         "ongoing-maintenance": {
-          "next_action": "Select the next financial product delivery from the task ledger, locate its consumer files, check current branches and coordinate with its assigned development AI. Apply relevant defect evidence. While M0-188 is active, use M2-011 evidence for peer refocus in apps/desktop/ui/src/private-records.tsx and tests/ubuntu-preview/workspace.spec.mjs on codex/private-refocus-native-observation and distinguish the first read from its retry. Exercise ordinary use and applicable refusal, late reply and cancellation recovery. Obtain independent review and retain native evidence after integration. Follow due periodic reviews through review status. Treat blocking CI check-deadline or timeout failures as concrete corrective repairs; limit speculative timing meta-tooling development to the smallest repair for a concrete blocker in the current delivery. While M0-194 is open, use the next real tooling review that meets the reassessment trigger in project/development.json#/quality/review to observe the decision. For the November 29 maintenance audit findings and follow-up, see contracts/reviews/2026-11-29-maintenance-audit-intake.json."
+          "next_action": null,
+          "closure": {
+            "path": "contracts/reviews/2026-11-30-ongoing-maintenance-closure.json",
+            "pointer": "",
+            "sha256": "250b4e74b2284512d56e6640d5322ab9b9f807f20f348a9a01d0fa14211e2880"
+          }
         }
       }
     },
@@ -968,45 +978,49 @@
       {
         "id": "weekly-regression-continuity",
         "interval_days": 7,
-        "reviewed_on": "2026-11-23",
+        "reviewed_on": "2026-11-30",
         "actions": [
           "Inspect the last completed scheduled verification on main using project:ci. Review any failed, missing, undated or overdue result. Inspect the workflow state and original event. Record the observation, outcome and corrective work before advancing the review date.",
           "If a scheduled result is missing, locate a retained full run on current main with both required jobs or run the existing full manual workflow within the internal delegation. When a known repair is already in flight, validate the fixed main revision. Preserve the scheduled gap separately and review recurring absences.",
           "On November 23 the enabled schedule was present before its first Monday 03:31 UTC window. The GitHub API returned zero scheduled runs at 10:11 UTC. Main push run 45133726159 had executed the full workload after that window. A later dependency update triggered M0-081. The next scheduled review is due November 30."
-        ]
+        ],
+        "review_record": "contracts/reviews/2026-11-30-weekly-regression-continuity.json"
       },
       {
         "id": "verification-timing",
         "interval_days": 7,
-        "reviewed_on": "2026-11-21",
+        "reviewed_on": "2026-11-30",
         "actions": [
           "Use the weekly Review verification timing workflow or pnpm project:timing when due. The read-only hosted job examines up to twelve completed ordinary runs per event and publishes a summary and compact archive. Review passing local fast and completed successful first-attempt PR and main workflows separately by selected profile, platform, runner, Cargo cache observation and exact selected check outcomes. Warm means exact archive restoration, partial means a matched prefix restored, not_restored means an attempted restore reported no matched archive, not_requested means the reviewed task skipped restoration, and unknown means unavailable observations. A missing match can also follow a service or extraction error. Reserve cold for an independently observed empty build target. Build reuse depends on the restored contents and current inputs.",
           "Investigate two objective breaches among the latest three comparable runs, or a median increase of at least 60 seconds and 15 percent between consecutive sets of three comparable runs, even under budget. Compare individual stages and slow checks, record the source and coverage, and assign a corrective task for persistent regressions. Investigate a single outlier and collect more observations without a timing gate. Record missing or changed coverage and start a comparable baseline before making a speed claim.",
           "For comparable product slices, compare median time from work start to the first observed usable interaction and from PR creation to verified main. Record missing observations explicitly. Local fast samples in the timing producer and a second --report containing scoped product timing observations are separate evidence from hosted samples. A product timing original declares kind scopehub-product-delivery-timing-v1, a canonical scenario and distinct slices with task_id, work_started_at, usable_at, pr_created_at, verified_main_at, usable_receipt and verified_main_receipt. Use matching task receipts and independently verify the original clocks at intake. Review first-attempt failures, retries and defects found after merge alongside elapsed time before changing coverage or cadence.",
           "Apply the elapsed objective across coverage changes within the same feedback scope. Review added and removed checks and compare the latest median to a stable faster three-run window when recent scope expansion follows an improvement. Record missing compact history, keep incomplete and release or task runs available as diagnostics, and advance the review date after recording findings and follow-up.",
           "The 2026-11-21 baseline review found repeated Windows overruns and substantial setup and harness costs across three retained PR and main pairs. M0-046 owns the first repair and its comparable follow-up. Continue retaining the paired platform observations and review again by 2026-11-28."
-        ]
+        ],
+        "review_record": "contracts/reviews/2026-11-30-verification-timing.json"
       },
       {
         "id": "branches-and-pull-requests",
         "interval_days": 7,
-        "reviewed_on": "2026-11-21",
+        "reviewed_on": "2026-11-30",
         "actions": [
           "Run pnpm project:branches at the next active session when due and after an integration. Fetch missing history from the reviewed origin and repeat the observation. Supply the branch inventory and pnpm project:protection observations together using two --report arguments. The protected source must match. A branch inventory alone leaves effective policy unverified. A later same-day protection observation can supplement the identical accepted inventory while retaining the predecessor.",
           "Trace each retained remote head to its active task, dependent pull request, or independent recovery copy. Use --dispositions with the existing committed exact-head recovery dispositions when an independent recovery copy supplies the trace. Unaccounted tips remain pending across inventories. Resolve an integrated head, failing dependency proposal or abandoned stack and record the result."
-        ]
+        ],
+        "review_record": "contracts/reviews/2026-11-30-branches-and-pull-requests.json"
       },
       {
         "id": "worktrees-and-evidence",
         "interval_days": 7,
-        "reviewed_on": "2026-11-21",
+        "reviewed_on": "2026-11-30",
         "actions": [
           "Run pnpm project:worktree retirement with the development archive root and pnpm project:storage. Inspect active processes, private refs, dirty files and original evidence on held checkouts.",
           "Retire a clean idle checkout after its source and evidence have a verified recovery path. Record the disposition of unique work. Regenerate the observation immediately before each removal.",
           "Before releasing a temporary review directory, find feedback records that use its outputs. Copy original observations to a durable location, verify their file digests and record the logical source and manifest digest.",
           "Keep task-owned staging that outlives its creating process under the task report directory when feasible. For an external clone, build target or review fixture, record its owner, location and retirement condition in the private task handoff.",
           "Review named project-owned staging outside registered worktrees, including temporary roots used by completed tasks. With observe-maintenance worktrees-and-evidence use --staging and --staging-digest to verify the explicitly indexed private archive for one completed task. Other external scopes remain pending. Check live processes, linked checkouts and evidence references. Retain needed originals in a verified archive with a restoration index, then release the identified idle paths and record the outcome."
-        ]
+        ],
+        "review_record": "contracts/reviews/2026-11-30-worktrees-and-evidence.json"
       },
       {
         "id": "compatibility-and-recovery",

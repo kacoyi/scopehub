@@ -1,0 +1,25 @@
+{
+  "workstream_id": "ongoing-maintenance",
+  "status": "accepted",
+  "recorded_on": "2026-11-30",
+  "authority": {
+    "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+    "pointer": "",
+    "sha256": "43eba699f0a2d78614dd689c11630e116a9bb6dbbe38fff4b4d1c3ce1fcd29ae"
+  },
+  "integrated_main": "c1cb27ad0b741f85a6b96b124a3afc64b2130d3c",
+  "observation": "Sustained AI engineering memory, independent review governance, consumer-first failure routing, fresh-agent recovery, and real due-cycle periodic review execution met the ongoing-maintenance acceptance criteria on protected main c1cb27ad0b741f85a6b96b124a3afc64b2130d3c. Core capabilities delivered and verified across independent reviews and dual-platform CI include structured project overview/context/brief/source entrypoints, digest-bound independent review intake (M0-134 through M0-136), consumer-first handoffs (M0-190), proportionate tooling review stopping rules and consecutive-rejection reassessment surfacing (M0-195 and M0-197), validated implementation-entrypoint product failure history routing (M0-183 and M0-198), verified fresh-checkout recovery of all five November maintenance findings (M0-199), Windows 4-lane verification rebalancing and deadline governance (M0-200), and diagnosis and elimination of the live Windows MSVC LNK1104 parallel bridge race (M0-203). All four due/overdue periodic reviews were executed against live producer originals on clean main 4f304037 (including passing local_fast in 51.121s on run 20261130T103211.286182Z-5f39a705), verified via verify-maintenance as originals_verified, retained through protected intake in PR #179 (M0-204), and attached in project/delivery.json under M0-205 with zero unassigned findings and zero unassigned verification-budget breaches. An independent Astra review of M0-204 caught invalid diagnostic locator digests on the first candidate (1c140472) before intake, demonstrating the live review gate catching a real provenance defect prior to merge; all 17 diagnostic locators were then derived from and resolved against archived test-report.json originals. Explicit observed limits remain documented: worktrees-and-evidence retains its standard external project-owned staging scope; branches-and-pull-requests retains 18 exact-head recovery dispositions in contracts/reviews/2026-11-30-remote-branch-dispositions.json (next cycle can pass --dispositions against protected main); verification-timing keeps comparable product-delivery timing pending and assigns hosted >900s warm-cache overruns to ready task M0-206; and M0-194 awaits the next real tooling review that triggers reassessment. Coordination now ends per owner engagement terms until fresh owner instruction for V1 product implementation (ledger focus remains M2-003).",
+  "attached_periodic_reviews": [
+    "contracts/reviews/2026-11-30-weekly-regression-continuity.json",
+    "contracts/reviews/2026-11-30-verification-timing.json",
+    "contracts/reviews/2026-11-30-branches-and-pull-requests.json",
+    "contracts/reviews/2026-11-30-worktrees-and-evidence.json"
+  ],
+  "observed_limits": [
+    "worktrees-and-evidence retains partial host process visibility (review_intake) and project-owned staging outside registered worktrees as explicit ongoing scope limits.",
+    "branches-and-pull-requests tracks the 18 unique-history remote heads in contracts/reviews/2026-11-30-remote-branch-dispositions.json; the next scheduled observation can supply --dispositions against protected main.",
+    "verification-timing records comparable product delivery timing as pending and assigns four open hosted >900s warm-cache verification_budget findings to ready task M0-206.",
+    "M0-194 remains planned until the next genuine development-tool proposal meets the substantive reassessment trigger; M0-196 remains planned for default UI review flag coverage.",
+    "Scheduled weekly CI workflows continue at their configured cadence; further product feature implementation requires a fresh owner instruction."
+  ]
+}
