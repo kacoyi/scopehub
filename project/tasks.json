@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-200",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -31068,10 +31068,129 @@
       }
     },
     {
+      "id": "M2-041",
+      "title": "Distinguish retryable admission from a withheld note list after peer deletion",
+      "milestone": "M2",
+      "status": "done",
+      "depends_on": [
+        "M2-040"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "apps/desktop/ui/src/decision-notes.tsx",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "At the real two-window note-deletion entry, retain the original Windows observation and distinguish a retryable list refusal from a withheld admitted list with the surviving note IDs. Demonstrate the valid and rejected paths.",
+        "Verify one committed deletion, honest observer state under admission refusal, and the ordinary deadline, Reload and late delivery on the admitted case. Preserve existing ownership and permissions.",
+        "Obtain independent exact-source review and applicable local, protected and native verification."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M2-041-303f3588c3a95c72.json",
+          "sha256": "f75a3fe124fc5799c18d235c2e94551d184206aefc47f491e0ed91e41762b9f6"
+        },
+        {
+          "path": "project/evidence/M2-041-000293cb9cb2cdf6.json",
+          "sha256": "25899be5298d697b96aaff361b47ef24e5be1f9d639aea7f481ca146780d5bd9"
+        },
+        {
+          "path": "project/evidence/M2-041-5dc5bcb26a3ccee1.json",
+          "sha256": "55393e02cb29da6fde4af37513dc7fd0a693c7c5d14b60ad300fb857e7201ca2"
+        },
+        {
+          "path": "project/evidence/M2-041-44bfb27dba0f7ff4.json",
+          "sha256": "985ef1cefef18e9f3559889c921c0c3c1e7de425ae5ae10f76b774fd9bbd131f"
+        },
+        {
+          "path": "project/evidence/M2-041-aa268198ff632d95.json",
+          "sha256": "f3b2bd2baf7f80de9bc64825cc8e86394b0d377dd244911e5bd5a3efaca7f777"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The independently reviewed two-window note workflow distinguishes a refused list from a delayed admitted list of both surviving notes. Three task receipts cover local, Windows and Ubuntu execution. The first guarded and ordinary native runs passed at 77c62664.",
+      "plan": {
+        "outcome": "The observer journal identifies which response the timeout case actually withheld and the ordinary note entry recovers without a second mutation.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "project/feedback.json",
+          "apps/desktop/ui/src/decision-notes.tsx"
+        ],
+        "hypotheses": [
+          "The retained Windows first attempt and the controlled Linux reproduction show that a fixture that holds the second list attempt can withhold a real retryable refusal. Holding the writer for the rejected control and forwarding that refusal should let the existing bounded browser retry prove whether the next real reply can be withheld."
+        ],
+        "risks": [
+          {
+            "failure": "A fixture swallows an authentic refusal or masks a lost product recovery.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A late response, repeated deletion or ownership change replaces the newer selection.",
+            "checks": [
+              "ui-build",
+              "workspace-timeframe"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous observation path, preserve the authentic refusal and keep the confirmed boundary open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "apps/desktop/ui/src/decision-notes.tsx"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing write admission limits, product deadlines, permissions, persisted records or unrelated CSV or timing machinery."
+          ],
+          "open_questions": [
+            "Confirm on ordinary Windows that the same bounded product flow handles the controlled refusal and admitted reply as observed locally."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Single-writer deletion, actual refused reads, late-response isolation, selection identity and manual recovery."
+          ],
+          "change": [
+            "Record writer admission and browser delivery separately. Forward authentic refusals and withhold only the verified survivor list at the designated attempt."
+          ],
+          "data_plan": "Use synthetic local note profiles, inspect original persisted IDs and revision, and keep the existing storage format.",
+          "cleanup": "Remove any temporary narrowing or injection used solely to reproduce the discovery."
+        }
+      }
+    },
+    {
       "id": "M0-200",
       "title": "Complete the ordinary Windows Python suite with measured headroom",
       "milestone": "M0",
-      "status": "active",
+      "status": "planned",
       "depends_on": [
         "M0-195"
       ],
