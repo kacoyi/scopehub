@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-203",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "26339f4ef793545ba23eb3465b18e105c3300c73",
+      "scope": "Review M0-203 on 26339f4ef793545ba23eb3465b18e105c3300c73 against protected main 8cafeadb: prebuild scopehub-desktop example local_import_bridge (--features portable-test-bridge) in tests/ubuntu-preview/workspace.setup.mjs before parallel Playwright workers start, reuse via tests/ubuntu-preview/workspace_local_import_bridge.mjs in revocationTest, reject missing or non-file prebuilt paths without falling back to racing cargo build, and keep standalone fallback when unset.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T07:33:27.477991+00:00",
+      "request_id": "763f2594feb5e9b90a6ea85bc3429ba8a0f0312aac3199fd16a41fab06c54820",
+      "evidence_sha256": "c785de107e5c36b43e6f4e6a379091427644fd40b5f195d121704066c39583a4"
+    }
+  ]
+}
