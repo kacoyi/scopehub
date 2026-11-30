@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { prebuildLocalImportBridge } from './workspace_local_import_bridge.mjs';
 import { prepareProfilePool } from './workspace_profile_pool.mjs';
 
 export default async function setup() {
@@ -16,6 +17,8 @@ export default async function setup() {
     'build', '--locked', '-p', 'scopehub-persistence', '--bin', 'workspace_bridge',
     '-p', 'scopehub-worker-host', '--example', 'history_bridge', '--bin', 'scopehub-indicator-child', ...witness, '--target-dir', 'target',
   ], { cwd: root, timeout: 295_000 });
+  // Build local_import_bridge here too so parallel Playwright workers never relink it while another worker runs it on Windows (LNK1104).
+  await prebuildLocalImportBridge(root);
 
   const run = await mkdtemp(join(root, 'apps/desktop/ui/node_modules/.vite-workspace-'));
   let profilePool;

@@ -22,6 +22,7 @@ import { assertWindowsLeafAclMatrix, assertUnsuitableWindowsHandoffsRejected, as
   from './workspace_test_handoff_acl.mjs';
 import { handoffProbeCases } from './workspace_test_handoff_probe_cases.mjs';
 import { claimProfile, withProfilePoolAclControl } from './workspace_profile_pool.mjs';
+import { LOCAL_IMPORT_BRIDGE_ENV, resolveLocalImportBridge } from './workspace_local_import_bridge.mjs';
 import { observeIndicatorGate } from './workspace_indicator_gate.mjs';
 import { captureServiceOutput, observeServiceStartup, startupMessage } from './workspace_service_readiness.mjs';
 import { observeSnapshotGate } from './workspace_snapshot_gate.mjs';
@@ -447,13 +448,56 @@ test('published CSV requires a verified browser status before reopening', async 
 
 const revocationTest = test.extend({
   localImportBridge: [async ({}, use, testInfo) => {
-    const { stdout, stderr } = await exec('cargo', [
-      'build', '--locked', '-p', 'scopehub-desktop', '--example', 'local_import_bridge',
-      '--features', 'portable-test-bridge', '--target-dir', 'target',
-    ], { cwd: root, timeout: 295_000 });
-    await testInfo.attach('local-import-bridge-build', { body: stdout + stderr, contentType: 'text/plain' });
-    await use(join(root, 'target/debug/examples', process.platform === 'win32' ? 'local_import_bridge.exe' : 'local_import_bridge'));
+    const resolved = await resolveLocalImportBridge(root, {
+      runBuild: (args, options) => exec('cargo', args, options),
+    });
+    await testInfo.attach('local-import-bridge-build', { body: resolved.buildLog, contentType: 'text/plain' });
+    await use(resolved.binary);
   }, { timeout: 300_000 }],
+});
+
+test('workspace globalSetup prebuilds local_import_bridge and rejects missing prebuilt paths without racing cargo build', async () => {
+  const prebuilt = process.env[LOCAL_IMPORT_BRIDGE_ENV];
+  expect(typeof prebuilt).toBe('string');
+  let buildCalls = 0;
+  const unexpectedBuild = async () => {
+    buildCalls += 1;
+    throw new Error('parallel worker should not invoke cargo build when globalSetup prebuilt the bridge');
+  };
+  const resolved = await resolveLocalImportBridge(root, { runBuild: unexpectedBuild });
+  expect(resolved.binary).toBe(prebuilt);
+  expect(resolved.built).toBe(false);
+  expect(buildCalls).toBe(0);
+
+  await expect(resolveLocalImportBridge(root, {
+    env: { [LOCAL_IMPORT_BRIDGE_ENV]: join(root, 'target', 'debug', 'examples', 'missing-local-import-bridge-probe') },
+    runBuild: unexpectedBuild,
+  })).rejects.toThrow(/is unavailable/);
+  expect(buildCalls).toBe(0);
+
+  await expect(resolveLocalImportBridge(root, {
+    env: { [LOCAL_IMPORT_BRIDGE_ENV]: root },
+    runBuild: unexpectedBuild,
+  })).rejects.toThrow(/not a regular file/);
+  expect(buildCalls).toBe(0);
+
+  const fallbackCalls = [];
+  const fallback = await resolveLocalImportBridge(root, {
+    env: {},
+    statFile: async targetPath => {
+      expect(targetPath).toBe(prebuilt);
+      return { isFile: () => true };
+    },
+    runBuild: async (args, options) => {
+      fallbackCalls.push({ args, cwd: options.cwd });
+      return { stdout: 'built', stderr: '' };
+    },
+  });
+  expect(fallback.binary).toBe(prebuilt);
+  expect(fallback.built).toBe(true);
+  expect(fallbackCalls).toHaveLength(1);
+  expect(fallbackCalls[0].args).toContain('local_import_bridge');
+  expect(fallbackCalls[0].args).toContain('portable-test-bridge');
 });
 
 revocationTest('published revocation removes visible and delayed frozen evidence and leaves an authorized clear', async ({ browser, localImportBridge }, testInfo) => {

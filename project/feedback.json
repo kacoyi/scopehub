@@ -7,8 +7,12 @@
       "observation": "While holding a drag from before the first quote, the historical 09:40 wick stayed at x=519.5 on append, then jumped to x=378.5 on the next +6 px move instead of x=525.5. The SDK keeps a scroll-start offset based on the old time-scale base index. At the left limit the reviewer also observed an immediate one-bar shift on the first append. The original task check started holding the drag after the append.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-031"],
-      "regression_checks": ["renderer-prototype-interaction"],
+      "task_ids": [
+        "M2-031"
+      ],
+      "regression_checks": [
+        "renderer-prototype-interaction"
+      ],
       "resolution": {
         "cause": "The SDK updates its base index when the first replay bar appears, while an active scroll retains its captured offset relative to the old base. The first append may also clamp the previously valid left limit before compensating for the new base.",
         "correction": "On explicit Start, reserve the single replay time with an invisible axis-only series and reapply the existing logical range. The first admitted quote fills that slot without advancing the base index. Reset clears the slot and restores the frozen series.",
@@ -3923,8 +3927,12 @@
       "observation": "The v2 permission procedure replaces explicit v1 denial paths with a generic protected-resource observation. Direct application SQLite and saved-credential checks can be omitted while reporting the generic observation, and v1 requires independent evidence per denied path.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-028"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M2-028"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The generic v2 permission trial dropped the original list of individually observed denial paths.",
         "correction": "The effective specification lists four denied paths and binds each to a synthetic control, an independent observation and zero unauthorized outcomes.",
@@ -3938,8 +3946,12 @@
       "observation": "The Windows process failure procedure unconditionally requires WebView2-specific evidence. ADR 0027 permits a different evidenced renderer, while a WebView2 candidate still needs its actual reuse and ProcessFailed evidence and every candidate needs independently observed native loss and recovery. The re-review added ProcessFailed to the shared required observations at d4cea0d. All five specification tests still passed because the checks required minimum evidence without excluding WebView2-specific observations from the requirements effective for other runtimes.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-028"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M2-028"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "A WebView2-specific signal was required of all Windows runtimes. The initial correction checked only minimum lists.",
         "correction": "WebView2 candidates retain reuse and ProcessFailed evidence. A different native runtime proves its own identity and loss signal alongside the shared Rust, exit and recovery observations.",
@@ -3953,8 +3965,12 @@
       "observation": "The cold-restore procedure checks the revoked case but gives the granted reopen no required positive data value, source locator or saved selection outcome. An empty restored canvas could satisfy the listed observations.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-028"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M2-028"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The granted cold-reopen procedure could restore an empty presentation while satisfying all listed outcomes.",
         "correction": "The granted native trial now requires the event-0910 row, its 25 basis-point value and its saved selection. The revoked trial starts with the old cache and requires zero protected reads and frames.",
@@ -4032,8 +4048,12 @@
       "observation": "The chart-only synthetic equity composition displayed the legacy futures source disclosure above its candlesticks. The host painted the expected annotations on the timeframe switch and restored the view after rejecting an unknown source.",
       "severity": "minor",
       "status": "addressed",
-      "task_ids": ["M2-029"],
-      "regression_checks": ["renderer-prototype-interaction"],
+      "task_ids": [
+        "M2-029"
+      ],
+      "regression_checks": [
+        "renderer-prototype-interaction"
+      ],
       "resolution": {
         "cause": "The canvas displayed its original synthetic futures source independently of which blocks were visible.",
         "correction": "The canvas discloses the futures source for the tile and table blocks and each candlestick discloses its synthetic equity binding.",
@@ -4047,8 +4067,12 @@
       "observation": "The reviewer accepted a candlestick showing the 15-minute 09:30 UTC result at 4.7%, previewed an empty composition, then rejected a grant-mismatched draft. Restore returned the original author text but switched the chart to the 5-minute 09:40 UTC result at 3.2%. The focused Chromium regression reproduced the reset of the 15-minute control after the chart was removed.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-029"],
-      "regression_checks": ["renderer-prototype-interaction"],
+      "task_ids": [
+        "M2-029"
+      ],
+      "regression_checks": [
+        "renderer-prototype-interaction"
+      ],
       "resolution": {
         "cause": "The chart component owned the selected timeframe and lost it when an empty draft unmounted the accepted chart.",
         "correction": "The workbench retains the accepted block timeframes with their validated definitions and original authored text. Preview changes stay with the draft.",
@@ -4062,8 +4086,12 @@
       "observation": "Appending an identical candlestick definition changes the existing 15-minute chart and the new chart to five minutes. Changing only the accepted annotation threshold from 0.8 to 0.85 silently replaces the 09:30 UTC result at 4.7% with the five-minute 09:40 UTC result at 3.2%. The native review confirmed that accepting the scoped edit retains the wrong result. The coordinator also identified in-place edits to the plotted or condition field of a sole chart as same-source binding changes that must preserve its timeframe.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-029"],
-      "regression_checks": ["renderer-prototype-interaction"],
+      "task_ids": [
+        "M2-029"
+      ],
+      "regression_checks": [
+        "renderer-prototype-interaction"
+      ],
       "resolution": {
         "cause": "The preview reconciled blocks using their complete binding and required a unique match. A scoped edit or duplicate could reset an existing block.",
         "correction": "Reconcile the transient instances by source, unchanged bindings and their occurrences. Preserve a single remaining same-source field edit and give a new instance its own timeframe.",
@@ -4077,8 +4105,12 @@
       "observation": "All five Chromium cases passed and the native executable built. The WebView2 probe stopped at tests/ui/renderer-probe-windows.ps1:49 when GetCurrentPattern(InvokePattern) returned Unsupported Pattern for a button. The log did not identify the requested control or list its patterns. A timeframe button exposing TogglePattern is a hypothesis.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M2-029"],
-      "regression_checks": ["renderer-prototype-interaction"],
+      "task_ids": [
+        "M2-029"
+      ],
+      "regression_checks": [
+        "renderer-prototype-interaction"
+      ],
       "diagnostic_reports": [
         {
           "run_id": "20261124T091241.788693Z-00666947",
@@ -4156,8 +4188,12 @@
       "observation": "The CSV reader preserves distinct raw headers Close and Close followed by 1020 spaces, with respective values 101 and 202. Both match the draft's close alias after trimming. The editor discards the overlength name before counting candidates and silently binds Close, selecting 101 without an ambiguity warning.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M1-037"],
-      "regression_checks": ["local-import-publication"],
+      "task_ids": [
+        "M1-037"
+      ],
+      "regression_checks": [
+        "local-import-publication"
+      ],
       "diagnostic_reports": [
         {
           "run_id": "20261124T111043.682851Z-363ffbde",
@@ -4468,13 +4504,19 @@
       "observation": "After a peer clears a shared bar selection, clicking the chart citation reads the new selection revision with a null target and rejects the jump. The composer still shows the old selected interval and enables Send for a draft until the core rejects the stale send. The real browser reproduced the enabled control with the draft, prior answer, and model request count unchanged.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M4-016"],
-      "regression_checks": ["model-connection-workflow"],
-      "diagnostic_reports": [{
-        "run_id": "20261124T111053.555558Z-28236d9b",
-        "source_commit": "79e691ffc540c705a2b5e1745965b1be065b821f",
-        "report_sha256": "96bd42517e0a0ba27f5dd13787f9e16a85f758072d7798c04f8fe8d250730529"
-      }],
+      "task_ids": [
+        "M4-016"
+      ],
+      "regression_checks": [
+        "model-connection-workflow"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261124T111053.555558Z-28236d9b",
+          "source_commit": "79e691ffc540c705a2b5e1745965b1be065b821f",
+          "report_sha256": "96bd42517e0a0ba27f5dd13787f9e16a85f758072d7798c04f8fe8d250730529"
+        }
+      ],
       "resolution": {
         "cause": "Citation navigation checked the new workspace snapshot while the composer continued to use the opening selection.",
         "correction": "Use the existing citation snapshot to invalidate only a composer binding superseded by same-workspace selection authority. Keep the draft and retain newer valid selections.",
@@ -4488,13 +4530,19 @@
       "observation": "After revealing a citation and returning to its focused row, a peer clears the shared selection. Enter on the same row rejects the jump, sends focus to the question field and scrolls the conversation to the bottom. The browser reproduction lost focus and moved the transcript scroll offset from 20 to 689 pixels after only a local snapshot read.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M4-016"],
-      "regression_checks": ["model-connection-workflow"],
-      "diagnostic_reports": [{
-        "run_id": "20261124T111053.555558Z-28236d9b",
-        "source_commit": "79e691ffc540c705a2b5e1745965b1be065b821f",
-        "report_sha256": "96bd42517e0a0ba27f5dd13787f9e16a85f758072d7798c04f8fe8d250730529"
-      }],
+      "task_ids": [
+        "M4-016"
+      ],
+      "regression_checks": [
+        "model-connection-workflow"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261124T111053.555558Z-28236d9b",
+          "source_commit": "79e691ffc540c705a2b5e1745965b1be065b821f",
+          "report_sha256": "96bd42517e0a0ba27f5dd13787f9e16a85f758072d7798c04f8fe8d250730529"
+        }
+      ],
       "resolution": {
         "cause": "The return flag drove both reopening focus and ordinary transcript scrolling. Rejection changed the flag while the same citation remained open.",
         "correction": "Keep focus and scroll in the evidence reading state after a rejection. A deliberate submit clears that state so ordinary follow-up behavior resumes.",
@@ -4572,8 +4620,12 @@
       "observation": "After a successful synthetic folder picker reply from the ordinary Data sources panel, the source workflow timed out at tests/ui/local-import.spec.mjs:419. The first page-wide exact Local CSV match resolved to a hidden h3 on 14 polls. The chart keeps its panel mounted while CSV review is active, and the import header uses the same text. The retrieved and archived artifacts contain the verification log but lack the local-import screenshot and trace listed in it. Two local repetitions on df99e89 first verified the visible import region and the retained hidden heading, then failed at the original locator. The failure screenshot shows equities/daily.csv in the visible editor. The browser report, screenshots and traces remain under .reports/m1-038-red/ (browser-results.json SHA-256 20e5b3ad323f0041973de5460fcf91ac90836027410eb72e7fa07e6c807cd536).",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M1-038"],
-      "regression_checks": ["local-import-ui"],
+      "task_ids": [
+        "M1-038"
+      ],
+      "regression_checks": [
+        "local-import-ui"
+      ],
       "diagnostic_reports": [
         {
           "run_id": "20261124T122836.056903Z-08468273",
@@ -6085,8 +6137,12 @@
       "observation": "A dispatch spy moved the remote ref from the reviewed commit to the protected base after the final GET. The CLI still returned submitted and remote_verified, and the POST contained only the movable ref and task ID. The workflow had no expected commit guard before its Linux and Windows verification jobs.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-106"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M0-106"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The authenticated ref reads and GitHub's branch resolution are separate operations.",
         "correction": "Include the expected head and base in the request. Gate the matrix on the event commit and a fresh protected base observation, then pin checkout and evidence to the expected head.",
@@ -6100,8 +6156,12 @@
       "observation": "The exact M0-106 commit was accepted as a dependency attributed to M0-002 for M1-040, whose declared dependency is M1-039. The selected label was validated only by membership in the full ledger and inequality with the selected task.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-106"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M0-106"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "Membership in the task ledger did not attribute the changes in an explicit stack.",
         "correction": "Require scoped changes and a distinct committed task definition or a legitimate declared dependency.",
@@ -6115,8 +6175,12 @@
       "observation": "A spy accepted one POST and dropped the response. The CLI returned ordinary failure and lost the dispatch identity. Retrying could submit again and cancel the first run under the ordinary manual-task concurrency group. Successful responses also discarded any supplied run details.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-106"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M0-106"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The CLI treated a lost POST response as ordinary failure and discarded response details.",
         "correction": "Expose an unknown outcome and a correlation ID without retrying. Retain the returned run ID and isolate guarded dispatch concurrency.",
@@ -6130,8 +6194,12 @@
       "observation": "A completed dependency with an unchanged task record can be attributed to an unrelated stack when their scope overlaps. M2-003 accepted the PR 91 commit as M2-002 through tests, and M1-040 accepted the historical Windows stack 2b078aa5f5e0d31dabf36705ce0cce117b91508b as M1-039. Both were offline reproductions.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-106"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M0-106"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "Shared scope and an older completed declaration could attribute unrelated changes to a stack.",
         "correction": "Require a supplementary receipt for an already completed dependency and check that it covers the proposed source.",
@@ -6145,8 +6213,12 @@
       "observation": "The real M0-074 supplementary receipt was accepted after substituting the parent commit's input digest while retaining its original source commit. Replacing only its file count with 1 also passed after the receipt reference digest was recomputed. The source commit was in the required ancestry in both cases.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-106"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M0-106"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "A receipt file digest authenticated its bytes without recomputing its recorded source from Git.",
         "correction": "Recompute the execution-input digest and file count from the receipt's own commit and historical snapshot rules.",
@@ -6160,8 +6232,12 @@
       "observation": "A planned task still naming a cancelled dependency was accepted through the declared dependency path when its stack touched the cancelled task's recorded scope. The review reproduced this with a synthetic task record and real Git changes.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-106"],
-      "regression_checks": ["python-contracts-workers"],
+      "task_ids": [
+        "M0-106"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The dependency preflight treated a cancelled record as unfinished.",
         "correction": "Reject cancelled dependencies on the protected base or the proposed base.",
@@ -6265,8 +6341,13 @@
       "observation": "The report inspected 88 registered worktrees. The consumer scans for audit-windows-acl, series-frame-probe and workbench-runtime-verification exceeded the fixed 20,000-entry budget. Those three incomplete observations produced a shared consumer hold across all rows. The snapshot also reported separate process visibility, registration and recovery reference holds.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-115"],
-      "regression_checks": ["project-state", "python-contracts-workers"],
+      "task_ids": [
+        "M0-115"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The fixed per-checkout ignored-path traversal budget interrupted a consumer scan in each of the three large checkouts.",
         "correction": "Expose a validated entry limit on the existing retirement command and use it in the ignored-path inventories and Python consumer directories. Preserve the exhaustion hold.",
@@ -6280,8 +6361,13 @@
       "observation": "With an observation limit of one, the initial ignored-root sort still consumes a synthetic list of 10,000 sibling names before enforcing the budget. Git status also materializes the complete ignored root list before the traversal. Dirty status and status process failures must still be observed after limiting retained ignored paths.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-115"],
-      "regression_checks": ["project-state", "python-contracts-workers"],
+      "task_ids": [
+        "M0-115"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "Status parsing decoded all ignored roots, and the initial path sort evaluated the entire iterable before the inspection counter took effect.",
         "correction": "Stream Git status and retain up to the budget plus one root as an overflow witness. Bound the initial traversal intake before sorting and verify Git completion while preserving dirty status.",
@@ -6295,8 +6381,13 @@
       "observation": "At an entry limit of one, a stream with 10,000 ignored roots and a tracked modification at the tail yielded 10,001 records and 158,901 bytes to the consumer. The operation classified the checkout as dirty and retained two ignored paths, while continuing to consume the entire ignored listing after overflow was known.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-116"],
-      "regression_checks": ["project-state", "python-contracts-workers"],
+      "task_ids": [
+        "M0-116"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The ignored collector kept reading Git stdout after overflow to find ordinary dirty records and determine the final process status.",
         "correction": "Observe ordinary Git status independently. Stop the ignored stream after one excess root, preserve any already observed Git failure, and close and reap the producer.",
@@ -6310,8 +6401,13 @@
       "observation": "The first ordinary status query was empty and the second query read a change to a tracked file or an ordinary untracked path. The retirement result nevertheless reported clean true, zero holds, and candidate because the second status query discarded ordinary observations it actually read.",
       "severity": "major",
       "status": "addressed",
-      "task_ids": ["M0-117"],
-      "regression_checks": ["project-state", "python-contracts-workers"],
+      "task_ids": [
+        "M0-117"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "resolution": {
         "cause": "The first status query initialized the dirty flag. The second query discarded ordinary status records while collecting ignored roots.",
         "correction": "Keep the dirty flag true once either query has observed an ordinary record. Preserve the ignored budget cutoff, error holds, and process cleanup.",
@@ -7513,7 +7609,7 @@
         }
       ],
       "resolution": {
-        "cause": "The interpreter-path fixture replaced the process module\u2019s runtime namespace with a stub lacking the platform read by process containment before launch. Both the redirector and normal case errored before checking identity.",
+        "cause": "The interpreter-path fixture replaced the process module’s runtime namespace with a stub lacking the platform read by process containment before launch. Both the redirector and normal case errored before checking identity.",
         "correction": "Preserve the actual runtime platform in the two controlled interpreter configurations and let the existing gate-launch test exercise its process identity and containment assertions.",
         "prevention": "Run the assigned-process test on Windows alongside its redirector control, the timeout cleanup and the external reader. The Linux contrast independently checks a distinct redirector PID and process group."
       },
@@ -9959,8 +10055,13 @@
       "status": "open",
       "source": "0088a67a2ec2ffbfaf02aa639b2f564a3f1a5756, scripts/review_acceptance.py selected_plan with the accepted M1-048 task from project/tasks.json.",
       "observation": "The M1-048 UI plan selects independent review with its explicit flag. Removing just that flag returns false from selected_plan for the same theme and settings-entry work. An ordinary UI wording control also returns false. M1-048 itself received an independent decision.",
-      "task_ids": ["M0-196"],
-      "regression_checks": ["project-state", "python-contracts-workers"],
+      "task_ids": [
+        "M0-196"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "resolution": null,
       "deferral_reason": null
     },
@@ -9970,8 +10071,12 @@
       "status": "addressed",
       "source": "Independent review of 4f016116bfec7de077d7d5deae127536306681d7. The reviewer opened Data sources on the default chart and inspected the Workspace panels rail.",
       "observation": "The region contract grouped the Data sources trigger with the watchlist and data window controls. In chart-workspace.tsx the user opens Data sources from the header and reads the provider in the inspection panel. The workspace rail contains Watchlist and Data window.",
-      "task_ids": ["M2-042"],
-      "regression_checks": ["ubuntu-preview"],
+      "task_ids": [
+        "M2-042"
+      ],
+      "regression_checks": [
+        "ubuntu-preview"
+      ],
       "resolution": {
         "cause": "The region description grouped the inspection content with its opener.",
         "correction": "Name the header trigger and the inspection destination separately in the default chart contract.",
@@ -10082,6 +10187,265 @@
         "cause": "Serial unittest execution across 923 tests spawned ~27,000 git/python subprocesses and repeatedly hit the 1200s Windows check deadline while windows_browser carried 11 browser checks (1011-1247s) against an underloaded windows_recovery lane (333s). Timing excluded failed runs without routing check-deadline timeouts, historical five-lane captures produced input_issues, and project:status --overview omitted verification_budget and deadline signals.",
         "correction": "Added bounded sharded cross-platform parallel runner scripts/python_suite.py with crash/timeout recovery, batched Git object reads via git cat-file --batch, cached JSON Schema validators by content digest, reused a lazy per-worker baseline Git template in test_worktree_retirement, removed the 1200s Windows override in favor of the unified 900s limit, rebalanced Windows browser (5 checks) and recovery (7 checks) lanes within the existing four-lane topology, and surfaced active hosted_deadline_failures and budget alerts across timing, project:status --overview, and failed PR integration.",
         "prevention": "PR #177 run 46352482331 passed all Linux and native Windows jobs with python-contracts-workers completing in 320.61s on Windows and 107.19s on hosted Linux (44.38s locally), windows_browser in 836s, windows_recovery in 609s, and both Linux (833s) and Windows (880s) total workflow times under the 900s objective. Regression tests cover sharding parity, hook preservation, abnormal zero-exit crashes, timeout recovery, disjoint four-lane partitioning, historical five-lane compatibility, and deadline prioritization/clearing."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-acceptance-held-native-reply-keeps-controls-busy",
+      "source": "Protected main 742430e69246c8869732f12bb33742895dfe2d54. Chromium rendered the built UI through a substituted Tauri delivery with a real Rust operation registry and isolated workspace. Retained observation SHA-256 6f61fbb76003a23de13c9ef165cb8fd1f65c714f1461fbdb55e4dd09cf52e08b.",
+      "observation": "An on-time indicator.acceptVersion preparation reached awaiting_confirmation and a user cancellation left zero durable layers. Holding only the genuine response for 16,201 ms left Accept preview disabled with no alert after its 15-second deadline. Only releasing it allowed recovery. Neither trial confirmed the write.",
+      "severity": "major",
+      "status": "addressed",
+      "task_ids": [
+        "M3-009"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "indicator-workflow"
+      ],
+      "resolution": {
+        "cause": "The indicator action awaited the desktop transport without settling the current interaction when delivery exceeded the reply budget.",
+        "correction": "Bound the wait, keep the original confirmation and selection identities, and reconcile uncertain writes through authoritative workspace reads.",
+        "prevention": "A real prepared candidate with its reply held past the deadline, timely preparation and cancellation, and delayed approval exercise the desktop, request counts and persisted state."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-readback-reports-success-before-accepted-output",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Independent Astra Standard on 77b2b33311188b9c52e42f6b26bcb104ffd8008d. Original response SHA-256 9555b3d99a45aceed2d715ab87cf0c17a62b31924f564cf17d7ab31853d4c040.",
+      "observation": "After the user approved once, the workspace snapshot and layer list supplied revision 1 and its committed version. With the accepted-output reply held for 36.6 seconds, the panel claimed the workspace was reloaded while showing no accepted layer, error or retry. With on-time output the same flow displayed the version.",
+      "task_ids": [
+        "M3-009"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "indicator-workflow"
+      ],
+      "resolution": {
+        "cause": "Recovery treated a returned workspace revision and accepted-layer list as sufficient while required indicator output was still pending.",
+        "correction": "Finish recovery after the required accepted output becomes available. Preserve the explicit read-only retry on failure and ignore superseded replies.",
+        "prevention": "The desktop holds an accepted-output reply for a committed layer, verifies the recovery state and retries reading it, then releases the stale reply and checks version, input and output identities."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-approval-transport-failure-skips-authoritative-readback",
+      "severity": "major",
+      "status": "addressed",
+      "source": "Independent Astra Standard on 77b2b33311188b9c52e42f6b26bcb104ffd8008d. Original response SHA-256 9555b3d99a45aceed2d715ab87cf0c17a62b31924f564cf17d7ab31853d4c040.",
+      "observation": "An independent UI probe rejected delivery immediately after the simulated commit. With one explicit approval dispatch and no correlated refusal, the panel reported failure, re-enabled Accept preview, and offered no readback. The real isolated SQLite controls separately verified the one-write committed case.",
+      "task_ids": [
+        "M3-009"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "indicator-workflow"
+      ],
+      "resolution": {
+        "cause": "The desktop treated a transport rejection after approval dispatch as if the application had acknowledged that no mutation occurred.",
+        "correction": "Distinguish a correlated application refusal from unknown delivery and reconcile the latter without issuing another approval.",
+        "prevention": "A real SQLite commit followed by a lost approval reply retains one operation, one version and one active layer. A correlated refusal and cancelled preparation each leave zero writes."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "native-indicator-writer-check-spends-action-deadline-compiling-bridge",
+      "source": "Guarded M3-009 run 46150672565 on 34b2c61f. Windows desktop-workspace-transport log SHA-256 8ee279e039c8a71e4ef64eee50f7ab4b7c55573c24ebf064f9d3f433db32da2a. The first-attempt reporter measured 120010 ms. archives/runs/20261128T134038.991962Z-a8e03577/test-report.json",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The Windows guarded task ran 44 desktop transport cases. Its native indicator status writer-refusal case stopped in cargo build of the locked desktop bridge after 120010 ms. The last output was compiler progress and the writer lock case never ran. The other 43 desktop cases passed. Ubuntu reached and passed the same case in 10845 ms. A different published-revocation consumer previously had this cold preparation failure.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261128T134038.991962Z-a8e03577",
+          "source_commit": "34b2c61fd4efcb55b918593f55c9bacab9a56ae8",
+          "report_sha256": "78991bc1f0be25bda61639c6f6a6315afa43cdcf06c338e6f4931a5bb57c1ea6"
+        },
+        {
+          "run_id": "20261128T134034.122443Z-4c533aa4",
+          "source_commit": "34b2c61fd4efcb55b918593f55c9bacab9a56ae8",
+          "report_sha256": "d0c38b9dcaab4c680cd67bc9ec62bb2b8168eb0323375151ed7d87e0a945d999"
+        }
+      ],
+      "resolution": {
+        "cause": "The first locked local_import_bridge Cargo build consumed the 120-second subprocess budget inside the indicator status case before the writer-lock interaction began.",
+        "correction": "Prepare and validate the exact locked native executable within the indicator-scoped fixture before starting the action.",
+        "prevention": "Guarded run 46339262006 passed the first real status case on Windows in 6949 ms and Ubuntu in 6459 ms, preserving writer refusal, read recovery and owned cleanup."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "guarded-windows-live-frozen-consumer-times-out-without-phase-evidence",
+      "source": "Guarded PR 154 Windows run 46259808556, first attempt, on e24d269f. M0-189 maintenance follow-through at 22279252 records the original Windows artifact 15310167365, ZIP SHA-256 c3df3bbef718688d46a4021a0e10596e914e35280575397e7f8180fdc8e4b167. The affected consumer was delivered by M2-034 under frozen-access-refresh-admission-review.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The real-data desktop transport case for temporary frozen revision absence, recovery and confirmed revocation reached 45064 ms with a 45000 ms timeout, a blank screenshot and empty stdout and stderr. The result lists error-context.md, absent from the archive, and no case IPC journal survives. The following real bridge consumer passed in about 1.2 minutes. The indicator writer refusal passed in 7.0 seconds and the guarded Python check passed. The first missing boundary and product disposition are unknown.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261129T115930.420152Z-1a7a618c",
+          "source_commit": "e24d269f0e9624d0afae0b2bb033412a493f02ac",
+          "report_sha256": "5c2253ef1f34f7ec7ecd24d041d6ebbdd1ffc711302c779029adc0e9b05f5299"
+        }
+      ],
+      "resolution": {
+        "cause": "The original 46259808556 report contains no evidence of the first stopped phase or the product outcome.",
+        "correction": "Retain the case-local phase and IPC journal on failure and collect the matching Playwright screenshot and error context when present.",
+        "prevention": "Run 46333998839 demonstrated the journal at the known Cargo cutoff. Run 46339262006 separately passed the full frozen interaction on both platforms with the bounded preparation fixture. The earlier cutoff remains unclassified."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "guarded-windows-live-frozen-consumer-times-out-in-cargo-preparation",
+      "source": "Guarded PR 154 run 46333998839, first attempt, on 1dbcc82a390ad588acf817b5322df2349cd5a6ab. Under archives/runs/20261130T011932.449821Z-d5d3962f/desktop-workspace-transport, results.json SHA-256 is afa26d3731e5c8ee6b984988c9ca07b1c5dbef78c40c4ca6460630409e1971b4. Under browser/desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation, the screenshot test-failed-1.png SHA-256 is a24cca4eaaaa01c2bde82e985e7a5ec84cdd39d82989fd1978b770adcb05a5aa, error-context.md SHA-256 is f576162f177e41f1032edef4523f841b1d934fcd9e3c916aab314f959dae4006, and frozen-consumer-ipc.jsonl SHA-256 is 796d3433f937d0ee2cbc12612fd0c983a49e1e830de7751eec0fe48b16d85de7. The earlier Windows original remains linked by guarded-windows-live-frozen-consumer-times-out-without-phase-evidence.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Windows ran 44 desktop cases and passed 43, including indicator writer refusal and all seven indicator acceptance controls. The live frozen revision case timed out after 45085 ms against a 45000 ms deadline. The entire retained phase journal is cargo-start at elapsed_ms 0. There is no Cargo completion, IPC or navigation event. The paired Ubuntu first attempt passed and its journal recorded Cargo completion at 25968 ms followed by the complete interaction. The separate Windows python-contracts-workers check reached 1200.016 seconds. The Windows trace locates the observed preparation cutoff and establishes no product outcome.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261130T011932.449821Z-d5d3962f",
+          "source_commit": "1dbcc82a390ad588acf817b5322df2349cd5a6ab",
+          "report_sha256": "a0d3eb7450d69fad8bd839d5ba93d758f085166b3692b3879b25926eeb6f270d"
+        },
+        {
+          "run_id": "20261130T011844.495307Z-95c4b996",
+          "source_commit": "1dbcc82a390ad588acf817b5322df2349cd5a6ab",
+          "report_sha256": "d06cf06cfeddd50c7380cf00021db6ecb2b42270aa45d9df8a024dc3cdbc44a6"
+        }
+      ],
+      "resolution": {
+        "cause": "The only recorded phase before the 45-second cutoff was the workspace_bridge Cargo start inside the Playwright case.",
+        "correction": "Prepare only the locked workspace_bridge in a separate bounded fixture and keep the original interaction deadline and failure journal.",
+        "prevention": "In guarded run 46339262006 the first Windows build finished in 78 seconds and recovery and confirmed revocation took 1778 ms. Ubuntu built in 33.55 seconds and passed the same action in 975 ms. Both original scoped reports and the two earlier failure records remain available."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-peer-note-observer-busy-on-first-post-delete-detail",
+      "source": "Ordinary PR 154 Windows run 46339260431 attempt 1, published head 437bef79918ab80e767dda507c5eb52838541897. archives/runs/windows-change-46339260431-1/workspace-timeframe/results.json has SHA-256 987b49dbbd87cca0e6e6de2a91379583daf7a26b7c95146a3cb776303c552710. The reporter embeds both decision-note-window-timeline attachments for the no-hold and held-peer paths.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The no-hold control received DATA_UNAVAILABLE for the deleted detail and showed the empty list. In the held-peer path the deleting window committed at revision 5 at 7686 ms, then retried its list request from HTTP 429 to 200 with an empty list. The observer received a revision-5 snapshot at 7728 ms and its first read of the deleted detail returned retryable HTTP 429 BUSY at 7759 ms. It issued no detail retry or fallback snapshot or list and remained on Reload with the busy notice. The expected empty-list assertion expired after five seconds. The witness retained one revision-5 tombstone, zero notes and zero outcomes. PR 165 at 6d7ebd9cb2332a4d06829c716e6f13614e91a73e exercises refusal and withheld delivery of a subsequent fallback list. M2-041 guarded run 46337941840 on 45f6422d8bfc266d400f16a699f4ed5f61a69f76 covers that later boundary on both hosts.",
+      "task_ids": [
+        "M2-045"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46339260431-1",
+          "source_commit": "a9d869e7cac5e74e137983a6d63af2f27cd97b58",
+          "report_sha256": "0961ad8ced92e4c292a711c568c6b0656a24c21bfa85b8512038821e022aaeb6"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-private-record-changed-target-draft-timeout",
+      "source": "Ordinary PR 154 Windows run 46339260431 attempt 1, published head 437bef79918ab80e767dda507c5eb52838541897. archives/runs/windows-change-46339260431-1/workspace-timeframe/results.json has SHA-256 987b49dbbd87cca0e6e6de2a91379583daf7a26b7c95146a3cb776303c552710. The retained screenshot under browser/workspace-private-record-r-e1fa4-ft-against-a-changed-target/test-failed-1.png has SHA-256 5bc01278ac84cc980a35ade10f847bd03208c8d2793f1d408638489426e47680.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The changed-target browser case first reported a case timeout at 60080 ms with a 60000 ms limit and no failing await location. Its retained screenshot shows the origin correction form with the original title and the synthetic unsaved draft, with Review save and Discard draft still visible. The expected sequence is a confirmed peer correction followed by origin refocus, a changed-target notice with both the peer version and the intact draft, then a new review. The report has no request journal or persisted revision witness. The peer commit, refocus, and first missing transition are unconfirmed. The listed error context and second screenshot are absent from the downloaded original. PR 159 at 256349cebe61706a7b9280285a888d39ba69d0e1 tests request delivery for pending deletion recovery. M0-188 has separate native results. M0-202 independently verified the late callback control locally on 894b51e40eec7fbcb6f7af444e099252ad603756. Neither scope exercises the changed-target draft case.",
+      "task_ids": [
+        "M2-046"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46339260431-1",
+          "source_commit": "a9d869e7cac5e74e137983a6d63af2f27cd97b58",
+          "report_sha256": "0961ad8ced92e4c292a711c568c6b0656a24c21bfa85b8512038821e022aaeb6"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-workspace-parallel-local-import-bridge-lnk1104",
+      "source": "Ordinary PR 173 Windows run 46371088854 attempt 1 (checkout 89fec1695c2c27181d01339e30caabb5ade45571, head 3e10c1301367c815d7f29ec1856afedd98dba27e), archives/runs/windows-change-46371088854-1/workspace-timeframe.log SHA-256 76a9232f97fbf4ef94e1c6a94fc74f83f273a7506274264d05b441fe680784b9. The same LNK1104 error also occurred on ordinary PR 174 Windows run 46368674094 attempt 1.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Under workspace.config.mjs (fullyParallel: true, workers: 2), tests/ubuntu-preview/workspace.setup.mjs prebuilt workspace_bridge, history_bridge, scopehub-indicator-child and windows_handoff_probe before spawning workers, but omitted scopehub-desktop example local_import_bridge (--features portable-test-bridge). Instead, revocationTest in tests/ubuntu-preview/workspace.spec.mjs invoked cargo build --locked -p scopehub-desktop --example local_import_bridge inside every test case. When both parallel Windows workers entered revocationTest concurrently, the second worker relinked target/debug/examples/local_import_bridge.exe while the first worker held it open, failing CSV list recovery with MSVC LINK fatal error LNK1104.",
+      "task_ids": [
+        "M0-203"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46371088854-1",
+          "source_commit": "89fec1695c2c27181d01339e30caabb5ade45571",
+          "report_sha256": "7c95cc63bfd544e77d3fad6a9e9615830c4e1448f32a366d97065bdefc248f44"
+        }
+      ],
+      "resolution": {
+        "cause": "tests/ubuntu-preview/workspace.setup.mjs prebuilt workspace_bridge, history_bridge, scopehub-indicator-child and windows_handoff_probe before starting two parallel Playwright workers, but omitted scopehub-desktop example local_import_bridge (--features portable-test-bridge). Each revocationTest worker then ran cargo build concurrently, causing MSVC LNK1104 on Windows when one worker executed target/debug/examples/local_import_bridge.exe while the other relinked it.",
+        "correction": "Added tests/ubuntu-preview/workspace_local_import_bridge.mjs and invoked prebuildLocalImportBridge in tests/ubuntu-preview/workspace.setup.mjs so local_import_bridge is built once before parallel workers start and exported via SCOPEHUB_WORKSPACE_LOCAL_IMPORT_BRIDGE. Updated revocationTest to reuse the prebuilt binary and reject missing or non-file configured paths without falling back to a racing cargo build.",
+        "prevention": "Added a regression test in tests/ubuntu-preview/workspace.spec.mjs under workspace-timeframe verifying zero worker build calls when globalSetup prebuilt the binary, strict rejection with zero build calls on missing/directory paths, and standalone fallback when unset. Local pnpm check --task M0-203 passed cleanly (project/evidence/M0-203-abe75ae0e9abcf64.json)."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "tooling-review-reassessment-missing-from-handoff",
+      "source": "November 29 maintenance review of 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M0-195 rule and M0-194 observation on PR 166 (kacoyi/scopehub).",
+      "severity": "minor",
+      "status": "addressed",
+      "observation": "The M0-195 rule calls for reassessment after two consecutive substantive review returns. The ordinary review and status projections on the inspected sources show review state without a distinct signal for that sequence. M0-194 tracks observation of a real qualifying case after integration.",
+      "task_ids": [
+        "M0-197"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": {
+        "cause": "The ordinary review and status entries did not surface consecutive substantive returns on the same tooling proposal.",
+        "correction": "The ordinary status and task handoff now show reassessment_needed with the task and both decision IDs when two consecutive changes_requested decisions concern the same proposal.",
+        "prevention": "The M0-158 replay checks both public entries. Controls cover a single return, intervening approval, another proposal and non-tooling work. When the optional ancestry query times out or cannot start, the entries still report the original review state."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "directory-scope-misses-validated-product-entrypoints",
+      "source": "scripts/development.py product_history at 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M4-001 task, feedback and module records at that revision.",
+      "severity": "minor",
+      "status": "addressed",
+      "observation": "The M4-001 directory scopes returned no historical findings. With the same files, checks, finding records and a limit of three, including its five existing implementation entrypoints in the current task's candidate files returned text-model-terminal-frame-ends-writer, text-model-poll-loss-clears-transcript and text-model-route-ack-loss-leaves-stale-grant. M2-003 still returned none. Both M1-028 and M1-030 lacked implementation entrypoints at this revision.",
+      "task_ids": [
+        "M0-198"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": {
+        "cause": "The history router used exact task scope files. Directory-scoped product plans did not contribute their validated implementation entrypoints.",
+        "correction": "The router also admits existing product files that pass the task-plan repository path check. Each invalid entry is skipped independently.",
+        "prevention": "Ordinary context and the first Herdr implementation prompt recover the original M4-001 findings in order. Controls cover a mixed invalid and valid plan, direct-file matches, duplicate paths, a directory with no match and a plan without entrypoints."
       },
       "deferral_reason": null
     }
