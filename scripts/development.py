@@ -808,6 +808,40 @@ def project_overview(state, *, read_only=False):
     maintenance_action = first if first and first['id'] != next_action.get('id') else calendar
     additional = (action(maintenance_action) if maintenance_action
                   and maintenance_action['id'] != next_action.get('id') else None)
+    budget = state.get('verification_budget', {})
+    timing_review = next((review for review in reviews if review['id'] == 'verification-timing'
+                          and (review['review_due'] or review['state'] in attention)), None)
+    scope_keys = ('repository', 'event', 'profile', 'platform')
+    assignment_scopes = dict.fromkeys(tuple(row[key] for key in scope_keys) for row in [
+        *budget.get('repeated_breaches', ()), *budget.get('sustained_growth', ()),
+    ] if row['status'] == 'assignment_needed')
+    for row in budget.get('open_feedback', ()):
+        if row['status'] == 'assignment_needed':
+            assignment_scopes[tuple(row['scope'][key] for key in scope_keys)] = None
+    deadlines = budget.get('hosted_deadline_failures', ())
+    timing_summary = {}
+    if timing_review or assignment_scopes or deadlines:
+        timing_summary['verification_timing'] = {
+            'review': action(timing_review) if timing_review else None,
+            'assignment_needed': [dict(zip(scope_keys, scope, strict=True)) for scope in assignment_scopes],
+            'hosted_deadline_count': len(deadlines),
+            'hosted_deadline_assignment_needed': sum(row['status'] == 'assignment_needed' for row in deadlines),
+            'details_command': navigation('status'),
+        }
+    if deadlines:
+        original = deadlines[0]
+        deadline = {key: original[key] for key in (*scope_keys, 'check_id', 'hosted_run_id', 'attempt',
+                                                    'source_commit', 'duration_seconds', 'owner', 'command')}
+        deadline.update(id='hosted-check-deadline', state=original['status'])
+        if repeats := original['repeats']:
+            deadline['latest_repeat'] = {key: repeats[-1][key] for key in
+                                         ('attempt', 'check_status', 'workflow_conclusion', 'duration_seconds')}
+        if other_urgent:
+            timing_summary['verification_timing']['latest_hosted_deadline'] = deadline
+        other_urgent = other_urgent or deadline
+    elif assignment_scopes:
+        other_urgent = other_urgent or {'id': 'verification-timing', 'state': 'assignment_needed',
+                                        'owner': 'coordinator', 'command': navigation('status')}
     return {
         'purpose': state.get('purpose'),
         'focus': {key: focus[key] for key in ('id', 'title', 'status')} if focus else None,
@@ -838,7 +872,7 @@ def project_overview(state, *, read_only=False):
                                                  for review in reviews),
                         'dependency_review_due': (state.get('dependency_maintenance') or {}).get('review_due'),
                         'follow_through': additional,
-                        **engagement_summary},
+                        **engagement_summary, **timing_summary},
         'next': next_action,
         'also_urgent': other_urgent,
         'details': {'delivery': navigation('brief'), 'focused_work': context,

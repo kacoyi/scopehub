@@ -10035,6 +10035,11 @@
         "project-state",
         "python-contracts-workers"
       ],
+      "hosted_deadline_repair": {
+        "check_id": "python-contracts-workers",
+        "task_id": "M0-200",
+        "branch": "codex/windows-python-suite-headroom"
+      },
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46334141001-1",

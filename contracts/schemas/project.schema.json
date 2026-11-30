@@ -1342,6 +1342,16 @@
                 "required": ["repository", "event", "profile", "platform"],
                 "additionalProperties": false
               },
+              "hosted_deadline_repair": {
+                "type": "object",
+                "properties": {
+                  "check_id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+                  "task_id": {"type": "string", "pattern": "^M[0-9]+-[0-9]{3}$"},
+                  "branch": {"type": "string", "pattern": "^codex/[a-z0-9][a-z0-9/-]*$"}
+                },
+                "required": ["check_id", "task_id", "branch"],
+                "additionalProperties": false
+              },
               "diagnostic_reports": {
                 "$ref": "#/$defs/DiagnosticReports"
               },
@@ -1425,7 +1435,10 @@
               "resolution",
               "deferral_reason"
             ],
-            "dependentRequired": {"verification_budget": ["diagnostic_reports"]},
+            "dependentRequired": {
+              "verification_budget": ["diagnostic_reports"],
+              "hosted_deadline_repair": ["diagnostic_reports"]
+            },
             "additionalProperties": false
           },
           "minItems": 0

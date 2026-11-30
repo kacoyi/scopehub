@@ -215,6 +215,50 @@ class ReportTimingTests(unittest.TestCase):
 
 
 class HostedTimingTests(unittest.TestCase):
+    def test_deadline_keeps_original_and_compares_only_the_same_selected_inputs(self):
+        samples, clocks = [], []
+        for attempt in (1, 2, 3, 4, 5):
+            report = fast_report(20, 800)
+            failed = attempt in (1, 4)
+            report.update(run_id=f'windows-change-11-{attempt}', status='failed' if failed else 'passed')
+            report['source'].update(sha256='b' * 64, working_tree_dirty=False)
+            report['environment'].update(system='Windows', machine='AMD64')
+            report['selection']['profile'] = 'full'
+            if failed:
+                report['checks'][1].update(status='failed', exit_code=None, reason_code='timeout')
+            if attempt == 3:
+                report['selection']['checks'].remove('environment')
+                report['checks'].pop(0)
+            if attempt == 5:
+                report['source']['sha256'] = 'c' * 64
+            report['ci'] = {'repository': 'fixture/scopehub', 'run_id': '11', 'run_attempt': str(attempt),
+                            'event': 'pull_request', 'head_sha': 'a' * 40, 'checkout_sha': 'a' * 40}
+            samples.append(timing.report_sample(report))
+            jobs = [hosted_job(91, 'ubuntu', '00:10', '08:30', 'Run pnpm check', '00:50', '08:10'),
+                    hosted_job(92, 'windows', '00:10', '08:30', 'Run pnpm check', '00:50', '08:10')]
+            for job in jobs:
+                job['run_attempt'] = attempt
+            conclusion = 'failure' if failed else 'success'
+            jobs[1]['conclusion'] = conclusion
+            clocks.append(timing.hosted_timing(dict(hosted_run(), run_attempt=attempt, conclusion=conclusion), jobs))
+
+        view = timing.timing_view(samples, hosted=clocks)
+        self.assertEqual([], view['objective_reviews'])
+        failure, = timing.budget_follow_up(view, [], {})['hosted_deadline_failures']
+        self.assertEqual(('1', 'full', 'Windows', 'project-state', 'assignment_needed'),
+                         tuple(failure[key] for key in ('attempt', 'profile', 'platform', 'check_id', 'status')))
+        self.assertEqual([('2', 'passed'), ('4', 'failed')],
+                         [(row['attempt'], row['check_status']) for row in failure['repeats']])
+
+        for change in ({'profile': 'task', 'task_id': 'M0-001'}, {'working_tree_dirty': True},
+                       {'inputs_sha256': None}):
+            view = timing.timing_view([{**samples[0], **change}], hosted=clocks)
+            self.assertEqual([], timing.budget_follow_up(view, [], {})['hosted_deadline_failures'])
+        contradicted = dict(samples[1], ci=samples[0]['ci'], run_id=samples[0]['run_id'])
+        view = timing.timing_view([samples[0], contradicted], hosted=clocks)
+        self.assertEqual([], view['samples'])
+        self.assertIn('Conflicting complete timing samples', view['input_issues'][0]['error'])
+
     def split_windows_jobs(self, *, scoped=False):
         full = 'Run uv run python scripts/check.py --require-windows'
         core = hosted_job(32, 'windows', '00:20', '02:00' if scoped else '09:00',
@@ -302,6 +346,43 @@ class HostedTimingTests(unittest.TestCase):
                 self.assertFalse(timing.clock_complete(failed))
             retained['sibling_jobs'].pop()
             self.assertFalse(timing.clock_complete(retained))
+
+    def test_historical_workspace_clock_and_cache_require_the_same_pr_layout(self):
+        *producers, aggregate = self.split_windows_jobs()
+        recovery = hosted_job(36, 'windows', '00:35', '05:00', 'Verify the Windows recovery lane', '02:00', '04:50')
+        recovery['name'] = 'Windows change checks (recovery)'
+        workspace = hosted_job(37, 'windows', '00:35', '05:00', 'Verify the Windows workspace lane', '02:00', '04:50')
+        workspace['name'] = 'Windows change checks (workspace)'
+        report = fast_report(20, 675)
+        report['selection']['profile'] = 'full'
+        report['environment']['system'] = 'Windows'
+        report['ci'] = {'repository': 'fixture/scopehub', 'run_id': '11', 'run_attempt': '1',
+                        'event': 'pull_request', 'head_sha': 'a' * 40, 'checkout_sha': 'a' * 40}
+        sample = timing.report_sample(report, cache='warm')
+        sample['windows_caches'] = {'core': 'warm', 'browser': 'warm', 'python': 'not_requested',
+                                    'recovery': 'not_requested', 'workspace': 'warm'}
+
+        historical = dict(aggregate, steps=[
+            aggregate['steps'][0], {'name': timing.WINDOWS_WORKSPACE_MARKER, 'conclusion': 'success'},
+        ])
+        clock = timing.hosted_timing(hosted_run(), [*producers, recovery, workspace, historical])
+        self.assertTrue(timing.clock_complete(clock))
+        review, = timing.timing_view([sample], hosted=[clock])['reviews']
+        self.assertEqual(('workspace', 'warm'), (review['windows_layout'], review['cache']))
+        self.assertFalse(timing.clock_complete(timing.hosted_timing(hosted_run(), [*producers, recovery, historical])))
+        self.assertFalse(timing.clock_complete(timing.hosted_timing(
+            dict(hosted_run(), event='push'), [*producers, recovery, workspace, historical])))
+
+        current = dict(aggregate, steps=[
+            aggregate['steps'][0], {'name': timing.WINDOWS_RECOVERY_MARKER, 'conclusion': 'success'},
+        ])
+        clock = timing.hosted_timing(hosted_run(), [*producers, recovery, current])
+        self.assertTrue(timing.clock_complete(clock))
+        view = timing.timing_view([sample], hosted=[clock])
+        self.assertEqual([], view['reviews'])
+        self.assertIn('layouts differ', view['input_issues'][0]['error'])
+        self.assertFalse(timing.clock_complete(timing.hosted_timing(
+            hosted_run(), [*producers, recovery, workspace, current])))
 
     def test_unmarked_split_job_data_cannot_be_recognized_as_complete_legacy(self):
         *producers, aggregate = self.split_windows_jobs()

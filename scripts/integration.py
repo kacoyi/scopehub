@@ -309,7 +309,7 @@ def main_push_budget_rule(root, project, base, completed, items, previous_feedba
     return candidate, None
 
 
-def recurring_push_budget_rule(root, project, base, affected, items, previous_feedback):
+def recurring_push_budget_rule(root, project, base, affected, items, previous_feedback, previous_tasks):
     candidate = project['delivery']['source_control'].get(RECURRING_PUSH_BUDGET_POLICY)
     try:
         delivery = json.loads(git(root, 'show', f'{base}:project/delivery.json')) if base else {}
@@ -319,6 +319,17 @@ def recurring_push_budget_rule(root, project, base, affected, items, previous_fe
     if accepted is not None:
         if candidate != accepted:
             return None, 'The PR changes or removes the protected recurring main-push budget binding.'
+        repair, follow_up = accepted['repair_task_id'], accepted['follow_up_task_id']
+        finding = accepted['main_push_feedback_id']
+        named_tasks = {repair, follow_up}
+        if (finding not in items and finding not in previous_feedback
+                and named_tasks.isdisjoint(project['tasks']) and named_tasks.isdisjoint(previous_tasks)):
+            # This binding was adopted before the delivery records. Keep it available
+            # for the named repair and observation without applying it to other tasks.
+            return None, None
+        if (finding in previous_feedback and finding not in items
+                or any(task in previous_tasks and task not in project['tasks'] for task in named_tasks)):
+            return None, 'The PR removes records governed by the protected recurring main-push budget binding.'
         return accepted, None
     if candidate:
         repair, follow_up = candidate['repair_task_id'], candidate['follow_up_task_id']
@@ -635,7 +646,7 @@ def delivery_scope(root, project, base, *, source=None, policy=None, workflow=No
     rule, policy_blocker = main_push_budget_rule(root, project, history.get('base_commit'), completed,
                                                 items, previous_feedback)
     recurring, recurring_blocker = recurring_push_budget_rule(
-        root, project, history.get('base_commit'), affected, items, previous_feedback)
+        root, project, history.get('base_commit'), affected, items, previous_feedback, previous)
     blockers.extend(error for error in (policy_blocker, recurring_blocker) if error)
     handoffs, reviewed_budgets = {}, set()
     for name, binding in ((MAIN_PUSH_BUDGET_POLICY, rule), (RECURRING_PUSH_BUDGET_POLICY, recurring)):
@@ -718,6 +729,26 @@ def assess(*, source, pr, final_pr, base_current, workflow, jobs, policy, protec
     }
 
 
+def current_pr_deadlines(root, project, repository, workflow):
+    run, checkout = workflow.get('run'), workflow.get('checkout')
+    if not run or not checkout or run['conclusion'] != 'failure':
+        return []
+    budget = timing.offline_budget_status(root, project['feedback']['items'], project['tasks'])
+    checks = {str(row['job_id']) for row in workflow['required_checkouts']}
+    routes = []
+    for row in budget['hosted_deadline_failures']:
+        if (row['repository'], row['event'], row['hosted_run_id'], row['head_sha'], row['source_commit']) != (
+                repository, 'pull_request', str(run['id']), run['head_sha'], checkout['commit']):
+            continue
+        if row['profile'] not in {'full', workflow['expected_profile']}:
+            continue
+        if any(result['attempt'] == str(run['run_attempt']) and result['job_id'] in checks
+               and result['reason_code'] == 'timeout'
+               for result in (row, *row['repeats'])):
+            routes.append({**row, 'current_attempt': str(run['run_attempt'])})
+    return routes
+
+
 def inspect(root=ROOT, pr_number=None):
     if not isinstance(pr_number, int) or pr_number < 1:
         raise ProjectError('Supply a positive PR number with --pr')
@@ -759,6 +790,7 @@ def inspect(root=ROOT, pr_number=None):
     contexts = [check['context'] for check in policy['configuration']['required_status_checks']['checks']]
     workflow, jobs = verified_pr_run(root, repository, pr, runs, source['working_tree_dirty'], contexts)
     scope = delivery_scope(root, project, base, source=source, policy=policy, workflow=workflow, jobs=jobs)
+    deadlines = current_pr_deadlines(root, project, repository, workflow)
     protection = json.loads(command(['gh', 'api', f"repos/{repository}/branches/{policy['branch']}/protection"], root))
     stable = source_identity(root) == source and workflow_runs() == runs
     final_pr = pull_request()
@@ -767,6 +799,7 @@ def inspect(root=ROOT, pr_number=None):
                     scope=scope, observations_stable=stable)
     result.update(observed_at=datetime.now(timezone.utc).isoformat(), repository=repository,
                   pull_request=pr, source=source, workflow=workflow, delivery_scope=scope,
+                  hosted_deadline_follow_up=deadlines if stable and pr == final_pr else [],
                   required_jobs=[{key: job.get(key) for key in
                                  ['id', 'name', 'head_sha', 'status', 'conclusion', 'verification_profile']}
                                  for job in jobs],

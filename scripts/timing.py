@@ -46,8 +46,10 @@ NORMAL_EVENTS = {'pull_request', 'push'}
 PLATFORMS = {'ubuntu-latest': 'Linux', 'windows-latest': 'Windows'}
 LEGACY_WINDOWS_LANES = ('core', 'browser', 'python')
 WINDOWS_PRODUCERS = {lane: f'Windows change checks ({lane})' for lane in (*LEGACY_WINDOWS_LANES, 'recovery')}
+HISTORICAL_WORKSPACE_PRODUCERS = {**WINDOWS_PRODUCERS, 'workspace': 'Windows change checks (workspace)'}
 WINDOWS_AGGREGATE_MARKER = 'Require successful Windows lane jobs'
 WINDOWS_RECOVERY_MARKER = 'Require successful Windows lane jobs (four producers)'
+WINDOWS_WORKSPACE_MARKER = 'Require successful Windows lane jobs (PR workspace producer)'
 SCOPED_HARNESS_STEPS = {f'Verify {profile} changes' for profile in SCOPED_PROFILES}
 HARNESS_STEPS = {
     'Run pnpm check',
@@ -360,14 +362,23 @@ def observe_job(job, *, identity, requested, label=None, harness_steps=HARNESS_S
     return row, (start, end, harness_start, harness_end)
 
 
-def windows_aggregate_cache(caches):
-    if (not isinstance(caches, dict) or caches.keys() != WINDOWS_PRODUCERS.keys()
+def windows_aggregate_cache(caches, *, historical_workspace=False):
+    producers = HISTORICAL_WORKSPACE_PRODUCERS if historical_workspace else WINDOWS_PRODUCERS
+    uncached = {'python', 'recovery'} if historical_workspace else {'python'}
+    if (not isinstance(caches, dict) or caches.keys() != producers.keys()
             or not all(isinstance(state, str) and state in CACHE_STATES | {'unknown'} for state in caches.values())):
         raise ValueError('Expected one cache state per Windows producer.')
-    required = {state for lane, state in caches.items() if lane != 'python'}
-    if caches['python'] == 'not_requested' and len(required) == 1 and 'not_requested' not in required:
+    required = {state for lane, state in caches.items() if lane not in uncached}
+    if all(caches[lane] == 'not_requested' for lane in uncached) and len(required) == 1 and 'not_requested' not in required:
         return next(iter(required))
     return 'unknown'
+
+
+def sample_windows_cache(sample, caches):
+    workspace = isinstance(caches, dict) and 'workspace' in caches
+    if workspace and (sample.get('ci') or {}).get('event') != 'pull_request':
+        raise TimingError('The historical workspace producer was active only on pull requests.')
+    return windows_aggregate_cache(caches, historical_workspace=workspace)
 
 
 def split_windows_seconds(aggregate, producers, requested, expected):
@@ -400,8 +411,8 @@ def split_windows_seconds(aggregate, producers, requested, expected):
 
 
 def has_windows_producers(siblings, expected):
-    labels = [WINDOWS_PRODUCERS[lane] for lane in expected]
-    named = [job for job in siblings if job.get('name') in WINDOWS_PRODUCERS.values()]
+    labels = [HISTORICAL_WORKSPACE_PRODUCERS[lane] for lane in expected]
+    named = [job for job in siblings if job.get('name') in HISTORICAL_WORKSPACE_PRODUCERS.values()]
     return (sorted(job['name'] for job in named) == sorted(labels)
             and all(job['platform'] == 'Windows' and job['runner_label'] == 'windows-latest' for job in named))
 
@@ -423,17 +434,21 @@ def hosted_timing(run, jobs):
     requested = timestamp(run.get('created_at')) if attempt == '1' else None
     identity = (run_id, attempt, run.get('head_sha'), repository)
     jobs = list(jobs)
-    aggregate_markers = {step.get('name') for job in jobs if job.get('name') == 'verify (windows-latest)'
-                         for step in job.get('steps', [])}
-    recovery_layout = (WINDOWS_RECOVERY_MARKER in aggregate_markers
-                       or any(job.get('name') == WINDOWS_PRODUCERS['recovery'] for job in jobs))
-    legacy_layout = WINDOWS_AGGREGATE_MARKER in aggregate_markers
-    expected = WINDOWS_PRODUCERS if recovery_layout else LEGACY_WINDOWS_LANES
-    identified_layout = legacy_layout != recovery_layout
+    markers = [step['name'] for job in jobs if job.get('name') == 'verify (windows-latest)'
+               for step in job.get('steps', []) if step.get('name') in
+               {WINDOWS_AGGREGATE_MARKER, WINDOWS_RECOVERY_MARKER, WINDOWS_WORKSPACE_MARKER}]
+    marker = markers[0] if len(markers) == 1 else None
+    recovery_layout = marker in {WINDOWS_RECOVERY_MARKER, WINDOWS_WORKSPACE_MARKER}
+    workspace_layout = marker == WINDOWS_WORKSPACE_MARKER and run.get('event') == 'pull_request'
+    expected = (HISTORICAL_WORKSPACE_PRODUCERS if workspace_layout else
+                WINDOWS_PRODUCERS if recovery_layout else LEGACY_WINDOWS_LANES)
     split = run.get('event') in NORMAL_EVENTS and (
-        recovery_layout or legacy_layout
-        or any(job.get('name') in WINDOWS_PRODUCERS.values() for job in jobs)
+        markers or any(job.get('name') in HISTORICAL_WORKSPACE_PRODUCERS.values() for job in jobs)
     )
+    if marker == WINDOWS_WORKSPACE_MARKER and run.get('event') == 'push':
+        workspace = [job for job in jobs if job.get('name') == HISTORICAL_WORKSPACE_PRODUCERS['workspace']]
+        if len(workspace) == 1 and workspace[0].get('conclusion') == 'skipped':
+            jobs.remove(workspace[0])
     rows, siblings, producers = [], [], {}
     aggregate = None
     for job in jobs:
@@ -447,7 +462,7 @@ def hosted_timing(run, jobs):
             continue
         if not split:
             continue
-        lane = next((lane for lane, expected in WINDOWS_PRODUCERS.items() if name == expected), None)
+        lane = next((lane for lane, label in HISTORICAL_WORKSPACE_PRODUCERS.items() if name == label), None)
         if lane:
             harness_steps = {f'Verify the Windows {lane} lane'}
             if lane == 'core':
@@ -463,7 +478,7 @@ def hosted_timing(run, jobs):
 
     actual = [*rows, *siblings]
     runners = [row['seconds']['runner'] for row in actual]
-    if split and aggregate and identified_layout:
+    if split and aggregate and marker:
         split_windows_seconds(aggregate, producers, requested, expected)
     ids = [row['job_id'] for row in actual if row['job_id'] is not None]
     if len(set(ids)) != len(ids):
@@ -471,7 +486,7 @@ def hosted_timing(run, jobs):
             if ids.count(row['job_id']) > 1:
                 row['identity_issues']['conflicts'].append('duplicate_job_id')
     bound_matrix = (len(rows) == len(PLATFORMS) and {row['platform'] for row in rows} == set(PLATFORMS.values())
-                    and (not split or identified_layout and has_windows_producers(siblings, expected))
+                    and (not split or marker and has_windows_producers(siblings, expected))
                     and all(not row['identity_issues']['conflicts'] for row in actual))
     complete = (bound_matrix and run.get('status') == 'completed'
                 and all(row['status'] == 'completed' for row in actual))
@@ -496,6 +511,8 @@ def hosted_timing(run, jobs):
         result['workflow']['windows_split'] = True
         if recovery_layout:
             result['workflow']['windows_recovery_producer'] = True
+        if workspace_layout:
+            result['workflow']['windows_workspace_producer'] = True
     return result
 
 
@@ -550,7 +567,7 @@ def valid_sample(sample):
         return False
     if 'windows_caches' in sample and (
             sample['platform'] != 'Windows' or sample['profile'] != 'full'
-            or windows_aggregate_cache(sample['windows_caches']) != sample['cache']):
+            or sample_windows_cache(sample, sample['windows_caches']) != sample['cache']):
         return False
     return not sample['coverage_complete'] or (
         set(selected) <= {check['id'] for check in checks}
@@ -576,6 +593,9 @@ def valid_clock(run):
             and (workflow.get('windows_split') is None or type(workflow['windows_split']) is bool)
             and ('windows_recovery_producer' not in workflow
                  or (workflow.get('windows_split') is True and workflow['windows_recovery_producer'] is True))
+            and ('windows_workspace_producer' not in workflow
+                 or (run['event'] == 'pull_request' and workflow.get('windows_recovery_producer') is True
+                     and workflow['windows_workspace_producer'] is True))
             and isinstance(jobs, list) and isinstance(siblings, list) and all(
                 labels(job, ('job_id', 'platform', 'runner_label', 'status', 'conclusion'))
                 and all(isinstance(job['identity_issues'][key], list) for key in ('missing', 'conflicts'))
@@ -603,17 +623,20 @@ def clock_capture_complete(run):
     workflow = run['workflow']
     siblings = run.get('sibling_jobs', [])
     split = workflow.get('windows_split') or 'sibling_jobs' in run
-    expected = WINDOWS_PRODUCERS if workflow.get('windows_recovery_producer') else LEGACY_WINDOWS_LANES
+    expected = (HISTORICAL_WORKSPACE_PRODUCERS if workflow.get('windows_workspace_producer') else
+                WINDOWS_PRODUCERS if workflow.get('windows_recovery_producer') else LEGACY_WINDOWS_LANES)
     actual = [*run['jobs'], *siblings]
     ids = {job['job_id'] for job in actual if positive_id(job['job_id'])}
     return (run.get('status') == 'completed' and bool(run['conclusion']) and workflow['matrix_complete'] is True
             and workflow.get('identity_complete') is True and len(run['jobs']) == len(PLATFORMS)
             and {job['platform'] for job in run['jobs']} == set(PLATFORMS.values())
             and len(ids) == len(actual)
-            and all(duration(workflow.get(key)) is not None for key in ('total_elapsed_seconds', 'runner_work_seconds'))
+            and (run['run_attempt'] != '1' or duration(workflow.get('total_elapsed_seconds')) is not None)
+            and duration(workflow.get('runner_work_seconds')) is not None
             and all(job['status'] == 'completed' and job['conclusion'] and not job['identity_issues']['missing']
                     and not job['identity_issues']['conflicts']
-                    and job['seconds']['total'] is not None and job['seconds']['runner'] is not None for job in actual)
+                    and (run['run_attempt'] != '1' or job['seconds']['total'] is not None)
+                    and job['seconds']['runner'] is not None for job in actual)
             and (not split or (
                 has_windows_producers(siblings, expected) and all(job['conclusion'] != 'success'
                                                        or job['seconds']['harness_step'] is not None for job in run['jobs'])
@@ -682,6 +705,11 @@ def clock_signature(run):
     )
 
 
+def deadline_check(check):
+    return (check['status'] == 'failed' and check['reason_code'] == 'timeout'
+            and check['exit_code'] is None and duration(check['duration_seconds']) is not None)
+
+
 def coalesce_samples(samples, issues):
     observations = {}
     for sample in samples:
@@ -695,7 +723,9 @@ def coalesce_samples(samples, issues):
             continue
         previous = group[0]
         eligible, previous_eligible = sample_eligible(sample), sample_eligible(previous)
-        if not eligible or not previous_eligible:
+        deadline = all(sample_identity_complete(row) for row in (previous, sample)) and any(
+            deadline_check(check) for row in (previous, sample) for check in row['checks'])
+        if not deadline and (not eligible or not previous_eligible):
             if eligible:
                 group[0] = sample
             continue
@@ -713,7 +743,7 @@ def coalesce_samples(samples, issues):
                 continue
             cache = next(iter(caches), 'unknown')
             lane_caches = observed or previously_observed
-            if lane_caches is not None and windows_aggregate_cache(lane_caches) != cache:
+            if lane_caches is not None and sample_windows_cache(sample, lane_caches) != cache:
                 group.append(sample)
                 issues.append({'run_id': observation_id(sample), 'platform': sample['platform'],
                                'error': 'Conflicting Windows producer and aggregate cache observations.'})
@@ -744,10 +774,22 @@ def merge_samples(samples, hosted, issues):
         seconds.update({key: job['seconds'][key] if job else None for key in ATTEMPT_SECONDS})
         seconds.update({key: duration(job['seconds'].get(key)) if job else None for key in SPLIT_SECONDS})
         cache = sample['cache']
+        layout = None
+        layout_mismatch = False
+        if run and sample['platform'] == 'Windows':
+            workflow = run['workflow']
+            layout = ('workspace' if workflow.get('windows_workspace_producer') else
+                      'recovery' if workflow.get('windows_recovery_producer') else
+                      'legacy' if workflow.get('windows_split') else None)
+            if caches := sample.get('windows_caches'):
+                layout_mismatch = layout != ('workspace' if 'workspace' in caches else 'recovery')
+                if layout_mismatch:
+                    issues.append({'run_id': ci['run_id'], 'error': 'Windows cache and attempt producer layouts differ.'})
         if (run and run['workflow'].get('windows_recovery_producer') and sample['platform'] == 'Windows'
                 and sample['profile'] == 'full' and 'windows_caches' not in sample):
             cache = 'unknown'
         yield {**sample, 'seconds': seconds, 'cache': cache,
+               'windows_layout': layout, 'producer_layout_mismatch': layout_mismatch,
                'job': {key: value for key, value in job.items() if key != 'seconds'} if job else None,
                'workflow_success': run['conclusion'] == 'success' if run else None,
                'workflow_conclusion': run['conclusion'] if run else None,
@@ -914,6 +956,8 @@ def timing_view(samples, *, hosted=(), issues=None):
         ci, job = sample['ci'], sample['job']
         if not sample_eligible(sample):
             reason = 'Harness report is missing, failed, or has incomplete coverage or identity.'
+        elif sample['producer_layout_mismatch']:
+            reason = 'Windows cache and attempt producer layouts differ.'
         elif ci and not sample['hosted_identity_complete']:
             reason = 'Exact Actions attempt and job identities are unavailable or conflicting.'
         elif ci and (not sample['hosted_success_complete'] or not job or job['conclusion'] != 'success'):
@@ -932,9 +976,9 @@ def timing_view(samples, *, hosted=(), issues=None):
             scope = (ci['repository'], ci['event'], job['runner_label']) if ci else (None, 'local', None)
             key = (*scope, sample['profile'], sample['platform'], sample['arch'])
             objective_scopes[key].append(sample)
-            cohorts[(*key, sample['cache'], coverage_key(sample))].append(sample)
+            cohorts[(*key, sample['cache'], coverage_key(sample), sample['windows_layout'])].append(sample)
     reviews = []
-    for (repository, event, runner, profile, platform, arch, cache, coverage), rows in cohorts.items():
+    for (repository, event, runner, profile, platform, arch, cache, coverage, layout), rows in cohorts.items():
         metrics = {'harness': LOCAL_BUDGET} if event == 'local' else {
             'total': HOSTED_BUDGET, 'queue': None, 'setup': None, 'harness_step': None,
             'harness': None, 'tail': None, 'runner': None, 'browser_step': None, 'check_work': None,
@@ -942,6 +986,7 @@ def timing_view(samples, *, hosted=(), issues=None):
         }
         reviews.append({'repository': repository, 'event': event, 'runner_label': runner,
                         'profile': profile, 'platform': platform, 'arch': arch, 'cache': cache, 'coverage': coverage,
+                        'windows_layout': layout,
                         'metrics': [metric_review(rows, metric, objective) for metric, objective in metrics.items()
                                     if objective is not None or any(row['seconds'][metric] is not None for row in rows)]})
     objectives = []
@@ -974,7 +1019,7 @@ def report_key(report):
 
 def budget_cohort(row, coverage):
     runner = row['job']['runner_label'] if 'job' in row else row['runner_label']
-    return runner, row['arch'], row['cache'], tuple(coverage)
+    return runner, row['arch'], row['cache'], tuple(coverage), row.get('windows_layout')
 
 
 def has_hosted_inputs(sample):
@@ -1070,7 +1115,7 @@ def measure_budget_recovery(scope, repair, reports, growth_baseline, samples, an
         candidates, successful, recovered_window, history_missing = [], [], [], False
         for row in rows if commit_id(repair) else ():
             if (timestamp(row['recorded_at']) <= last_time or int(row['ci']['run_id']) <= last_run
-                    or budget_cohort(row, row['selected']) != (*cohort[:3], selected)):
+                    or budget_cohort(row, row['selected']) != (*cohort[:3], selected, cohort[4])):
                 continue
             elapsed = row['seconds']['total']
             failed = row['workflow_conclusion'] not in {None, 'success'}
@@ -1099,6 +1144,7 @@ def measure_budget_recovery(scope, repair, reports, growth_baseline, samples, an
             latest['elapsed_change_seconds'] = round(latest['elapsed_seconds'] - baseline_median, 3)
         comparisons.append({
             'runner_label': cohort[0], 'arch': cohort[1], 'cache': cohort[2], 'coverage': cohort[3],
+            'windows_layout': cohort[4],
             'controls': [recovery_observation(row) for row in baseline],
             'degraded_window': [recovery_observation(row) for row in degraded],
             'control_median_seconds': baseline_median, 'latest_attempt': latest,
@@ -1126,6 +1172,69 @@ def measure_budget_recovery(scope, repair, reports, growth_baseline, samples, an
             'unavailable_reports': [{'run_id': run, 'source_commit': source} for run, source in unavailable],
             'conflicting_reports': [{'run_id': run, 'source_commit': source} for run, source in sorted(conflicts)],
             'comparisons': comparisons, 'next_action': None if recovered else action}, cutoffs
+
+
+def hosted_deadline_failures(samples, feedback, indexed_conflicts):
+    owners = defaultdict(list)
+    for item in feedback:
+        if repair := item.get('hosted_deadline_repair'):
+            for locator in item['diagnostic_reports']:
+                owners[(*report_key(locator), repair['check_id'])].append((item['id'], locator, repair))
+
+    attempts = defaultdict(list)
+    for row in samples:
+        ci, job = row['ci'], row['job']
+        if (not ci or ci['event'] not in NORMAL_EVENTS or not row['hosted_identity_complete']
+                or not job or job['conclusion'] not in {'success', 'failure'}
+                or not sample_identity_complete(row) or row.get('working_tree_dirty') is not False
+                or ci['checkout_sha'] != row['source_commit']
+                or ci['event'] == 'push' and ci['checkout_sha'] != ci['head_sha']
+                or not re.fullmatch(r'[0-9a-f]{64}', row.get('inputs_sha256') or '')
+                or not row['arch'] or row['profile'] not in AUTOMATIC_PROFILES or row.get('task_id') is not None
+                or row['producer_layout_mismatch'] or report_key(row) in indexed_conflicts
+                or not row['selected'] or len(set(row['selected'])) != len(row['selected'])
+                or not set(row['selected']) <= {check['id'] for check in row['checks']}
+                or len({check['id'] for check in row['checks']}) != len(row['checks'])):
+            continue
+        key = (ci['repository'], ci['event'], ci['run_id'], ci['head_sha'], ci['checkout_sha'],
+               row['inputs_sha256'], row['platform'], row['arch'], row['profile'], row['windows_layout'],
+               tuple(sorted(row['selected'])))
+        attempts[key].append(row)
+
+    def outcome(row, check):
+        return {**harness_identity(row), 'attempt': row['ci']['run_attempt'], 'job_id': row['job']['job_id'],
+                'check_status': check['status'], 'reason_code': check['reason_code'],
+                'duration_seconds': check['duration_seconds'], 'workflow_conclusion': row['workflow_conclusion']}
+
+    failures = []
+    for rows in attempts.values():
+        rows.sort(key=lambda row: int(row['ci']['run_attempt']))
+        seen = set()
+        for index, row in enumerate(rows):
+            if row['report_status'] != 'failed' or row['job']['conclusion'] != 'failure':
+                continue
+            for check in row['checks']:
+                check_id = check['id']
+                if check_id in seen or check_id not in row['selected'] or not deadline_check(check):
+                    continue
+                seen.add(check_id)
+                ci = row['ci']
+                related = owners[(*report_key(row), check_id)]
+                finding, original, owner = related[0] if len(related) == 1 else (None, None, None)
+                if owner:
+                    owner = {key: owner[key] for key in ('task_id', 'branch')}
+                repeats = [outcome(later, result) for later in rows[index + 1:] for result in later['checks']
+                           if result['id'] == check_id and (result['status'] == 'failed'
+                                                          or result['status'] == 'passed' and result['exit_code'] == 0)]
+                failures.append({
+                    **outcome(row, check), **{key: ci[key] for key in ('repository', 'event', 'head_sha')},
+                    **{key: row[key] for key in ('platform', 'profile', 'arch', 'inputs_sha256')},
+                    'check_id': check_id, 'selected_check_count': len(row['selected']),
+                    'status': 'assigned' if owner else 'assignment_needed',
+                    'owner': owner, 'feedback_id': finding, 'original': original, 'repeats': repeats,
+                    'command': f"pnpm project:timing --run {ci['run_id']} --attempt {ci['run_attempt']}",
+                })
+    return sorted(failures, key=lambda row: (int(row['hosted_run_id']), int(row['attempt'])), reverse=True)
 
 
 def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=frozenset()):
@@ -1227,26 +1336,32 @@ def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=froz
                          and matches_budget_scope(row, scope) and budget_cohort(row, coverage_key(row)) == cohort]
                 metric = metric_review(after, metric['metric'], metric['objective_seconds'])
             comparable.append({**group, **metric})
-    breaches = [{**route(row, row['breach_reports']), 'cache': row['cache'], 'coverage': row['coverage']}
+    breaches = [{**route(row, row['breach_reports']), 'cache': row['cache'], 'coverage': row['coverage'],
+                 'windows_layout': row.get('windows_layout')}
                 for row in comparable if row['recent_objective_breaches'] >= 2]
     growth = [
         {**route(row, row['recent_reports']), 'cache': row['cache'], 'coverage': row['coverage'],
+         'windows_layout': row.get('windows_layout'),
          'growth_seconds': row['growth_seconds'], 'baseline_runs': row['baseline_runs'],
          'baseline_reports': row['baseline_reports']}
         for row in comparable if row['material_growth']
     ]
     opened = [entry for _, _, _, entry in tracked.values() if entry['feedback_status'] != 'addressed']
     recovery = [entry for _, _, _, entry in tracked.values() if entry['recovery']]
+    deadlines = hosted_deadline_failures(view.get('samples', ()), feedback, indexed_conflicts)
     needs_task = any(row['status'] == 'assignment_needed' for row in [*breaches, *growth, *opened])
     routing = ('Link the observed reports to verification-budget feedback and assign an open corrective task.'
                if needs_task else next((row['next_action'] for row in [*breaches, *growth] if row['next_action']), None))
     pending = next((row['recovery']['next_action'] for row in recovery if row['recovery']['next_action']), None)
+    deadline_action = ('Inspect the retained hosted check deadline and assign corrective work.'
+                       if any(row['status'] == 'assignment_needed' for row in deadlines) else None)
     return {
+        'hosted_deadline_failures': deadlines,
         'repeated_breaches': breaches,
         'sustained_growth': growth,
         'open_feedback': opened,
         'budget_recovery': recovery,
-        'next_action': ' '.join(action for action in (routing, pending) if action) or None,
+        'next_action': ' '.join(action for action in (deadline_action, routing, pending) if action) or None,
     }
 
 
@@ -1573,7 +1688,7 @@ def budget_status(samples, hosted, issues, feedback, tasks, *, root=ROOT):
                 for row in view['objective_reviews']
             ],
             'comparable_elapsed_observations': [
-                {**{key: group[key] for key in (*BUDGET_SCOPE, 'cache')},
+                {**{key: group[key] for key in (*BUDGET_SCOPE, 'cache', 'windows_layout')},
                  'sample_count': metric['sample_count'], 'status': metric['status']}
                 for group in view['reviews'] for metric in group['metrics']
                 if metric['objective_seconds'] is not None
@@ -1914,6 +2029,10 @@ def review_summary(view):
                 delta = row['first_to_latest_elapsed_change_seconds']
             lines.append(f'  - Observed elapsed change across coverage: {delta:+.0f}s. Added and removed checks are in the archive.')
     if follow_up := view.get('budget_follow_up'):
+        for row in follow_up.get('hosted_deadline_failures', ())[:8]:
+            owner = row['owner']['task_id'] if row['owner'] else 'assignment needed'
+            lines.append(f"- {row['event']} / {row['profile']} / {row['platform']} check deadline for "
+                         f"{row['check_id']} in run {row['hosted_run_id']} attempt {row['attempt']} — {owner}.")
         for row in [*follow_up['repeated_breaches'], *follow_up['sustained_growth']]:
             owners = ', '.join(task['id'] for finding in row['feedback'] for task in finding['corrective_tasks'])
             suffix = f' ({owners})' if owners else ''

@@ -826,9 +826,17 @@ class IntegrationHistoryTests(IntegrationFixture):
             runs[:] = [dict(stale, status='queued', conclusion=None), run]
             self.assertIn('queued or running', integration.inspect(self.root, 1)['workflow']['reason'])
             runs[:] = [foreign, dict(run, conclusion='failure')]
-            failed = integration.inspect(self.root, 1)['workflow']
-            self.assertEqual('failed', failed['status'])
-            self.assertIn('did not succeed', failed['reason'])
+            deadline = {'repository': 'fixture/project', 'event': 'pull_request', 'hosted_run_id': '100',
+                        'head_sha': head, 'source_commit': '7' * 40, 'attempt': '2', 'reason_code': 'timeout',
+                        'owner': {'task_id': 'M0-200'}, 'repeats': [], 'profile': 'full', 'job_id': '1001'}
+            with patch.object(timing, 'offline_budget_status', return_value={'hosted_deadline_failures': [
+                    dict(deadline, source_commit='9' * 40), dict(deadline, attempt='1'),
+                    dict(deadline, job_id='1002'), deadline]}):
+                failed = integration.inspect(self.root, 1)
+            self.assertEqual('failed', failed['workflow']['status'])
+            self.assertIn('did not succeed', failed['workflow']['reason'])
+            self.assertFalse(failed['technical_ready'])
+            self.assertEqual([dict(deadline, current_attempt='2')], failed['hosted_deadline_follow_up'])
         windows_steps[:] = windows_job['steps']
         runs[:] = [run]
         queries.clear()
@@ -1051,6 +1059,13 @@ class RecurringBudgetHandoffTests(IntegrationFixture):
         self.assertEqual(['M0-001'], result['completed_task_ids'])
         self.assertEqual([], result['blockers'])
         self.assertNotIn('recurring_main_push_budget', result)
+        adopted = self.git('rev-parse', 'HEAD')
+        project = load_project(self.root)
+        args = self.root, project, adopted, {'M0-004'}, {}, {}, project['tasks']
+        self.assertEqual((None, None), integration.recurring_push_budget_rule(*args))
+        project['delivery']['source_control'].pop('recurring_main_push_budget')
+        _, blocker = integration.recurring_push_budget_rule(*args)
+        self.assertIn('removes the protected recurring', blocker)
 
     def native_observation(self, root, revision, *, run, elapsed, platform='Windows', event='push', head=None):
         report = read_json(self.report('M0-139', system=platform))

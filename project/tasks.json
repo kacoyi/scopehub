@@ -31080,6 +31080,7 @@
         "scripts/project.py",
         "scripts/timing.py",
         "scripts/integration.py",
+        "contracts/schemas/project.schema.json",
         "tests/project",
         "project/delivery.json",
         "project/tasks.json",
@@ -31111,7 +31112,7 @@
           "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
         }
       ],
-      "next_action": "Reproduce the hidden budget and original failed attempt at the public entries, correct the existing routing and ownership in small steps, and verify negative controls and protected integration.",
+      "next_action": "Review the source-bound offline replay and selected Linux checks independently. Confirm protected native verification on this candidate with its actual selection. M0-200 owns the Windows Python headroom repair on codex/windows-python-suite-headroom. The coordinator owns the unassigned elapsed cohorts and the older Windows timeout in main run 45969084025 attempt 1.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -31163,7 +31164,8 @@
             "New timing infrastructure, a blanket veto on unrelated delivery, deletion of historic originals, automatic reruns, or resuming the retired timing proposal."
           ],
           "open_questions": [
-            "Which proposed change is sufficient on the current protected source and ordinary entry?"
+            "Confirm the protected native verification and its actual scope on the M0-201 candidate.",
+            "Coordinator: triage the distinct wall-clock timing cohorts exposed by the November 30 replay. The retained five-producer PR Windows observations 46127361251, 46129627434 and 46131733216 describe the historical topology, while the current four-producer PR and main cohorts have their own windows. Use their original reports and current comparable coverage before assigning or closing a performance finding."
           ]
         },
         "evolution": {
