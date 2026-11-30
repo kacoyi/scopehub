@@ -30955,7 +30955,7 @@
       "id": "M0-193",
       "title": "Prepare the native bridge before verifying indicator status at the writer lock",
       "milestone": "M0",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "M2-011",
         "M3-009"
@@ -30991,11 +30991,23 @@
         {
           "path": "project/evidence/M0-193-495a6666a9ba2631.json",
           "sha256": "7033bf735d5dad6cc77fce30b5369f64fc9423eb3c35e90e7eb895bbd6390ef9"
+        },
+        {
+          "path": "project/evidence/M0-193-d132688ad623a24f.json",
+          "sha256": "f456f03088d08378d48ec12d531d015b78af77f2adeab6f40655f01642b1aed9"
+        },
+        {
+          "path": "project/evidence/M0-193-0e30b6500b619398.json",
+          "sha256": "4bfdeb90c4c9bc1a203fa79210d04f07871e814ee47a3e427096708e182484c5"
+        },
+        {
+          "path": "project/evidence/M0-193-79687d444825aaea.json",
+          "sha256": "5b5d28efbdb49e42483e8ebc49104eb00da7db49435d507d808e6d38a8db6fc9"
         }
       ],
-      "next_action": "Obtain separate M0-193 and M3-009 decisions on the composed material. Recheck project state and accepted history against protected 51bd31d6 and published 1dbcc82a. The coordinator owns the next guarded Windows observation of workspace_bridge preparation, frozen recovery and confirmed revocation, and the indicator controls. Retain the complete results, case journal, screenshot and error context when present. Run 46333998839 locates the frozen cutoff at Cargo preparation. Run 46259808556 remains unclassified and the separate Windows Python process limit remains outside this correction.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Original guarded run 46339262006 on 437bef79918ab80e767dda507c5eb52838541897 passed all four selected checks on Windows and Ubuntu. The other 66 check entries were outside that selection, including workspace-timeframe and the separate indicator-workflow check. Both hosts passed all 44 desktop cases on the first attempt, including the real indicator status refusal and recovery and all seven indicator acceptance controls. After separate workspace_bridge builds of 78 and 33.55 seconds, the frozen recovery and confirmed revocation interaction took 1778 ms on Windows and 975 ms on Ubuntu within its original 45-second limit. Separate independent decisions on 00dfd0b66a06e49eda812b7de35e3f22507d5ad0 remain applicable after the protected M0-186 test-only composition. The 46259808556 cutoff remains unclassified. Ordinary run 46339260431 passed Windows Python in 1199.5 seconds and passed desktop transport. Its workspace-timeframe failed. M2-045 and M2-046 own the distinct open boundaries for protected verification.",
       "plan": {
         "outcome": "Both hosts reach the genuine writer-lock distinction without consuming the product action budget on compilation.",
         "change_types": [
@@ -31333,6 +31345,195 @@
           ],
           "data_plan": "No persistent data or wire format changes. The original synthetic fixtures and temporary worker resources keep their established lifecycle.",
           "cleanup": "Remove the old inline test body after the moved suite passes through the existing Cargo entrypoint."
+        }
+      }
+    },
+    {
+      "id": "M2-045",
+      "title": "Recover the observing note detail after a peer deletion admission refusal",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [
+        "M2-040"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/decision-notes.tsx",
+        "apps/desktop/ui/src/decision-note-transport.ts",
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Exercise the real two-window deletion with an admitted control and a deliberate, correlated pre-admission BUSY on the first post-delete observer detail read.",
+        "The observer reaches the empty list after a temporary refusal. Preserve explicit recovery after exhausted admission and ignore obsolete replies after dismissal or a changed selection.",
+        "Observe one committed deletion at the expected revision and no remaining note or outcome. Preserve the original ordinary Windows failure and the fallback-list evidence at its own boundary."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe"
+      ],
+      "evidence": [],
+      "next_action": "On the current protected composition, recheck the named case against PR 165 when available and reproduce the first observer detail refusal at the real writer before selecting a focused correction. Qualify the fallback-list controls and the original detail boundary separately on both native hosts.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "A confirmed peer deletion reaches the observing empty list when the first detail read is temporarily refused.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/ui/src/decision-notes.tsx",
+          "apps/desktop/ui/src/decision-note-transport.ts",
+          "tests/ubuntu-preview/workspace.spec.mjs"
+        ],
+        "hypotheses": [
+          "The effect submits a one-attempt detail read before the DATA_UNAVAILABLE branch can enter the existing bounded fallback."
+        ],
+        "risks": [
+          {
+            "failure": "Recovery repeats a mutation or lets an obsolete detail replace the current selection.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous observing read and retain the revision-5 refusal diagnostic and its regression.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/decision-notes.tsx",
+            "apps/desktop/ui/src/decision-note-transport.ts",
+            "tests/ubuntu-preview/workspace.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changes to deletion authority, note persistence, the shared writer or the separate fallback-list fixture."
+          ],
+          "open_questions": [
+            "Which existing bounded admission read can cover this first observer detail without widening other call sites?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "The committed delete receipt, observer draft ownership, note tombstones and explicit Reload on terminal refusal."
+          ],
+          "change": [
+            "Exercise and recover the first temporary observer detail refusal within the existing ownership boundary."
+          ],
+          "data_plan": "Use synthetic local notes. Retain the actual revision, marker and read correlation without note bodies.",
+          "cleanup": "Dispose the owned reply gate, browser contexts and temporary profile on all paths."
+        }
+      }
+    },
+    {
+      "id": "M2-046",
+      "title": "Locate the Windows private-record changed-target draft timeout",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [
+        "M2-001"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "apps/desktop/ui/src/private-records.tsx",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Observe the first incomplete stage of the changed-target draft case through the real two-window consumer, retaining the peer decision, origin refocus and first read separately.",
+        "In the admitted control, preserve the unsaved draft, show the current peer version, and require a new review before committing the original draft. Add a failure control for the observed boundary.",
+        "Retain native results, correlated requests and revision evidence. Keep pending deletion recovery and late callback qualification independent."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers",
+        "workspace-timeframe",
+        "private-record-lifecycle"
+      ],
+      "evidence": [],
+      "next_action": "Observe the unchanged draft case on the protected composition with PR 159 when available. Use synthetic records and keep the earliest absent action, request or reply and revision visible before making a targeted repair decision.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "Locate the first missing two-window draft transition and preserve the new review required after a peer correction.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "apps/desktop/ui/src/private-records.tsx"
+        ],
+        "hypotheses": [
+          "The original case-level timeout obscures whether peer confirmation, origin refocus or the resulting read was reached."
+        ],
+        "risks": [
+          {
+            "failure": "The case silently discards the origin draft or accepts it against an unreviewed peer revision.",
+            "checks": [
+              "workspace-timeframe",
+              "private-record-lifecycle"
+            ]
+          }
+        ],
+        "rollback": "Remove only the new phase observation and retain the original failed report and prior passing private-record controls.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling",
+            "ui"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "apps/desktop/ui/src/private-records.tsx"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "contracts/storage-v1.json",
+              "pointer": "/private_content"
+            }
+          ],
+          "non_goals": [
+            "Changes to private-record permissions, storage, transmission or the pending-deletion recovery fixtures."
+          ],
+          "open_questions": [
+            "Which exact action, transport reply or visible state first differs from the admitted control?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Origin draft text, peer revision, and the fresh review requirement for saving against that revision."
+          ],
+          "change": [
+            "Record the first missing consumer boundary before choosing a correction."
+          ],
+          "data_plan": "Use synthetic local records and record request identity, outcome and revision without private-record content.",
+          "cleanup": "Release browser routes, observers and owned temporary profiles on timeout and success."
         }
       }
     }
