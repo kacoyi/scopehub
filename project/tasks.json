@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-188",
+  "focus_task_id": "M0-202",
   "tasks": [
     {
       "id": "M0-001",
@@ -31071,7 +31071,7 @@
       "id": "M0-188",
       "title": "Recover the native contended private-record refocus journey",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M2-011"
       ],
@@ -31124,9 +31124,9 @@
           "report_sha256": "9a329658b60f2e932e34412a65efbff5328cc6fdb925dd6b83ca6049d4290692"
         }
       ],
-      "next_action": "The coordinator qualifies the current PR 159 candidate against protected main using the existing independent approval of the corrected fixture. Run the guarded M0-188 checks on native Windows and Ubuntu and retain both original first-attempt results before evaluating closure.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Native Windows and Ubuntu passed all seven task checks on the independently reviewed source in guarded run 46143664379. Ordinary and contended peer refocus, cancellation and a missing first completion each passed on their first attempt on both platforms. The actual browser request, the distinct retry with the same envelope, the competing writer, peer revision and SQLite state are covered. The original Windows observation stopped after the ungranted read. Its exact missing transition remains unknown. Protected integration and its first native run remain with the coordinator.",
       "plan": {
         "outcome": "The native private-record refocus verification reports the actual dispatch, admission and visible result after a peer correction and preserves the private record and authorization boundary.",
         "change_types": [
@@ -31143,21 +31143,13 @@
           "The original Windows journal stops after the peer commit and ungranted HTTP 403. It has no origin focus dispatch, tagged snapshot admission, detail HTTP response or terminal delivery observation.",
           "The original contention fixture tags only the first browser snapshot and blocks the detail route until that snapshot reaches the writer. A competing authorized reservation on Linux exposed the route's writer-wait timeout. Establish a real writer reservation before dispatching focus and retain the browser request, response and terminal events so a native divergence can be attributed to its first missing stage.",
           "The historical M2-011 finding established the value of proving the peer commit and unchanged deletion retry through the separate service and SQLite. The M2-039 HTTP 429 finding established the need to distinguish ordinary focus from a controlled admission refusal and verify the holder. Neither identified the missing dispatch or completion boundary in the original Windows run.",
-          "A background read retry reuses the complete logical envelope. Independent review reproduced a false first completion when the fixture matched by request_id. Withhold the first HTTP 429 body while a distinct Playwright Request carrying the same envelope completes a 429 response. The first-attempt observer must report a bounded missing completion.",
-          "The late-response fixture can capture an undefined expected request ID before its route callback runs. A delayed callback should reach the same peer correction and visible recovery as immediate delivery once the fixture waits for both observations."
+          "A background read retry reuses the complete logical envelope. Independent review reproduced a false first completion when the fixture matched by request_id. Withhold the first HTTP 429 body while a distinct Playwright Request carrying the same envelope completes a 429 response. The first-attempt observer must report a bounded missing completion."
         ],
         "risks": [
           {
             "failure": "A verification change can attribute a retry's terminal event to the first request or hide a missing retry, stale private content, permission error or lost update under contention.",
             "checks": [
               "project-state",
-              "workspace-timeframe",
-              "private-record-lifecycle"
-            ]
-          },
-          {
-            "failure": "The late refocus assertion can time out with a valid correlated response, or a weaker assertion can admit the wrong reply and miss stale private content.",
-            "checks": [
               "workspace-timeframe",
               "private-record-lifecycle"
             ]
@@ -31197,11 +31189,119 @@
             "Normal focus, peer ownership, the explicit confirmation flow, revision checks, ungranted read refusal and synthetic fixture cleanup."
           ],
           "change": [
-            "Use a proven origin writer reservation for the contended refocus control. Bind the first attempt's terminal delivery to its Playwright Request object, compare the full retry envelope separately, and retain the cancellation path's discarded recovery projection and unchanged SQLite state.",
-            "In the late refocus fixture, compare the HTTP status, request ID and revision after the held request and upstream response are observed. Exercise immediate and delayed callbacks through the same two-window journey."
+            "Use a proven origin writer reservation for the contended refocus control. Bind the first attempt's terminal delivery to its Playwright Request object, compare the full retry envelope separately, and retain the cancellation path's discarded recovery projection and unchanged SQLite state."
           ],
           "data_plan": "Use existing isolated synthetic SQLite profiles and ordinary permission decisions. Preserve private user data and the persisted format.",
           "cleanup": "Close listeners, database readers and spawned services on success, refusal, timeout and test exit."
+        }
+      }
+    },
+    {
+      "id": "M0-202",
+      "title": "Qualify the late private-record refocus callback readiness",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M0-188"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "project/feedback.json",
+        "project/tasks.json"
+      ],
+      "acceptance": [
+        "Bind the independent 20 ms callback timeout on eaa17f382498efe5ec4514520b9251946d505274 and the approval of the fixture correction on 894b51e40eec7fbcb6f7af444e099252ad603756 to their original review events. Check that the immediate case passes and that the pre-correction delayed case times out before peer correction despite the matching HTTP 200 revision 1 reply.",
+        "On the corrected two-window consumer, exercise the immediate and 20 ms callback cases. Observe the held request and correlated upstream HTTP 200 revision 1 reply before peer correction. Hold the origin focus snapshot until that read is admitted. Deliver revision 1 after the peer commits and changes focus, keep both private texts hidden in the origin recovery view until explicit recovery, refuse an ungranted read with HTTP 403, and recover revision 2 with two receipts and zero deletions.",
+        "Preserve the separate contended first-request HTTP 429, same-envelope retry, missing-completion and cancellation controls. Bind the six existing registry checks and the exact reviewed candidate to original first-attempt Windows and Ubuntu reports, and attach both matching task receipts before closure."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe",
+        "private-record-lifecycle"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "evidence": [],
+      "next_action": "The coordinator obtains the pending exact-source decisions for the restored M0-188 definition and M0-202. Qualify the clean PR 159 candidate against protected main, then run the guarded M0-202 checks on Windows and Ubuntu and retain both original first-attempt reports and late-refocus observations before evaluating closure.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "The late-refocus verification can wait for the held browser request and its upstream reply before correlating them, then prove body-free private recovery across a peer correction even when the route callback starts 20 ms late.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "apps/desktop/ui/src/private-records.tsx",
+          "project/checks.json",
+          "contracts/reviews/task-decisions/M0-188.json"
+        ],
+        "hypotheses": [
+          "The pre-correction polling matcher captures its expected request ID before a delayed route callback assigns the held request. Waiting for both request and upstream reply preserves exact request correlation.",
+          "A focus snapshot can take writer admission ahead of the older read. Gate that snapshot in the late-reply fixture until the detail has an upstream response, with actual contention still exercised by the separate control."
+        ],
+        "risks": [
+          {
+            "failure": "A readiness check could accept an unrelated reply or let the late revision become visible after peer focus.",
+            "checks": [
+              "workspace-timeframe",
+              "private-record-lifecycle"
+            ]
+          },
+          {
+            "failure": "Snapshot gating could obscure the real contention case, strand a route during cleanup, or let local or M0-188 evidence stand in for M0-202 native acceptance.",
+            "checks": [
+              "project-state",
+              "workspace-timeframe",
+              "private-record-lifecycle"
+            ]
+          }
+        ],
+        "rollback": "If native qualification exposes a new failure, retain the first-attempt reports and keep this successor open. Isolate any fixture rollback in a reviewed change and preserve the accepted M0-188 record, original receipts and full review chain.",
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/verification"
+            }
+          ],
+          "non_goals": [
+            "Changes to private-record runtime behavior, access grants, storage, timeouts or retry policy.",
+            "Reopening the original native M0-188 finding or reassessing its accepted run as M0-202 evidence."
+          ],
+          "open_questions": [
+            "Do both late-callback variants pass on the exact guarded Windows and Ubuntu candidate on their first attempts?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "The two-service synthetic profile, real operation authorization, the prior contention and cancellation cases, and the protected indicator SQLite witness."
+          ],
+          "change": [
+            "Use the fixture from 894b51e40eec7fbcb6f7af444e099252ad603756: wait for the held request and upstream reply, assert HTTP status, request ID and revision, then release the late reply after peer correction and focus switch."
+          ],
+          "data_plan": "Use synthetic private records and inspect authoritative SQLite revision, receipts and deletion counts in the existing isolated profile.",
+          "cleanup": "Release the callback, snapshots and held response and remove routes in the existing finally path. Retain the original failed control and passing reports."
         }
       }
     }

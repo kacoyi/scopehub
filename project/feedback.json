@@ -10026,12 +10026,11 @@
       "id": "private-record-contended-peer-refocus-native-completion-timeout",
       "source": "Ordinary PR 154 Windows run 46136445007 attempt 1, submitted head 0706a846085d1a414894616a994169ec6779d642, tested 071761ffe33bfa4cb6d86614f0001f1d306577b1. The original workspace-timeframe private-deletion-peer-recovery attachment and Ubuntu peer are independently archived.",
       "severity": "major",
-      "status": "open",
-      "occurrence": 2,
+      "status": "addressed",
       "task_ids": [
         "M0-188"
       ],
-      "observation": "Windows completed the ordinary peer-renamed deletion recovery. In the contended case the origin deletion returned BUSY, the peer committed revision 2, two receipts and zero deletions were present, and the ungranted read returned 403. The next observer timed out waiting for requestfinished for the first corrected detail read under focus contention. Windows recorded 114 passed, two skipped and one failure. Ubuntu passed its corresponding workspace journey. The historical M2-011 correction and its original receipts remain distinct. Dispatch, response and the root cause after the last confirmed stage remain unobserved in the Windows original. Both existing journeys passed on local Linux. A controlled competing reservation on Linux exposed a writer-wait timeout in the old route fixture. Cancelling the first detail fetch on Linux separately showed that the panel discards the pending resolution on a missing reply. Independent review of f383d44691e6b26bd2a491926e961310c04bbae5 also reproduced a verification false pass: the fixture advanced to HTTP 200 when only the retry with the same envelope completed with HTTP 429. The first request's completion was missing, so the candidate could obscure the same observation gap the task investigates. The review is recorded in contracts/reviews/task-decisions/M0-188.json. The previous resolution and native passing receipts for guarded run 46143664379 are retained at 1fd897e3feb5f6cc06e4bfce3fda0970923985e5. The independent PR 159 review of eaa17f382498efe5ec4514520b9251946d505274 recorded at that commit (contracts/reviews/task-decisions/M0-188.json#/events/5) found a new timing failure in the composed late-response fixture. At the real two-window consumer, immediate route callback delivery passed. Delaying the callback by 20 ms timed out before peer correction even though the upstream reply carried HTTP 200, revision 1 and the matching request ID. The polling matcher reads its expected ID once before the route callback can set the held request. The first corrected parallel replay also surfaced HTTP 429 on the immediate older detail read. The late-response scenario now lets that read obtain the upstream reply before releasing the origin focus snapshot. The separate contended scenario still checks the actual first-request refusal and same-envelope retry.",
+      "observation": "Windows completed the ordinary peer-renamed deletion recovery. In the contended case the origin deletion returned BUSY, the peer committed revision 2, two receipts and zero deletions were present, and the ungranted read returned 403. The next observer timed out waiting for requestfinished for the first corrected detail read under focus contention. Windows recorded 114 passed, two skipped and one failure. Ubuntu passed its corresponding workspace journey. The historical M2-011 correction and its original receipts remain distinct. Dispatch, response and the root cause after the last confirmed stage remain unobserved in the Windows original. Both existing journeys passed on local Linux. A controlled competing reservation on Linux exposed a writer-wait timeout in the old route fixture. Cancelling the first detail fetch on Linux separately showed that the panel discards the pending resolution on a missing reply. Independent review of f383d44691e6b26bd2a491926e961310c04bbae5 also reproduced a verification false pass: the fixture advanced to HTTP 200 when only the retry with the same envelope completed with HTTP 429. The first request's completion was missing, so the candidate could obscure the same observation gap the task investigates. The review is recorded in contracts/reviews/task-decisions/M0-188.json.",
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46136445007-1",
@@ -10046,6 +10045,26 @@
       ],
       "regression_checks": [
         "project-state",
+        "workspace-timeframe",
+        "private-record-lifecycle"
+      ],
+      "deferral_reason": null,
+      "resolution": {
+        "cause": "The contended fixture did not establish an actual writer reservation. Its observation also allowed a retry with the same logical envelope to stand in for the first browser request. The original Windows run observed the peer correction and the ungranted read but did not establish which subsequent transport transition was missing.",
+        "correction": "Reserve the real origin writer and bind terminal delivery to the exact first Playwright Request. Record and compare the retry envelope separately. Preserve the actual cancellation path and the post-operation SQLite state.",
+        "prevention": "The ordinary PR workspace and the guarded M0-188 task runs retained first-attempt ordinary, contended, cancelled and missing-completion observations on Windows and Ubuntu. Independent review reproduced the false pass before the correction and approved the corrected request boundary."
+      }
+    },
+    {
+      "id": "private-record-late-refocus-callback-readiness",
+      "source": "Independent PR 159 CHANGES_REQUESTED on eaa17f382498efe5ec4514520b9251946d505274 and APPROVE on 894b51e40eec7fbcb6f7af444e099252ad603756, retained in contracts/reviews/task-decisions/M0-188.json#/events/5 and contracts/reviews/task-decisions/M0-188.json#/events/7. The local pre-correction delay control is .reports/M0-188-late-refocus-before-both/results.json (SHA-256 819d677061ebe66ab23729e343d56332b94b9cdaf94142f389d9eb22b18ae6ad). The intermediate replay is .reports/M0-188-late-refocus-after/results.json (SHA-256 cf61eb39c33784a22e4b5179f7a09c2777d523d2324cd1eff2f4612c4d7e95c6). The corrected Chromium replay is .reports/M0-188-late-refocus-after-gated/results.json (SHA-256 1708cee23fb9c3fb94cc1dd3a8a0df3f6644e31897ed5a897f0bb10397a23a21).",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M0-202"
+      ],
+      "observation": "At the real two-window consumer, the immediate route callback passed in the pre-correction control. With a 20 ms callback delay, the fixture timed out before peer correction even though the upstream reply had HTTP 200, revision 1 and the held request ID. The expected ID had been read before the callback set the held request. An intermediate corrected parallel replay also observed HTTP 429 on the immediate older detail read. The reviewed fixture waits for both request and upstream reply and lets the detail read obtain writer admission before the origin focus snapshot. Both corrected callbacks passed locally with a matching late revision 1 reply, hidden private content and explicit revision 2 recovery. The first guarded Windows and Ubuntu observations for this correction are pending.",
+      "regression_checks": [
         "workspace-timeframe",
         "private-record-lifecycle"
       ],
