@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-204",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "1c1404725bd1346015587e0a74cf4d3cf60089da",
+      "scope": "Review M0-204 protected intake candidate 1c1404725bd1346015587e0a74cf4d3cf60089da against base 4f3040376cd415aedb336447f88be97523d17f1a: four verified 2026-11-30 periodic review observations (weekly-regression-continuity, verification-timing, branches-and-pull-requests, worktrees-and-evidence), 18 exact-head remote branch dispositions, ready task M0-206, and four linked verification_budget findings.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T10:54:09.982810+00:00",
+      "request_id": "6db108008dc496bb60372627264efca27da98159193120bb13c4718958d06e78",
+      "evidence_sha256": "42ecee624ce03ce77654aa957ab76c5a04f6a67e813319c2d0345174f29e28ee"
+    }
+  ]
+}
