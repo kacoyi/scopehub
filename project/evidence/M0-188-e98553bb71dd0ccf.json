@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-188",
+  "task_definition_sha256": "ffe97f6742fcfae572003007519d063e18944eb0b18c31774752f58322fa841d",
+  "run_id": "20261128T111307.238393Z-a4a37c9b",
+  "recorded_at": "2026-11-28T11:21:40.278130+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "b05d1a6390aa45c71b1c58f62e6e2547c2512eb33260f92b8530b258e248cabb",
+    "file_count": 638,
+    "git_head": "44968e63841a8cc9a2fb3d1fc2dc2acec61dc412",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "e98553bb71dd0ccfcae2c6be9ebf67a915ac9e544cffd06e2647bb854c6be5d8",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/private-review-recovery/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/private-review-recovery/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e883a88b4f839716e1af0b4fdb681b3e951674c06312f925b0736640cbed494c"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/private-review-recovery/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-t",
+        ".",
+        "-p",
+        "test_*.py",
+        "-v",
+        "--durations",
+        "0"
+      ],
+      "exit_code": 0,
+      "log_sha256": "576fae7720278ddec5a01b8e9f4ea3b5fffc32affd220f480b7ca620ebd68fed"
+    },
+    {
+      "id": "ui-build",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "exit_code": 0,
+      "log_sha256": "00d3aa861f0e119859bc16198d60e3be11966b4fc145ee5fcda02973e3156cd9"
+    },
+    {
+      "id": "market-workflow",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/market-workflow.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "1a7d063eb65ac8827dffc7bd1ef29edf805f018e0928d0deefc7b9d90954a548"
+    },
+    {
+      "id": "workspace-timeframe",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/workspace.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "8fb491722e3bc2e7a0009cd2130a5ef76a7a991faea56193df040c0fb9a77f90"
+    },
+    {
+      "id": "private-record-lifecycle",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "scopehub-application",
+        "-p",
+        "scopehub-persistence",
+        "private_record"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d2789f4f18305de6a4e2ea84a4564a643163f3339b2feb28eaf82aa9f6c7be7b"
+    }
+  ],
+  "project_definition_sha256": "0508d1a9f9095f956ec4d8c4603ee2a8dcbd3ff19bca16146565ead4945c2837",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "f521b0732d5f7a9f5e742e7e2babdf4ee1e73dfd054fb23dae8fe966f2566671"
+  ]
+}

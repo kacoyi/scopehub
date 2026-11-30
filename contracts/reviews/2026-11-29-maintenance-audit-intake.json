@@ -1,0 +1,101 @@
+{
+  "recorded_on": "2026-11-29",
+  "observed_at": "2026-11-29T12:27:23.039482Z",
+  "protected_main": "3346ef6e0b1f50e7c862981b17c1a318c801760d",
+  "scope": "Development AI coordinator's intake of the five maintenance findings for the owner. The dated states describe the audit snapshot.",
+  "findings": [
+    {
+      "id": "tooling-review-reassessment",
+      "owner": "Development AI coordinator",
+      "state": "M0-197 planned. The linked feedback is open and the advisory is outside the M0-195 receipt.",
+      "task": "M0-197",
+      "feedback": "tooling-review-reassessment-missing-from-handoff",
+      "pull_request": "https://github.com/kacoyi/scopehub/pull/166",
+      "reviewed_rule": {
+        "commit": "a5310eb0b2f27a961636c37db73b303447d9efb3",
+        "source": "project/development.json#/quality/review",
+        "review_record_commit": "719674cdb6a3468f20fcaa09d344529150a94cd6",
+        "review": "contracts/reviews/task-decisions/M0-195.json"
+      },
+      "next_action": "Exercise the ordinary review or status entry with two actual substantive changes_requested decisions for the same tooling proposal and surface reassessment_needed before another patch. Ignore intervening requests and reset on approval. Material scope expansion remains a separate reassessment trigger. M0-194 owns the first qualifying real observation after integration."
+    },
+    {
+      "id": "overdue-reviews-and-physical-retirement",
+      "owner": "Development AI coordinator",
+      "state": "Three reviews overdue at intake. Physical checkout and ref retirement remains open.",
+      "rule": "project/delivery.json#/scaffold_maintenance/periodic_reviews",
+      "retirement_rule": "project/delivery.json#/source_control/failure_recovery",
+      "overdue": [
+        { "id": "verification-timing", "next_review_by": "2026-11-28" },
+        { "id": "branches-and-pull-requests", "next_review_by": "2026-11-28" },
+        { "id": "worktrees-and-evidence", "next_review_by": "2026-11-28" }
+      ],
+      "snapshot": { "registered_worktrees": 180, "unmerged_local_branches": 113 },
+      "prior_batch": { "observed_on": "2026-11-28", "removed_worktrees": 34, "retired_local_branch_names": 34 },
+      "parked_proposals": [
+        {
+          "pull_request": "https://github.com/kacoyi/scopehub/pull/145",
+          "decision": "Park the unfinished timing draft under the owner's product priority. Preserve the public branch and additional local commits.",
+          "closed_unmerged_at": "2026-11-28T11:50:46Z",
+          "public_head": "2870c088758368581f9986d4ed40464c08fd1a98",
+          "local_head": "cc774a83989aa5ca31b51e24a72d752155957ab4",
+          "historical_lookup": "47d68773e3e0bcb5a0a8b53682d9d25487e15dcc",
+          "refs_retained": true,
+          "bundle_sha256": "22489ebf0cec647472e3daf782770bb77d08f7dc017bff322fa86556cd2fde43"
+        },
+        {
+          "pull_request": "https://github.com/kacoyi/scopehub/pull/123",
+          "decision": "Park the broader proposal with public and local history preserved. M3-010 owns the original indicator failure. Reconsider archived work for a bounded current product need.",
+          "closed_unmerged_at": "2026-11-28T12:35:24Z",
+          "source_commit": "31c123ea34c6e0ff515ee67cc37fe330ce7aa6d5",
+          "refs_retained": true,
+          "bundle_sha256": "ebe5c7bd64d2cacf80e754b08300357474fd03a8c4d92189dfecb6b3b3736974"
+        }
+      ],
+      "next_action": "Complete the dated reviews using measured timing, live branches and protection, recoverability, and physical consumer and process inventory. Recheck each candidate and verify exact-tip and evidence recovery before any further retirement. Both parked histories have retained refs and independent recovery bundles."
+    },
+    {
+      "id": "directory-scope-history-routing",
+      "owner": "Assigned development AI for M0-198, coordinated by the development AI coordinator",
+      "state": "M0-198 planned and linked feedback open. M0-183 remains complete for exact files in task.scope.",
+      "task": "M0-198",
+      "feedback": "directory-scope-misses-validated-product-entrypoints",
+      "rule": "project/development.json#/herdr",
+      "observation": "At the protected source, ordinary M4-001 routing returned no prior findings. Adding its five validated entrypoints in memory returned text-model-terminal-frame-ends-writer, text-model-poll-loss-clears-transcript and text-model-route-ack-loss-leaves-stale-grant. M2-003 still returned none. M1-028 and M1-030 lacked entrypoints.",
+      "next_action": "Reproduce M4-001 through ordinary context and the first Herdr implementation prompt. Evaluate using exact files from plan.implementation.entrypoints while preserving ranking, evidence filters, limits and exact-scope matches. Retain the no-match and no-entrypoint controls."
+    },
+    {
+      "id": "integration-and-shared-recovery",
+      "owner": "Development AI coordinator for integration, with the assigned development AI for each PR and for M2-044",
+      "state": "Six existing PRs in the integration queue at intake. M2-044 is a separate planned investigation. A generic recovery primitive has no committed implementation.",
+      "integration_rule": "project/delivery.json#/source_control/integration",
+      "integration_queue": [
+        { "tasks": ["M0-195"], "pull_request": "https://github.com/kacoyi/scopehub/pull/166" },
+        { "tasks": ["M0-191"], "pull_request": "https://github.com/kacoyi/scopehub/pull/162" },
+        { "tasks": ["M0-186"], "pull_request": "https://github.com/kacoyi/scopehub/pull/157" },
+        { "tasks": ["M0-188"], "pull_request": "https://github.com/kacoyi/scopehub/pull/159" },
+        { "tasks": ["M2-041"], "pull_request": "https://github.com/kacoyi/scopehub/pull/165" },
+        { "tasks": ["M3-009", "M0-193"], "pull_request": "https://github.com/kacoyi/scopehub/pull/154" }
+      ],
+      "next_action": "Verify and integrate each coherent outcome serially against current protected main. Require ordinary Windows and Ubuntu verification on the reviewed revisions and observed product acceptance where applicable.",
+      "shared_recovery": {
+        "task": "M2-044",
+        "rules": [
+          "contracts/worker-runtime-v1.json#/runtime/cancellation",
+          "contracts/worker-runtime-v1.json#/protocol/error_handling"
+        ],
+        "next_action": "Compare real private-record and indicator consumers. Distinguish definite pre-write refusal, uncertain writes, committed actions followed by failed reads, and late or superseded reads. Check request ownership, idempotency, authority and recovery of the last accepted state before deciding whether sharing code is warranted.",
+        "related_tasks": "M0-196 and M1-049 retain the separate UI review and theme or dialog work."
+      }
+    },
+    {
+      "id": "engagement-closure-and-v1-focus",
+      "owner": "Development AI coordinator",
+      "state": "Engagement active. repository-cleanup and ongoing-maintenance are both open. The ordinary product focus is M2-003 (planned).",
+      "authority": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+      "product_focus": "project/tasks.json#/focus_task_id",
+      "next_action": "Continue from the ledger's product focus and the current maintenance directions. Recheck audit coverage and confirmed repairs on integrated main, demonstrate fresh-agent recovery and complete actual due reviews, then assess recurrence and maintenance burden on later comparable development before seeking closure.",
+      "closure": "Apply the existing owner acceptance for both workstreams. Once both meet it, deliver the evidence and its observed limits, end coordination and stop assigning work. Scheduled checks continue at their existing cadence. Later feature or milestone implementation requires fresh owner instruction."
+    }
+  ]
+}
