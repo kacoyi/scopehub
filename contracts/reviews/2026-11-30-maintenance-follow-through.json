@@ -1,0 +1,307 @@
+{
+  "task_id": "M0-189",
+  "observed_on": "2026-11-30",
+  "published_pr": 161,
+  "previous_review": "contracts/reviews/2026-11-29-maintenance-follow-through.json",
+  "protected_source": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+  "source_locations": {
+    "coordinator_inputs": "Primary checkout .reports/audit-20261127/coordinator-recovery",
+    "archived_inputs": "Configured ScopeHub archive root"
+  },
+  "verification_timing": {
+    "prior_projections": [
+      {
+        "path": "contracts/reviews/2026-11-28-verification-timing.json",
+        "sha256": "798886b4393c349288fbbf94a8b248c904637496ead86689f660ff3dec656dc7"
+      },
+      {
+        "path": "contracts/reviews/2026-11-28-scheduled-verification-timing.json",
+        "sha256": "5d4b74a53bb12134e7d0be1c2b80abbc635c66110a495520b984c55d02e519c9"
+      }
+    ],
+    "next_eligible_projection": {
+      "path": "contracts/reviews/2026-11-29-verification-timing.json",
+      "sha256": "2531da06994d8be3b18167f9968520fbe038c1fdda47cb5004fb25c5eaad621f"
+    },
+    "producer": {
+      "path": "pickup-t1s4/20261129T112524Z/recent-timing.json",
+      "sha256": "2469d330f20f8b37541eae286f955aab96d808e66c45abba0381b46e69f621c4"
+    },
+    "coverage": {
+      "collection_at": "2026-11-29T11:35:12.311421+00:00",
+      "completed_runs": 24,
+      "completed_runs_with_compact": 24,
+      "unsuccessful_runs": 8,
+      "input_issues": 5,
+      "pending": [
+        "complete timing inputs",
+        "comparable product delivery timing"
+      ]
+    },
+    "linux_warm_main": {
+      "finding": "verification-linux-warm-main-budget-45990676162",
+      "status": "open",
+      "next_eligible_after_november_28": {
+        "workflow_run": "46231401875",
+        "source_commit": "0088a67a2ec2ffbfaf02aa639b2f564a3f1a5756",
+        "elapsed_seconds": 1138.0,
+        "harness_step_seconds": 994.0,
+        "python_seconds": 340.183,
+        "selected": 35,
+        "passes": 27
+      },
+      "comparable_window_run_ids": [
+        "46146077083",
+        "46151303969",
+        "46231401875"
+      ],
+      "recent_breaches": 3,
+      "objective_seconds": 900,
+      "next_action": "At routine intake compare the next eligible ordinary full warm first-attempt main push, its elapsed and harness-stage times, and exact selected outcomes. Attribution and recovery remain open."
+    }
+  },
+  "first_protected_push_after_pr_166": {
+    "workflow_run": 46334141001,
+    "attempt": 1,
+    "event": "push",
+    "conclusion": "failure",
+    "producer": {
+      "path": "pickup-t1s4/20261129T112524Z/PR166-first-main/first-timing.json",
+      "sha256": "3deed45824c89f04ff0d897024bc27f249431388fba9d56b11d20d3dcbffbf19"
+    },
+    "artifacts": {
+      "ubuntu": {
+        "artifact_id": 15338974891,
+        "intake": {
+          "path": "pickup-t1s4/20261129T112524Z/PR166-first-main/verification-ubuntu-latest-original.json",
+          "sha256": "1e12cb7423c551ca871b120dae0d2b62a0fc204692a9dfaba24cdfe509a07c73"
+        },
+        "zip": {
+          "path": "observations/repo-hygiene-20261125/native-intake-46334141001/verification-ubuntu-latest.zip",
+          "sha256": "c5e00462d228f3e2f69b33b1fc2413f08f0df4971c0896cb0307386572b5d6f5"
+        },
+        "report": {
+          "path": "runs/20261130T012013.228489Z-35880ef0/test-report.json",
+          "sha256": "06784137a710bb113c478d79f10dc9b5eecfd4e896bc853f840a2e8f880d3829"
+        }
+      },
+      "windows": {
+        "artifact_id": 15340008157,
+        "intake": {
+          "path": "pickup-t1s4/20261129T112524Z/PR166-first-main/verification-windows-latest-original.json",
+          "sha256": "4870f70c873604ececd73875d057383624a1196c74609f5e0d7a549d77cd32ff"
+        },
+        "zip": {
+          "path": "observations/repo-hygiene-20261125/native-intake-46334141001/verification-windows-latest.zip",
+          "sha256": "36ece1d2e557952e9daa8d4eb4a90d7a14b24a60600a3282d2ce082ff6f66174"
+        },
+        "report": {
+          "path": "runs/windows-change-46334141001-1/test-report.json",
+          "sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
+        }
+      }
+    },
+    "linux": {
+      "job_conclusion": "success",
+      "profile": "full",
+      "cache": "warm",
+      "selected": 35,
+      "passes": 27,
+      "elapsed_seconds": 1019.0,
+      "harness_step_seconds": 937.0,
+      "eligible_for_successful_cohort": false,
+      "producer_exclusion": "A matching successful job and complete successful Actions workflow are required."
+    },
+    "windows": {
+      "job_conclusion": "failure",
+      "diagnostic": {
+        "run_id": "windows-change-46334141001-1",
+        "source_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+        "report_sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
+      },
+      "owning_task": "M0-153",
+      "owning_finding": "windows-main-python-discovery-process-deadline",
+      "owner_ledger_source": "4dad19ef438dccb077b9cd647580fa2ea179a5cd",
+      "owner_finding_status": "open",
+      "check": "python-contracts-workers",
+      "reason_code": "timeout",
+      "limit_seconds": 1200,
+      "check_seconds": 1200.031,
+      "python_log": {
+        "path": "runs/windows-change-46334141001-1/python-contracts-workers.log",
+        "sha256": "0e6fed4646e0548d266a03283dda91aac2ec26ed3fd206ca974a8f52f6ec9276"
+      },
+      "emitted_case_starts": 917,
+      "last_emitted_case": "test_scoped_pnpm_links_to_external_stores_preserve_path_consumers",
+      "terminal_suite_summary": false,
+      "interpretation": "The final case line has no outcome. The check elapsed time measures the whole Python process. The last emitted case locates the output boundary. Cumulative cost, a stalled segment and their causal allocation remain unmeasured.",
+      "next_action": "The M0-153 owner retains the locator with the open diagnostic at routine intake and compares a same-input ordinary Windows discovery trace with monotonic start and end times, ordered outcomes and a terminal result or bounded timeout. Qualify recovery only with a reviewed ordinary Windows route and a matching protected pass under the current deadline."
+    }
+  },
+  "branches_and_pull_requests": {
+    "prior_projections": [
+      {
+        "path": "contracts/reviews/2026-11-28-branches-and-pull-requests.json",
+        "sha256": "c9b4b93097e88f581abb15be1b8151c23ce30b804eedd1d262ae395142f3b83f"
+      },
+      {
+        "path": "contracts/reviews/2026-11-29-branches-and-pull-requests.json",
+        "sha256": "b824be940e97dc94bf46b50c494a30e366488950c3974eef1ba33d678645e965"
+      }
+    ],
+    "november_29_protection_supplement": {
+      "path": "contracts/reviews/2026-11-29-branches-and-pull-requests-protection.json",
+      "sha256": "37685b411444e09cef62f05c3376e67bfd26b24021dfe329d3d0869cb8d5d2cb"
+    },
+    "latest_projection": {
+      "path": "contracts/reviews/2026-11-30-branches-and-pull-requests.json",
+      "sha256": "7c7a0f6c01cb4f1033c21c2aa76c3981755cc87ac5ef60b714ca214f1baec6ec"
+    },
+    "latest_inventory": {
+      "path": "pickup-t1s4/20261129T112524Z/branches-post-166.json",
+      "sha256": "ac380248663df27942e7ae35399e030eed777a0769cfb479bbccacdf70184b4a"
+    },
+    "latest_protection": {
+      "path": "pickup-t1s4/20261129T112524Z/post-166-protection.json",
+      "sha256": "5f740fc35dc53af9afc80d119c63381d722470e0e020a3bc0368a9961e8c2b20"
+    },
+    "latest_originals_verification": {
+      "path": "pickup-t1s4/20261129T112524Z/post-166-branch-verified.json",
+      "sha256": "89b48091de9db14a2d10798e18d0e8293d32efa8f03e5c641ae0a923bc6086b9"
+    },
+    "exact_head_custody": {
+      "path": "pickup-t1s4/20261129T112524Z/M0-189-branch-custody/exact-head-custody.json",
+      "sha256": "5958cafd8483d8dfb2d2e26fa1c42dd6e1e7e5c475e04ce5606d1cadba7422cf"
+    },
+    "observed_at": "2026-11-30T01:20:24.896869+00:00",
+    "summary": {
+      "branches": {
+        "default": 1,
+        "in_use": 29,
+        "unique_history": 17
+      },
+      "open_pull_requests": {
+        "outside_default_history": 29
+      }
+    },
+    "latest_unique_tips": 17,
+    "still_present_from_november_29": 16,
+    "new_exact_head": {
+      "branch": "codex/indicator-acceptance-replay-admission",
+      "head": "90f23877153cfd9d313d6b4cf585bc73d8e912e7"
+    },
+    "parked_custody": [
+      {
+        "pr": 145,
+        "remote_branch": "codex/timing-reader-publisher-reconciliation",
+        "remote_head": "2870c088758368581f9986d4ed40464c08fd1a98",
+        "local_head": "cc774a83989aa5ca31b51e24a72d752155957ab4",
+        "decision": {
+          "path": "M0-155/parked-with-owner-priority/decision.json",
+          "sha256": "d024a5f17fbd5854da3094515c1d73195a20c2025d25b7126447e39f454185de"
+        },
+        "bundle": {
+          "path": "observations/repo-hygiene-20261125/coordinator-checkpoints/recovery-20261127-t1k1/parked-pr145/22489ebf0cec647472e3daf782770bb77d08f7dc017bff322fa86556cd2fde43.bundle",
+          "sha256": "22489ebf0cec647472e3daf782770bb77d08f7dc017bff322fa86556cd2fde43"
+        },
+        "exact_unique_history_in": [
+          "2026-11-29T12:06:43.091673+00:00",
+          "2026-11-30T01:20:24.896869+00:00"
+        ]
+      },
+      {
+        "pr": 123,
+        "remote_branch": "codex/windows-warm-pr-python",
+        "remote_head": "31c123ea34c6e0ff515ee67cc37fe330ce7aa6d5",
+        "local_head": "31c123ea34c6e0ff515ee67cc37fe330ce7aa6d5",
+        "decision": {
+          "path": "M0-182/parked-public-and-local-history/decision.json",
+          "sha256": "7027ef0b54cdf43cfd191d53248a32b0d822b0dadf163a942fc6cafdf1307f92"
+        },
+        "bundle": {
+          "path": "observations/repo-hygiene-20261125/coordinator-checkpoints/recovery-20261127-t1k1/parked-pr123/pr123-history.bundle",
+          "sha256": "ebe5c7bd64d2cacf80e754b08300357474fd03a8c4d92189dfecb6b3b3736974"
+        },
+        "exact_unique_history_in": [
+          "2026-11-29T12:06:43.091673+00:00",
+          "2026-11-30T01:20:24.896869+00:00"
+        ]
+      }
+    ],
+    "other_latest_tips_without_verified_parked_custody": 15,
+    "public_projection_latest_untraced_tips": 17,
+    "protection": "The paired original at 51bd31d6 verifies strict Ubuntu and Windows required checks, administrator enforcement, conversation resolution and disabled force pushes and deletions on main. Automatic merged-head deletion was enabled in the matching inventory.",
+    "next_action": "Keep both parked names and their verified bundles. The public producer still needs an admissible exact-head trace for its unresolved tips, including inherited inventories. Match each candidate disposition to its inventory and independently recoverable ref before changing custody. Reobserve the live inventory and effective protection for integration."
+  },
+  "worktrees_and_evidence": {
+    "last_completed_projection": {
+      "path": "contracts/reviews/2026-11-28-worktrees-and-evidence.json",
+      "sha256": "982ce433b33d9ed127e24d1ecce614c8d64bf5622972486a7f3679d0641ce66a"
+    },
+    "last_completed_inventory": {
+      "path": "pickup-t1p7/ordinary-retirement-after-34/inventory.json",
+      "sha256": "a73ff3bcd547cba50239a04a89898c2a11c30f9142ccaaa26776518857ec73a0"
+    },
+    "finding": "maintenance-worktree-unretained-evidence-20261128",
+    "last_completed_source": "81f59377ff4a7d23c419143cdc3993e63cd919e7",
+    "last_completed_observed_at": "2026-11-28T14:39:00.147039+00:00",
+    "last_completed_held": 171,
+    "last_completed_candidates": 0,
+    "last_completed_holds": {
+      "active_session_or_process": 2,
+      "checkout_head_unverified": 4,
+      "downstream_path_consumer": 1,
+      "integration_ref_changed": 171,
+      "invoking_checkout": 1,
+      "not_integrated_or_disposed": 93,
+      "primary_checkout": 1,
+      "process_observation_incomplete": 171,
+      "recovery_ref_changed": 171,
+      "unrecoverable_worktree_git_state": 7,
+      "unretained_local_evidence": 96,
+      "worktree_registration_changed": 171
+    },
+    "current_storage_inventory": {
+      "path": "pickup-t1s4/20261129T112524Z/M0-189-nov30-retirement/storage.json",
+      "sha256": "9fe07a698342571581e6a39c1a968328af0d02ff7a5500fef9e25a8d16f5cee5",
+      "mode": "report",
+      "inventory_complete": true,
+      "process_visibility": "partial"
+    },
+    "current_retirement_service": {
+      "registration": {
+        "path": "pickup-t1s4/20261129T112524Z/M0-189-nov30-retirement/service-registration.json",
+        "sha256": "f16a63e1e28c106386f1b465e0043798289ae088f8b1a3c50dec5196ef5086d3"
+      },
+      "invocation": "8d67fd824cdb457e84edadb0d94da80d",
+      "source": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+      "checked_at": "2026-11-30T01:49:44.334309+00:00",
+      "status": "pending_completed_digest_verified_outcome"
+    },
+    "next_action": "The coordinator verifies the completed service invocation, source, exit status, report digest and pinned producer before using its outcome. Inspect overlap between holds and account for the separately pending staging scope. Preserve originals, retained refs and exact custody. Immediately before separately authorized physical removal, reobserve the clean idle checkout and its recovery path."
+  },
+  "scheduled_regression_continuity": {
+    "intake": {
+      "path": "pickup-t1s4/20261129T112524Z/nov30-protected-ci.json",
+      "sha256": "bf2fdd0650cc88861bbd99b8625173ff274777475eaa3f9efd28250ab56b1149"
+    },
+    "observed_at": "2026-11-30T01:30:21.476737+00:00",
+    "last_scheduled_success": {
+      "id": 45185138101,
+      "head_sha": "c161317fa351174c8a6197b56101649389403fe2",
+      "event": "schedule",
+      "conclusion": "success",
+      "created_at": "2026-11-23T13:33:43Z"
+    },
+    "next_expected_window": "2026-11-30T03:31:00Z",
+    "next_action": "At the first post-window intake, observe the scheduled main verification through project:ci and retain its exact result or coverage gap. The scheduled timing workflow and ordinary push are separate observations."
+  },
+  "protected_intake": {
+    "current_reviewed_on": {
+      "verification-timing": "2026-11-21",
+      "branches-and-pull-requests": "2026-11-21",
+      "worktrees-and-evidence": "2026-11-21"
+    },
+    "next_action": "Request independent source-bound review and verify each proposed projection against the retained originals. After the exact projection bytes are present on the tracked protected merge base, consider attachment and its actual UTC observation date. Keep admitted predecessors in order. The two November 28 timing captures have different source commits, so keep both files and do not put them consecutively into a same-day attachment chain."
+  }
+}

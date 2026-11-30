@@ -30999,7 +30999,7 @@
           "sha256": "50f8a32f5fd593cdce3984edc16d8e8209932c77473473ea0ba1d25f25b6ab7e"
         }
       ],
-      "next_action": "Retain the independently reviewed November projections through protected intake before attaching their dates. The coordinator verified effective main protection for the November 29 inventory at 3346ef6e. Its supplemental projection is retained under coordinator-recovery/pickup-t1s4/20261129T112524Z/M0-189-corrected-review and 16 unique tips still require exact-head dispositions. At the next routine intake, compare the next eligible Linux main push and check the M0-153 ordinary Windows Python diagnostic. The PR 154 coordinator retains the Windows screenshot, results and logs and coordinates with the desktop workspace owner to collect the missing error context and case IPC trace on a current reviewed Windows head.",
+      "next_action": "Use contracts/reviews/2026-11-30-maintenance-follow-through.json for the three due reviews. The coordinator first obtains independent review of the exact material and retains verified projection bytes through protected intake before attaching UTC dates. M2-003 retains product focus. Verify the current read-only retirement service outcome and its report digest, reconcile the 17 unique tips and retain both parked bundles. At routine intake record the next eligible warm Linux main push and route windows-change-46334141001-1 to the open M0-153 diagnostic owner for a timed ordinary Windows comparison. Confirm the separate November 30 scheduled verification after its window. The PR 154 coordinator retains the screenshot, results and logs and coordinates the missing error context and case IPC trace with the desktop workspace owner on a current reviewed Windows head.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -31031,6 +31031,13 @@
           },
           {
             "failure": "The open Linux main-push finding is assigned outside the owner's scope or a comparable observation is credited as elapsed recovery without a demonstrated correction.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "The completed worktree census, source and digest are conflated with earlier holds, and local evidence or unique Git references become unrecoverable during retirement.",
             "checks": [
               "project-state",
               "python-contracts-workers"
@@ -31096,6 +31103,11 @@
           "run_id": "20261128T135633.775686Z-de46ea79",
           "source_commit": "0b6884dbff2dd2541c3ed2f4cd9d1a4988333570",
           "report_sha256": "b904701d543e372fcba98911b0874efc622687865d203be32e9779540da3b3db"
+        },
+        {
+          "run_id": "windows-change-46334141001-1",
+          "source_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+          "report_sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
         }
       ]
     }
