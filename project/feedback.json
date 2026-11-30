@@ -10384,6 +10384,32 @@
       "deferral_reason": null
     },
     {
+      "id": "windows-workspace-parallel-local-import-bridge-lnk1104",
+      "source": "Ordinary PR 173 Windows run 46371088854 attempt 1 (checkout 89fec1695c2c27181d01339e30caabb5ade45571, head 3e10c1301367c815d7f29ec1856afedd98dba27e), archives/runs/windows-change-46371088854-1/workspace-timeframe.log SHA-256 76a9232f97fbf4ef94e1c6a94fc74f83f273a7506274264d05b441fe680784b9. The same LNK1104 error also occurred on ordinary PR 174 Windows run 46368674094 attempt 1.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Under workspace.config.mjs (fullyParallel: true, workers: 2), tests/ubuntu-preview/workspace.setup.mjs prebuilt workspace_bridge, history_bridge, scopehub-indicator-child and windows_handoff_probe before spawning workers, but omitted scopehub-desktop example local_import_bridge (--features portable-test-bridge). Instead, revocationTest in tests/ubuntu-preview/workspace.spec.mjs invoked cargo build --locked -p scopehub-desktop --example local_import_bridge inside every test case. When both parallel Windows workers entered revocationTest concurrently, the second worker relinked target/debug/examples/local_import_bridge.exe while the first worker held it open, failing CSV list recovery with MSVC LINK fatal error LNK1104.",
+      "task_ids": [
+        "M0-203"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46371088854-1",
+          "source_commit": "89fec1695c2c27181d01339e30caabb5ade45571",
+          "report_sha256": "7c95cc63bfd544e77d3fad6a9e9615830c4e1448f32a366d97065bdefc248f44"
+        }
+      ],
+      "resolution": {
+        "cause": "tests/ubuntu-preview/workspace.setup.mjs prebuilt workspace_bridge, history_bridge, scopehub-indicator-child and windows_handoff_probe before starting two parallel Playwright workers, but omitted scopehub-desktop example local_import_bridge (--features portable-test-bridge). Each revocationTest worker then ran cargo build concurrently, causing MSVC LNK1104 on Windows when one worker executed target/debug/examples/local_import_bridge.exe while the other relinked it.",
+        "correction": "Added tests/ubuntu-preview/workspace_local_import_bridge.mjs and invoked prebuildLocalImportBridge in tests/ubuntu-preview/workspace.setup.mjs so local_import_bridge is built once before parallel workers start and exported via SCOPEHUB_WORKSPACE_LOCAL_IMPORT_BRIDGE. Updated revocationTest to reuse the prebuilt binary and reject missing or non-file configured paths without falling back to a racing cargo build.",
+        "prevention": "Added a regression test in tests/ubuntu-preview/workspace.spec.mjs under workspace-timeframe verifying zero worker build calls when globalSetup prebuilt the binary, strict rejection with zero build calls on missing/directory paths, and standalone fallback when unset. Local pnpm check --task M0-203 passed cleanly (project/evidence/M0-203-abe75ae0e9abcf64.json)."
+      },
+      "deferral_reason": null
+    },
+    {
       "id": "tooling-review-reassessment-missing-from-handoff",
       "source": "November 29 maintenance review of 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M0-195 rule and M0-194 observation on PR 166 (kacoyi/scopehub).",
       "severity": "minor",

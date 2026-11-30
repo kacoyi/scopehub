@@ -32307,6 +32307,115 @@
       }
     },
     {
+      "id": "M0-203",
+      "title": "Prebuild local_import_bridge in workspace globalSetup before parallel workers start",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-193"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.setup.mjs",
+        "tests/ubuntu-preview/workspace_local_import_bridge.mjs",
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "tests/ubuntu-preview/workspace.setup.mjs prebuilds scopehub-desktop example local_import_bridge (--features portable-test-bridge) into target/debug/examples before Playwright spawns parallel workers and exports its verified path via SCOPEHUB_WORKSPACE_LOCAL_IMPORT_BRIDGE.",
+        "revocationTest in tests/ubuntu-preview/workspace.spec.mjs reuses the prebuilt binary without invoking cargo build inside parallel workers, rejects a missing or non-file SCOPEHUB_WORKSPACE_LOCAL_IMPORT_BRIDGE path at admission without falling back to a racing cargo build, and preserves standalone cargo-build fallback only when the env var is unset.",
+        "Regression coverage in workspace-timeframe exercises the valid prebuilt reuse, rejected missing/directory paths, and standalone fallback controls, plus both revocationTest cases in parallel across Linux and Windows CI."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers",
+        "workspace-timeframe"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-203-abe75ae0e9abcf64.json",
+          "sha256": "3ae95fde4efe1e68dc5962017b24bf146d2285d3b787b38f3df4ffe27fae1aeb"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Prebuilt scopehub-desktop example local_import_bridge (--features portable-test-bridge) once in tests/ubuntu-preview/workspace.setup.mjs before spawning parallel Playwright workers, added strict prebuilt admission validation and standalone fallback in tests/ubuntu-preview/workspace_local_import_bridge.mjs, passed full local task verification (project/evidence/M0-203-abe75ae0e9abcf64.json, workspace-timeframe 163s), and obtained independent read-only Astra approval on 26339f4ef793545ba23eb3465b18e105c3300c73. Hosted Linux and Windows verification runs on the PR.",
+      "plan": {
+        "outcome": "Parallel Windows and Linux workspace-timeframe workers execute revocationTest cases against a single prebuilt local_import_bridge binary without concurrent Cargo relinking (LNK1104).",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.setup.mjs",
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "tests/ubuntu-preview/workspace.config.mjs",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "Ordinary Windows browser runs 46368674094 (PR 174) and 46371088854 (PR 173) both failed CSV list recovery with MSVC LNK1104 on target/debug/examples/local_import_bridge.exe because workspace.setup.mjs omitted local_import_bridge while two parallel Playwright workers ran revocationTest concurrently.",
+          "Moving the locked local_import_bridge build into workspace.setup.mjs alongside workspace_bridge, history_bridge, scopehub-indicator-child and windows_handoff_probe eliminates concurrent relinking and removes duplicate cargo invocations per test."
+        ],
+        "risks": [
+          {
+            "failure": "A missing or invalid SCOPEHUB_WORKSPACE_LOCAL_IMPORT_BRIDGE path could silently fall back to per-worker cargo build and reintroduce the Windows LNK1104 race.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "Prebuilding local_import_bridge with different Cargo flags or target-dir could mismatch the portable-test-bridge feature required by revocationTest.",
+            "checks": [
+              "workspace-timeframe",
+              "project-state",
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the workspace.setup.mjs and workspace_local_import_bridge.mjs prebuild wiring and keep windows-workspace-parallel-local-import-bridge-lnk1104 open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.setup.mjs",
+            "tests/ubuntu-preview/workspace_local_import_bridge.mjs",
+            "tests/ubuntu-preview/workspace.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing desktop application runtime code, local_import_bridge Rust behavior, or Playwright worker concurrency."
+          ],
+          "open_questions": [
+            "Does prebuilding local_import_bridge in globalSetup also reduce Windows browser lane elapsed time alongside eliminating LNK1104?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Exact Cargo command (--locked -p scopehub-desktop --example local_import_bridge --features portable-test-bridge --target-dir target), both parallel Playwright workers, and all revocationTest assertions."
+          ],
+          "change": [
+            "Prebuild local_import_bridge once in workspace.setup.mjs and resolve it in revocationTest through workspace_local_import_bridge.mjs with strict admission rejection for missing prebuilt paths."
+          ],
+          "data_plan": "Test harness build orchestration only; no persisted application or user data schema is touched.",
+          "cleanup": "Replace inline per-test cargo build in revocationTest with resolveLocalImportBridge while retaining standalone fallback when globalSetup did not set SCOPEHUB_WORKSPACE_LOCAL_IMPORT_BRIDGE."
+        }
+      }
+    },
+    {
       "id": "M0-197",
       "title": "Surface consecutive tooling review revisions that need coordinator reassessment",
       "milestone": "M0",
