@@ -5002,7 +5002,7 @@
         "ubuntu-desktop-host"
       ],
       "evidence": [],
-      "next_action": "Complete the native Ubuntu development entry in M1-031 and the remaining workflow dependencies. Record the integrated journeys in that desktop window before scheduling M1-011.",
+      "next_action": "Complete the native Ubuntu development entry in M1-031 and the remaining workflow dependencies. Use M2-043 and M1-049 observations when available to revisit the chart, settings and AI return paths. Record the integrated journeys in that desktop window before scheduling M1-011.",
       "blocker": null,
       "closure_reason": null
     },
@@ -13129,7 +13129,7 @@
         "operations-workflow"
       ],
       "evidence": [],
-      "next_action": "M1-039 and M1-040 verified saving, reopening, explicitly testing, disconnecting and replacing a named loopback API. Continue the original acceptance with user-owned API presets, authentication, refresh, and coverage and provenance for configured sources.",
+      "next_action": "M1-039 and M1-040 verified saving, reopening, explicitly testing, disconnecting and replacing a named loopback API. Continue the original acceptance with user-owned API presets, authentication, refresh, and coverage and provenance for configured sources. Preserve the M1-048 settings entry and use the M1-049 shared control when available.",
       "blocker": null,
       "closure_reason": null
     },
@@ -30128,6 +30128,832 @@
           ],
           "data_plan": "Development metadata and public upstream observations only; retain initial originals separately.",
           "cleanup": "Use the existing maintenance record and checks. Preserve earlier evidence and avoid adding a separate review system."
+        }
+      }
+    },
+    {
+      "id": "M0-183",
+      "title": "Surface relevant product failures when starting work on an affected path",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-161",
+        "M0-165"
+      ],
+      "scope": [
+        "scripts/development.py",
+        "scripts/herdr.py",
+        "scripts/project.py",
+        "tests/project/test_development.py",
+        "tests/project/test_herdr.py",
+        "AGENTS.md",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "An agent entering an existing or new product task through the normal context and assignment can discover a relevant prior defect from another task on the affected product path, its original evidence and the check that exercises it.",
+        "Replay the shared decision-note files from M2-038 and M2-040 and an independent financial data or import example. An unrelated path and shared governance files produce no misleading history. Current-task findings, ordering, source-bound review and older records stay usable.",
+        "The repository entrance prioritizes ordinary product work and preserves a discoverable authoritative route for infrequent procedures. Compare the earlier and revised first-turn output and its cost on the same inputs."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-183-f77ca469e84ca46e.json",
+          "sha256": "2eca03b4f4c5a52f9998033b036920590703c71638e1802c1cfcc25fedd1cc7d"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The ordinary context and first implementation prompt exposed actionable prior incidents for decision notes, market data, private records and the new M3-009 indicator investigation. The corrected reader omitted the unrelated chart-label warning for the Rust interruption probe. The approved source 5bd5369bbe592d6563de25c7ecaff08d265b6c76 passed all three selected local checks. The independent reviewer followed original observations and rechecked the two previously declined cases. The contributor entry fell from 27,055 to 14,725 bytes. Shared findings provide bounded navigation; hosted PR and protected adoption have their own records.",
+      "plan": {
+        "outcome": "A fresh product engineer sees a short, traceable historical warning at the file they are about to change and can run its existing consumer check.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/development.py",
+          "scripts/herdr.py",
+          "project/feedback.json",
+          "project/development.json",
+          "AGENTS.md",
+          "apps/desktop/ui/src/decision-notes.tsx"
+        ],
+        "hypotheses": [
+          "The ordinary navigation joins feedback only by the current task ID, although historical task scopes already identify shared product paths."
+        ],
+        "risks": [
+          {
+            "failure": "Broad product directories or common bookkeeping files can swamp a precise match or misstate which code caused an older failure.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Additional launch text or removed procedural detail can obscure current findings, provenance or recovery.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Restore the prior navigation and contributor entry together. Historical defects and financial data retain their original source.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/development.py",
+            "scripts/herdr.py",
+            "scripts/project.py",
+            "AGENTS.md"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": "/outcomes/1"
+            }
+          ],
+          "non_goals": [
+            "Changing product permissions, financial semantics, historical tasks or release acceptance."
+          ],
+          "open_questions": [
+            "How precisely do existing historical scopes select useful neighboring failures without adding another catalog?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Current-task feedback, original source pointers, read-only clean-source review, and existing product and governance obligations."
+          ],
+          "change": [
+            "Add brief cross-task navigation from relevant product paths and shorten the ordinary contributor entry."
+          ],
+          "data_plan": "Read the existing repository records. Product data and historical task definitions stay untouched.",
+          "cleanup": "Remove duplicate procedural wording only where its authoritative equivalent is discoverable."
+        }
+      }
+    },
+    {
+      "id": "M1-048",
+      "title": "Choose a personal data folder in one responsive chart settings window",
+      "milestone": "M1",
+      "status": "done",
+      "depends_on": [
+        "M1-036",
+        "M1-039",
+        "M1-040"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/chart-settings.tsx",
+        "apps/desktop/ui/src/chart-workspace.tsx",
+        "apps/desktop/ui/src/style.css",
+        "apps/desktop/ui/src/workspace-layout.css",
+        "apps/desktop/ui/src/model-chat.css",
+        "apps/desktop/ui/src/theme.css",
+        "apps/desktop/ui/src/i18n/locales/zh-Hans/market.json",
+        "tests/ui/local-import.spec.mjs",
+        "tests/ui/local-api-connection.spec.mjs",
+        "tests/ui/workspace-layout.spec.mjs",
+        "contracts/workbench-v1.json",
+        "project/development.json"
+      ],
+      "decision_refs": [
+        "0007",
+        "0023"
+      ],
+      "delivery": "current-contract",
+      "acceptance": [
+        "Open Settings from the chart and find Data sources, My data sources, the CSV folder action and the available local API entry together. Use side navigation at desktop width and a compact top group at narrow width. No horizontal scrolling is needed in the window.",
+        "Honor the active light or dark theme in the settings dialog. Keep the native chooser deliberate, guard pending selection, return focus on cancellation and preserve the chart viewport. Choosing a folder still opens the existing review and returning from API settings restores its opener.",
+        "Review the reference and candidate screenshots under matching viewport, theme and input conditions and replay the operation independently. Bind the design choice, consumer test and original walkthrough to their source."
+      ],
+      "checks": [
+        "ui-build",
+        "market-workflow",
+        "local-import-ui",
+        "local-api-connection",
+        "workspace-layout"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M1-048-396551e97dda1469.json",
+          "sha256": "897455465033f6c1da1945e48bf40be148645d0ca4ece21c651c73ad48bb29a0"
+        },
+        {
+          "path": "project/evidence/M1-048-0a33bc7f2209389c.json",
+          "sha256": "69783b315103e6f9d4405a4aecefef62abb6074b8a1b120f14bf1e59586219c5"
+        },
+        {
+          "path": "project/evidence/M1-048-c1a97fbc094a2773.json",
+          "sha256": "c69606b2e59eeb15c10f02b78b0df66c0da0de0a4edfa7af3c5a92bef13308ad"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The local task report passed all seven selected checks at 0afb410a9b6d14df1c9729b1535f4d13fcf35024. Independent Herdr review compared the screenshots and replayed the keyboard flow in four light/dark and wide/narrow combinations. It verified folder cancellation, API return and Escape focus. The two corrected bilingual API consumers passed against the portable Rust bridge. The paired screenshots and replay are retained under archives/observations/M1-048/0afb410a9b6d14df1c9729b1535f4d13fcf35024/manifest.json (SHA-256 50a6c8f497d19729ba99b393e8009ee125b8f67d00e0eb2d5e62a62303b6648c). Physical Windows use and the broader M1-030 delivery have separate acceptance.",
+      "plan": {
+        "outcome": "Settings opens directly on the personal data choices within their named hierarchy.",
+        "change_types": [
+          "ui"
+        ],
+        "independent_review": true,
+        "context": [
+          "contracts/market-data-v1.json#/onboarding",
+          "contracts/workbench-v1.json#/design_reference",
+          "project/delivery.json#/scenarios",
+          "apps/desktop/ui/src/chart-settings.tsx",
+          "tests/ui/local-import.spec.mjs",
+          "tests/ui/workspace-layout.spec.mjs"
+        ],
+        "hypotheses": [
+          "A persistent section label and direct folder action can expose the existing hierarchy without intermediate pages. A shared palette can cover the chart and its dialogs without moving theme ownership."
+        ],
+        "risks": [
+          {
+            "failure": "A pending chooser dismisses the settings, or cancelling or returning from API changes focus or chart state.",
+            "checks": [
+              "local-import-ui",
+              "local-api-connection"
+            ]
+          },
+          {
+            "failure": "The dialog loses theme contrast or puts important controls outside the narrow viewport.",
+            "checks": [
+              "workspace-layout",
+              "local-import-ui"
+            ]
+          }
+        ],
+        "rollback": "Revert the settings presentation, theme consumers and their coupled interaction assertions together. Saved workspaces, connections and data grants keep their existing representation.",
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/chart-settings.tsx",
+            "apps/desktop/ui/src/chart-workspace.tsx",
+            "tests/ui/local-import.spec.mjs",
+            "tests/ui/workspace-layout.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "contracts/market-data-v1.json",
+              "pointer": "/onboarding/my_data_sources"
+            },
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/design_reference"
+            }
+          ],
+          "non_goals": [
+            "Keep renderer qualification, AI panel placement, new UI libraries, provider integration and general UI enforcement outside this slice."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "replacement",
+          "preserve": [
+            "Settings > Data sources > My data sources, profile-bound native folder access, explicit API actions and chart restoration."
+          ],
+          "change": [
+            "Replace sequential category screens with one responsive window. Use one light and dark palette for the workspace and dialogs."
+          ],
+          "data_plan": "Presentation only. No changes to stored data, authority or transport.",
+          "cleanup": "Remove redundant settings page transitions and duplicated theme declarations."
+        }
+      }
+    },
+    {
+      "id": "M2-042",
+      "title": "Bind the default chart regions and ScopeHub design choices to their consumer checks",
+      "milestone": "M2",
+      "status": "done",
+      "depends_on": [
+        "M0-055",
+        "M1-048"
+      ],
+      "scope": [
+        "contracts/workbench-v1.json",
+        "tests/ubuntu-preview/preview.spec.mjs",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence",
+        "contracts/reviews/task-decisions"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0027"
+      ],
+      "acceptance": [
+        "From the ordinary workbench contract, locate the default chart regions, their responsibilities and the accepted personal-source choice with its original scope and checks. Keep user compositions, host-owned approvals and public reference observations distinguishable.",
+        "At the built-in chart entry, locate symbol and timeframe, chart tools, price canvas and panel controls in their intended regions. Use the existing default and narrow preview journeys and a misplaced-control comparison.",
+        "From the task ledger, recover the separate review-selection, toolbar and shared-control follow-ups with their acceptance and checks. Keep the renderer focus and the native experience task's existing obligations."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "ubuntu-preview"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M2-042-352046a7ce169a91.json",
+          "sha256": "9ad4401ef385dfdc33ac74b6d004286ce55db111726fc1382f86999a58a7153a"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The five selected local task checks passed on ad03aefb546dfcfc7296f73a028877f6f04afd97. Moving the timeframe selector outside the header passed the earlier preview test and failed its region-scoped assertion. After the contract identified the header as the Data sources opener, an independent reviewer verified the provider, keyboard focus return and retained chart through the ordinary preview. Five matching wide and narrow image pairs are recorded in archives/observations/M2-042/ad03aefb546dfcfc7296f73a028877f6f04afd97/manifest.json (SHA-256 f6ceb8f0bd48d8f0f7a4e0ec29eb8004e25e00d8b95dbd8e5ef5b6a63a3e6747). M0-196, M2-043 and M1-049 retain their own acceptance. Renderer and native desktop qualification remain with their product tasks.",
+      "plan": {
+        "independent_review": true,
+        "outcome": "An incoming AI can find the intended default region for a chart control and the evidence for an intentional ScopeHub choice.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "contracts/workbench-v1.json",
+          "contracts/reviews/2026-11-22-tradingview-desktop-reference.json",
+          "apps/desktop/ui/src/chart-workspace.tsx",
+          "apps/desktop/ui/src/chart-settings.tsx",
+          "tests/ubuntu-preview/preview.spec.mjs"
+        ],
+        "hypotheses": [
+          "The existing chart journeys can distinguish a control in its intended region from the same accessible control elsewhere."
+        ],
+        "risks": [
+          {
+            "failure": "Global button lookups accept a misplaced primary action.",
+            "checks": [
+              "ubuntu-preview"
+            ]
+          },
+          {
+            "failure": "A native or product follow-up appears complete on browser or planning evidence.",
+            "checks": [
+              "project-state"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous contract and chart test locators together. Preserve the original findings and pending product work.",
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/chart-workspace.tsx",
+            "tests/ubuntu-preview/preview.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/design_reference"
+            },
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/controls_scope"
+            },
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/customization"
+            }
+          ],
+          "non_goals": [
+            "Changing the rendered layout, choosing the renderer, introducing a component dependency or implementing the three follow-ups."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "The shipped chart behavior, saved layouts, narrow-screen access and existing settings walkthrough."
+          ],
+          "change": [
+            "Index default region responsibilities and ScopeHub design choices. Check region ownership at the existing interaction entry."
+          ],
+          "data_plan": "The design reference and browser checks operate on the existing synthetic chart.",
+          "cleanup": "Keep the accepted settings decision in its original record and use its pointer from the index."
+        }
+      }
+    },
+    {
+      "id": "M0-196",
+      "title": "Identify consequential UI changes that omit independent review",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M1-048"
+      ],
+      "scope": [
+        "scripts/review_acceptance.py",
+        "scripts/project.py",
+        "tests/project/test_review_acceptance.py",
+        "project/development.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Through the normal project check and protected history entry, exercise changes to the default layout, a primary action entry, theme roles and a protected confirmation. With the review flag missing or false, each relevant candidate must require a source-bound independent decision before closure.",
+        "Use a wording-only edit in a mixed UI component, a catalog translation and an unrelated UI change as controls. Preserve ordinary checks, existing review triggers and accepted historical tasks. A decision for an earlier materially different UI must not approve the new candidate."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Reproduce the M1-048 selector omission. Exercise the smallest real source change in each of the four affected surfaces and an adjacent wording-only control through task acceptance.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "independent_review": true,
+        "outcome": "A consequential UI change still receives the required independent visual and interaction review when its task author forgets the flag.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/review_acceptance.py",
+          "tests/project/test_review_acceptance.py",
+          "project/development.json",
+          "apps/desktop/ui/src/theme.css",
+          "apps/desktop/ui/src/chart-workspace.tsx"
+        ],
+        "hypotheses": [
+          "The changed source can identify the affected surface without routing every UI task to independent review."
+        ],
+        "risks": [
+          {
+            "failure": "A new qualifying change bypasses review or harmless edits acquire a blanket gate.",
+            "checks": [
+              "python-contracts-workers",
+              "project-state"
+            ]
+          }
+        ],
+        "rollback": "Retain the existing explicit review rule and the missed-selection regression if the classifier cannot distinguish the controls."
+      }
+    },
+    {
+      "id": "M2-043",
+      "title": "Keep chart actions reachable across the default toolbar and AI entry",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [
+        "M2-042"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/chart-workspace.tsx",
+        "apps/desktop/ui/src/style.css",
+        "apps/desktop/ui/src/model-chat.tsx",
+        "contracts/workbench-v1.json",
+        "tests/ubuntu-preview/preview.spec.mjs",
+        "tests/ui/model-connection-boundaries.mjs"
+      ],
+      "decision_refs": [
+        "0007",
+        "0027"
+      ],
+      "acceptance": [
+        "Starting on the default chart, find symbol, period, chart style, Settings and Ask AI at desktop and narrow widths. Retain the usable chart area, full keyboard access and a return path to the same symbol, period and viewport. Compare the measured current layout and candidate under matching conditions.",
+        "Use the current AI entry and return to the chart from an answer. Evaluate the placement of ordinary conversation alongside the chart separately from host-owned confirmation. Record the chosen placement, reason and consumer regression in the workbench design reference. Verify refusal or dismissal without authorizing a new action."
+      ],
+      "checks": [
+        "ui-build",
+        "market-workflow",
+        "ubuntu-preview",
+        "workspace-layout",
+        "model-connection-workflow"
+      ],
+      "evidence": [],
+      "next_action": "Replay the existing toolbar and AI entry in a populated default chart at wide and narrow widths. Identify the first concrete access or crowding problem and compare the smallest change.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "independent_review": true,
+        "outcome": "The default toolbar preserves quick chart actions and makes AI entry and return usable when space is limited.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/ui/src/chart-workspace.tsx",
+          "apps/desktop/ui/src/style.css",
+          "apps/desktop/ui/src/model-chat.tsx",
+          "contracts/workbench-v1.json",
+          "tests/ubuntu-preview/preview.spec.mjs"
+        ],
+        "hypotheses": [
+          "Repeated secondary actions compete with chart controls at narrower widths."
+        ],
+        "risks": [
+          {
+            "failure": "An action is hidden from the keyboard or returning from a question loses the chart context.",
+            "checks": [
+              "ubuntu-preview",
+              "model-connection-workflow"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous entries and preserve the observed screenshots and return-path regression."
+      }
+    },
+    {
+      "id": "M1-049",
+      "title": "Reuse theme roles and dialog behavior in source settings and the layout editor",
+      "milestone": "M1",
+      "status": "planned",
+      "depends_on": [
+        "M1-048"
+      ],
+      "scope": [
+        "apps/desktop/ui/src/chart-settings.tsx",
+        "apps/desktop/ui/src/workspace-layout.tsx",
+        "apps/desktop/ui/src/theme.css",
+        "apps/desktop/ui/src/style.css",
+        "apps/desktop/ui/src/workspace-layout.css",
+        "tests/ui/local-import.spec.mjs",
+        "tests/ui/workspace-layout.spec.mjs",
+        "scripts/check_architecture.py"
+      ],
+      "decision_refs": [
+        "0007",
+        "0027"
+      ],
+      "acceptance": [
+        "Exercise chart settings and the workspace layout editor in light and dark themes. Identify the shared surface, field or primary-action roles from both consumers, migrate repeated values to the same theme source, and verify computed legibility and keyboard focus.",
+        "Extract the smallest dialog or control behavior both entries actually use. Preserve pending folder choice, cancel and focus return in settings, and draft preview, discard and apply in the layout editor. Give a new shared boundary a targeted regression against a reintroduced duplicate or direct dependency where it applies.",
+        "Use before and after screenshots and independent operation of both entries. Record any consumer-specific differences and keep distinct state and authority in their existing owners."
+      ],
+      "checks": [
+        "ui-build",
+        "market-workflow",
+        "architecture",
+        "local-import-ui",
+        "workspace-layout"
+      ],
+      "evidence": [],
+      "next_action": "Start with chart-settings.tsx and workspace-layout.tsx. Reproduce a shared theme or interaction issue in both consumers before selecting a primitive or a narrowly scoped check.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "independent_review": true,
+        "outcome": "Two real dialogs share a tested theme or interaction primitive while retaining their own action state.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/ui/src/chart-settings.tsx",
+          "apps/desktop/ui/src/workspace-layout.tsx",
+          "apps/desktop/ui/src/theme.css",
+          "apps/desktop/ui/src/workspace-layout.css",
+          "tests/ui/local-import.spec.mjs",
+          "tests/ui/workspace-layout.spec.mjs"
+        ],
+        "hypotheses": [
+          "The two dialogs repeat visual roles and reusable dialog behavior while their pending actions have different owners."
+        ],
+        "risks": [
+          {
+            "failure": "Sharing a control allows Escape to discard a pending action or loses the opener focus.",
+            "checks": [
+              "local-import-ui",
+              "workspace-layout"
+            ]
+          }
+        ],
+        "rollback": "Restore the two original consumers and keep the concrete regression from each."
+      }
+    },
+    {
+      "id": "M3-010",
+      "title": "Verify stale indicator acceptance against the original receipt and actual operation reply",
+      "milestone": "M3",
+      "status": "done",
+      "depends_on": [
+        "M3-001"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "contracts/decisions/0017-indicator-acceptance-and-restore.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0017"
+      ],
+      "acceptance": [
+        "At the actual workspace bridge, verify replay of a committed indicator acceptance and the ordinary fresh-key stale rejection, including receipt and unchanged authoritative workspace state.",
+        "Exercise and retain a distinguishable missing or refused reply at that same operation with a real controlled producer. Keep any unobserved cause or duplicate-write outcome from the originating Windows attempt explicit.",
+        "Obtain independent review and native Windows and Ubuntu first-attempt evidence for the affected consumer. Preserve any additional verified product defect with a demonstrated regression."
+      ],
+      "checks": [
+        "project-state",
+        "workspace-timeframe",
+        "indicator-workflow"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M3-010-4bbea9a0a881495d.json",
+          "sha256": "e768a2d815cb7bc6c1f987f1f7f7675b70a479904d200be191f49e25ecfe01a6"
+        },
+        {
+          "path": "project/evidence/M3-010-958f2eefdaea9280.json",
+          "sha256": "64fa73542b920d70006f18524982e7986b79dac3cb7d411b5384aa0ad8dbe555"
+        },
+        {
+          "path": "project/evidence/M3-010-9eaf01cd6765eca9.json",
+          "sha256": "899229ac4afe45ce8c71fc9460636a1ee94bd2f9a9268338769e5f3b72d16445"
+        }
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46139123990-1",
+          "source_commit": "42f9ea81d0be476b1d6c92d31232cd33bb9ac8d9",
+          "report_sha256": "830c6dcd8472c9252018f5321042682985e5e6c9c3564f1d2d556f64da853d7d"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent review accepted the corrected observer after the first candidate lost the parsed confirmation under SQLite contention. On source 273aea3b, the first ordinary Windows and Ubuntu cases retained request-matched HTTP and durable records for the original confirmation, exact replay, stale fresh-key attempt and admission refusal. A locked witness preserved the HTTP result and its own SQLite error. All four scoped local and guarded native checks passed, including the separate indicator workflow on both hosts in run 46149426558. The initiating Windows request and durable outcome remain unknown.",
+      "plan": {
+        "outcome": "A missing, refused or stale acceptance response is visible at the consumer, with reliable proof of the committed receipt and duplicate-write boundary.",
+        "change_types": [
+          "indicators"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "contracts/decisions/0017-indicator-acceptance-and-restore.json",
+          "crates/application/src/workspace/indicators/accepted.rs"
+        ],
+        "hypotheses": [
+          "A held snapshot produced a real pre-admission HTTP 429 BUSY response to a fresh-key acceptance. The old result projection raised the same TypeError as the Windows stack. An admitted fresh-key request separately returned HTTP 200 with STALE_CONTEXT, and the recorded receipt and row counts were unchanged in the controlled Linux run. The original Windows response and write outcome remain unknown.",
+          "Independent review of cbb0691c observed that a SQLite lock made the read-only witness throw after parsing a valid HTTP 200 confirmation, before the journal entry was assigned. A held SQLite transaction at the observer must preserve the parsed reply and keep the durable observation failed."
+        ],
+        "risks": [
+          {
+            "failure": "A synthetic or retried write is incorrectly reported as the original stale rejection or a successful recovery.",
+            "checks": [
+              "project-state",
+              "workspace-timeframe",
+              "indicator-workflow"
+            ]
+          },
+          {
+            "failure": "A diagnostic discloses private inputs or leaves additional indicator revisions or receipts.",
+            "checks": [
+              "project-state",
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A blocked SQLite witness erases an observed confirmation or is mistaken for proof of the durable write boundary.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          }
+        ],
+        "rollback": "Retain the original Windows observation and revert an unverified observer change while keeping the accepted indicator data intact.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "indicators",
+            "application"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "crates/application/src/workspace/indicators/accepted.rs"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0017-indicator-acceptance-and-restore.json",
+              "pointer": ""
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing market inputs, authorization, the CI budget or the separate desktop reply recovery."
+          ],
+          "open_questions": [
+            "Does the corrected observer confirm the expected stale outcome and unchanged durable receipt on the first native Windows attempt?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Accepted indicator versions, receipt identity, retry semantics and private workspace data."
+          ],
+          "change": [
+            "Expose and validate the outcome of the existing stale operation at its actual boundary, and retain request and response evidence when the durable witness fails."
+          ],
+          "data_plan": "Use only synthetic local workspaces and verify existing durable rows. No migration is planned.",
+          "cleanup": "Use the existing fixture lifecycle to release the server, fixture files and any held writer."
+        }
+      }
+    },
+    {
+      "id": "M0-194",
+      "title": "Observe a proportionate decision on the next development-tool proposal that needs reassessment",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-195"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Use the first real development-tool proposal after integration that materially expands or is returned for substantive changes in two consecutive review rounds. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
+        "Identify the affected delivery or agreed maintenance obligation and the consequences of a wrong result. Compare the simplest sufficient alternative, including original observations when applicable. Record what the coordinator chose, why, the stopping condition and what actually happened at the affected entry.",
+        "Verify the required behavior and checks. Trace any unresolved defect to its original evidence, owner and reopening condition. If the coordinator missed the trigger or a required check was lost, retain the observation and reassess the correction on the next comparable case."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "later"
+    },
+    {
+      "id": "M0-195",
+      "title": "Give reviewers and coordinators a stopping rule for development-tool rework",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-190"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "At the ordinary verification and source-bound review entries, recover the consequences that govern review effort, the reassessment trigger, the simplest sufficient alternative, and the coordinator responsible for the decision. A commit count is advisory. Destructive and permission changes retain their required review.",
+        "At the normal coordination handoff, recover the product-first action, both original workstreams and their stopping conditions, and an event-triggered observation assigned to M0-194. The field observation remains open until an actual case supplies evidence."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-195-76293e21273bfa22.json",
+          "sha256": "14e0ae621b09a483165a71101fc22821f6d06c65e4295efd27334230e2870a8b"
+        }
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46215249486-1",
+          "source_commit": "178c2872e012c915de4dcc71549f90dac1075dc1",
+          "report_sha256": "b4bcc92a20a2b4638976ec512ddebd301c046212aca2669e6e125ed945a90b66"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/development.json",
+          "project/delivery.json",
+          "scripts/development.py",
+          "scripts/review_acceptance.py",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json"
+        ],
+        "hypotheses": [
+          "The existing review and handoff entries already carry quality.review, so one policy entry can reach both roles."
+        ],
+        "risks": [
+          {
+            "failure": "A numerical threshold weakens required checks or a future tooling observation displaces the product handoff.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the review and handoff wording together on a reviewed change. Preserve the original owner observation, task history and protected checks.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "scripts/review_acceptance.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/review"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            }
+          ],
+          "non_goals": [
+            "New counters, CI gates, review verdicts, ADRs or changes to the two workstreams."
+          ],
+          "open_questions": [
+            "Does the normal source-bound entry give an independent reviewer enough information to distinguish simplification from waiving required checks?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Existing risk-based review selection, product priority, original failure evidence and maintenance acceptance."
+          ],
+          "change": [
+            "Expose a decision before another patch and link the prospective observation from the current handoff."
+          ],
+          "data_plan": "Change project guidance and task records only.",
+          "cleanup": "Use the existing task and finding for the decision and review the conditional handoff reference when the field observation closes."
         }
       }
     },
