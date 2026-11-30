@@ -10,6 +10,26 @@
       "requested_at": "2026-11-30T02:39:38.413726+00:00",
       "request_id": "abb39beb92fb3bee08bf17ca7075e80976b128a0a32a5e25b28b273b0b98657e",
       "evidence_sha256": "a2bb0c137bb44b3af1587039796606aa2a5a39b104e07ce5858d541d67126aff"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "68f34143ee638ee4e0a55e31729198501dc6574b",
+      "verdict": "approved",
+      "decision": "APPROVE M0-202 68f34143ee638ee4e0a55e31729198501dc6574b",
+      "scope": "APPROVE M0-202 68f34143ee638ee4e0a55e31729198501dc6574b",
+      "observation": "I verified in the original two-window Chromium results that the old 20 ms callback timed out before peer correction despite a matching HTTP 200 revision 1 reply, and that both corrected callbacks held one origin snapshot, delivered the correlated reply after the peer committed revision 2, and kept both private texts hidden in the origin until explicit recovery.",
+      "reviewer": "Independent Astra Standard (t1vs)",
+      "original_sha256": "8880a1be1cc6c45ddda249d9cf4a564f21ab2ef011970cc71d3e24b53b9ded8d",
+      "response_id": "346ac5f668454e37ee33538d9a072c7736b0f134f3592d395f3186869d65e846",
+      "response_sha256": "c939553ba2a4dff61e53f264003afa239f41c69807692e04319568a3733e2298",
+      "legacy_response_sha256": "fa76a9d6b64de2186f2083db29a58f21e19bba471494fb42605a7a133099e6c1",
+      "observation_body_sha256": "5d7078b90369caa501068715e5c224a50b46768918f440298a327d8d494c9ff8",
+      "event": {
+        "id": "msg_0462c6823794c789016b0ce406f88487d0a0781ccc44eb6ab0",
+        "timestamp": "2026-11-30T02:48:51.392Z"
+      },
+      "supersedes": "abb39beb92fb3bee08bf17ca7075e80976b128a0a32a5e25b28b273b0b98657e",
+      "evidence_sha256": "77c8226de8513b5ac85784476e2f7389545de1b7b1c1f6a29b993bb8d493b4ba"
     }
   ]
 }

@@ -126,6 +126,26 @@
       "requested_at": "2026-11-30T02:39:37.191507+00:00",
       "request_id": "9b0b0e825b6f0f2d8a58f05f37b4f855eb7f117e563ab4cf0a9f8f6d9494b7c9",
       "evidence_sha256": "43c5af998a875b854a9f71c6d1cfe00acaa81d3dd0f1c389c0d649ef603ce8d3"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "68f34143ee638ee4e0a55e31729198501dc6574b",
+      "verdict": "approved",
+      "decision": "APPROVE M0-188 68f34143ee638ee4e0a55e31729198501dc6574b",
+      "scope": "APPROVE M0-188 68f34143ee638ee4e0a55e31729198501dc6574b",
+      "observation": "I verified that the candidate restores the completed task, addressed finding and three ordered receipts exactly as published at 779d1aee, that all three receipts match their original reports and logs, and that both event bases retain their review history; the public checks still await intake of this exact-source decision, and M0-202 remains open for fresh Windows and Ubuntu evidence on the later callback correction.",
+      "reviewer": "Independent Astra Standard (t1vr)",
+      "original_sha256": "173e9ee148b8117b93d941e0db9b6dbf373db82b322ed473d1eddf8be0bf4b3f",
+      "response_id": "2b8d5d181d9f0305da93efa7e2469f9468f5e114978719a016a35ef201f2618f",
+      "response_sha256": "4d0810b0a649f31a88d9e6ec4ec94ae186471316e8fba791596d7b701b8e54ff",
+      "legacy_response_sha256": "bf4dd1b6f8236b84ce58f6753d9cc91b978c6a01303d3e98e4abe4cb28c44dac",
+      "observation_body_sha256": "a1ad2ade828fbe7e2c7e9035b3eede453c32d449050c567024af200d91db7b51",
+      "event": {
+        "id": "msg_0bd603456e69d59c016b0ce43c845087d09f570dc73d75bbff",
+        "timestamp": "2026-11-30T02:49:34.565Z"
+      },
+      "supersedes": "9b0b0e825b6f0f2d8a58f05f37b4f855eb7f117e563ab4cf0a9f8f6d9494b7c9",
+      "evidence_sha256": "09203f13f13c7dd6f7e1b073d4d699ab26a12bb74513a03e4f6503beddd6385a"
     }
   ]
 }
