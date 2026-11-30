@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-197",
   "tasks": [
     {
       "id": "M0-001",
@@ -30817,7 +30817,7 @@
       "id": "M0-197",
       "title": "Surface consecutive tooling review revisions that need coordinator reassessment",
       "milestone": "M0",
-      "status": "planned",
+      "status": "active",
       "depends_on": [],
       "scope": [
         "scripts/review_acceptance.py",
@@ -30839,9 +30839,67 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Use the M0-195 stopping rule on PR 166 and two actual decision rounds to exercise the ordinary entry and controls. M0-194 retains the separate observation of the first qualifying case after integration.",
+      "next_action": "Use the retained M0-158 replay and the scoped check results for independent review of the handoff reminder. After exact-source approval and matching checks, attach acceptance evidence and restore M2-003 as the product focus.",
       "blocker": null,
-      "closure_reason": null
+      "closure_reason": null,
+      "plan": {
+        "outcome": "The ordinary task handoff shows the coordinator the two review decisions that warrant reassessment.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/review_acceptance.py",
+          "scripts/project.py",
+          "tests/project/test_review_acceptance.py",
+          "contracts/reviews/task-decisions/M0-158.json"
+        ],
+        "hypotheses": [
+          "The existing review projection can use validated decision order and exact source ancestry to identify consecutive returns for one tooling proposal."
+        ],
+        "risks": [
+          {
+            "failure": "A request, approval, unrelated proposal or non-tooling return could incorrectly trigger or suppress the reminder.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the advisory projection and regression. Preserve every retained request and decision.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/review_acceptance.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/review"
+            }
+          ],
+          "non_goals": [
+            "Change the stop policy, assess material expansion, modify review authorization, or record the M0-194 field observation."
+          ],
+          "open_questions": [
+            "Do two retained substantive returns and an intervening request reproduce the missing reminder through the normal handoff?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Existing review verdicts, validation, authorization, history and output when no advisory applies."
+          ],
+          "change": [
+            "Show the task and two decision identities when consecutive returns for a tooling proposal warrant reassessment."
+          ],
+          "data_plan": "Read existing validated review events and their Git sources. The history format stays unchanged.",
+          "cleanup": "Use the existing review projection and retain the before and after observations."
+        }
+      }
     },
     {
       "id": "M0-198",

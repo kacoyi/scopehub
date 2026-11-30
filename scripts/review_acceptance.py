@@ -450,6 +450,23 @@ def review_view(key, status, finding, entries, head):
     return result
 
 
+def reassessment_needed(root, task, entries):
+    if 'tooling' not in task.get('plan', {}).get('change_types', []):
+        return None
+    decisions = (entry for entry in reversed(entries) if entry['kind'] == 'decision')
+    latest, previous = next(decisions, None), next(decisions, None)
+    if not previous or any(entry['verdict'] != 'changes_requested' for entry in (previous, latest)):
+        return None
+    # A replacement source can start a different proposal under the same task.
+    try:
+        require_ancestor(root, previous['source_commit'], latest['source_commit'])
+        if entries[-1]['kind'] == 'request':
+            require_ancestor(root, latest['source_commit'], entries[-1]['source_commit'])
+    except ScopeError:
+        return None
+    return {'task_id': task['id'], 'decision_ids': [entry_id(previous), entry_id(latest)]}
+
+
 def assess(root, project, records, head, bases, *, accepted, protected, trusted, enforce):
     """Check only new acceptances and expose pending work through the same rules."""
     baselines = []
@@ -497,6 +514,8 @@ def assess(root, project, records, head, bases, *, accepted, protected, trusted,
             state = disposition(root, task, finding if automatic else None,
                                 entries[-1] if entries else None, head, protected)
         states[key] = review_view(key, state, finding, entries, head)
+        if reminder := reassessment_needed(root, task, entries):
+            states[key]['reassessment_needed'] = reminder
         if enforce and task['status'] == 'done' and state != 'approved':
             raise ReviewError(f'Independent review for {key} is {state}. '
                               + states[key]['review_next_action'] + ' Use pnpm project:review for decision intake.')
