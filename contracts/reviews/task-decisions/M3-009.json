@@ -126,6 +126,26 @@
       "requested_at": "2026-11-30T01:56:48.584163+00:00",
       "request_id": "2a45f1d6ae03857937cc06cbbb3f49f6d166fef0cb5d2ad42c89090519656dee",
       "evidence_sha256": "2ef51d9c13701eb2fa8c0a00e6273545f10d0c3e8e10808af3ebc19ecd36e41d"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "00dfd0b66a06e49eda812b7de35e3f22507d5ad0",
+      "verdict": "approved",
+      "decision": "APPROVE M3-009 00dfd0b66a06e49eda812b7de35e3f22507d5ad0",
+      "scope": "APPROVE M3-009 00dfd0b66a06e49eda812b7de35e3f22507d5ad0",
+      "observation": "Across all seven indicator acceptance scenarios, the retained SQLite journals matched the command receipts: cancellation and correlated rejection left zero writes, and each committed case retained exactly one approved operation, one version, one active layer and one idempotency record after read-only recovery.",
+      "reviewer": "Independent Astra Standard (t1v7)",
+      "original_sha256": "8ab4e62819c812c81ad6d4e739f9b3d29f37776202e315107c23c7927e11483f",
+      "response_id": "372a69addbea676608838b2039c87889edb5235c5e98f96776e78174da885488",
+      "response_sha256": "f5307213d44f5c57a8b6ccf6e07c8e7d5f2d4289e2ec4f2fba9e1cb6ed75e460",
+      "legacy_response_sha256": "fca064a4714d02ea17778a7a045b9bfb8a7c751f44c3e88b4d41f10ef46c23aa",
+      "observation_body_sha256": "d845666054b9a1e8f2b536a67b92d3ca64d3b43c6ce55c15cfc9f1b2f32ed2e4",
+      "event": {
+        "id": "msg_07a532972f2b77d9016b0cda34960c87d0b87ce60091511662",
+        "timestamp": "2026-11-30T02:06:55.109Z"
+      },
+      "supersedes": "2a45f1d6ae03857937cc06cbbb3f49f6d166fef0cb5d2ad42c89090519656dee",
+      "evidence_sha256": "284417d54f54c9ce79b6cc4a855fe7101846b6b10f383275703dc36ea942735c"
     }
   ]
 }
