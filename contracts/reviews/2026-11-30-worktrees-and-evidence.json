@@ -1,0 +1,50 @@
+{
+  "kind": "scopehub-periodic-review-v1",
+  "review_id": "worktrees-and-evidence",
+  "observed_at": "2026-11-30T10:34:23.020035+00:00",
+  "source_commit": "4f3040376cd415aedb336447f88be97523d17f1a",
+  "report_sha256": "afa178eea1414136c1c6d2b4e0eed243330ff54eea53ec9ca7e723c86175a3fc",
+  "evidence": {
+    "integration_tip": "4f3040376cd415aedb336447f88be97523d17f1a",
+    "dispositions": {
+      "held": 1
+    },
+    "holds": [
+      "active_session_or_process",
+      "checkout_observation_incomplete",
+      "invoking_checkout",
+      "path_consumer_observation_incomplete",
+      "primary_checkout",
+      "process_observation_incomplete"
+    ],
+    "verified_external_staging": [],
+    "pending": [
+      "complete worktree, process and checkout observations",
+      "project-owned staging outside registered worktrees"
+    ]
+  },
+  "findings": [],
+  "facts": {
+    "observed_at": "2026-11-30T10:34:23.020035+00:00",
+    "source_commit": "4f3040376cd415aedb336447f88be97523d17f1a",
+    "input_sha256": [
+      "04648cff930e2c4ee70314962b4e5ea36c39310421f8aa090d5bd29b776e4b13"
+    ],
+    "integration_ref": "refs/remotes/origin/main",
+    "row_states": [
+      "held"
+    ],
+    "holds": [
+      "active_session_or_process",
+      "checkout_observation_incomplete",
+      "invoking_checkout",
+      "path_consumer_observation_incomplete",
+      "primary_checkout",
+      "process_observation_incomplete"
+    ],
+    "archive_configured": true,
+    "archive_error": false,
+    "activity_complete": false,
+    "staging": null
+  }
+}

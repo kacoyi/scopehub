@@ -768,7 +768,7 @@
     {
       "id": "private-content-and-hosted-reports",
       "source": "Owner direction on local private data, ordinary connected-model use, and Herdr-led development. Inspection of the hosted workflow and session verifier.",
-      "observation": "The hosted workflow selected the whole reports directory. The real-model qualification could pass without distinguishing ordinary consent from a one-request private excerpt, and older records did not distinguish the co-developer’s authority from the permissions of each product user.",
+      "observation": "The hosted workflow selected the whole reports directory. The real-model qualification could pass without distinguishing ordinary consent from a one-request private excerpt, and older records did not distinguish the co-developer\u2019s authority from the permissions of each product user.",
       "severity": "major",
       "status": "addressed",
       "task_ids": [
@@ -2051,7 +2051,7 @@
     {
       "id": "sample-recovery-dom-checked-before-transport",
       "source": "Authenticated Ubuntu and Windows workspace-timeframe artifacts from PR run 44610931395 at head 20d0ae950f4063583973f15b0975f5194d0dc81f.",
-      "observation": "The first healthy sample open completed both reads. On the controlled disconnected reopen, the catalog returned successfully and the host closed the initial selected-history response before headers. At the five-second DOM assertion cutoff Chromium was still fetching, and the same logical request had reached host admission again. The test ended before the browser reported a terminal outcome. On Windows the ordinary first sample open and the recovery control’s initial healthy open both finished the catalog and reached admission of the selected history. Both observations ended at the same five-second cutoff while fetch was still pending. The shared-producer contention and peer-rename controls passed on both platforms.",
+      "observation": "The first healthy sample open completed both reads. On the controlled disconnected reopen, the catalog returned successfully and the host closed the initial selected-history response before headers. At the five-second DOM assertion cutoff Chromium was still fetching, and the same logical request had reached host admission again. The test ended before the browser reported a terminal outcome. On Windows the ordinary first sample open and the recovery control\u2019s initial healthy open both finished the catalog and reached admission of the selected history. Both observations ended at the same five-second cutoff while fetch was still pending. The shared-producer contention and peer-rename controls passed on both platforms.",
       "severity": "major",
       "status": "addressed",
       "task_ids": [
@@ -2582,7 +2582,7 @@
       "resolution": {
         "cause": "Storage used a narrower ancestry check than the worktree manager. Git used exit 128 for both an empty marker directory and unresolved foreign metadata, which both callers could interpret as permission to proceed.",
         "correction": "Check foreign and unresolved ancestor Git markers at admission and under Cargo locks. Preserve mounted-worktree diagnostics and keep both host helpers independently runnable.",
-        "prevention": "Independent disposable repositories exercise foreign linked ancestry, missing marker targets, and an outer Git repository’s committed file surviving collection after the locks. The existing mount and relocation fixtures continue to pass."
+        "prevention": "Independent disposable repositories exercise foreign linked ancestry, missing marker targets, and an outer Git repository\u2019s committed file surviving collection after the locks. The existing mount and relocation fixtures continue to pass."
       },
       "deferral_reason": null
     },
@@ -3768,7 +3768,7 @@
     {
       "id": "git-context-misattributes-feedback-checkpoint",
       "source": "contracts/reviews/2026-11-23-continuity-audit.json and a Git-launched local project preflight over two independent fixture repositories, archives/runs/20261123T112336.451128Z-4b84eb5b/test-report.json",
-      "observation": "In one fixture repository an unsupported closure of a major finding failed local project validation. Invoking that same command through an external Git alias in another repository returned success and reported the other repository’s independently accepted checkpoint.",
+      "observation": "In one fixture repository an unsupported closure of a major finding failed local project validation. Invoking that same command through an external Git alias in another repository returned success and reported the other repository\u2019s independently accepted checkpoint.",
       "severity": "major",
       "status": "addressed",
       "task_ids": [
@@ -3778,7 +3778,7 @@
         "python-contracts-workers"
       ],
       "resolution": {
-        "cause": "Git-launched commands inherited the caller’s repository, index and object selectors while validating files in a second checkout.",
+        "cause": "Git-launched commands inherited the caller\u2019s repository, index and object selectors while validating files in a second checkout.",
         "correction": "Resolve project history, source identity, check subprocesses, recovery and receipt provenance against the target checkout, clearing inherited repository-local Git selectors.",
         "prevention": "Use independent repositories and a registered worktree to verify both false acceptance and false rejection, the identity seen inside a check, and the archived receipt."
       },
@@ -4782,7 +4782,7 @@
     },
     {
       "id": "verification-budget-recovery-order-and-provenance",
-      "source": "Independent Standard Astra review of 74e3ec3724fb528195aba44bfb301eb053f40fbe in the verification-cost checkout, archives/observations/m0-087-budget-recovery-proof-74e3ec3/astra-74e3ec3.pending.txt lines 3–15, SHA-256 2ce1e3de9f98c08de421f3e510ac333112b39486f60100b1ff459eb5b78b1c5a.",
+      "source": "Independent Standard Astra review of 74e3ec3724fb528195aba44bfb301eb053f40fbe in the verification-cost checkout, archives/observations/m0-087-budget-recovery-proof-74e3ec3/astra-74e3ec3.pending.txt lines 3\u201315, SHA-256 2ce1e3de9f98c08de421f3e510ac333112b39486f60100b1ff459eb5b78b1c5a.",
       "observation": "Ordinary handoff accepted run 16 as recovery after the retained timing for linked overrun 18 disappeared. It accepted a single-parent descendant as a PR preview and rejected a genuine two-parent preview containing the repair through its first parent. It could not measure recovery from a within-budget median increase. After a measured recovery it dropped the still-active owner for two new overruns and mixed old runs into a false new sustained-growth window.",
       "severity": "major",
       "status": "addressed",
@@ -5103,7 +5103,7 @@
     {
       "id": "worker-interruption-skips-visible-reconnecting",
       "source": "Authenticated full pull request 82 workflow 45429086512 attempt 1 at PR head c300005fd77778c851096ba04bebd72af84ad952 and checked-out merge 4c8fcf533b3a19f59c77b2feb585c419dde01c34. The retained original Windows browser producer and Linux reports and logs are indexed at archives/observations/m0-095-protected-pr-45429086512/index.json with SHA-256 99e62f041fe9556c30c83f8b17a3e37f0069ed718715ec47c231774f429b5532. Windows browser producer report SHA-256 9344d8f2e614f2a0212e8f55d7fdcc7b576d13bd53ff4e5e82fdd9fa9648f094 and check log SHA-256 9ecffa7b80a3d9b7e7b89bb3badab6c29c42d45efd8e2b2c91059d24ed84574e. Linux report SHA-256 203efaced85475e95b15a7cf7ee03da2ab62cd701d3673df44371ab020b1c00a and check log SHA-256 2b42f8fce8ba013014ee4494275f67ddcdc1f00304cb89057f1fd0384f86a2b2.",
-      "observation": "On both Windows and Ubuntu, the named case resumes one real chart stream after its confirmed worker exits failed at worker-interruption.spec.mjs:99. The captured UI went from Synthetic replay in progress to Market worker resumed, omitting Market worker reconnecting… with the confirmed Close 3501.2, volume 120 and Offline. The trace contained the frozen, confirmed and final closed bar values. The later raw frame assertions were not reached. The M0-093 local task had classified the change as stream-slice, but its delivery mapping did not select market-worker-interruption, so the exact regression first surfaced in the protected PR.",
+      "observation": "On both Windows and Ubuntu, the named case resumes one real chart stream after its confirmed worker exits failed at worker-interruption.spec.mjs:99. The captured UI went from Synthetic replay in progress to Market worker resumed, omitting Market worker reconnecting\u2026 with the confirmed Close 3501.2, volume 120 and Offline. The trace contained the frozen, confirmed and final closed bar values. The later raw frame assertions were not reached. The M0-093 local task had classified the change as stream-slice, but its delivery mapping did not select market-worker-interruption, so the exact regression first surfaced in the protected PR.",
       "severity": "major",
       "status": "addressed",
       "task_ids": [
@@ -6706,7 +6706,7 @@
     {
       "id": "bound-review-navigation-loses-source-and-read-only-entry",
       "source": "Astra Standard cold rereview of 5b6c61a3cb84ae3fedb5a12a79d96f80ac06ebe6. Original transcript: archives/observations/m0-134-navigation-finding-5b6c61a/astra-cold-review-5b6c61a.txt (SHA-256 bdb799cc76324b100e62f1b70044faac42021b7bb257f9654336b363581e9cf0).",
-      "observation": "A reader following the bound context’s printed detail, repeat verification and generic source navigation can lose the reviewed SHA and read substituted worktree feedback or the linked engineering product record. Feedback links retained the SHA but used pnpm and uv. The normal read-only role could not create the uv cache lock. Explicitly bound reads and dirty or moved checkout admission controls succeeded.",
+      "observation": "A reader following the bound context\u2019s printed detail, repeat verification and generic source navigation can lose the reviewed SHA and read substituted worktree feedback or the linked engineering product record. Feedback links retained the SHA but used pnpm and uv. The normal read-only role could not create the uv cache lock. Explicitly bound reads and dirty or moved checkout admission controls succeeded.",
       "severity": "major",
       "status": "addressed",
       "task_ids": [
@@ -7609,7 +7609,7 @@
         }
       ],
       "resolution": {
-        "cause": "The interpreter-path fixture replaced the process module’s runtime namespace with a stub lacking the platform read by process containment before launch. Both the redirector and normal case errored before checking identity.",
+        "cause": "The interpreter-path fixture replaced the process module\u2019s runtime namespace with a stub lacking the platform read by process containment before launch. Both the redirector and normal case errored before checking identity.",
         "correction": "Preserve the actual runtime platform in the two controlled interpreter configurations and let the existing gate-launch test exercise its process identity and containment assertions.",
         "prevention": "Run the assigned-process test on Windows alongside its redirector control, the timeout cleanup and the external reader. The Linux contrast independently checks a distinct redirector PID and process group."
       },
@@ -7772,7 +7772,7 @@
       "resolution": {
         "cause": "The startup route showed operational assignments without carrying the two owner-defined outcomes and their acceptance.",
         "correction": "Expose the source-bound engagement in the ordinary overview and focused handoff, with accountable work and a separate acceptance for each outcome.",
-        "prevention": "Compare a new cold coordinator’s response to the owner terms after a focus transfer, with unavailable private originals. Retain its exact source and answer in the development archive."
+        "prevention": "Compare a new cold coordinator\u2019s response to the owner terms after a focus transfer, with unavailable private originals. Retain its exact source and answer in the development archive."
       },
       "deferral_reason": null
     },
@@ -9941,7 +9941,7 @@
       ],
       "resolution": {
         "cause": "The worktree metadata inventory classified the persistent lock left by a normal project review as an unknown file, even after its writer had released it.",
-        "correction": "Read the existing regular empty lock using the writer’s platform locking convention and inspect its identity. A held or uncertain lock and unrelated metadata each retain their own hold.",
+        "correction": "Read the existing regular empty lock using the writer\u2019s platform locking convention and inspect its identity. A held or uncertain lock and unrelated metadata each retain their own hold.",
         "prevention": "The public worktree controls cover a clean checkout, a held and released writer lock, and unknown metadata. Independent inspection of an originally affected checkout also preserved the lock identity and the separate hold for unretained evidence."
       },
       "deferral_reason": null
@@ -10529,6 +10529,200 @@
         "correction": "Updated tests/ubuntu-preview/workspace.spec.mjs to wait for both the held browser request and its correlated upstream HTTP 200 revision 1 reply before peer correction while gating the origin focus snapshot until that read is admitted, preserving separate contention and cancellation controls.",
         "prevention": "Verified both immediate and 20 ms callback cases on Windows and Ubuntu in guarded first-attempt run 46344925485 (M0-202 receipts attached), passed ordinary PR 159 dual-platform run 46368543908, and obtained independent read-only Astra approval of the composed commit fdc4497b."
       }
+    },
+    {
+      "id": "verification-linux-pr-warm-budget-20261130",
+      "source": "2026-11-30 verification-timing producer observation archives/maintenance-20261130/timing.json (SHA-256 7807a67e941458b504c01c2b6bb7210ac84ed0c43c7d52b0df0433bf50ba0120) and shared offline timing captures for runs 46129627434, 46131733216, 46229943174, 46381418630, 46393919597, and 46397551584.",
+      "severity": "minor",
+      "status": "open",
+      "observation": "Comparable full warm Linux pull_request runs breached the 900-second objective across both the retained offline window (46129627434, 46131733216, 46229943174) and the latest post-M0-203 window (46381418630 at 1106s, 46393919597 at 1219s, 46397551584 at 1178s), with sustained median growth over earlier baselines because verify (ubuntu-latest) executes all 35 selected checks sequentially in one job. All checks passed with zero check-deadline failures.",
+      "task_ids": [
+        "M0-206"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "verification_budget": {
+        "repository": "kacoyi/scopehub",
+        "event": "pull_request",
+        "profile": "full",
+        "platform": "Linux",
+        "growth_baseline": [
+          {
+            "run_id": "20261125T110714.425148Z-4a0f894c",
+            "source_commit": "b2838310471c9c405d9fcdbaaf66d62c4f2cb4b8",
+            "report_sha256": "1f1bdfa8a2be68c4d3ad131e1778c44a7e1d83961b732ec2bf51749e432c8dbf"
+          },
+          {
+            "run_id": "20261126T053709.233475Z-56614e8b",
+            "source_commit": "b1097e82c981fce3573d06ee82e0cc5c438ef113",
+            "report_sha256": "8364ebf0761617d5a6f673fe684c20d9e52e84f14ddaea9d58975a1a8038269a"
+          },
+          {
+            "run_id": "20261128T084724.175303Z-2544c8fc",
+            "source_commit": "632e4c8f3cfcbf47f9b2e8d5cf07972ee638d652",
+            "report_sha256": "29467ace1ea46c7cf24a95a9c2912ca3b7891dbb018e023cce1f90b8440807da"
+          }
+        ]
+      },
+      "diagnostic_reports": [
+        {
+          "run_id": "20261128T091644.869573Z-064d1cf3",
+          "source_commit": "8efb625a0b1ecc206c5d1fb0a8eae30599d8ae62",
+          "report_sha256": "44f3865cf1c9f1b7c4ca828fb5ba8646decf555783018b5f4eaa46296f6ff30a"
+        },
+        {
+          "run_id": "20261128T094358.437930Z-7c81cbfd",
+          "source_commit": "f1f9edfb40c685ce780a1c7c006b7b666241990c",
+          "report_sha256": "63b9451464de0245272ddf55f8d845bf60251980e4bd257d2c55356f51e95916"
+        },
+        {
+          "run_id": "20261129T053823.118481Z-ce2069dd",
+          "source_commit": "64eec8857a53f734f780ac430ec18fa3fe86c605",
+          "report_sha256": "43855658034da8c990738a8ef1bc06de9201a83845174735d622fbebfc1aabf1"
+        },
+        {
+          "run_id": "20261130T082547.306764Z-2e20f0f0",
+          "source_commit": "358b2b6aff3274c5c34a49f719edb0bf5d86a44b",
+          "report_sha256": "ab9c5604c290ca3a5036dbbd6510b945d23a95625f38360f043ac7ff44d55049"
+        },
+        {
+          "run_id": "20261130T094911.018515Z-06b70521",
+          "source_commit": "f6e19e6c3fd2fcc97879e5508d666068325a8556",
+          "report_sha256": "2f0f3c13db56816293632786c5a33f71f6a94c7b5af7caf3620b6a5d8e74c425"
+        },
+        {
+          "run_id": "20261130T101157.785814Z-5bb3be5b",
+          "source_commit": "59ebf65f72a652cc983fdfbd850640b85402e8af",
+          "report_sha256": "78140167ee3f625edc76c153b0566b60cdfd9a864855b8dcc640d4e6eb79ddc2"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "verification-linux-push-warm-budget-20261130",
+      "source": "2026-11-30 verification-timing producer observation archives/maintenance-20261130/timing.json (SHA-256 7807a67e941458b504c01c2b6bb7210ac84ed0c43c7d52b0df0433bf50ba0120) and shared offline timing captures for main push runs 46339405629, 46361424661, 46384333476, 46393888130, and 46397282436.",
+      "severity": "minor",
+      "status": "open",
+      "observation": "Comparable full warm Linux main push runs breached the 900-second objective across runs 46339405629, 46361424661, 46384333476 (1011s), 46393888130 (977s), and 46397282436 (1101s) while running all 35 checks sequentially in verify (ubuntu-latest). All required checks succeeded with zero deadline failures.",
+      "task_ids": [
+        "M0-206"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "verification_budget": {
+        "repository": "kacoyi/scopehub",
+        "event": "push",
+        "profile": "full",
+        "platform": "Linux"
+      },
+      "diagnostic_reports": [
+        {
+          "run_id": "20261130T021324.888998Z-74c2cf1c",
+          "source_commit": "97f901a57e85442344b5eec4e0f854869e235458",
+          "report_sha256": "090de61d3c9052864f7832181273e833f2ab844e7032d7fc556b0b58cd5bdc2f"
+        },
+        {
+          "run_id": "20261130T054407.788188Z-77d20ae2",
+          "source_commit": "b836c3776dc9af11a201a8301712765cf4e58a34",
+          "report_sha256": "13b91cfbc2515c7476673463841f276f46fcb517ea4e8503eea7294119dd91e9"
+        },
+        {
+          "run_id": "20261130T084601.424237Z-2c53ec5e",
+          "source_commit": "488133d0eb095340039298bd1106203dcfb05c2b",
+          "report_sha256": "284faa82616d6d842cb984d62b6207b8fb03fa428360af881fd01025c608f364"
+        },
+        {
+          "run_id": "20261130T094854.957771Z-186b385a",
+          "source_commit": "ecaf594b0264430aca160394f3aae9f35428a288",
+          "report_sha256": "e4c1e29fd0a324d06cfe697906699b9e4c435984e6762890c3b6c82e532b3390"
+        },
+        {
+          "run_id": "20261130T101035.134907Z-c15524d9",
+          "source_commit": "80762415e6763d413737d991b7478aae39b8d790",
+          "report_sha256": "a705fe28e2e8c5a49958188678658d846cee830106551fe3947b691c75347c33"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "verification-windows-pr-budget-20261130",
+      "source": "2026-11-30 verification-timing producer observation archives/maintenance-20261130/timing.json (SHA-256 7807a67e941458b504c01c2b6bb7210ac84ed0c43c7d52b0df0433bf50ba0120) and retained captures for partial-cache PR runs 45587200035 and 45589849179 plus warm-cache PR runs 46393919597 and 46397551584.",
+      "severity": "minor",
+      "status": "open",
+      "observation": "Retained partial-cache Windows PR runs 45587200035 (904s) and 45589849179 (921s) plus recent warm-cache Windows PR runs 46393919597 (983s) and 46397551584 (1032s) exceeded the 900-second objective on browser-lane wall clock despite passing all four parallel Windows lanes with zero check-deadline failures.",
+      "task_ids": [
+        "M0-206"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "verification_budget": {
+        "repository": "kacoyi/scopehub",
+        "event": "pull_request",
+        "profile": "full",
+        "platform": "Windows"
+      },
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-45587200035-1",
+          "source_commit": "838c479386092dbc98f97bd47b5baf3144a28fcb",
+          "report_sha256": "ea61d3df2ebebab5a47d005685831efa076c1fe8a13eb522d8ca6802731f7af8"
+        },
+        {
+          "run_id": "windows-change-45589849179-1",
+          "source_commit": "c1ecb69dd3896a9b047501fb469821d4a241efca",
+          "report_sha256": "f461303d4fb42a167ed82133cd844274579c2009bdd7514330c1f35fc200960e"
+        },
+        {
+          "run_id": "windows-change-46393919597-1",
+          "source_commit": "f6e19e6c3fd2fcc97879e5508d666068325a8556",
+          "report_sha256": "1ae13761437f710ee62b43c3750723178fd2d271de30b45c190f4e816925888d"
+        },
+        {
+          "run_id": "windows-change-46397551584-1",
+          "source_commit": "59ebf65f72a652cc983fdfbd850640b85402e8af",
+          "report_sha256": "8b90fc98a37eceed3be4af1c1bcc197f346f3501d7d52139afed5a8c2db2c60e"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "verification-windows-push-warm-budget-20261130",
+      "source": "2026-11-30 verification-timing producer observation archives/maintenance-20261130/timing.json (SHA-256 7807a67e941458b504c01c2b6bb7210ac84ed0c43c7d52b0df0433bf50ba0120) covering warm-cache main push runs 46393888130 and 46397282436.",
+      "severity": "minor",
+      "status": "open",
+      "observation": "Recent warm-cache full Windows main push runs 46393888130 (1034s) and 46397282436 (1065s) exceeded the 900-second objective while succeeding across all four parallel Windows lanes with zero check-deadline failures.",
+      "task_ids": [
+        "M0-206"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "verification_budget": {
+        "repository": "kacoyi/scopehub",
+        "event": "push",
+        "profile": "full",
+        "platform": "Windows"
+      },
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46393888130-1",
+          "source_commit": "ecaf594b0264430aca160394f3aae9f35428a288",
+          "report_sha256": "61b2f674fac30a3132cdeac92461514bc73d686f7f43d8d528f1ca2dbc667180"
+        },
+        {
+          "run_id": "windows-change-46397282436-1",
+          "source_commit": "80762415e6763d413737d991b7478aae39b8d790",
+          "report_sha256": "09c27fc3898c0d88a470ee7c92bc76f3d60ebf3b0dc3530a282e71c5c1791dab"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
