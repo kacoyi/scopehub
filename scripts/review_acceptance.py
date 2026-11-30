@@ -7,10 +7,16 @@ import re
 
 if __package__:
     from .review_observation import markdown_source, response_body, review_line_contexts, standalone_passage
-    from .verification_scope import EVIDENCE_FILE, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, require_ancestor
+    from .verification_scope import (
+        EVIDENCE_FILE, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, read_blobs,
+        require_ancestor,
+    )
 else:
     from review_observation import markdown_source, response_body, review_line_contexts, standalone_passage
-    from verification_scope import EVIDENCE_FILE, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, require_ancestor
+    from verification_scope import (
+        EVIDENCE_FILE, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, read_blobs,
+        require_ancestor,
+    )
 
 
 DIRECTORY = 'contracts/reviews/task-decisions'
@@ -457,11 +463,14 @@ def assess(root, project, records, head, bases, *, accepted, protected, trusted,
     for base, tasks, feedback in bases:
         baselines.append((base, tasks, feedback))
         receipts = git(root, 'ls-tree', '-r', '--name-only', base, '--', DIRECTORY + '/').decode('utf-8').splitlines()
+        valid = []
         for path in receipts:
             key = path.rsplit('/', 1)[-1].removesuffix('.json')
-            if not TASK_ID.fullmatch(key):
-                continue
-            original = prior_records(root, base, key)
+            if TASK_ID.fullmatch(key):
+                valid.append((key, f'{DIRECTORY}/{key}.json'))
+        blobs = read_blobs(root, base, [target for _, target in valid]) if valid else {}
+        for key, target in valid:
+            original = json.loads(blobs[target])['events'] if target in blobs else []
             if base == protected:
                 protected_entries[key] = original
             if records.get(key, [])[:len(original)] != original:

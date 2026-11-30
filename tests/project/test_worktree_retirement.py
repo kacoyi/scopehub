@@ -1,9 +1,11 @@
 """Exercise retirement observations in temporary native Git worktrees."""
 
+import atexit
 import json
 import os
 from pathlib import Path, PureWindowsPath
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +16,27 @@ from scripts import worktree, worktree_retirement
 
 
 IDLE = (set(), [])
+_BASELINE_ROOT = None
+
+
+def _baseline_primary():
+    """Create one committed primary checkout per worker process for fast isolated copies."""
+    global _BASELINE_ROOT
+    if _BASELINE_ROOT is None:
+        temporary = tempfile.TemporaryDirectory(prefix='scopehub-retirement-baseline-')
+        atexit.register(temporary.cleanup)
+        primary = Path(temporary.name).resolve() / 'primary'
+        primary.mkdir()
+        worktree.git(primary, 'init', '--quiet', '--initial-branch=main')
+        worktree.git(primary, 'config', '--local', 'user.name', 'Retirement Fixture')
+        worktree.git(primary, 'config', '--local', 'user.email', 'fixture@example.invalid')
+        (primary / '.gitignore').write_text('.reports/\n.env\n', encoding='utf-8')
+        (primary / 'fixture.txt').write_text('shared baseline', encoding='utf-8')
+        worktree.git(primary, 'add', '.')
+        worktree.git(primary, 'commit', '--quiet', '-m', 'baseline')
+        worktree.git(primary, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+        _BASELINE_ROOT = (temporary, primary)
+    return _BASELINE_ROOT[1]
 PNPM_TOOL_DEPENDENCY = (
     "    dependencies:\n      '@fixture/tool':\n"
     "        specifier: '^1.2.0'\n        version: 1.2.3(peer@2.0.0)\n"
@@ -31,21 +54,13 @@ class WorktreeRetirementTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name).resolve()
         self.primary = self.directory / 'primary'
-        self.primary.mkdir()
         self.managed = self.directory / 'worktree checkouts'
         self.managed.mkdir()
         self.archive = self.directory / 'retained data'
         self.archive.mkdir()
+        shutil.copytree(_baseline_primary(), self.primary)
         self.common = self.primary / '.git'
-        self.git('init', '--quiet', '--initial-branch=main')
-        self.git('config', '--local', 'user.name', 'Retirement Fixture')
-        self.git('config', '--local', 'user.email', 'fixture@example.invalid')
         self.git('config', '--local', 'scopehub.worktreeRoot', str(self.managed))
-        (self.primary / '.gitignore').write_text('.reports/\n.env\n', encoding='utf-8')
-        (self.primary / 'fixture.txt').write_text('shared baseline', encoding='utf-8')
-        self.git('add', '.')
-        self.git('commit', '--quiet', '-m', 'baseline')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
         self.candidate = self.add_worktree('candidate')
 
     def git(self, *args, cwd=None):
