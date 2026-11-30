@@ -146,6 +146,15 @@
       },
       "supersedes": "2b0b90f311b5cf95d409c0fbad21da33fc9ee2984b4b21c0de932e046e5676a8",
       "evidence_sha256": "07a3c1506065b2a7974d5ede00ea8e9fa044176699e440bae1a7ebb02610148b"
+    },
+    {
+      "kind": "request",
+      "source_commit": "52b3cf7d194c2689f047d4bbdc9c0605e36de28c",
+      "scope": "Review PR 161 intake against protected 97f901a5 and prior PR checkpoint eab6ebad. Verify both merge parents and ledger orders, M2-003 focus, the eight original projections and the November 21 review dates pending protected intake. Check the digest-bound run 46339405629 and failed-workflow exclusion 46334141001, open ownership across M0-189, M0-200 and M0-201, both parked bundles and the 17-tip census. Verify the completed service inventory with all 180 held and the matching clean scoped receipt.",
+      "supersedes": "13b4732b31fb1c7c115bd44aa49e825cc883b1fd9f2830ae854ae0eba85a88dd",
+      "requested_at": "2026-11-30T02:50:04.110883+00:00",
+      "request_id": "07a29b8c3e51007a20228a7032ff2f9a501522a6cad21dd6d4e924a0121856cb",
+      "evidence_sha256": "8f4bc493a96e4cf362fd0d13f4f19094f5e7f521523089a5e6f1402ba942759b"
     }
   ]
 }
