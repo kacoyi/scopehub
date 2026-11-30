@@ -10,6 +10,26 @@
       "requested_at": "2026-11-30T01:15:08.981343+00:00",
       "request_id": "540a6b8d4abe331d1273b6efd8845dbc32adfab7564434f5eb6a8ce8889f9763",
       "evidence_sha256": "4360e40e861ef6f46dd4ae5fe968a46d5808db1a1d82c21eefeb566bc8178409"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-197 b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "scope": "CHANGES_REQUESTED M0-197 b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "observation": "An injected Git ancestry timeout during the M0-158 replay caused both the ordinary handoff and full status commands to fail.",
+      "reviewer": "Independent Astra Standard (t1tp)",
+      "original_sha256": "c19f9bb48c384105baf13034ae9b79517191cbe99f2de8faf9f4fee0be9320c4",
+      "response_id": "7d85afd931d56c0b2b7ee60d7f892b4b47f75adfe96cdbe90aa7b7674aece685",
+      "response_sha256": "d7132aa0c22e2f1135c16b9a7cd840bbefe4a8894f64419edfa8e2c611c2d4ba",
+      "legacy_response_sha256": "162d5320da2c8be6ac12a294ec42474e359462a18186e336452a833a1612dc4c",
+      "observation_body_sha256": "3bcad9ba4d4943931c7cf95e28afd69edcf9cbe33d7afa44e2cd25d542bf7de4",
+      "event": {
+        "id": "msg_0979bfaf1ccd16b2016b0cd0a1425887d09b564b893c8fc412",
+        "timestamp": "2026-11-30T01:26:00.791Z"
+      },
+      "supersedes": "540a6b8d4abe331d1273b6efd8845dbc32adfab7564434f5eb6a8ce8889f9763",
+      "evidence_sha256": "9358fa6eb7c94b7dd4f8066d4be3dc78bd16443e5ea29e377ce28abc809efda9"
     }
   ]
 }
