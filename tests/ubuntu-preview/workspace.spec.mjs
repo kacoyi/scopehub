@@ -1758,8 +1758,7 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
       db.close();
     }
   };
-  const observeAcceptance = async (name, request, receive, readDurable = durableAcceptance) => {
-    const attempt = acceptance[name] = { request };
+  const observeAcceptance = async (attempt, receive, readDurable = durableAcceptance) => {
     try {
       const response = await receive();
       attempt.http = typeof response.status === 'function' ? response.status() : response.status;
@@ -1914,7 +1913,7 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
         const [confirmation] = await Promise.all([
           page.waitForRequest(request => new URL(request.url()).pathname === endpoint
             && request.postDataJSON()?.operation === 'confirmation.respond').then(request =>
-            observeAcceptance('confirmation', request.postDataJSON(), async () => {
+            observeAcceptance(acceptance.confirmation = { request: request.postDataJSON() }, async () => {
               confirmationResponse = await request.response();
               if (!confirmationResponse) throw new Error(request.failure()?.errorText ?? 'Confirmation returned no HTTP response');
               return confirmationResponse;
@@ -1948,13 +1947,32 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
           ...acceptRequest, message_id: randomUUID(), request_id: randomUUID(),
           scope: { ...acceptRequest.scope, idempotency_key },
         });
-        const postAcceptance = (name, request) => observeAcceptance(name, request, () => post(server, request));
-        const replay = await postAcceptance('replay', acceptanceRequest(acceptRequest.scope.idempotency_key));
-        expect(replay, 'Exact acceptance replay must return the committed outcome').toMatchObject({
-          http: 200, body: { ok: true, result: { request_id: replay.request.request_id } },
-          durable: confirmation.durable,
-        });
-        expect(replay.body.result.outcome).toEqual(committed);
+        const postAcceptance = (name, request, headers) =>
+          observeAcceptance(acceptance[name] = { request }, () => post(server, request, headers));
+        const requireCommitted = replay => {
+          expect(replay, 'Recovery must return the original committed outcome').toMatchObject({
+            http: 200, body: { ok: true, result: { request_id: replay.request.request_id } },
+            durable: confirmation.durable,
+          });
+          expect(replay.body.result.outcome).toEqual(committed);
+        };
+        const replayAcceptance = async (name, afterFirstRefusal) => {
+          const request = acceptanceRequest(acceptRequest.scope.idempotency_key);
+          const signal = AbortSignal.timeout(10_000);
+          const attempts = acceptance[name] = [];
+          for (;;) {
+            signal.throwIfAborted();
+            const attempt = { request };
+            attempts.push(attempt);
+            await observeAcceptance(attempt, () => post(server, request, {}, signal));
+            expect(attempt.durable).toEqual(confirmation.durable);
+            // Only this exact replay of an observed commit can retry a complete bridge refusal.
+            if (attempt.http !== 429 || !isDeepStrictEqual(attempt.body, busy)) return attempt;
+            if (attempts.length === 1) await afterFirstRefusal?.();
+            await delay(100, undefined, { signal });
+          }
+        };
+        requireCommitted(await replayAcceptance('replay'));
         const stale = await postAcceptance('stale', acceptanceRequest(randomUUID()));
         expect(stale, 'Fresh-key acceptance must reach the registry and report the stale target').toMatchObject({
           http: 200, body: { ok: true, result: { request_id: stale.request.request_id, outcome: { state: 'failed' } } },
@@ -1963,20 +1981,36 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
         expect(stale.body.result.outcome).toEqual({
           state: 'failed', error: { code: 'STALE_CONTEXT', message: expect.any(String), retryable: false },
         });
-        await test.step('preserve a fresh-key acceptance refusal before writer admission', async () => {
-          const hold = startWorkspaceSnapshotHold(server, 'stale indicator acceptance control');
+        await test.step('distinguish refused acceptance from an admitted exact replay', async () => {
+          const hold = startWorkspaceSnapshotHold(server, 'indicator acceptance control');
           try {
             const written = await hold.waitForWriter();
+            const unauthorized = await postAcceptance('unauthorized_replay',
+              acceptanceRequest(acceptRequest.scope.idempotency_key), { Authorization: 'Bearer ' + '0'.repeat(64) });
+            expect(unauthorized).toMatchObject({ http: 403, durable: confirmation.durable });
+            expect(unauthorized.body).toEqual({ ok: false, error: { code: 'PERMISSION_DENIED', retryable: false } });
             const refused = await postAcceptance('refused', acceptanceRequest(randomUUID()));
             expect(refused, 'A held writer must refuse fresh-key acceptance before the registry').toMatchObject({
               http: 429, durable: confirmation.durable,
             });
             expect(refused.body).toEqual(busy);
-            await hold.drain(written);
+            const controlled = await replayAcceptance('controlled_replay', () => hold.drain(written));
+            expect(acceptance.controlled_replay[0]).toMatchObject({
+              request: controlled.request, http: 429, body: busy, durable: confirmation.durable,
+            });
+            requireCommitted(controlled);
           } finally {
             await hold.close();
             acceptance.refusal_holder = hold.evidence();
           }
+        });
+
+        await test.step('recover a committed confirmation by its original challenge', async () => {
+          // The same-approval recovery used for a lost acknowledgement is a separate command.
+          const recovered = await postAcceptance('confirmation_recovery', {
+            ...confirmation.request, ...command(),
+          });
+          requireCommitted(recovered);
         });
 
         await test.step('preserve the parsed confirmation when SQLite blocks the witness', async () => {
@@ -1994,7 +2028,7 @@ test('indicator-preview evaluates real frozen chart bytes and isolates failure a
             holder.exec('BEGIN EXCLUSIVE');
             const heldRead = holder.prepare('SELECT revision FROM workspaces WHERE id = ?').get(workspaceId);
             expect(heldRead.revision).toBe(confirmation.durable.revision);
-            const lockedWitness = observeAcceptance('locked_witness', confirmation.request,
+            const lockedWitness = observeAcceptance(acceptance.locked_witness = { request: confirmation.request },
               () => confirmationResponse, () => durableAcceptance(copy));
             await expect(lockedWitness).rejects.toMatchObject({ errcode: 5 }); // SQLITE_BUSY
             expect(acceptance.locked_witness).toEqual({
