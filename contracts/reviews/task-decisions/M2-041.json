@@ -30,6 +30,15 @@
       },
       "supersedes": "a9a45eb51a01683329f4f57fb92297c835924b456c3f255f314db53725660a88",
       "evidence_sha256": "6db579defdfe873069c3f15b5d9f19fc2ec2b16d757cb8a7c5807b250c8f687a"
+    },
+    {
+      "kind": "request",
+      "source_commit": "342e943e82daf580be94a23286b15de3ad29f776",
+      "scope": "Review the combined PR 165 source against the approved M2-041 and protected M3-010 parents. Check the real two-window decision-note consumer, including refusal before writer admission with unchanged storage, list-read refusal after one committed peer deletion, and the admitted survivor list held across the ordinary deadline, Reload and late delivery. Check that the shared workspace fixture preserves the indicator admission and SQLite witness controls, and that protected history and the original note recovery evidence remain intact.",
+      "supersedes": "bf4d948a3f2f91109cabbcfba7c86bfb52210573c70914e83721e9ec70314826",
+      "requested_at": "2026-11-30T01:26:38.864156+00:00",
+      "request_id": "b09045f2cda91136fc77c5b165d9ad2e934b9ad50e04f6245f3cdb85177f48e1",
+      "evidence_sha256": "f2a8b75b06374e51a36670e38be83cb04c968eb8b90766b292a757160e9003f5"
     }
   ]
 }
