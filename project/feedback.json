@@ -10021,6 +10021,34 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "windows-ordinary-python-suite-exhausts-deadline",
+      "severity": "major",
+      "status": "open",
+      "source": "Owner investigation on November 30, 2026. First ordinary Windows reports for protected main 51bd31d6 (46334141001) and PR 162 (46334698682); paired complete reports 46333594961 and 46265866955. Historical comparisons include PRs 123 and 131.",
+      "observation": "The same Windows suite exhausted 1200.031 seconds on main and PR 162 after starting 917 and 922 of 923 cases. Complete Windows suites attributed 1027.890 and 1139.926 seconds to tests.project (96.93% and 97.19% of recorded case times). The same packages took 257.606 and 208.773 seconds on Ubuntu. A previously successful identical main Git tree does not establish durable recovery. The owner measured extensive Git process creation on Linux. The Windows process and filesystem cost breakdown remains an inference.",
+      "task_ids": [
+        "M0-200"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46334141001-1",
+          "source_commit": "51bd31d6558d2fc9f3e81c9ffc7ea02e68339648",
+          "report_sha256": "055cf55b8ce8646949c87d28fc230c560205fffd53b060f8984a5c4f0e10bd37"
+        },
+        {
+          "run_id": "windows-change-46334698682-1",
+          "source_commit": "2c1c1c0f530c72294eea8232053edf296120eedf",
+          "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
