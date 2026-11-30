@@ -33458,6 +33458,125 @@
           "cleanup": "Close the four 2026-11-30 verification_budget findings after comparable post-repair observations meet <=900s."
         }
       }
+    },
+    {
+      "id": "M0-205",
+      "title": "Attach protected 2026-11-30 periodic review records, refresh maintenance handoff, and fix mixed-root scheduling test",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-204"
+      ],
+      "scope": [
+        "project/delivery.json",
+        "tests/project/test_verification_scheduling.py",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Attach all four protected 2026-11-30 periodic review records landed by PR #179 (weekly-regression-continuity, verification-timing, branches-and-pull-requests, and worktrees-and-evidence) in project/delivery.json and advance their reviewed_on dates to 2026-11-30.",
+        "Refresh project/delivery.json#/scaffold_maintenance/engagement/workstreams next_action entries to reflect integrated main c1cb27ad0b741f85a6b96b124a3afc64b2130d3c accurately (removing stale M0-188 branch instructions and listing the exact open PRs and remaining M2-045/M2-046/M0-194/comparable-assessment gates) without prematurely declaring engagement acceptance.",
+        "Fix test_online_dependency_failure_is_reported_before_expensive_selected_checks in tests/project/test_verification_scheduling.py so local_feedback_history validates the real loaded project against the real repository root instead of the synthetic ProjectFixture root that lacks tracked periodic review records."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-205-66b861b37f9b6242.json",
+          "sha256": "cecd584941e3fefca76cba68055718a0551dcc7c34eb366cdbc2f90485aa02b6"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Attached all four protected 2026-11-30 periodic review records from PR #179 in project/delivery.json, refreshed both open maintenance workstream next_action handoffs accurately without premature closure (preserving M2-003 product focus and distinguishing ordinary maintenance items M2-045/M2-046/M0-194/next --dispositions observation from post-closure fresh owner instruction), and fixed mixed-root local_feedback_history validation in tests/project/test_verification_scheduling.py; fresh local M0-205 checks passed on 33d72037 and independent Astra review approved fe2331a449e9035fba946286d9f6317fc62a4064.",
+      "plan": {
+        "outcome": "All four protected 2026-11-30 periodic review records are attached in project/delivery.json, the stale engagement handoff next_actions accurately state integrated progress and remaining closure gates without premature acceptance, and python-contracts-workers passes cleanly with real periodic review records attached.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/delivery.json",
+          "tests/project/test_verification_scheduling.py",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "contracts/reviews/2026-11-29-maintenance-audit-intake.json",
+          "scripts/check.py",
+          "scripts/project.py"
+        ],
+        "hypotheses": [
+          "Because PR #179 (c1cb27ad0b741f85a6b96b124a3afc64b2130d3c) landed all four exact 2026-11-30 periodic review JSON bytes on protected origin/main, project/delivery.json can attach each review_record and advance reviewed_on cleanly under require_protected_observation.",
+          "Validating local_feedback_history against the same repository root that harness.load_project loaded resolves the synthetic-fixture FileNotFoundError on attached periodic review files without weakening periodic-review or feedback-history enforcement.",
+          "Keeping both engagement workstreams honestly open with updated post-Nov-30 next_action text avoids overclaiming acceptance while M2-045 remains a reproduced Windows defect and comparable post-change maintenance assessment remains pending."
+        ],
+        "risks": [
+          {
+            "failure": "A periodic review attachment could mismatch origin/main bytes, dates, or adverse finding bindings.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Fixing the mixed-root fixture in test_verification_scheduling.py could accidentally bypass local_feedback_history validation or regress dependency-review ordering assertions.",
+            "checks": [
+              "python-types",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the M0-205 commit to restore previous periodic review dates, engagement next_action text, and the prior scheduling test without disturbing retained records landed in PR #179.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/check.py",
+            "scripts/project.py",
+            "project/delivery.json",
+            "tests/project/test_verification_scheduling.py"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/periodic_reviews"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": "/engagement"
+            }
+          ],
+          "non_goals": [
+            "Prematurely declaring accepted closure on repository-cleanup or ongoing-maintenance while M2-045 and later comparable assessment remain open.",
+            "Starting subsequent V1 product feature implementation (M1-028..031, M2-003, M4-001, M5-001) or modifying runtime application code."
+          ],
+          "open_questions": [
+            "Do project:check, project:history, python-types, and the full 937-test python-contracts-workers suite pass with all four protected 2026-11-30 periodic reviews attached?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "All completed tasks, accepted ADRs, retained periodic review records from PR #179, open findings, scheduled weekly CI cadence, real local_feedback_history enforcement inside check.py, and ledger product focus M2-003 after M0-205 closes."
+          ],
+          "change": [
+            "Attach the four protected 2026-11-30 periodic review records in project/delivery.json, refresh engagement workstream next_action text honestly without premature closure, and bind local_feedback_history in test_online_dependency_failure_is_reported_before_expensive_selected_checks to the matching real repository root."
+          ],
+          "data_plan": "Tracked JSON governance records and unit-test fixture wiring only; no user database, private profile records, or runtime persistence schemas change.",
+          "cleanup": "Retire the temporary maintenance-closeout-20261130 worktree and local branch after PR #180 merges and main push CI is verified."
+        }
+      }
     }
   ]
 }
