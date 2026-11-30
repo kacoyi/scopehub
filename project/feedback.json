@@ -10026,7 +10026,7 @@
       "id": "windows-note-fallback-holds-retryable-list-refusal",
       "source": "Ordinary Windows PR 164 run 46147277892. The workspace-timeframe reporter SHA-256 is 7a394652bf7d54a34b5dd9bd04bb133414413c58441e87e2becb921656f7106c. The observer-fallback-list-timeline attachment belongs to the first attempt. archives/runs/windows-change-46147277892-1/test-report.json",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "observation": "In the decision-note fallback list timeout and Reload case, the writer committed one deletion at revision 5 and two notes survived. The observer held HTTP 429 without a list. The case expected a withheld successful HTTP 200 containing both remaining notes and failed before it could distinguish Reload and late reply behavior. Protected main run 46146077083 held an HTTP 200 with both survivor IDs in the same case. On Linux the unchanged case passed; holding a real writer snapshot across the second list attempt then reproduced the original failure with the old assertions. The fixture selected the second attempt before checking its service reply. The corrective control holds the writer on purpose for the refused path and only withholds a single admitted reply with the two stored survivors for the timeout path.",
       "task_ids": [
         "M2-041"
@@ -10041,7 +10041,11 @@
           "report_sha256": "c6e3a1f6a3ba34c2158881600cec4f47f910db2c12c616359f7c744bfc9efde7"
         }
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The fixture withheld the second fallback list response by attempt number. In the retained first Windows attempt that response was HTTP 429 without a list, even though the deleting window had already committed revision 5.",
+        "correction": "Forward the real retryable refusal and journal writer admission separately from browser delivery. Withhold only a request-matched completed HTTP 200 that carries the two persisted survivor IDs. Exercise the ordinary deadline, Reload, and late delivery through the existing decision-note consumer.",
+        "prevention": "The controlled writer hold shows sustained refusal with Busy and Reload, and the separate pre-admission delete refusal proves unchanged storage. The admitted controls check the survivor IDs, one durable deletion, and the newer selection after late delivery. The first Windows and Ubuntu observations in guarded run 46337941840 passed these controls."
+      },
       "deferral_reason": null
     }
   ]
