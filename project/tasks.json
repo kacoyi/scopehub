@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-204",
   "tasks": [
     {
       "id": "M0-001",
@@ -33244,6 +33244,213 @@
           ],
           "data_plan": "Use synthetic private records and inspect authoritative SQLite revision, receipts and deletion counts in the existing isolated profile.",
           "cleanup": "Release the callback, snapshots and held response and remove routes in the existing finally path. Retain the original failed control and passing reports."
+        }
+      }
+    },
+    {
+      "id": "M0-204",
+      "title": "Retain verified 2026-11-30 periodic review observations and verification-timing budget assignments through protected intake",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M0-200",
+        "M0-203"
+      ],
+      "scope": [
+        "contracts/reviews/2026-11-30-weekly-regression-continuity.json",
+        "contracts/reviews/2026-11-30-verification-timing.json",
+        "contracts/reviews/2026-11-30-branches-and-pull-requests.json",
+        "contracts/reviews/2026-11-30-worktrees-and-evidence.json",
+        "contracts/reviews/2026-11-30-remote-branch-dispositions.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Capture fresh 2026-11-30 producer originals on clean main 4f3040376cd415aedb336447f88be97523d17f1a for weekly-regression-continuity, verification-timing (including fresh local fast run 20261130T103211.286182Z-5f39a705), branches-and-pull-requests (with live protection), and worktrees-and-evidence (single clean primary checkout after retiring 177+ stale worktrees), and retain all four minimized records under contracts/reviews/.",
+        "Re-verify every proposed periodic review record with verify-maintenance against the retained private originals and register exact-head recovery dispositions for the 18 unique-history remote branches.",
+        "Register open verification_budget findings bound to ready planned task M0-206 for every observed Linux and Windows full pull_request/push budget overrun and sustained-growth cohort so budget_assignment_needed is zero without hiding elapsed overruns."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Generate and verify the four 2026-11-30 periodic review records, run pnpm check --task M0-204, obtain independent read-only Astra review, and integrate through protected CI before attaching records in project/delivery.json.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "All four due 2026-11-30 periodic review observations and exact-head remote branch dispositions are retained on protected main with zero unassigned verification-timing budget breaches.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/delivery.json",
+          "project/feedback.json",
+          "project/tasks.json",
+          "scripts/maintenance.py",
+          "scripts/timing.py"
+        ],
+        "hypotheses": [
+          "require_protected_observation requires each non-compatibility periodic review JSON record to exist with identical bytes on protected origin/main before project/delivery.json attaches its review_record and advances reviewed_on.",
+          "Recording explicit verification_budget findings bound to M0-206 clears budget_assignment_needed while keeping Linux and Windows 900-second elapsed overruns transparently tracked."
+        ],
+        "risks": [
+          {
+            "failure": "A periodic review projection could drift from its retained producer original or omit an adverse finding digest required by verify-maintenance.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A verification_budget locator could fail to match offline or live timing reports, leaving budget_assignment_needed non-empty.",
+            "checks": [
+              "project-state",
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the intake commit; no delivery.json attachment or runtime code is altered in this intake slice.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/maintenance.py",
+            "scripts/timing.py"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/workflow"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Attaching the periodic review records in project/delivery.json, closing the maintenance engagement, or modifying product application code."
+          ],
+          "open_questions": [
+            "Do both offline status --overview and live timing --recent 12 report zero unassigned budget breaches after linking M0-206?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "All previously accepted reviews, task definitions, open product findings, and branch protection rules."
+          ],
+          "change": [
+            "Add four verified 2026-11-30 periodic review records, exact-head remote branch dispositions, ready corrective task M0-206, and its four linked verification_budget findings."
+          ],
+          "data_plan": "Tracked JSON governance records only; no user or application database schema is modified.",
+          "cleanup": "Close M0-204 once verified intake merges to main, then attach the protected records and engagement closures in M0-205."
+        }
+      }
+    },
+    {
+      "id": "M0-206",
+      "title": "Reduce full Linux and Windows CI elapsed time within the 900-second objective",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-200",
+        "M0-203"
+      ],
+      "scope": [
+        ".github/workflows/verify.yml",
+        "scripts/check.py",
+        "scripts/ci_artifacts.py",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Split or optimize the sequential verify (ubuntu-latest) workload (currently ~1000-1219s across 35 checks, led by workspace-timeframe, desktop-workspace-transport, rust-contracts-workers, python-contracts-workers, and market-recovery) and trim remaining Windows browser/core setup overhead so comparable warm full pull_request and push runs meet the 900-second objective without dropping required coverage.",
+        "Preserve all 35 selected check identities, required status check names, and independent aggregation guarantees.",
+        "Confirm recovery on comparable post-repair full pull_request and main push observations before closing the linked 2026-11-30 verification_budget findings."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Profile verify (ubuntu-latest) and Windows warm lane setup/browser critical paths under a future owner-directed optimization slice and verify comparable <=900s recovery.",
+      "blocker": null,
+      "closure_reason": null,
+      "plan": {
+        "outcome": "Comparable warm full Linux and Windows pull_request and main push workflows consistently complete within the 900-second objective with zero coverage reduction.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          ".github/workflows/verify.yml",
+          "scripts/check.py",
+          "scripts/timing.py",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "verify (ubuntu-latest) executes all 35 checks sequentially in one job (~1011-1219s), whereas Windows splits into four parallel lanes (~983-1065s). Splitting independent Linux lanes or reducing Playwright/Rust setup overhead can restore both platforms under 900 seconds."
+        ],
+        "risks": [
+          {
+            "failure": "Parallelizing CI checks could omit a required check, change required status check names, or weaken artifact aggregation.",
+            "checks": [
+              "project-state",
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert workflow lane changes and keep the linked 2026-11-30 verification_budget findings open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            ".github/workflows/verify.yml",
+            "scripts/check.py",
+            "scripts/ci_artifacts.py"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Disabling or loosening any required verification check or branch protection rule."
+          ],
+          "open_questions": [
+            "Which Linux check split minimizes runner wall clock without adding excessive duplicate Cargo/Playwright setup?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Required status check names verify (ubuntu-latest) and verify (windows-latest) and all 35 selected checks."
+          ],
+          "change": [
+            "Rebalance sequential Linux verification workload and remaining Windows setup/browser bottlenecks."
+          ],
+          "data_plan": "CI workflow and harness scheduling only; no persisted application data affected.",
+          "cleanup": "Close the four 2026-11-30 verification_budget findings after comparable post-repair observations meet <=900s."
         }
       }
     }

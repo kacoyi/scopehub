@@ -1,0 +1,210 @@
+{
+  "kind": "scopehub-periodic-review-v1",
+  "review_id": "branches-and-pull-requests",
+  "observed_at": "2026-11-30T10:34:19.296210+00:00",
+  "source_commit": "4f3040376cd415aedb336447f88be97523d17f1a",
+  "report_sha256": "c7920b134fd5db65282632d0c975f72f77a68c4462d797a03ac2765591bcce6d",
+  "evidence": {
+    "default_branch": {
+      "name": "main",
+      "sha": "4f3040376cd415aedb336447f88be97523d17f1a"
+    },
+    "summary": {
+      "branches": {
+        "default": 1,
+        "in_use": 21,
+        "unique_history": 18
+      },
+      "open_pull_requests": {
+        "outside_default_history": 21
+      }
+    },
+    "protection_observed": true,
+    "delete_branch_on_merge": true,
+    "untraced_tips": [
+      "094c2d3cb2a2afdf74cdb600f75f1c4abe56bba6462e5e5f5272537cd20e58c7",
+      "1931133937c7607ed955cfec95e9954b285992498da5e54669f8e1f299732691",
+      "2b466c3841ad11d3b04d326b8054d3a93cac6f86c8274be478507f0256d02bf3",
+      "3cbcd6562677720d4b711a419105897c5fafbbbe55482d16e4f223c328c65fae",
+      "55871f61418a7f6d7bb8b119ba5e70d3d1dd715b4d6499166531e4f07008e59e",
+      "60a89a37f4fc3205716c9cf091baa0287a730173abac38b061bbbe11a01d4f83",
+      "6445ab3aed177062ea01de790f87530154c154660fce9fc064768f647448a1dd",
+      "68720817ae50e382595808ac47fc5f1129e46f1735d006e1667b88ae3d726848",
+      "6ab8f9161e7dc912deecae9c9d58269955d78c642e720fdf45d412e86a213059",
+      "7c8ba0632b723f580abeaddd8c56f6a70a6f8ae47e82d313039aa0f036b7d6c2",
+      "81ddb0881641b11b40fb8ebc38126ea2b44b035d5c88e28fa33ffa763117d77c",
+      "84412ae095d923bfb23f085ce7c827b0b0e73d22544b97134a3d998f52d92f3f",
+      "a6d76c1c36e7f2c6dc799123e845f48dc5b2e19aa88c1b5ad12c7580d8e4737f",
+      "ad57d167e6b9990826f4300ebbd72bda6160e4ab818b83276bbfba2a8133682b",
+      "af74ec4e0007ff355576c88e0a4fb997c2187446e40d3cbc132e743c1e9c753f",
+      "b0d7cd0f0dbcd322b63f6e3121e52d02c4c5fbacb1dbdc9e0ac7febace7bcdd5",
+      "d4256809edadc97fa48f79c730b50b045dcd3e91dd378f71d129cd848c77767f",
+      "d4a8184512f4919664baf551b3f0e8de786dcd039745c3171d6f246f0ef3aaa7"
+    ],
+    "pending": [
+      "dispositions for unique-history branch tips"
+    ]
+  },
+  "findings": [],
+  "facts": {
+    "observed_at": "2026-11-30T10:34:19.296210+00:00",
+    "source_commit": "4f3040376cd415aedb336447f88be97523d17f1a",
+    "input_sha256": [
+      "3b24b6fc865505713eb29c3b4148d3bf3529d3dbda74b46565817772d3b7842b",
+      "9b5242ce641b8ea1d70fdc498bcfc5ef4189f0674c4edea3a76e64cdb3602b37"
+    ],
+    "repository": "kacoyi/scopehub",
+    "branch": "main",
+    "unique_tips": [
+      "094c2d3cb2a2afdf74cdb600f75f1c4abe56bba6462e5e5f5272537cd20e58c7",
+      "1931133937c7607ed955cfec95e9954b285992498da5e54669f8e1f299732691",
+      "2b466c3841ad11d3b04d326b8054d3a93cac6f86c8274be478507f0256d02bf3",
+      "3cbcd6562677720d4b711a419105897c5fafbbbe55482d16e4f223c328c65fae",
+      "55871f61418a7f6d7bb8b119ba5e70d3d1dd715b4d6499166531e4f07008e59e",
+      "60a89a37f4fc3205716c9cf091baa0287a730173abac38b061bbbe11a01d4f83",
+      "6445ab3aed177062ea01de790f87530154c154660fce9fc064768f647448a1dd",
+      "68720817ae50e382595808ac47fc5f1129e46f1735d006e1667b88ae3d726848",
+      "6ab8f9161e7dc912deecae9c9d58269955d78c642e720fdf45d412e86a213059",
+      "7c8ba0632b723f580abeaddd8c56f6a70a6f8ae47e82d313039aa0f036b7d6c2",
+      "81ddb0881641b11b40fb8ebc38126ea2b44b035d5c88e28fa33ffa763117d77c",
+      "84412ae095d923bfb23f085ce7c827b0b0e73d22544b97134a3d998f52d92f3f",
+      "a6d76c1c36e7f2c6dc799123e845f48dc5b2e19aa88c1b5ad12c7580d8e4737f",
+      "ad57d167e6b9990826f4300ebbd72bda6160e4ab818b83276bbfba2a8133682b",
+      "af74ec4e0007ff355576c88e0a4fb997c2187446e40d3cbc132e743c1e9c753f",
+      "b0d7cd0f0dbcd322b63f6e3121e52d02c4c5fbacb1dbdc9e0ac7febace7bcdd5",
+      "d4256809edadc97fa48f79c730b50b045dcd3e91dd378f71d129cd848c77767f",
+      "d4a8184512f4919664baf551b3f0e8de786dcd039745c3171d6f246f0ef3aaa7"
+    ],
+    "traced_tips": [
+      "042353cc7ea92cabafd7ba6666ae84dfaa4b8265b0346e99a597c92bb1c7d7c2",
+      "0745b32a7d1fe0f2277220142091696656fe913b960ddd19f5a4ed9b998ff780",
+      "1760df11bda70208e951277801651460c208ab4ff2dfb16645f0c1a4942c8f92",
+      "184b674ed38e34e115a0b4c7370ab2744bc360c66969b636b2cac9f1797eba21",
+      "23f7ccbe0eb1ac6d06fed932886b206e7d3763d6837afb5ca307f59ea36d93bc",
+      "35146d4a595823a555523c839ccb95c4ef4bdf1371a26369d8aeeba4d195a923",
+      "3e5223fd92734794f4ac9ef5a1bafc73180e94e2caa9cc4e576b4cce9afcd9fa",
+      "612f8ead608d9fd09b0789959db1ccbe4d8aafe189d313f3fc44c22a2a6373c2",
+      "65e77412a07339f6fae6c5361700b6dea9c971566e760bb27922dc5abeb5c5f6",
+      "8d24d1843fab58212c6fd5cec3f9b667a1503cd28019cb3dbc4971d2150aff9b",
+      "a034305bed9c0d2ed9a3831e26c1807ae3f2dfdfa3822461d1c7f325c085100e",
+      "a10e8835b4f62877f4d46a110dda13419514a6292e5a9c0884ddf54264a21d37",
+      "a577ad8e31d0f0315757b9745adb8af68e02b2b95a601932f9b45578cb4149ed",
+      "b58ecdbd59ee5a763408a50979f221ba3a206b8c6d7682cc19f57b6f69e2bf50",
+      "b705648bc3c14abdbc268add07d48bb13a2a20ef4ca2195e6f1778677ea83cac",
+      "bf8a654612d05ec193b6242b1caea339de92cef05931b27bfe8240ff07e597af",
+      "d00b7fa1f68b7dd2d9c52a77820decabc3200592bf766749720e0aaaaacdf35d",
+      "d9f623ee8ee62a4b714d3f685fe18895289b3d4217efc443788b68500f64a2c6",
+      "e0625b5301adc398ec5fc4f9c54615203bf4510022a24b499302245c9300baf0",
+      "e85a15740e84af06518c7764e92bce1cb713d6d8340fe02811cf2b5f8a0758bb",
+      "eeba296359e7c9489864d63556adfc717d9226f463006444062f9785b1282ace"
+    ],
+    "branch_statuses": [
+      "default",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "in_use",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history",
+      "unique_history"
+    ],
+    "pull_statuses": [
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history",
+      "outside_default_history"
+    ],
+    "protected": true,
+    "delete_branch_on_merge": true,
+    "inventory_complete": true,
+    "protection": {
+      "repository": "kacoyi/scopehub",
+      "branch": "main",
+      "observed_at": "2026-11-30T10:34:12.728121+00:00",
+      "branch_sha": "4f3040376cd415aedb336447f88be97523d17f1a",
+      "settings": {
+        "required_status_checks": {
+          "strict": true,
+          "checks": [
+            {
+              "context": "verify (ubuntu-latest)",
+              "app_id": 15368
+            },
+            {
+              "context": "verify (windows-latest)",
+              "app_id": 15368
+            }
+          ]
+        },
+        "required_pull_request_reviews": {
+          "dismiss_stale_reviews": true,
+          "required_approving_review_count": 0,
+          "bypass_pull_request_allowances": {
+            "configured": false
+          }
+        },
+        "enforce_admins": {
+          "enabled": true
+        },
+        "allow_force_pushes": {
+          "enabled": false
+        },
+        "allow_deletions": {
+          "enabled": false
+        },
+        "required_conversation_resolution": {
+          "enabled": true
+        }
+      }
+    }
+  }
+}
