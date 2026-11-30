@@ -30814,6 +30814,150 @@
       }
     },
     {
+      "id": "M0-194",
+      "title": "Observe a proportionate decision on the next development-tool proposal that needs reassessment",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-195"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Use the first real development-tool proposal after integration that materially expands or is returned for substantive changes in two consecutive review rounds. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
+        "Identify the affected delivery or agreed maintenance obligation and the consequences of a wrong result. Compare the simplest sufficient alternative, including original observations when applicable. Record what the coordinator chose, why, the stopping condition and what actually happened at the affected entry.",
+        "Verify the required behavior and checks. Trace any unresolved defect to its original evidence, owner and reopening condition. If the coordinator missed the trigger or a required check was lost, retain the observation and reassess the correction on the next comparable case."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "later"
+    },
+    {
+      "id": "M0-195",
+      "title": "Give reviewers and coordinators a stopping rule for development-tool rework",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-190"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "At the ordinary verification and source-bound review entries, recover the consequences that govern review effort, the reassessment trigger, the simplest sufficient alternative, and the coordinator responsible for the decision. A commit count is advisory. Destructive and permission changes retain their required review.",
+        "At the normal coordination handoff, recover the product-first action, both original workstreams and their stopping conditions, and an event-triggered observation assigned to M0-194. The field observation remains open until an actual case supplies evidence."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-195-76293e21273bfa22.json",
+          "sha256": "14e0ae621b09a483165a71101fc22821f6d06c65e4295efd27334230e2870a8b"
+        }
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46215249486-1",
+          "source_commit": "178c2872e012c915de4dcc71549f90dac1075dc1",
+          "report_sha256": "b4bcc92a20a2b4638976ec512ddebd301c046212aca2669e6e125ed945a90b66"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/development.json",
+          "project/delivery.json",
+          "scripts/development.py",
+          "scripts/review_acceptance.py",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json"
+        ],
+        "hypotheses": [
+          "The existing review and handoff entries already carry quality.review, so one policy entry can reach both roles."
+        ],
+        "risks": [
+          {
+            "failure": "A numerical threshold weakens required checks or a future tooling observation displaces the product handoff.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the review and handoff wording together on a reviewed change. Preserve the original owner observation, task history and protected checks.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "scripts/review_acceptance.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/review"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            }
+          ],
+          "non_goals": [
+            "New counters, CI gates, review verdicts, ADRs or changes to the two workstreams."
+          ],
+          "open_questions": [
+            "Does the normal source-bound entry give an independent reviewer enough information to distinguish simplification from waiving required checks?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Existing risk-based review selection, product priority, original failure evidence and maintenance acceptance."
+          ],
+          "change": [
+            "Expose a decision before another patch and link the prospective observation from the current handoff."
+          ],
+          "data_plan": "Change project guidance and task records only.",
+          "cleanup": "Use the existing task and finding for the decision and review the conditional handoff reference when the field observation closes."
+        }
+      }
+    },
+    {
       "id": "M0-191",
       "title": "Separate reviewed CSV evidence presentation from the import editor lifecycle",
       "milestone": "M0",
