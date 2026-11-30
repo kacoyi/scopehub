@@ -39,6 +39,26 @@
       "requested_at": "2026-11-30T12:03:54.550843+00:00",
       "request_id": "307c4da53a20eac74b37f0e4690e4d9cbdc58f22107b15717787726e643874ae",
       "evidence_sha256": "c98d7cfd5a4df7021ebd5a0ec551aff15ed0db849e12d8125198419bdbe2d8cc"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "cf42defa1402d6e4a903b8ec093bb52f494563f0",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-205 cf42defa1402d6e4a903b8ec093bb52f494563f0",
+      "scope": "CHANGES_REQUESTED M0-205 cf42defa1402d6e4a903b8ec093bb52f494563f0",
+      "observation": "Both workstreams remain open, but project/delivery.json line 932 makes the next branch observation and M0-194 reassessment wait for fresh owner instruction.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "58c9a4d73dcb72cba642a228a1d51ccb71354b73c27b42a6d627a81c7fc37e37",
+      "response_id": "66ea47ddc5554cccfd2332ef902dd529a9694ca74c6b8db67af95f8034c26778",
+      "response_sha256": "1ed0921d89fe38ba1bcccbaba8177e57bfdcf9edc71ff19da3e17df98e03b659",
+      "legacy_response_sha256": "01f7242d3565cd23ec1280fac4281f85d2dae1ce29e83d3a04430e578cad29a9",
+      "observation_body_sha256": "62d8b3e4290c3f3178e7b49258f5e37c9616ebb1b7d0e10e08f74789a2d50fb7",
+      "event": {
+        "id": "msg_009c2fe7c428727b016b0d6678cd5487d08593c3ba58d8bf6d",
+        "timestamp": "2026-11-30T12:05:16.756Z"
+      },
+      "supersedes": "307c4da53a20eac74b37f0e4690e4d9cbdc58f22107b15717787726e643874ae",
+      "evidence_sha256": "6a0742e7beb610f612eeaa431f036ae79c389a9193b87d0ea3510f987111bf79"
     }
   ]
 }
