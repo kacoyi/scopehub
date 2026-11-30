@@ -18,6 +18,8 @@ import warnings
 DEFAULT_WINDOWS_JOBS = 4
 START_DIR, PATTERN, TOP_LEVEL_DIR = 'tests', 'test_*.py', '.'
 SERIAL_OPTIONS = {'verbosity': 2, 'durations': 0, 'warnings': 'default' if not sys.warnoptions else None}
+OUTCOME_FIELDS = ('errors', 'failures', 'expectedFailures', 'skipped', 'unexpectedSuccesses')
+RESULT_FIELDS = ('collectedDurations', *OUTCOME_FIELDS)
 
 
 def test_cases(test):
@@ -29,14 +31,16 @@ def test_cases(test):
 
 
 def module_inventory(loader, suite):
-    """Keep custom discovery and import errors on the original serial route."""
+    """Keep custom discovery and synthetic import outcomes on the serial route."""
     if loader.errors or any(getattr(module, 'load_tests', None) for name, module in list(sys.modules.items())
                             if name == START_DIR or name.startswith(START_DIR + '.')):
         return {}
     inventory = {}
     for name, cases in groupby(test_cases(suite), key=lambda case: type(case).__module__):
         cases = list(cases)
-        if name in inventory or not all(isinstance(case, unittest.TestCase) for case in cases):
+        # Import-time SkipTest produces a synthetic case owned by unittest.loader.
+        if (name == unittest.TestLoader.__module__ or name in inventory
+                or not all(isinstance(case, unittest.TestCase) for case in cases)):
             return {}
         inventory[name] = [case.id() for case in cases]
     return inventory
@@ -51,20 +55,45 @@ class ModuleResult(SuiteResult):
     def __init__(self, stream, progress):
         super().__init__(stream, descriptions=True, verbosity=2, durations=0)
         self.progress = progress
+        self.saved = {}
+        self.succeeded = False
+
+    def checkpoint(self, action, case=None):
+        data = self.summary(self.saved)
+        if action == 'stop':
+            # unittest calls stopTest even when a test unwinds without a result.
+            # A subtest outcome can precede an interruption of its parent case.
+            if sys.exception() is None and (self.succeeded or any(data[field] for field in OUTCOME_FIELDS)):
+                action = 'finish'
+        self.progress.write(json.dumps([action, case, data]) + '\n')
+        self.saved = {field: len(getattr(self, field)) for field in RESULT_FIELDS}
+        self.saved['testsRun'] = self.testsRun
 
     def startTest(self, test):
-        self.progress.write(json.dumps(['start', test.id()]) + '\n')
+        self.succeeded = False
+        self.checkpoint('start', test.id())
         super().startTest(test)
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.succeeded = True
 
     def stopTest(self, test):
         super().stopTest(test)
-        self.progress.write(json.dumps(['stop', test.id()]) + '\n')
+        self.checkpoint('stop', test.id())
 
-    def summary(self):
-        data = {'testsRun': self.testsRun, 'collectedDurations': self.collectedDurations}
+    def stopTestRun(self):
+        self.checkpoint('finalize')
+        super().stopTestRun()
+
+    def summary(self, saved=None):
+        saved = saved or {}
+        data = {'testsRun': self.testsRun - saved.get('testsRun', 0),
+                'collectedDurations': self.collectedDurations[saved.get('collectedDurations', 0):]}
         for name in ('errors', 'failures', 'expectedFailures', 'skipped'):
-            data[name] = [(self.getDescription(test), detail) for test, detail in getattr(self, name)]
-        data['unexpectedSuccesses'] = [self.getDescription(test) for test in self.unexpectedSuccesses]
+            data[name] = [(self.getDescription(test), detail) for test, detail in getattr(self, name)[saved.get(name, 0):]]
+        data['unexpectedSuccesses'] = [self.getDescription(test)
+                                       for test in self.unexpectedSuccesses[saved.get('unexpectedSuccesses', 0):]]
         return data
 
 
@@ -89,8 +118,7 @@ def write_json(path, data):
 
 def merge_result(result, summary):
     result.testsRun += summary['testsRun']
-    for field in ('collectedDurations', 'errors', 'failures', 'expectedFailures',
-                  'skipped', 'unexpectedSuccesses'):
+    for field in RESULT_FIELDS:
         getattr(result, field).extend(summary[field])
 
 
@@ -187,7 +215,7 @@ def append_incomplete_suite(directory, output):
         if summary.is_file():
             merge_result(completed, json.loads(summary.read_text(encoding='utf-8')))
             continue
-        running = None
+        state = 'before, between or after cases' if started else 'not started'
         finished = Counter()
         progress = directory / f'{name}.progress'
         if progress.is_file():
@@ -195,27 +223,27 @@ def append_incomplete_suite(directory, output):
                 for line in stream:
                     if not line.endswith('\n'):
                         break  # A killed worker can leave an incomplete final write.
-                    action, case = json.loads(line)
+                    action, case, data = json.loads(line)
+                    merge_result(completed, data)
                     if action == 'start':
-                        running = case
-                    else:
+                        state = f'running {case}'
+                    elif action == 'stop':
+                        state = f'interrupted {case}'
+                    elif action == 'finish':
                         finished[case] += 1
-                        running = None
+                        state = 'before, between or after cases'
         remaining = []
         for case in cases:
             if finished[case]:
                 finished[case] -= 1
             else:
                 remaining.append(case)
-        state = f'running {running}' if running else 'before, between or after cases'
-        if not started:
-            state = 'not started'
         unfinished.append((started, f'{name}: {state}. {len(remaining)} unfinished; first: '
                                     f'{remaining[0] if remaining else "(module finalization)"}.'))
 
     completed.printErrors()
     if completed.collectedDurations:
-        details.write('Recorded durations from completed modules\n')
+        details.write('Recorded Python case durations\n')
         for test, elapsed in sorted(completed.collectedDurations, key=lambda row: -row[1]):
             details.write(f'{elapsed:.3f}s     {test}\n')
     # Leave active cases at the end, within the harness's failure log tail.

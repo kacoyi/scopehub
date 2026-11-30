@@ -33,12 +33,12 @@ class PythonSuiteTests(unittest.TestCase):
     def module(self, name, source):
         (self.root / f'tests/test_{name}.py').write_text(dedent(source), encoding='utf-8')
 
-    def execute(self, label, jobs, *, cancel=None):
+    def execute(self, label, jobs, *, cancel=None, timeout=30):
         token = check.CHECK_CONSOLE.set(check.CheckConsole())
         try:
             with patch.object(check, 'ROOT', self.root), redirect_stdout(StringIO()):
                 record = check.execute('python-contracts-workers', [*self.command, '--jobs', str(jobs)],
-                                       self.env, self.root / label, 30, cancel=cancel)
+                                       self.env, self.root / label, timeout, cancel=cancel)
         finally:
             check.CHECK_CONSOLE.reset(token)
         data = (self.root / record['log']).read_bytes()
@@ -76,6 +76,15 @@ class PythonSuiteTests(unittest.TestCase):
                     with self.subTest(control='assertion'):
                         self.assertEqual('0', os.environ.get('M0_200_TEST_FAILURE', '0'), 'calculation differs')
 
+                @unittest.expectedFailure
+                def test_expected_failure(self):
+                    self.fail('known failure')
+
+                @unittest.expectedFailure
+                def test_unexpected_success(self):
+                    if os.environ.get('M0_200_TEST_FAILURE', '0') == '0':
+                        self.fail('known failure')
+
                 @unittest.skip('fixture platform skip')
                 def test_skip(self):
                     self.fail('skipped case ran')
@@ -103,10 +112,11 @@ class PythonSuiteTests(unittest.TestCase):
                 self.assertEqual(int(fail), serial['exit_code'])
                 self.assertEqual(serial['exit_code'], parallel['exit_code'])
                 self.assertEqual(serial['status'], parallel['status'])
-                self.assertIn('5 cases in 2 modules; 2 workers', parallel_log)
-                expected = ('FAILED (failures=1, skipped=2)' if fail == '1' else 'OK (skipped=2)')
+                self.assertIn('7 cases in 2 modules; 2 workers', parallel_log)
+                expected = ('FAILED (failures=1, skipped=2, expected failures=1, unexpected successes=1)'
+                            if fail == '1' else 'OK (skipped=2, expected failures=2)')
                 for log in (serial_log, parallel_log):
-                    self.assertIn('Ran 4 tests', log)
+                    self.assertIn('Ran 6 tests', log)
                     self.assertEqual(expected, log.strip().splitlines()[-1])
                     self.assertIn('Slowest test durations', log)
                     self.assertIn("skipped 'fixture platform skip'", log)
@@ -114,6 +124,7 @@ class PythonSuiteTests(unittest.TestCase):
                     self.assertEqual(fail == '1', 'AssertionError:' in log)
                     if fail == '1':
                         self.assertIn('calculation differs', log)
+                        self.assertIn('UNEXPECTED SUCCESS: test_unexpected_success', log)
                 def case_lines(log):
                     return [line for line in log.splitlines() if ' ... ' in line]
                 self.assertEqual(case_lines(serial_log), case_lines(parallel_log))
@@ -188,3 +199,86 @@ class PythonSuiteTests(unittest.TestCase):
             self.assertEqual(_winapi.WAIT_OBJECT_0, _winapi.WaitForSingleObject(handle, 0))
         elif sys.platform == 'linux':
             self.assertEqual([handle], select.select([handle], [], [], 0)[0])
+
+    def test_incomplete_module_retains_completed_assertion_and_duration(self):
+        self.module('a', """
+            import os
+            import time
+            import unittest
+
+            class Cases(unittest.TestCase):
+                def test_assertion(self):
+                    self.assertEqual(7, 8, 'completed assertion')
+
+                def test_next(self):
+                    mode = os.environ['M0_200_TEST_STOP']
+                    if mode == 'exit':
+                        os._exit(7)
+                    if mode == 'subtest-keyboard':
+                        with self.subTest(check='before interrupt'):
+                            self.fail('subtest before interrupt')
+                    if mode in ('keyboard', 'subtest-keyboard'):
+                        raise KeyboardInterrupt
+                    time.sleep(60)
+        """)
+        self.module('b', """
+            import unittest
+
+            class Cases(unittest.TestCase):
+                def test_quick(self):
+                    pass
+        """)
+        for mode in ('exit', 'keyboard', 'subtest-keyboard', 'timeout'):
+            with self.subTest(mode=mode):
+                self.env['M0_200_TEST_STOP'] = mode
+                record, log = self.execute(mode, 2, timeout=5)
+                self.assertEqual('failed', record['status'], log)
+                if mode == 'timeout':
+                    self.assertEqual('timeout', record['reason_code'])
+                else:
+                    self.assertEqual(2, record['exit_code'])
+                self.assertIn('1 unfinished; first: tests.test_a.Cases.test_next.', log)
+                self.assertIn('Traceback (most recent call last):', log)
+                self.assertIn('AssertionError: 7 != 8 : completed assertion', log)
+                self.assertRegex(log, r'\d+\.\d+s +test_assertion \(tests\.test_a\.Cases\.test_assertion\)')
+                if mode == 'subtest-keyboard':
+                    self.assertIn('AssertionError: subtest before interrupt', log)
+                self.assertIn('test_quick (tests.test_b.Cases.test_quick) ... ok', log)
+                self.assertNotRegex(log, r'(?m)^OK')
+
+    def test_import_time_platform_skip_preserves_serial_discovery_result(self):
+        self.module('a', """
+            import unittest
+
+            class Cases(unittest.TestCase):
+                def test_first(self):
+                    pass
+        """)
+        self.module('b', """
+            import unittest
+
+            raise unittest.SkipTest('platform feature unavailable')
+        """)
+        self.module('c', """
+            import unittest
+
+            class Cases(unittest.TestCase):
+                def test_last(self):
+                    pass
+        """)
+        for jobs in (1, 2):
+            record, log = self.execute(f'skip-{jobs}', jobs)
+            self.assertEqual(('passed', 0), (record['status'], record['exit_code']), log)
+            self.assertEqual([
+                'test_first (tests.test_a.Cases.test_first) ... ok',
+                "tests.test_b (unittest.loader.ModuleSkipped.tests.test_b) ... skipped 'platform feature unavailable'",
+                'test_last (tests.test_c.Cases.test_last) ... ok',
+            ], [line for line in log.splitlines() if ' ... ' in line])
+            self.assertIn('Ran 3 tests', log)
+            self.assertTrue(log.endswith('OK (skipped=1)\n'))
+
+        self.module('b', "raise ImportError('broken module')")
+        record, log = self.execute('import-error', 2)
+        self.assertEqual(('failed', 1), (record['status'], record['exit_code']), log)
+        self.assertIn('ERROR: tests.test_b (unittest.loader._FailedTest.tests.test_b)', log)
+        self.assertIn('ImportError: broken module', log)

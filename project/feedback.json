@@ -10027,7 +10027,7 @@
       "severity": "major",
       "status": "open",
       "source": "Owner investigation on November 30, 2026. First ordinary Windows reports for protected main 51bd31d6 (46334141001) and PR 162 (46334698682); paired complete reports 46333594961 and 46265866955. Historical comparisons include PRs 123 and 131.",
-      "observation": "The same Windows suite exhausted 1200.031 seconds on main and PR 162 after starting 917 and 922 of 923 cases. Complete Windows suites attributed 1027.890 and 1139.926 seconds to tests.project (96.93% and 97.19% of recorded case times). The same packages took 257.606 and 208.773 seconds on Ubuntu. A previously successful identical main Git tree does not establish durable recovery. The owner measured extensive Git process creation on Linux. The Windows process and filesystem cost breakdown remains an inference.",
+      "observation": "The same Windows suite exhausted 1200.031 seconds on main and PR 162 after starting 917 and 922 of 923 cases. Complete Windows suites attributed 1027.890 and 1139.926 seconds to tests.project (96.93% and 97.19% of recorded case times). The same packages took 257.606 and 208.773 seconds on Ubuntu. A previously successful identical main Git tree does not establish durable recovery. The owner measured extensive Git process creation on Linux. The Windows process and filesystem cost breakdown remains an inference. The archived unpatched PR 174 run 46341098623 exhausted 1200.047 seconds. The first ordinary PR 175 run 46342874037 passed in 365.782 seconds with four reported CPUs and four workers. Its 923 existing outcomes and skip reasons matched protected main in order, and both new cases passed.",
       "task_ids": [
         "M0-200"
       ],
@@ -10045,7 +10045,27 @@
           "run_id": "windows-change-46334698682-1",
           "source_commit": "2c1c1c0f530c72294eea8232053edf296120eedf",
           "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
+        },
+        {
+          "run_id": "windows-change-46341098623-1",
+          "source_commit": "c912b73617d51a1f15f9b48ff802b122d9b68773",
+          "report_sha256": "a210a4caf3397a509b10b27f0b88ce8f08f87cf72a6ef3d7da0a27ededff61a1"
         }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-python-module-recovery-loses-case-outcomes",
+      "severity": "major",
+      "status": "open",
+      "source": "Independent Astra review of PR 175 at e1cf1605af1a0e41a9edefee70891f247ccdceda, contracts/reviews/task-decisions/M0-200.json#/events/1.",
+      "observation": "A subsequent worker timeout or process exit lost an earlier completed assertion traceback and duration. A case interrupted by KeyboardInterrupt still called stopTest and was counted as finished without a terminal outcome. An import-time unittest.SkipTest produced a synthetic unittest.loader case that failed parallel reload, although ordinary serial discovery reported the platform skip.",
+      "task_ids": [
+        "M0-200"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
       ],
       "resolution": null,
       "deferral_reason": null

@@ -31106,9 +31106,14 @@
           "run_id": "windows-change-46334698682-1",
           "source_commit": "2c1c1c0f530c72294eea8232053edf296120eedf",
           "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
+        },
+        {
+          "run_id": "windows-change-46341098623-1",
+          "source_commit": "c912b73617d51a1f15f9b48ff802b122d9b68773",
+          "report_sha256": "a210a4caf3397a509b10b27f0b88ce8f08f87cf72a6ef3d7da0a27ededff61a1"
         }
       ],
-      "next_action": "Use the local inventory comparison and interruption controls in .reports/m0-200/implementation.json for separate source-bound review. The coordinator owns native guarded and ordinary observations, the first protected push and final disposition. Keep the Windows deadline pending native evidence.",
+      "next_action": "Independently recheck the exact journal and import-time skip correction using the local task run and controls in .reports/m0-200/review-correction.json. The coordinator owns the corrected native observations, the first protected push and final disposition.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -31131,6 +31136,12 @@
             "failure": "Concurrent modules could collide on repository state, drop fixtures, conceal failing or skipped cases, or let a child survive cancellation. A faster local run can mask a native timeout.",
             "checks": [
               "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "An interrupted module could lose completed diagnostics or count a case with no terminal outcome as finished. A platform skip during discovery could be reloaded as a failing synthetic module.",
+            "checks": [
               "python-contracts-workers"
             ]
           }
@@ -31170,7 +31181,7 @@
             "Canonical unittest discovery, class and module fixtures, exact check selection, per-case outcomes, skips, durations, terminal counts, process-tree ownership and existing deadlines."
           ],
           "change": [
-            "Ordinary Windows verification schedules up to four fresh module processes under the existing check Job Object and restores actionable unfinished-case details to the digest-bound log after cleanup."
+            "Ordinary Windows verification schedules up to four fresh module processes under the existing check Job Object. The progress journal restores completed case diagnostics and distinguishes interrupted cases from finished outcomes after cleanup. Discovery with synthetic import-time skips runs the canonical suite serially."
           ],
           "data_plan": "Retain original reports and logs with their original run and source identities. No product data changes.",
           "cleanup": "Reuse serial unittest for non-Windows and unsupported discovery layouts. Keep per-module output and progress in the run directory with the original check report."
