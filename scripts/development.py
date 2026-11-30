@@ -404,6 +404,19 @@ def product_history(root, task, tasks, items, development, *, limit):
             files.add(path)
         elif (owned or any(owner.startswith(path + '/') for owner in roots)) and (root / relative).is_dir():
             result['directory_scope'] = directory_limit
+
+    implementation = task.get('plan', {}).get('implementation', {})
+    entries = implementation.get('entrypoints', []) if isinstance(implementation, dict) else []
+    if isinstance(entries, list):
+        for path in entries:
+            if (not isinstance(path, str)
+                    or not any(path == owner or path.startswith(owner + '/') for owner in roots)):
+                continue
+            try:
+                if repository_path(root, path).is_file():
+                    files.add(path)
+            except (OSError, RuntimeError, ValueError):
+                continue
     if not files:
         return result
 
@@ -475,7 +488,7 @@ def product_history(root, task, tasks, items, development, *, limit):
             if original := next(diagnostic_commands((item,)), None):
                 row['original_diagnostic'] = original
             result['observations'].append(row)
-    if ambiguous:
+    if ambiguous and (ranked or not files.isdisjoint(scope)):
         result['directory_scope'] = directory_limit
         result['directory_only_tasks'] = len(ambiguous)
     return result

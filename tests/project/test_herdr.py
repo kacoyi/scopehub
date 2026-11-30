@@ -788,7 +788,7 @@ class DryRunTests(WorktreeFixture):
         feedback.unlink()
         self.assertNotIn('finding', excerpt('implement'))
 
-    def test_implementation_launch_routes_only_explicit_product_file_overlap(self):
+    def test_implementation_launch_routes_exact_product_scope_and_entrypoints(self):
         project = self.worktree / 'project'
         settings = project / 'development.json'
         development = json.loads(settings.read_bytes())
@@ -816,8 +816,11 @@ class DryRunTests(WorktreeFixture):
                           observation='The axis clipped the last label.', regression_checks=[unrelated_check]))
         (project / 'feedback.json').write_text(json.dumps({'items': items}), encoding='utf-8')
 
-        def launch(paths, role='implement'):
-            rows = [dict(task, scope=paths),
+        def launch(paths, role='implement', *, entrypoints=None):
+            current = dict(task, scope=paths)
+            if entrypoints is not None:
+                current['plan'] = {'implementation': {'entrypoints': entrypoints}}
+            rows = [current,
                     *(dict(row, status='done', checks=[check, unrelated_check]) for row in neighbors)]
             (project / 'tasks.json').write_text(json.dumps({'tasks': rows}), encoding='utf-8')
             result = self.cli(task['id'], role, '--assignment', 'Inspect quote consumer', '--dry-run')
@@ -834,12 +837,28 @@ class DryRunTests(WorktreeFixture):
         self.assertEqual('pnpm check --task M0-022', first['check_command'])
         self.assertTrue(first['full_record'].endswith('/items/2'))
         self.assertEqual(1, history['directory_only_tasks'])
+        self.assertEqual(history, launch(['product', *scope], entrypoints=paths[:2])['product_history'])
+        self.assertEqual(history, launch(paths, entrypoints=paths[:2])['product_history'])
         unrelated = launch(['product/unrelated.ts', *scope])['product_history']
         self.assertIn('directory_scope', unrelated)
         self.assertNotIn('observations', unrelated)
         self.assertNotIn('product_history', launch(scope))
         self.assertNotIn('product_history', launch(paths, role='review'))
         self.assertFalse(self.log.exists())
+
+        with self.subTest('entrypoint must resolve within the checkout'):
+            directory_scope = ['product', *scope]
+            quotes_only = launch(directory_scope, entrypoints=paths[:1])['product_history']
+            self.assertEqual(paths[:1], quotes_only['observations'][0]['shared_paths'])
+            entry = self.worktree / paths[1]
+            target = self.root / 'transport.ts'
+            target.touch()
+            entry.unlink()
+            try:
+                entry.symlink_to(target)
+            except (NotImplementedError, OSError) as error:
+                self.skipTest(f'Fixture cannot create a file symlink: {error}')
+            self.assertEqual(quotes_only, launch(directory_scope, entrypoints=paths[:2])['product_history'])
 
     def test_previews_cached_family_models_without_executables(self):
         self.use_family_profiles()

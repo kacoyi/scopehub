@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "task_id": "M0-198",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "756118dfe2aaafd42581e5631cbf6325c2381365",
+      "scope": "Verify that ordinary M4-001 context and the Herdr implementation prompt recover the original findings through the five existing exact implementation entrypoints. Verify the M2-003 and M1-028 controls, direct-scope behavior, deduplication, evidence filters and projection limits.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T13:02:44.101679+00:00",
+      "request_id": "e2114c605236436dc005eaa1a387521ea8afe61cc68a8050c5390c3b56c1ffdb",
+      "evidence_sha256": "9308ef2c483210225b542db0e3bf6463134c0a458961d5644988741674db052f"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "756118dfe2aaafd42581e5631cbf6325c2381365",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-198 756118dfe2aaafd42581e5631cbf6325c2381365",
+      "scope": "CHANGES_REQUESTED M0-198 756118dfe2aaafd42581e5631cbf6325c2381365",
+      "observation": "Herdr included a finding for a symlinked entrypoint that the task-plan validator rejected because it resolved outside the checkout.",
+      "reviewer": "Independent Astra Standard (t1t7)",
+      "original_sha256": "be48800441be4f3f3deb7e56658ec9c71ed1fe06b04b342c471e1178d615e2af",
+      "response_id": "4ad78c5a0a35a27b7be9a28e935ccbc502a7b10fdb37fbec3518dbd53e7a5c01",
+      "response_sha256": "69f075b3d0cf4ef309552485d9f4b334fee8863699aa9986570e581ed823cf21",
+      "legacy_response_sha256": "98f01fb55bf4381e6464656dbce3c033fb8d248a0d52e3fac320cc2f07ff7e87",
+      "observation_body_sha256": "f2f1d6d4df85cd51aa6d4a61db995c813154202491b60c23b7a539cdfab7761f",
+      "event": {
+        "id": "msg_095bdd48ddc891c9016b0c23c67b0c87d08ef793acecf6e81b",
+        "timestamp": "2026-11-29T13:08:32.326Z"
+      },
+      "supersedes": "e2114c605236436dc005eaa1a387521ea8afe61cc68a8050c5390c3b56c1ffdb",
+      "evidence_sha256": "7906d69a98f87d78379b979de3977363552225fb2e16503557c86079411c2f90"
+    },
+    {
+      "kind": "request",
+      "source_commit": "12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "scope": "Verify that repository_path admits eligible in-checkout implementation entrypoints and that Herdr skips a harmless outside-target link while retaining a valid sibling. Verify ordinary M4-001 context, the Herdr implementation prompt, no-match and direct-scope controls, and unchanged module and evidence filters, deduplication, ranking and limits.",
+      "supersedes": "4ad78c5a0a35a27b7be9a28e935ccbc502a7b10fdb37fbec3518dbd53e7a5c01",
+      "requested_at": "2026-11-29T13:13:07.132421+00:00",
+      "request_id": "b2117646750065f70d0c68e8bffe4cf50a2c1eb83516236b83f1367c14f1de86",
+      "evidence_sha256": "a9c05abd4a7c0dbbd26e3d408247532b80ed4390178409a9b04899e6f3f85114"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "verdict": "approved",
+      "decision": "APPROVE M0-198 12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "scope": "APPROVE M0-198 12d2de782ef4c6bc70e3e53cd754f18ca3455074",
+      "observation": "Herdr skipped an entrypoint that resolved outside the checkout and preserved the finding from a valid file in the same plan.",
+      "reviewer": "Independent Astra Standard (t1tb)",
+      "original_sha256": "c5efb735d4f493dd75c176693a1ab5a1f35c9e6761d5639caa0a926f34c7c65e",
+      "response_id": "1e8a36d60612eac435208aa0aadb80115a6a4fb698dbc5a96812838baabf8eac",
+      "response_sha256": "78fb742a8057d110505bfdc3b35480906e9c47a02e882792d3ca99ed93f683d3",
+      "legacy_response_sha256": "499cf39d1d052fcc51b7c4472013c4c158d72a9908a288a5735c5b7badf3037b",
+      "observation_body_sha256": "0b46b0b78012daa12ebc6f220e875e83e8f0c30a1865fa42bd481ba72e4ebdcd",
+      "event": {
+        "id": "msg_0a078beed39511bf016b0c26f4503087d08d435363161c95fd",
+        "timestamp": "2026-11-29T13:22:03.864Z"
+      },
+      "supersedes": "b2117646750065f70d0c68e8bffe4cf50a2c1eb83516236b83f1367c14f1de86",
+      "evidence_sha256": "b9aa6e1f16c83de937ae687af033788ed9630c1e55df04afbdbd27095c1fdc81"
+    }
+  ]
+}

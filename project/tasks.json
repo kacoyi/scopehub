@@ -30910,7 +30910,7 @@
       "id": "M0-198",
       "title": "Route product failure history through validated implementation entrypoints",
       "milestone": "M0",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "M0-183"
       ],
@@ -30932,10 +30932,91 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Compare the directory-scoped M4-001 context with its five existing validated entrypoints. Reproduce the missed history before changing product_history and verify the normal Herdr launch projection.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-198-acfe0764c67dae2f.json",
+          "sha256": "fddf55827220b511ac87381880b2e934565aa186e83e29a39b97750bdcaa8645"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null
+      "closure_reason": "Independent review approved exact-file entrypoint matching and the preserved audit intake. M4-001 recovered three historical findings, with two exposed by ordinary context and one by the Herdr implementation prompt. The targeted controls and the full local task selection passed. The product focus returns to M2-003.",
+      "plan": {
+        "outcome": "A developer starting M4-001 sees the relevant prior text-model failures and their original records through ordinary context and the Herdr implementation prompt.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/development.json",
+          "project/feedback.json",
+          "scripts/development.py",
+          "scripts/herdr.py"
+        ],
+        "hypotheses": [
+          "History considers only the current scope, so the directory-only M4-001 scope cannot share exact files despite its five recorded implementation entrypoints.",
+          "Including the existing product entrypoints in the candidate set recovers the same findings as naming those files directly in scope."
+        ],
+        "risks": [
+          {
+            "failure": "Directories, missing files or development-tooling paths become history candidates.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Duplicate paths, broader ranking or changed projection limits displace relevant observations or affect tasks without evidence.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "The local handoff lacks a valid task plan, traceable evidence or a clean source for independent review.",
+            "checks": [
+              "project-state"
+            ]
+          }
+        ],
+        "rollback": "Revert the candidate file selection and its targeted regression together. Retain the finding and original observations.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/development.py",
+            "scripts/herdr.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/feedback_loop"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/herdr"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Directory scanning, a new index, changes to completed task scopes, or changes to product runtime behavior."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Exact-scope matching, historical task and per-finding check filters, ranking, stable deduplication and caller limits."
+          ],
+          "change": [
+            "Admit eligible exact implementation entrypoints from the current task alongside its exact scope files."
+          ],
+          "data_plan": "Read the existing task, module and feedback records. Preserve original findings and receipts.",
+          "cleanup": "Keep both projections on the existing shared helper."
+        }
+      }
     },
     {
       "id": "M2-044",
