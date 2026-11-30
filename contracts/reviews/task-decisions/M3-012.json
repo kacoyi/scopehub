@@ -59,6 +59,26 @@
       },
       "supersedes": "d7a6338773bf03809f39eb47febaab59697cdd917315cfec3cfc6c4049c2eded",
       "evidence_sha256": "83392236ce957674c2e37691a7cec52dfe0144eedd13bc77329707f95f4162e7"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "e8a6b3437ddf577702c3905056807d27dfb6ca65",
+      "verdict": "approved",
+      "decision": "APPROVE M3-012 e8a6b3437ddf577702c3905056807d27dfb6ca65",
+      "scope": "APPROVE M3-012 e8a6b3437ddf577702c3905056807d27dfb6ca65",
+      "observation": "The composed indicator test is identical to the approved version and still requires the same exact-key request to recover the original receipt in a correlated HTTP 200 after a canonical HTTP 429 BUSY refusal, with unchanged SQLite state after each attempt.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "ba87a2a381c33590893cd066921f2c7c1d32cd703512a030eb9df8c0784c6521",
+      "response_id": "c90f183938b4241d3a15d6b7e3c00ba5eaf6d137975cf9976c0c2a15c7a73879",
+      "response_sha256": "433d3856d9ea5b63ff5468ce7c3d0a0d023bd795c7320cd2c38729c9edc25b6f",
+      "legacy_response_sha256": "a969be768cddad1cc00f0f4110ffc074efcef861f4d3e3fea40b283e820041a5",
+      "observation_body_sha256": "5d71fcb106dafea798ff9ea147817c0875c56ecef1c34b7948e0ca07e138a57d",
+      "event": {
+        "id": "msg_0cee7f1feba09af0016b0d4b82f49887d0876064b87fa8d94b",
+        "timestamp": "2026-11-30T10:10:12.585Z"
+      },
+      "supersedes": "af922fc7f721ae78efd96308651f12962b2bc26315bffea024fb121f53bd0c6c",
+      "evidence_sha256": "20ea7f118541350578630e1a50ace4dc4d283d30f601a36e98681972b46c7706"
     }
   ]
 }
