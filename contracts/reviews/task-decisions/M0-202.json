@@ -39,6 +39,15 @@
       "requested_at": "2026-11-30T06:13:32.565981+00:00",
       "request_id": "183f790a3988a5b7fddf90bb1d8350ab4f71bf9212801e40fbba1098c0ec95a3",
       "evidence_sha256": "7917fc7970d3d3815e35080d65126c7b0be87174ce9b6e67195f3583f5a1f965"
+    },
+    {
+      "kind": "request",
+      "source_commit": "fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "scope": "Review M0-202 on composed PR 159 commit fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8 against protected main 4db7977a578e0b6cd4a9124880181de16648bf5b (which adds M0-203 local_import_bridge prebuild in workspace.spec.mjs). Confirm the late-refocus readiness correction still covers exact request correlation, upstream HTTP 200 revision 1 readiness, snapshot ordering, body-free private recovery, HTTP 403 refusal, revision 2 recovery, and both guarded native receipts from run 46344925485.",
+      "supersedes": "183f790a3988a5b7fddf90bb1d8350ab4f71bf9212801e40fbba1098c0ec95a3",
+      "requested_at": "2026-11-30T08:36:18.268490+00:00",
+      "request_id": "bd6dafa1814c2ac92956820392447af5fb7afe8b2b73936f5bc2a692cbadee4d",
+      "evidence_sha256": "960e236cd803912e4b39930520b7a9e38dea91ab507822e8f636970176b3cf47"
     }
   ]
 }
