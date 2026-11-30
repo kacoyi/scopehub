@@ -22,14 +22,17 @@ async function installDesktopBridge(page, dispatch) {
   });
 }
 
-async function openApi(page) {
-  const panel = page.getByRole('dialog', { name: 'Settings' });
-  await control(page, 'Settings').click();
-  await control(panel, 'Data sources').click();
-  await control(panel, 'My data sources').click();
-  await expect(control(panel, 'Choose local CSV folder')).toBeVisible();
-  await control(panel, 'Local API connection').click();
-  return panel;
+const englishSettings = ['Settings', 'Data sources', 'My data sources', 'Choose local CSV folder', 'Local API connection'];
+const chineseSettings = ['设置', '数据源', '我的数据源', '选择本地 CSV 文件夹', '本地 API 连接'];
+
+async function openApi(page, [settings, category, personal, chooseFolder, localApi] = englishSettings) {
+  await control(page, settings).click();
+  const dialog = page.getByRole('dialog', { name: settings, exact: true });
+  const location = dialog.getByRole('navigation', { name: category });
+  await expect(control(location, personal)).toHaveAttribute('aria-current', 'page');
+  await expect(control(dialog, chooseFolder)).toBeVisible();
+  await control(dialog, localApi).click();
+  return dialog;
 }
 
 test('a named local API survives reopen and reads only on explicit trial @profile-local-api', async ({ page, baseURL }, testInfo) => {
@@ -171,7 +174,7 @@ test('a named local API survives reopen and reads only on explicit trial @profil
     await expect.soft(panel.getByRole('alert')).toHaveText('The saved connection changed. Reopen the form to load it.', { timeout: 1000 });
     expect(traffic).toHaveLength(7);
 
-    await control(panel, 'Back to my data sources').click();
+    await control(panel, 'My data sources').click();
     await expect(control(panel, 'Local API connection')).toBeFocused();
     await expect(control(panel, 'Choose local CSV folder')).toBeVisible();
     rejectNextStatus = true;
@@ -186,11 +189,7 @@ test('a named local API survives reopen and reads only on explicit trial @profil
     await page.getByRole('combobox', { name: 'Interface language' }).selectOption('zh-Hans');
     await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
-    const chinese = page.getByRole('dialog', { name: '设置', exact: true });
-    await control(page, '设置').click();
-    await control(chinese, '数据源').click();
-    await control(chinese, '我的数据源').click();
-    await control(chinese, '本地 API 连接').click();
+    const chinese = await openApi(page, chineseSettings);
     await expect(chinese.getByLabel('连接名称')).toHaveValue('Replacement API');
     const chineseOrigin = chinese.getByLabel('本地 API 源地址');
     await expect(chineseOrigin).toHaveValue(origin);
@@ -350,7 +349,7 @@ test('disconnects the named local API, rejects stale actions, and reopens with a
     const stale = { rejected, displayed: await oldPanel.getByRole('alert').innerText(), traffic: [...traffic] };
     await testInfo.attach('stale-window-rejection', { body: JSON.stringify(stale), contentType: 'application/json' });
 
-    await control(panel, 'Back to my data sources').click();
+    await control(panel, 'My data sources').click();
     await expect(control(panel, 'Local API connection')).toBeFocused();
     await control(panel, 'Local API connection').click();
     await expect(panel.getByLabel('Connection name')).toHaveValue('Replacement loopback');
@@ -369,11 +368,7 @@ test('disconnects the named local API, rejects stale actions, and reopens with a
     await control(page, 'Language settings').click();
     await page.getByRole('combobox', { name: 'Interface language' }).selectOption('zh-Hans');
     await page.keyboard.press('Escape');
-    const chinese = page.getByRole('dialog', { name: '设置', exact: true });
-    await control(page, '设置').click();
-    await control(chinese, '数据源').click();
-    await control(chinese, '我的数据源').click();
-    await control(chinese, '本地 API 连接').click();
+    const chinese = await openApi(page, chineseSettings);
     await expect(control(chinese, '断开 Replacement loopback')).toBeVisible();
     expect(traffic).toEqual([['primary', 'GET', '/market-sample', null, null], ['replacement', 'GET', '/market-sample', null, null]]);
     expect(unrelatedRequests).toEqual([]);

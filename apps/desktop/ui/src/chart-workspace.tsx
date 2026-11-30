@@ -436,7 +436,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         disabled={!savedLayouts || Boolean(workspace.pending) || layout.busy || Boolean(layout.preview)}
         onClick={() => layout.open()}>{t('Edit layout')}</button>}
       <LanguageSettings />
-      <ChartSettings localActions={localActions} />
+      <ChartSettings localActions={localActions} theme={definition?.theme} />
       <Tool name={focusChart ? t('Exit chart-only view') : t('Chart-only view')} icon={focusChart ? 'collapse' : 'expand'} active={focusChart} onClick={() => setFocusChart(!focusChart)} />
     </header>
     {savedLayouts && <WorkspaceLayoutReview active={savedLayouts.active} state={layout} />}

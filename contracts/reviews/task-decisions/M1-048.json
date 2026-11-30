@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "task_id": "M1-048",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "552694571051916c10282505bc4974f10afd8789",
+      "scope": "Independently inspect matching 1366x900 and 375x700 light and dark chart settings images against the baseline. Replay the folder cancellation and API return on this candidate and check the contract, focus, theme and retained chart state.",
+      "supersedes": null,
+      "requested_at": "2026-11-29T04:51:18.316931+00:00",
+      "request_id": "d9a120defb15c6dae316ff94b09d20b6744df73f7fd8b39b24ad3f6d78c6abb2",
+      "evidence_sha256": "92eb572e0870e41a3b5f936d92b5864388f23eb2d83d3f419472d3ef77910e34"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "552694571051916c10282505bc4974f10afd8789",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M1-048 552694571051916c10282505bc4974f10afd8789",
+      "scope": "CHANGES_REQUESTED M1-048 552694571051916c10282505bc4974f10afd8789",
+      "observation": "I verified that Settings opens directly on both personal source actions, but two Simplified Chinese API tests time out while trying to click the former Data sources button.",
+      "reviewer": "Independent read-only Herdr review t1s7",
+      "original_sha256": "d282f118b27ea52005818a9feb9ee4be3ea3ec0c55ac9901f59f650c70a33126",
+      "response_id": "d704bdea39e5c4dcf06c5ce6457f8f702335f70fd18ae1f60a3666fb6b7e56a1",
+      "response_sha256": "8fca43db2d44a50e1dcebd4def726bbee9b56f79def889a85ee5907e3877fe3a",
+      "legacy_response_sha256": "75d6c53734bd0e7b8d7582bb1fcd42ce563e37f34b37dd23f9205173f0682b9a",
+      "observation_body_sha256": "eefa89d067baa6e50e9f7f3ae8143ef3412cc183cd60226fe6887daf7175348b",
+      "event": {
+        "id": "msg_09ccd142b1c67ea5016b0baff739c087d0b09423055bc183c8",
+        "timestamp": "2026-11-29T04:54:32.254Z"
+      },
+      "supersedes": "d9a120defb15c6dae316ff94b09d20b6744df73f7fd8b39b24ad3f6d78c6abb2",
+      "evidence_sha256": "8493039d32f3e36d58b40855e8365c673c9cc74ad29c425c91969296466e8cea"
+    },
+    {
+      "kind": "request",
+      "source_commit": "0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "scope": "Recheck both Chinese local API reopen consumers through the current region and confirm the prior visual and interaction findings on the corrected candidate.",
+      "supersedes": "d704bdea39e5c4dcf06c5ce6457f8f702335f70fd18ae1f60a3666fb6b7e56a1",
+      "requested_at": "2026-11-29T04:57:38.197630+00:00",
+      "request_id": "e638f835de24c5de2ade0dee22d1ff1192237a37b4be2881bc15440492359d7a",
+      "evidence_sha256": "c33a2e7367bca8fe8cc0a41fc53ef6f10b1a7f93cf89cad3a98835ec420e44b3"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M1-048 0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "scope": "CHANGES_REQUESTED M1-048 0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "observation": "I verified the corrected bilingual API locators and inspected all three screenshot pairs, but the occupied Playwright profile prevented my independent keyboard replay.",
+      "reviewer": "Independent read-only Herdr review t1s8",
+      "original_sha256": "9432ed7970ba744364d6814aa56a8cb72611fb29e90f6173dfa4321db52cc3df",
+      "response_id": "a1b2108f383bae4d3e738592edcf2f17e5273a5336adc5c8926582477b2f3dc8",
+      "response_sha256": "a123750572dc388dbe319d9743e67de6b448ba732022635b07a15cd3f968cb81",
+      "legacy_response_sha256": "6a55a7cefc47eb639985f7e95a18a72a5073ee3e48c211543c7898c0768b94d8",
+      "observation_body_sha256": "b559d1b604137a249e2baa8a778a412f20e1033aff3f93914f8a4286d223ce7a",
+      "event": {
+        "id": "msg_05485d0af4e59963016b0bb14d047087d0ba0dfc23b80cf31d",
+        "timestamp": "2026-11-29T05:00:12.814Z"
+      },
+      "supersedes": "e638f835de24c5de2ade0dee22d1ff1192237a37b4be2881bc15440492359d7a",
+      "evidence_sha256": "8e7ffdbb5fb7b5d8b6d3acb909cf9fc398e67dc7fe2448bd4b4a4cd09934ff7b"
+    },
+    {
+      "kind": "request",
+      "source_commit": "0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "scope": "Repeat the outstanding independent keyboard walkthrough on the same candidate after releasing the previous review session that held the browser profile.",
+      "supersedes": "a1b2108f383bae4d3e738592edcf2f17e5273a5336adc5c8926582477b2f3dc8",
+      "requested_at": "2026-11-29T05:01:56.643514+00:00",
+      "request_id": "d25e8001890c29d3d15ce1ef790146c474d22f62f8d99449127cded2c1e9b57a",
+      "evidence_sha256": "7892e708c07e2d99d596781186a79a5322976e062734bb162fca93acdfa70a24"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "verdict": "approved",
+      "decision": "APPROVE M1-048 0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "scope": "APPROVE M1-048 0afb410a9b6d14df1c9729b1535f4d13fcf35024",
+      "observation": "In all four keyboard replays, Settings opened with the CSV folder action focused, cancelling restored focus to that action, returning from the API form focused its opener, and Escape returned focus to Settings.",
+      "reviewer": "Independent read-only Herdr review t1s8, second turn",
+      "original_sha256": "cbbce9c027921ab51eaec89172145f161e6d22fd5ebf806bc263362c6c47fa1c",
+      "response_id": "2e60a823ac7ddd2f47f88f4ce4a597bf4577fc5f35f667c48b084c54b40e4465",
+      "response_sha256": "4c0ffa588b138f4cc8e27ae73c4787c6b92d7157fc1d64b9ef5afb5837a165db",
+      "legacy_response_sha256": "d9a79e546465f33856654880032d0ceba878af569cc6979c4219d2c10526a4e0",
+      "observation_body_sha256": "04ae8b90d1997156feaf9afa73f07373600d7388ede647ac2df4348f00c0e51d",
+      "event": {
+        "id": "msg_05485d0af4e59963016b0bb1e95d4c87d0ac7053dfb545c312",
+        "timestamp": "2026-11-29T05:02:46.373Z"
+      },
+      "supersedes": "d25e8001890c29d3d15ce1ef790146c474d22f62f8d99449127cded2c1e9b57a",
+      "evidence_sha256": "06863b0d3572c52b0e0ee0b490f12284461d2fb1117655633fe2bcfce0a7639c"
+    }
+  ]
+}
