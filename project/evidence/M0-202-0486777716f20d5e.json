@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-202",
+  "task_definition_sha256": "8ae722d010c911440cf10bb6059279b410917e29047fb00e9e6527082015b9ac",
+  "run_id": "20261130T030756.378976Z-03849ffa",
+  "recorded_at": "2026-11-30T06:11:31.906629+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "8fe0ccfc01a21823cccd325e13c51c38a4be771f96d0820e1a2e9a0a851eda71",
+    "file_count": 640,
+    "git_head": "b0d15addfdea439e79a76cc94ed4f097803b2857",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "0486777716f20d5e489a3e2c06ff1f8c42789c3583f64fb3b45b664582212d65",
+  "environment": {
+    "system": "Windows",
+    "release": "2025Server",
+    "machine": "AMD64",
+    "python": "3.12.10",
+    "python_executable": "D:\\a\\scopehub\\scopehub\\.venv\\Scripts\\python.exe",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (6b2d39dcc 2026-11-17 x86_64-pc-windows-msvc)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "D:\\a\\scopehub\\scopehub\\.venv\\Scripts\\python.exe",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "7293fd32f8e34c5e88a9822211005f9cb187643936dd50dff62187618156aeb6"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "D:\\a\\scopehub\\scopehub\\.venv\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-t",
+        ".",
+        "-p",
+        "test_*.py",
+        "-v",
+        "--durations",
+        "0"
+      ],
+      "exit_code": 0,
+      "log_sha256": "4cdbad58282bf36b55480cd71804baf7a8c96072ec3166b843080a6c75d7845d"
+    },
+    {
+      "id": "ui-build",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "exit_code": 0,
+      "log_sha256": "6f8aeb1996f757eac4118c16b5b1044c4f810cd30e4cda9a62f02957af08d235"
+    },
+    {
+      "id": "market-workflow",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/market-workflow.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "c47752f4090c150c7a6515b435d226444fd3c7e41e1755fce0137dcd4fec14c0"
+    },
+    {
+      "id": "workspace-timeframe",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/workspace.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b93d19e3192b2790d9a95b2d1ce50ae13ca0b4a055176bb5b95c6c77a868bdf1"
+    },
+    {
+      "id": "private-record-lifecycle",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "scopehub-application",
+        "-p",
+        "scopehub-persistence",
+        "private_record"
+      ],
+      "exit_code": 0,
+      "log_sha256": "0ad4a958fdaa7e6e2d8aa9e6770ebf7125ddf361cbe6e469f0f726b233ca1e04"
+    }
+  ],
+  "project_definition_sha256": "a88b874ac659830cf993de5c3ac8180b3272fd1a88105810d4a33034de34017d",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "b1778a671928aad116d3d34f6fef4d0461982290b6c25017a2d4a02e99a167aa"
+  ],
+  "ci": {
+    "provider": "github-actions",
+    "repository": "kacoyi/scopehub",
+    "run_id": "46344925485",
+    "run_attempt": "1",
+    "event": "workflow_dispatch",
+    "head_sha": "b0d15addfdea439e79a76cc94ed4f097803b2857",
+    "checkout_sha": "b0d15addfdea439e79a76cc94ed4f097803b2857",
+    "run_url": "https://github.com/kacoyi/scopehub/actions/runs/46344925485"
+  }
+}

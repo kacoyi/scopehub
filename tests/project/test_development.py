@@ -1027,3 +1027,61 @@ class DevelopmentTests(ProjectFixture):
         self.assertTrue(any('Private module entry' in item for item in declared_source_boundaries(self.root)))
         caller.write_text('from ..adapter.private import value\n')
         self.assertTrue(any('Private module entry' in item for item in declared_source_boundaries(self.root)))
+
+
+class OverviewTimingPriorityTests(unittest.TestCase):
+    def base_state(self, budget):
+        return {
+            'purpose': 'Fixture workbench',
+            'focus': {'id': 'M2-003', 'title': 'Renderer', 'status': 'planned'},
+            'verification': {'current': False, 'report_error': None, 'report_available': False,
+                             'run_id': None, 'recorded_status': None},
+            'evidence_overview': {'checks': [], 'historical_task_evidence': []},
+            'periodic_reviews': [{'id': 'verification-timing', 'review_due': True, 'state': 'due',
+                                  'owner': 'coordinator', 'trigger': 'Scheduled timing review',
+                                  'command': 'pnpm project:timing --recent 12', 'next_review_by': '2026-11-28'}],
+            'active_task_ids': [],
+            'ready_task_ids': ['M2-003'],
+            'blocked': [],
+            'completed_task_ids': [],
+            'unresolved_feedback': [],
+            'feedback_needing_assignment': [],
+            'dependency_maintenance': {'review_due': False},
+            'verification_budget': budget,
+        }
+
+    def test_overview_prioritizes_unassigned_deadlines_over_assigned_and_clears_when_resolved(self):
+        state = self.base_state({
+            'hosted_deadline_failures': [
+                {'hosted_run_id': '100', 'event': 'push', 'platform': 'Windows', 'status': 'assignment_needed',
+                 'timed_out_checks': ['python-contracts-workers']},
+                {'hosted_run_id': '200', 'event': 'pull_request', 'platform': 'Windows', 'status': 'assigned',
+                 'timed_out_checks': ['python-contracts-workers']},
+            ],
+            'repeated_breaches': [
+                {'event': 'push', 'platform': 'Windows', 'profile': 'full', 'status': 'assignment_needed'},
+            ],
+            'sustained_growth': [],
+            'input_issues': [],
+        })
+        overview = status_view(state, overview=True)
+        self.assertEqual('hosted-deadline-100', overview['also_urgent']['id'])
+        self.assertEqual('assignment_needed', overview['also_urgent']['state'])
+        self.assertEqual(2, overview['maintenance']['verification_timing']['hosted_deadline_failures'])
+        self.assertEqual(1, overview['maintenance']['verification_timing']['hosted_deadline_assignment_needed'])
+        self.assertEqual(['Windows full push'], overview['maintenance']['verification_timing']['budget_assignment_needed'])
+
+        # When only assigned deadlines remain alongside an unassigned budget breach, the unassigned breach takes priority.
+        state['verification_budget']['hosted_deadline_failures'] = [
+            {'hosted_run_id': '200', 'event': 'pull_request', 'platform': 'Windows', 'status': 'assigned',
+             'timed_out_checks': ['python-contracts-workers']},
+        ]
+        overview = status_view(state, overview=True)
+        self.assertEqual('verification-timing', overview['also_urgent']['id'])
+        self.assertEqual('assignment_needed', overview['also_urgent']['state'])
+
+        # When both deadlines and breaches clear, also_urgent clears too.
+        state['verification_budget']['hosted_deadline_failures'] = []
+        state['verification_budget']['repeated_breaches'] = []
+        overview = status_view(state, overview=True)
+        self.assertIsNone(overview['also_urgent'])

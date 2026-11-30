@@ -1378,10 +1378,10 @@ function frozenJournalEvidence(journal) {
   };
 }
 
-function startWorkspaceSnapshotHold(server, description = 'frozen indicator snapshot') {
+function startWorkspaceSnapshotHold(server, description = 'frozen indicator snapshot', timeoutMs = 5_000) {
   const tag = server.tagSnapshot();
   const stop = new AbortController();
-  const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(5_000)]);
+  const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(timeoutMs)]);
   const observation = {};
   const reply = post(server, snapshot, tag.headers, signal).then(async response => {
     observation.http = response.status;
@@ -4571,6 +4571,13 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
     ];
     const removed = { date: '2026-02-05', thesis: 'Synthetic decision to remove', choice: 'Wait',
       outcomes: [{ date: '2026-04-09', body: 'Synthetic outcome to remove' }] };
+    const timesOut = scenario.startsWith('times out');
+    const holdsSnapshot = scenario === 'times out reading the fallback revision';
+    const holdsList = timesOut && !holdsSnapshot;
+    const reopens = scenario === 'times out and reopens';
+    const exhausts = scenario === 'exhausts';
+    const controlsListAdmission = holdsList || exhausts;
+    const snapshotContention = scenario === 'recovers after snapshot contention' || reopens;
     const observation = { scenario, events: [] };
     const baseline = performance.now();
     try {
@@ -4594,15 +4601,11 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
               await control(peer, 'Decision notes').click();
               const url = server.url + endpoint;
               const release = Promise.withResolvers();
-              const timesOut = scenario.startsWith('times out');
-              const holdsSnapshot = scenario === 'times out reading the fallback revision';
-              const reopens = scenario === 'times out and reopens';
               const recovers = scenario.startsWith('recovers');
-              const snapshotContention = scenario === 'recovers after snapshot contention' || reopens;
               const snapshotDenied = scenario === 'snapshot denied';
               const snapshotDeliveryFails = scenario === 'snapshot delivery fails';
               const snapshotFails = snapshotDenied || snapshotDeliveryFails;
-              const interleaveSnapshots = holdsSnapshot || snapshotContention || snapshotFails;
+              const interleaveSnapshots = holdsSnapshot || snapshotContention || snapshotFails || controlsListAdmission;
               const denied = scenario === 'denied';
               const refusalHttp = denied ? 403 : 429;
               const refusalError = denied ? { code: 'PERMISSION_DENIED', retryable: false }
@@ -4618,25 +4621,43 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
               let recovering = false;
               let firstRefusal;
               let attempts = 0;
+              let listHolder;
+              const listAdmissions = [];
+              if (controlsListAdmission) observation.listAdmissions = listAdmissions;
               const fallbackReplies = () => observation.events.filter(row => row.stage === 'response'
                 && row.requestId === observation.fallbackId);
-              const holdReply = async (route, kind) => {
-                const response = await route.fetch();
+              const holdReply = async (route, response, details) => {
+                observation.heldReply = { ...details, http: response.status(), readyMs: performance.now() - baseline };
+                await release.promise;
                 try {
-                  const { result } = await response.json();
-                  observation.heldReply = {
-                    kind, http: response.status(), workspaceRevision: result?.workspace?.revision,
-                    snapshotId: kind === 'snapshot' ? snapshotId(route.request()) : undefined,
-                    readyMs: performance.now() - baseline,
-                    list: result?.outcome?.result?.notes?.map(note => note.note_id),
-                  };
-                  await release.promise;
-                  try {
-                    await route.fulfill({ response });
-                    observation.lateDelivery = 'released';
-                  } catch {
-                    observation.lateDelivery = 'disconnected';
+                  await route.fulfill({ response });
+                  observation.lateDelivery = 'released';
+                } catch {
+                  observation.lateDelivery = 'disconnected';
+                }
+              };
+              const readControlledList = async (route, attempt) => {
+                if (attempt === 1) {
+                  listHolder = startWorkspaceSnapshotHold(server, 'decision-note fallback list holder', 7_000);
+                  observation.listHolderWritten = await listHolder.waitForWriter();
+                }
+                const response = await route.fetch({ maxRedirects: 0 });
+                try {
+                  const { ok, error, result } = await response.json();
+                  const list = result?.outcome?.result?.notes?.map(note => note.note_id);
+                  const admission = { attempt, requestId: observation.fallbackId, http: response.status(), ok, error,
+                    replyRequestId: result?.request_id, operation: result?.outcome?.operation, state: result?.outcome?.state, list };
+                  listAdmissions.push(admission);
+                  // Release before forwarding the refusal so the product's own retry can enter an idle writer.
+                  if (holdsList && attempt === 1) await listHolder.drain(observation.listHolderWritten);
+                  const admittedList = holdsList && attempt === 2 && admission.http === 200 && ok === true
+                    && admission.replyRequestId === admission.requestId && admission.operation === 'decisionNote.read'
+                    && admission.state === 'completed' && isDeepStrictEqual(list?.toSorted(), remainingIds);
+                  admission.delivery = admittedList ? 'withheld' : 'forwarded';
+                  if (admittedList) {
+                    return await holdReply(route, response, { kind: 'list', requestId: admission.requestId, list });
                   }
+                  await route.fulfill({ response });
                 } finally { await response.dispose(); }
               };
               const refuseSnapshotWhileWriterHeld = async (route, attempt) => {
@@ -4716,7 +4737,14 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                 if (request?.type === 'snapshot' && focusPhase === 'holding' && !snapshotFinished) {
                   const attempt = { id: snapshotId(route.request()), startedMs: performance.now() - baseline };
                   fallbackSnapshots.push(attempt);
-                  if (holdsSnapshot && fallbackSnapshots.length === 1) return holdReply(route, 'snapshot');
+                  if (holdsSnapshot && fallbackSnapshots.length === 1) {
+                    const response = await route.fetch();
+                    try {
+                      const { result } = await response.json();
+                      return await holdReply(route, response, { kind: 'snapshot', snapshotId: attempt.id,
+                        workspaceRevision: result?.workspace?.revision });
+                    } finally { await response.dispose(); }
+                  }
                   if (snapshotContention && fallbackSnapshots.length === 1) return refuseSnapshotWhileWriterHeld(route, attempt);
                   const headers = snapshotDenied ? { ...await route.request().allHeaders(), authorization: '' } : undefined;
                   const reply = await route.fetch(headers ? { headers } : undefined);
@@ -4751,8 +4779,8 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                 if (request.request_id !== observation.fallbackId) return route.continue();
                 attempts += 1;
                 firstRefusal ??= performance.now();
-                if (timesOut && !holdsSnapshot && attempts === 2) {
-                  await holdReply(route, 'list');
+                if (controlsListAdmission) {
+                  await readControlledList(route, attempts);
                 } else if (scenario === 'aborts' && attempts === 2) {
                   await release.promise;
                   await route.abort().catch(() => {}); // The original document has already been replaced.
@@ -4786,7 +4814,9 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                           const json = response.json.bind(response);
                           response.json = async () => {
                             const result = await json();
-                            document.documentElement.dataset.lateNoteReply = request.request_id;
+                            window.setTimeout(() => {
+                              document.documentElement.dataset.lateNoteReply = request.request_id;
+                            }, 0);
                             return result;
                           };
                           return response;
@@ -4828,9 +4858,22 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                   expect(observation.writerHoldingSnapshot).toMatchObject({ request_id: expect.any(Number) });
                 }
                 if (timesOut) {
-                  await expect.poll(() => observation.heldReply).toMatchObject(holdsSnapshot
-                    ? { kind: 'snapshot', http: 200, workspaceRevision: 5, snapshotId: fallbackSnapshots[0]?.id }
-                    : { kind: 'list', http: 200, list: expect.arrayContaining(remainingIds) });
+                  if (holdsSnapshot) {
+                    await expect.poll(() => observation.heldReply).toMatchObject(
+                      { kind: 'snapshot', http: 200, workspaceRevision: 5, snapshotId: fallbackSnapshots[0]?.id });
+                  } else {
+                    await expect.poll(() => listAdmissions[1]?.delivery).toBeDefined();
+                    expect(listAdmissions).toMatchObject([
+                      { attempt: 1, requestId: observation.fallbackId, http: 429, ...busy, delivery: 'forwarded' },
+                      { attempt: 2, requestId: observation.fallbackId, http: 200, ok: true,
+                        replyRequestId: observation.fallbackId, operation: 'decisionNote.read', state: 'completed',
+                        list: expect.arrayContaining(remainingIds), delivery: 'withheld' },
+                    ]);
+                    expect(listAdmissions[0].list).toBeUndefined();
+                    expect(observation.heldReply).toMatchObject({
+                      kind: 'list', requestId: observation.fallbackId, http: 200, list: expect.arrayContaining(remainingIds),
+                    });
+                  }
                   if (reopens) {
                     expect(fallbackSnapshots[1]).toMatchObject({ http: 200, revision: 5 });
                     expect(observation.heldReply.readyMs - fallbackSnapshots[0].startedMs).toBeGreaterThanOrEqual(2_000);
@@ -4871,6 +4914,8 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                   } else if (!holdsSnapshot) {
                     expect(fallbackReplies().map(row => row.http)).toEqual([429]);
                   }
+                  observation.afterRelease = await decisionNoteMode(observer);
+                  expect(observation.afterRelease).toEqual(observation.beforeRelease);
                   expect(attempts).toBe(holdsSnapshot ? 0 : 2);
                   if (holdsSnapshot) expect(fallbackSnapshots).toHaveLength(1);
                 } else if (recovers) {
@@ -4913,9 +4958,19 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                   observation.untilReloadMs = performance.now() - firstRefusal;
                   await expect(notes.getByRole('alert')).toHaveText(denied
                     ? 'This decision note action is no longer authorized.' : 'The local workspace is busy. Try again.');
-                  if (scenario === 'exhausts') {
+                  if (exhausts) {
                     expect(attempts).toBeGreaterThan(1);
                     expect(observation.untilReloadMs).toBeGreaterThanOrEqual(3_500);
+                    observation.afterRefusal = await decisionNoteMode(observer);
+                    expect(observation.afterRefusal).toMatchObject({ mode: 'reload', busy: false, listDates: [] });
+                    expect(listAdmissions).toHaveLength(attempts);
+                    for (const admission of listAdmissions) {
+                      expect(admission).toMatchObject({ requestId: observation.fallbackId, http: 429, ...busy,
+                        delivery: 'forwarded' });
+                      expect(admission.list).toBeUndefined();
+                    }
+                    await listHolder.drain(observation.listHolderWritten);
+                    await finishWorkspaceFocus();
                   } else {
                     expect(attempts).toBe(1);
                   }
@@ -4951,17 +5006,19 @@ for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'abort
                   deletions: [{ noteId: removedId, revision: 5 }],
                 });
               } finally {
+                release.resolve();
+                releaseFocus.resolve();
+                await listHolder?.close();
+                if (listHolder) observation.listHolder = listHolder.evidence();
                 observation.attempts = attempts;
                 observation.snapshotAttempts = fallbackSnapshots.length;
                 observation.after = { mode: await decisionNoteMode(observer), stored: decisionNoteStoredState(profile) };
-                release.resolve();
-                releaseFocus.resolve();
                 await observer.unroute(url, injectAdmission);
               }
             });
           });
         });
-      }, { snapshotGate: scenario === 'recovers after snapshot contention' || scenario === 'times out and reopens' });
+      }, { snapshotGate: snapshotContention || controlsListAdmission });
     } finally {
       await testInfo.attach('observer-fallback-list-timeline', { body: JSON.stringify(observation), contentType: 'application/json' });
       await profile.close();

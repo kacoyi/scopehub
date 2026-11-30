@@ -94,20 +94,9 @@
       "command": [
         "{python}",
         "-m",
-        "unittest",
-        "discover",
-        "-s",
-        "tests",
-        "-t",
-        ".",
-        "-p",
-        "test_*.py",
-        "-v",
-        "--durations",
-        "0"
+        "scripts.python_suite"
       ],
-      "timeout_seconds": 900,
-      "windows_timeout_seconds": 1200
+      "timeout_seconds": 900
     },
     {
       "id": "typescript-contracts",

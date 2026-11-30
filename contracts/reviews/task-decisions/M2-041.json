@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "task_id": "M2-041",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "scope": "Review the actual decision-note fallback after a peer deletion. Distinguish a delivered retryable refusal from the first held admitted response with both surviving IDs. Check genuine service traffic, ordinary deadlines, Reload, independent stored outcomes and late-response isolation.",
+      "supersedes": null,
+      "requested_at": "2026-11-28T13:43:06.030202+00:00",
+      "request_id": "a9a45eb51a01683329f4f57fb92297c835924b456c3f255f314db53725660a88",
+      "evidence_sha256": "2cd80a33d22ccb74c8440847ff236f7ceb7d1527edb7ced022f51825c072472d"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "verdict": "approved",
+      "decision": "APPROVE M2-041 fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "scope": "APPROVE M2-041 fde55cb9a82bb2ada0dd6ab0a0796d9f41bbf3ef",
+      "observation": "The original Windows first attempt withheld a 429, while the candidate’s Linux exhaustion control forwarded all 41 genuine refusals and showed BUSY with Reload.",
+      "reviewer": "Independent Astra Standard (t1ry)",
+      "original_sha256": "5792a0dbe5d905e183810a6cabb03eb5b06c542266397454dd7d086db96f3d1e",
+      "response_id": "bf4d948a3f2f91109cabbcfba7c86bfb52210573c70914e83721e9ec70314826",
+      "response_sha256": "0020a4c76678c2fa4ef67b86f256c610854f59edb0a80be1602298ddb926c71b",
+      "legacy_response_sha256": "f91ed860690a7eaccad462ec0b3cd34b84b0f29013c55cbf06463c19d8ae289e",
+      "observation_body_sha256": "9e35f6228201761b59e2f237f91d19779faae49f6e4f8c19b713af5ba9c0d95a",
+      "event": {
+        "id": "msg_05cc3a1a5f0ae70b016b0adac0045c87d182e2472f2e1219cd",
+        "timestamp": "2026-11-28T13:44:39.335Z"
+      },
+      "supersedes": "a9a45eb51a01683329f4f57fb92297c835924b456c3f255f314db53725660a88",
+      "evidence_sha256": "6db579defdfe873069c3f15b5d9f19fc2ec2b16d757cb8a7c5807b250c8f687a"
+    },
+    {
+      "kind": "request",
+      "source_commit": "342e943e82daf580be94a23286b15de3ad29f776",
+      "scope": "Review the combined PR 165 source against the approved M2-041 and protected M3-010 parents. Check the real two-window decision-note consumer, including refusal before writer admission with unchanged storage, list-read refusal after one committed peer deletion, and the admitted survivor list held across the ordinary deadline, Reload and late delivery. Check that the shared workspace fixture preserves the indicator admission and SQLite witness controls, and that protected history and the original note recovery evidence remain intact.",
+      "supersedes": "bf4d948a3f2f91109cabbcfba7c86bfb52210573c70914e83721e9ec70314826",
+      "requested_at": "2026-11-30T01:26:38.864156+00:00",
+      "request_id": "b09045f2cda91136fc77c5b165d9ad2e934b9ad50e04f6245f3cdb85177f48e1",
+      "evidence_sha256": "f2a8b75b06374e51a36670e38be83cb04c968eb8b90766b292a757160e9003f5"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "342e943e82daf580be94a23286b15de3ad29f776",
+      "verdict": "approved",
+      "decision": "APPROVE M2-041 342e943e82daf580be94a23286b15de3ad29f776",
+      "scope": "APPROVE M2-041 342e943e82daf580be94a23286b15de3ad29f776",
+      "observation": "After one peer deletion committed at revision 5, the observer forwarded a genuine HTTP 429 and withheld only the HTTP 200 containing both surviving note IDs; Reload restored the list, and the late reply in the reopen case preserved the newly selected note.",
+      "reviewer": "Independent Astra Standard (t1tx)",
+      "original_sha256": "7c0d89a277896d06f5660562c0b47d362badb0d0c1251b9a456976906fb40c05",
+      "response_id": "9b2b75da6d71937cc774867fbca3ca9f012128373d02a85b47f7a25d2f883f7c",
+      "response_sha256": "a5a05e18705ab6a0eba457b7ec672a7b86447c0a037913685f55206139eceb1e",
+      "legacy_response_sha256": "0202f47b3eac6746b1612db5c6e878573f2aad4d2e02167db0c41fe54d54ed58",
+      "observation_body_sha256": "ff99ec157a10efe609135e3dab5db9446a0fae52506ed1429d264c7acf7dc533",
+      "event": {
+        "id": "msg_0416d47547457cbe016b0cd35eb9dc87d08cd825e2b573d9e8",
+        "timestamp": "2026-11-30T01:37:51.735Z"
+      },
+      "supersedes": "b09045f2cda91136fc77c5b165d9ad2e934b9ad50e04f6245f3cdb85177f48e1",
+      "evidence_sha256": "d330a7407dcf4fec83a02c8fb4e784b4b0b9e442e4c25c78a571cf0612f6a629"
+    }
+  ]
+}
