@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-205",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "a0b167a2f7fb348d62efa0f169bce1cc2169a046",
+      "scope": "Review M0-205 closeout candidate a0b167a2f7fb348d62efa0f169bce1cc2169a046 against base c1cb27ad0b741f85a6b96b124a3afc64b2130d3c: attachment of all four protected 2026-11-30 periodic review records in project/delivery.json and digest-bound accepted closure records with explicit observed limits for repository-cleanup and ongoing-maintenance.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T11:59:10.653481+00:00",
+      "request_id": "d79464ec38c767b961d5ebf88a180421da3c4dc77f111e32e57c00d589267cec",
+      "evidence_sha256": "32895e68584364a51c103e58be8c9d32ab9721a57594f66b4534e605f2c42925"
+    }
+  ]
+}
