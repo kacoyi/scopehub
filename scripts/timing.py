@@ -46,6 +46,7 @@ NORMAL_EVENTS = {'pull_request', 'push'}
 PLATFORMS = {'ubuntu-latest': 'Linux', 'windows-latest': 'Windows'}
 LEGACY_WINDOWS_LANES = ('core', 'browser', 'python')
 WINDOWS_PRODUCERS = {lane: f'Windows change checks ({lane})' for lane in (*LEGACY_WINDOWS_LANES, 'recovery')}
+HISTORICAL_WINDOWS_PRODUCERS = {**WINDOWS_PRODUCERS, 'workspace': 'Windows change checks (workspace)'}
 WINDOWS_AGGREGATE_MARKER = 'Require successful Windows lane jobs'
 WINDOWS_RECOVERY_MARKER = 'Require successful Windows lane jobs (four producers)'
 SCOPED_HARNESS_STEPS = {f'Verify {profile} changes' for profile in SCOPED_PROFILES}
@@ -360,14 +361,22 @@ def observe_job(job, *, identity, requested, label=None, harness_steps=HARNESS_S
     return row, (start, end, harness_start, harness_end)
 
 
-def windows_aggregate_cache(caches):
-    if (not isinstance(caches, dict) or caches.keys() != WINDOWS_PRODUCERS.keys()
+def windows_aggregate_cache(caches, *, allow_historical_workspace=False):
+    if (not isinstance(caches, dict)
             or not all(isinstance(state, str) and state in CACHE_STATES | {'unknown'} for state in caches.values())):
         raise ValueError('Expected one cache state per Windows producer.')
-    required = {state for lane, state in caches.items() if lane != 'python'}
-    if caches['python'] == 'not_requested' and len(required) == 1 and 'not_requested' not in required:
-        return next(iter(required))
-    return 'unknown'
+    if caches.keys() == WINDOWS_PRODUCERS.keys():
+        required = {state for lane, state in caches.items() if lane != 'python'}
+        if caches['python'] == 'not_requested' and len(required) == 1 and 'not_requested' not in required:
+            return next(iter(required))
+        return 'unknown'
+    if allow_historical_workspace and caches.keys() == HISTORICAL_WINDOWS_PRODUCERS.keys():
+        required = {caches[lane] for lane in ('core', 'browser', 'workspace')}
+        if (caches['python'] == 'not_requested' and len(required) == 1 and 'not_requested' not in required
+                and caches['recovery'] in {'not_requested', next(iter(required))}):
+            return next(iter(required))
+        return 'unknown'
+    raise ValueError('Expected one cache state per Windows producer.')
 
 
 def split_windows_seconds(aggregate, producers, requested, expected):
@@ -400,8 +409,9 @@ def split_windows_seconds(aggregate, producers, requested, expected):
 
 
 def has_windows_producers(siblings, expected):
-    labels = [WINDOWS_PRODUCERS[lane] for lane in expected]
-    named = [job for job in siblings if job.get('name') in WINDOWS_PRODUCERS.values()]
+    labels = [HISTORICAL_WINDOWS_PRODUCERS[lane] for lane in expected]
+    allowed = set(HISTORICAL_WINDOWS_PRODUCERS.values())
+    named = [job for job in siblings if job.get('name') in allowed]
     return (sorted(job['name'] for job in named) == sorted(labels)
             and all(job['platform'] == 'Windows' and job['runner_label'] == 'windows-latest' for job in named))
 
@@ -550,7 +560,7 @@ def valid_sample(sample):
         return False
     if 'windows_caches' in sample and (
             sample['platform'] != 'Windows' or sample['profile'] != 'full'
-            or windows_aggregate_cache(sample['windows_caches']) != sample['cache']):
+            or windows_aggregate_cache(sample['windows_caches'], allow_historical_workspace=True) != sample['cache']):
         return False
     return not sample['coverage_complete'] or (
         set(selected) <= {check['id'] for check in checks}
@@ -576,6 +586,9 @@ def valid_clock(run):
             and (workflow.get('windows_split') is None or type(workflow['windows_split']) is bool)
             and ('windows_recovery_producer' not in workflow
                  or (workflow.get('windows_split') is True and workflow['windows_recovery_producer'] is True))
+            and ('windows_workspace_producer' not in workflow
+                 or (workflow.get('windows_split') is True and workflow.get('windows_recovery_producer') is True
+                     and workflow['windows_workspace_producer'] is True))
             and isinstance(jobs, list) and isinstance(siblings, list) and all(
                 labels(job, ('job_id', 'platform', 'runner_label', 'status', 'conclusion'))
                 and all(isinstance(job['identity_issues'][key], list) for key in ('missing', 'conflicts'))
@@ -603,7 +616,8 @@ def clock_capture_complete(run):
     workflow = run['workflow']
     siblings = run.get('sibling_jobs', [])
     split = workflow.get('windows_split') or 'sibling_jobs' in run
-    expected = WINDOWS_PRODUCERS if workflow.get('windows_recovery_producer') else LEGACY_WINDOWS_LANES
+    expected = (HISTORICAL_WINDOWS_PRODUCERS if workflow.get('windows_workspace_producer')
+                else WINDOWS_PRODUCERS if workflow.get('windows_recovery_producer') else LEGACY_WINDOWS_LANES)
     actual = [*run['jobs'], *siblings]
     ids = {job['job_id'] for job in actual if positive_id(job['job_id'])}
     return (run.get('status') == 'completed' and bool(run['conclusion']) and workflow['matrix_complete'] is True
@@ -682,11 +696,18 @@ def clock_signature(run):
     )
 
 
+def is_producer_sample(sample):
+    return bool(sample.get('ci') and isinstance(sample.get('profile'), str)
+                and sample['profile'].startswith('ci-windows-'))
+
+
 def coalesce_samples(samples, issues):
     observations = {}
     for sample in samples:
         ci = sample['ci']
-        key = (*ci_key(ci), sample['platform']) if ci else ('local', sample['run_id'], sample['platform'])
+        key = ((*ci_key(ci), sample['platform'], sample['profile']) if is_producer_sample(sample)
+               else (*ci_key(ci), sample['platform']) if ci
+               else ('local', sample['run_id'], sample['platform']))
         group = observations.get(key)
         if group is None:
             observations[key] = [sample]
@@ -696,7 +717,8 @@ def coalesce_samples(samples, issues):
         previous = group[0]
         eligible, previous_eligible = sample_eligible(sample), sample_eligible(previous)
         if not eligible or not previous_eligible:
-            if eligible:
+            if eligible or (not previous_eligible and sample_identity_complete(sample)
+                            and not sample_identity_complete(previous)):
                 group[0] = sample
             continue
         # Compact artifacts can add observations absent from older samples and full reports.
@@ -713,7 +735,7 @@ def coalesce_samples(samples, issues):
                 continue
             cache = next(iter(caches), 'unknown')
             lane_caches = observed or previously_observed
-            if lane_caches is not None and windows_aggregate_cache(lane_caches) != cache:
+            if lane_caches is not None and windows_aggregate_cache(lane_caches, allow_historical_workspace=True) != cache:
                 group.append(sample)
                 issues.append({'run_id': observation_id(sample), 'platform': sample['platform'],
                                'error': 'Conflicting Windows producer and aggregate cache observations.'})
@@ -1128,6 +1150,112 @@ def measure_budget_recovery(scope, repair, reports, growth_baseline, samples, an
             'comparisons': comparisons, 'next_action': None if recovered else action}, cutoffs
 
 
+def timed_out_checks(sample):
+    return sorted({
+        check['id'] for check in sample.get('checks', ())
+        if check.get('id') and check.get('status') == 'failed'
+        and check.get('reason_code') == 'timeout'
+        and check.get('exit_code') is None
+        and check.get('duration_seconds') is not None
+    })
+
+
+def hosted_deadline_failures(samples, feedback, tasks):
+    """Identify active hosted check-deadline timeouts and route them to corrective ownership."""
+    candidates = {}
+    for sample in samples:
+        ci = sample.get('ci')
+        if (not ci or not sample_identity_complete(sample)
+                or ci.get('event') not in NORMAL_EVENTS
+                or not positive_id(ci.get('run_id')) or not positive_id(ci.get('run_attempt'))
+                or sample.get('workflow_conclusion') == 'success'):
+            continue
+        producer = is_producer_sample(sample)
+        if not producer and sample.get('profile') not in AUTOMATIC_PROFILES:
+            continue
+        checks = timed_out_checks(sample)
+        if not checks:
+            continue
+        dedupe = (ci_key(ci), sample['platform'])
+        existing = candidates.get(dedupe)
+        if existing is None or (is_producer_sample(existing[0]) and not producer):
+            candidates[dedupe] = (sample, checks)
+        elif is_producer_sample(existing[0]) == producer:
+            candidates[dedupe] = (existing[0], sorted(set(existing[1]) | set(checks)))
+
+    rows = []
+    for sample, checks in candidates.values():
+        ci = sample['ci']
+        key = report_key(sample)
+        check_set = set(checks)
+        matched = []
+        addressed = False
+        for item in feedback:
+            diagnostic_keys = {report_key(report) for report in item.get('diagnostic_reports', ())}
+            if key not in diagnostic_keys or not check_set <= set(item.get('regression_checks', ())):
+                continue
+            if item.get('status') == 'addressed':
+                addressed = True
+                continue
+            corrective = [
+                tasks[task_id] for task_id in item.get('task_ids', ())
+                if task_id in tasks and tasks[task_id]['status'] not in {'done', 'cancelled'}
+            ]
+            owned = item.get('status') == 'open' and any(
+                task['status'] == 'active' or task['status'] == 'planned'
+                and all(tasks[dep]['status'] == 'done' for dep in task.get('depends_on', ()))
+                for task in corrective
+            )
+            matched.append({
+                'feedback_id': item['id'],
+                'feedback_status': item['status'],
+                'status': 'assigned' if owned else 'assignment_needed',
+                'corrective_tasks': [
+                    {field: task.get(field) for field in ('id', 'status', 'next_action', 'blocker')}
+                    for task in corrective
+                ],
+            })
+        if addressed and not matched:
+            continue
+        status = 'assigned' if any(entry['status'] == 'assigned' for entry in matched) else 'assignment_needed'
+        rows.append({
+            'repository': ci['repository'],
+            'event': ci['event'],
+            'hosted_run_id': ci['run_id'],
+            'run_attempt': ci['run_attempt'],
+            'platform': sample['platform'],
+            'profile': sample['profile'],
+            'run_id': sample['run_id'],
+            'source_commit': sample['source_commit'],
+            'recorded_at': sample['recorded_at'],
+            'job_id': sample['job']['job_id'] if sample.get('job') else None,
+            'workflow_conclusion': sample.get('workflow_conclusion'),
+            'timed_out_checks': checks,
+            'check_durations': {
+                check['id']: check['duration_seconds']
+                for check in sample['checks']
+                if check['id'] in check_set and check['duration_seconds'] is not None
+            },
+            'status': status,
+            'feedback': matched,
+            'next_action': (
+                'Link this timed-out report in project/feedback.json with the timed-out check in '
+                'regression_checks and assign an open corrective task.'
+                if status == 'assignment_needed' else None
+            ),
+        })
+    return sorted(
+        rows,
+        key=lambda row: (
+            row['status'] != 'assignment_needed',
+            -int(row['hosted_run_id']),
+            -int(row['run_attempt']),
+            row['platform'],
+            row['run_id'],
+        ),
+    )
+
+
 def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=frozenset()):
     @cache
     def ancestor(base, head):
@@ -1237,7 +1365,14 @@ def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=froz
     ]
     opened = [entry for _, _, _, entry in tracked.values() if entry['feedback_status'] != 'addressed']
     recovery = [entry for _, _, _, entry in tracked.values() if entry['recovery']]
+    deadlines = hosted_deadline_failures(view.get('samples', ()), feedback, tasks)
+    needs_deadline = any(row['status'] == 'assignment_needed' for row in deadlines)
     needs_task = any(row['status'] == 'assignment_needed' for row in [*breaches, *growth, *opened])
+    deadline_routing = (
+        'Link timed-out hosted reports in project/feedback.json with the timed-out check in '
+        'regression_checks and assign an open corrective task.'
+        if needs_deadline else None
+    )
     routing = ('Link the observed reports to verification-budget feedback and assign an open corrective task.'
                if needs_task else next((row['next_action'] for row in [*breaches, *growth] if row['next_action']), None))
     pending = next((row['recovery']['next_action'] for row in recovery if row['recovery']['next_action']), None)
@@ -1246,7 +1381,8 @@ def budget_follow_up(view, feedback, tasks, *, root=ROOT, indexed_conflicts=froz
         'sustained_growth': growth,
         'open_feedback': opened,
         'budget_recovery': recovery,
-        'next_action': ' '.join(action for action in (routing, pending) if action) or None,
+        'hosted_deadline_failures': deadlines,
+        'next_action': ' '.join(action for action in (deadline_routing, routing, pending) if action) or None,
     }
 
 
@@ -1599,7 +1735,7 @@ def capture_observations(identity, samples, hosted, issues, *, conclusion=None):
     diagnostic = outcome not in {None, 'success'}
     # Failed artifacts can carry complete diagnostic identity despite failed or skipped check outcomes.
     qualify = sample_identity_complete if diagnostic else sample_eligible
-    present = {group[0]['platform'] for group in groups if qualify(group[0])}
+    present = {group[0]['platform'] for group in groups if qualify(group[0]) and not is_producer_sample(group[0])}
     missing = set(PLATFORMS.values()) - present
     complete_clock = (clock is not None and clock['conclusion'] == outcome
                       and (clock_capture_complete(clock) if diagnostic else clock_complete(clock)))
