@@ -158,6 +158,40 @@ def exact_commit(root, value):
     return value
 
 
+def read_blobs(root, commit, paths):
+    """Read multiple blobs at one commit in a single Git cat-file --batch invocation."""
+    ordered = list(dict.fromkeys(paths))
+    if not ordered:
+        return {}
+    if any(not isinstance(path, str) or not path or any(ch in path for ch in '\r\n\0') for path in ordered):
+        raise ScopeError('Invalid Git blob path specification.')
+    query = ''.join(f'{commit}:{path}\n' for path in ordered).encode('utf-8')
+    output = git(root, 'cat-file', '--batch', input=query)
+    blobs = {}
+    position = 0
+    total = len(output)
+    for path in ordered:
+        end = output.find(b'\n', position)
+        if end < 0:
+            raise ScopeError('Truncated Git cat-file output.')
+        header = output[position:end]
+        position = end + 1
+        if header.endswith(b' missing') or header.endswith(b' ambiguous'):
+            continue
+        parts = header.rsplit(b' ', 2)
+        if len(parts) != 3 or not parts[2].isdigit():
+            raise ScopeError('Malformed Git cat-file header.')
+        obj_type, size = parts[1], int(parts[2])
+        if position + size >= total or output[position + size:position + size + 1] != b'\n':
+            raise ScopeError('Truncated Git cat-file object body.')
+        if obj_type == b'blob':
+            blobs[path] = output[position:position + size]
+        position += size + 1
+    if position != total:
+        raise ScopeError('Unexpected trailing Git cat-file output.')
+    return blobs
+
+
 def require_complete_history(root):
     if git(root, 'rev-parse', '--is-shallow-repository').strip() != b'false':
         raise ScopeError('Shallow or unverifiable Git history.')

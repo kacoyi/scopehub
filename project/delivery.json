@@ -91,7 +91,9 @@
       "triggers": [
         "Canvas SDK, renderer, host shell, data and intent bridge, authoring style pipeline, isolation policy or bundled rendering dependencies"
       ],
-      "checks": ["workbench-runtime-smoke"]
+      "checks": [
+        "workbench-runtime-smoke"
+      ]
     },
     {
       "id": "ui",
@@ -492,7 +494,9 @@
     },
     {
       "id": "compose-a-workbench-from-blank",
-      "task_ids": ["M2-013"],
+      "task_ids": [
+        "M2-013"
+      ],
       "user_goal": "Decide which information is visible, when it belongs on screen, how it looks and what selecting it opens.",
       "given": "A blank workbench, a selected synthetic research note and an authorized local set of disclosures with known issuers, publication times and evidence identifiers.",
       "when": "Compose a view that pairs matching disclosures with the note. Change its structure with the embedded AI and then adjust one element manually. Refresh the source, inspect a match, undo, save and reopen. Preview a draft that cannot be rendered.",
@@ -501,13 +505,24 @@
         "Only entitled matching items appear after refresh. A healthy empty result is distinguishable from unavailable coverage. The selected original and the saved note retain their identities.",
         "After a failed draft the trusted host restores the accepted workbench. A reopened composition retains its rules and rechecks current permissions."
       ],
-      "failure_cases": ["Source disconnected or access revoked", "Interrupted draft or failed renderer", "Previously saved chart layout opened after upgrade"],
-      "checks": ["chart-free-workbench"],
+      "failure_cases": [
+        "Source disconnected or access revoked",
+        "Interrupted draft or failed renderer",
+        "Previously saved chart layout opened after upgrade"
+      ],
+      "checks": [
+        "chart-free-workbench"
+      ],
       "evidence_boundary": "Verify the interaction in the desktop application and on the exact packaged Windows candidate at release. A screenshot, a standalone renderer probe or a preset dashboard cannot establish this result."
     },
     {
       "id": "qualify-a-user-authored-workbench",
-      "task_ids": ["M2-003", "M2-013", "M4-005", "M5-001"],
+      "task_ids": [
+        "M2-003",
+        "M2-013",
+        "M4-005",
+        "M5-001"
+      ],
       "user_goal": "Invent a visual presentation or interaction, revise it during research and continue using the same data and discussion.",
       "given": "Use tests/fixtures/workbench-qualification-v2.json and its local synthetic inputs. Identify the fixed desktop package, data revisions and existing grants before authoring.",
       "when": "Use the ordinary workbench and embedded AI for all eight cases and a reviewer-selected challenge disclosed after the package freeze.",
@@ -516,8 +531,16 @@
         "The host terminates an isolated stalled instance and restores the accepted revision. Visible graphics, financial values, styles and authorized actions meet their recorded expectations.",
         "The desktop, embedded AI and separately granted client use the same revision-checked evidence target. Cold restart restores frozen bindings and honors current rights before displaying data."
       ],
-      "failure_cases": ["A dedicated product change is needed", "A reference, selection or grant is lost or silently replaced", "A gate fails or a required observation is missing"],
-      "checks": ["workbench-runtime-smoke", "configured-external-ai-clients", "workbench-qualification"],
+      "failure_cases": [
+        "A dedicated product change is needed",
+        "A reference, selection or grant is lost or silently replaced",
+        "A gate fails or a required observation is missing"
+      ],
+      "checks": [
+        "workbench-runtime-smoke",
+        "configured-external-ai-clients",
+        "workbench-qualification"
+      ],
       "evidence_boundary": "M2-003 owns the short automated gate and native candidate trials. M2-013 verifies the chart-free journey. M4-005 qualifies actual external clients. M5-001 verifies the eight cases, five gates, full stability workload and unseen challenge on one identified Windows package."
     },
     {
@@ -906,7 +929,7 @@
           "next_action": "Reconcile the implemented component, consumer, platform and repository hygiene inventory against the current integrated source. Record uncovered boundaries and assign verified in-scope findings to corrective tasks."
         },
         "ongoing-maintenance": {
-          "next_action": "Select the next financial product delivery from the task ledger, locate its consumer files, check current branches and coordinate with its assigned development AI. Apply relevant defect evidence. While M0-188 is active, use M2-011 evidence for peer refocus in apps/desktop/ui/src/private-records.tsx and tests/ubuntu-preview/workspace.spec.mjs on codex/private-refocus-native-observation and distinguish the first read from its retry. Exercise ordinary use and applicable refusal, late reply and cancellation recovery. Obtain independent review and retain native evidence after integration. Follow due periodic reviews through review status. Limit timing development to the smallest repair for a concrete blocker in the current delivery. For the November 29 maintenance audit findings and follow-up, see contracts/reviews/2026-11-29-maintenance-audit-intake.json."
+          "next_action": "Select the next financial product delivery from the task ledger, locate its consumer files, check current branches and coordinate with its assigned development AI. Apply relevant defect evidence. While M0-188 is active, use M2-011 evidence for peer refocus in apps/desktop/ui/src/private-records.tsx and tests/ubuntu-preview/workspace.spec.mjs on codex/private-refocus-native-observation and distinguish the first read from its retry. Exercise ordinary use and applicable refusal, late reply and cancellation recovery. Obtain independent review and retain native evidence after integration. Follow due periodic reviews through review status. Treat blocking CI check-deadline or timeout failures as concrete corrective repairs; limit speculative timing meta-tooling development to the smallest repair for a concrete blocker in the current delivery. While M0-194 is open, use the next real tooling review that meets the reassessment trigger in project/development.json#/quality/review to observe the decision. For the November 29 maintenance audit findings and follow-up, see contracts/reviews/2026-11-29-maintenance-audit-intake.json."
         }
       }
     },

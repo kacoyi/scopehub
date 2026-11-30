@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-200",
+  "task_definition_sha256": "927d3d02ed78b31950a5b839c7551270f000d800b897e3ab8c799f36e78363f2",
+  "run_id": "20261130T041746.638013Z-b804ceef",
+  "recorded_at": "2026-11-30T04:35:25.540647+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "cdff43c668d0ee4a6551f395a43c58319d54da3c937eb6ccd2f4debffa0f8918",
+    "file_count": 642,
+    "git_head": "4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "b6c2e1e53323033dd34c7bb2629c469653fc46938161158082d99678de34b154",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/windows-ci-full-fix/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-ci-full-fix/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "8aaf5238702922df8b62654a2e78ad80db528e7f0f9a1d22c0a050d0fa55248c"
+    },
+    {
+      "id": "architecture",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-ci-full-fix/.venv/bin/python",
+        "scripts/check_architecture.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "21394e146442aeb8b6a2927b16e5377ec5098398d42b0b7ad4f232b27003b445"
+    },
+    {
+      "id": "python-types",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-ci-full-fix/.venv/bin/python",
+        "-m",
+        "mypy"
+      ],
+      "exit_code": 0,
+      "log_sha256": "2d6b2fd3da664bcd3c10a511fd2cb9bf5f7517722cb0753d911d03540bfa3cbf"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-ci-full-fix/.venv/bin/python",
+        "-m",
+        "scripts.python_suite"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d46caaf7bfaab7759b6b7aba345b2db7efe5cc8c51e054dd4eafcc519e694551"
+    }
+  ],
+  "project_definition_sha256": "d04ef5c4037e01f46fd7efedab76108dbaad9aad826e7797a0726f6a195e436c",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "a38c9efa4173726da7a8ca782323f27fb30233290aa62ea5cdfa6f7ac0bfbda4"
+  ]
+}

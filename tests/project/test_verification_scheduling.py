@@ -770,3 +770,25 @@ class WindowsLaneTests(ProjectFixture):
         self.assertEqual(7, recovery['exit_code'])
         self.assertIn(recovery, report['checks'])
         self.assertEqual(recovery['log_sha256'], harness.file_digest(self.root / recovery['log']))
+
+    def test_live_catalog_partitions_windows_lanes_disjointly_with_unified_python_timeout(self):
+        project = harness.load_project(Path(__file__).resolve().parents[2])
+        python_check = project['checks']['python-contracts-workers']
+        self.assertEqual(['{python}', '-m', 'scripts.python_suite'], python_check['command'])
+        self.assertEqual(900, python_check['timeout_seconds'])
+        self.assertNotIn('windows_timeout_seconds', python_check)
+        selected = harness.select_checks(project)
+        partitions = {lane: harness.windows_lane_checks(selected, lane) for lane in harness.WINDOWS_LANES}
+        self.assertEqual(selected, set().union(*partitions.values()))
+        self.assertEqual(len(selected), sum(len(checks) for checks in partitions.values()))
+        self.assertEqual(
+            {'chart-history', 'ubuntu-preview', 'workspace-timeframe',
+             'desktop-workspace-transport', 'desktop-localization'},
+            partitions['browser'],
+        )
+        self.assertEqual(
+            {'local-import-ui', 'market-workflow', 'market-live-stream', 'market-quality-states',
+             'market-worker-interruption', 'market-recovery-ui', 'market-recovery'},
+            partitions['recovery'],
+        )
+        self.assertEqual({'python-contracts-workers'}, partitions['python'])

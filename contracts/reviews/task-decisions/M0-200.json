@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "task_id": "M0-200",
+  "events": [
+    {
+      "kind": "decision",
+      "source_commit": "4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839",
+      "verdict": "approved",
+      "decision": "APPROVE M0-200 4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839",
+      "scope": "APPROVE M0-200 4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839",
+      "observation": "Independent read-only audit of commit 4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839 against base b164c64b669ff9aea48c7c796476992717b905a2 found no defects or security regressions across all 20 modified files.",
+      "reviewer": "subagent:2738f24e-e84a-4f8f-930d-c5d962202548",
+      "original_sha256": "d3c89e7cba3eba1c7041b1308f97e2071e6e8b75469d0e03980689155783027c",
+      "response_id": "3f945523cc8b693768a321e0a71b7fb80d10ed9e1711f15050c4e658d575ac76",
+      "response_sha256": "3f945523cc8b693768a321e0a71b7fb80d10ed9e1711f15050c4e658d575ac76",
+      "legacy_response_sha256": "a6b4ef89cc27fc9535ad85a03ae3d5dd88836a0e973547cc619a3fb6715af004",
+      "observation_body_sha256": "dfaa9519f2ab21549353120438bccf93f307bb61ad44780dc931e85acb8f756b",
+      "event": null,
+      "supersedes": null,
+      "evidence_sha256": "77cbeac96e9844293c5fb244b1b83fc6a335552f7974ae639331cf402349fb8f"
+    }
+  ]
+}

@@ -811,10 +811,56 @@ def project_overview(state, *, read_only=False):
                                  'owner': 'development AI', 'command': handoff,
                                  'trigger': (engagement['stop_when']['on_completion'] if engagement['status'] == 'ended'
                                              else 'Open maintenance engagement')}
+    budget = state.get('verification_budget') or {}
+    deadlines = budget.get('hosted_deadline_failures') or []
+    unassigned_deadlines = [row for row in deadlines if row.get('status') == 'assignment_needed']
+    breach_scopes = list(dict.fromkeys(
+        f"{row['platform']} {row['profile']} {row['event']}"
+        for row in (*budget.get('repeated_breaches', ()), *budget.get('sustained_growth', ()))
+        if row.get('status') == 'assignment_needed'
+    ))
+    timing_review = next((review for review in reviews if review['id'] == 'verification-timing'), None)
+    unassigned_deadline = ({
+        'id': f"hosted-deadline-{unassigned_deadlines[0]['hosted_run_id']}",
+        'state': 'assignment_needed',
+        'owner': 'development AI',
+        'trigger': (f"Hosted {unassigned_deadlines[0]['platform']} {unassigned_deadlines[0]['event']} "
+                    f"check deadline failure ({', '.join(unassigned_deadlines[0]['timed_out_checks'])})"),
+        'command': 'pnpm project:timing',
+    } if unassigned_deadlines else None)
+    unassigned_budget = ({
+        'id': 'verification-timing',
+        'state': 'assignment_needed',
+        'owner': 'development AI',
+        'trigger': f"Repeated verification budget breach needing assignment ({', '.join(breach_scopes)})",
+        'command': 'pnpm project:timing',
+    } if breach_scopes else None)
+    assigned_deadline = ({
+        'id': f"hosted-deadline-{deadlines[0]['hosted_run_id']}",
+        'state': deadlines[0]['status'],
+        'owner': 'development AI',
+        'trigger': (f"Hosted {deadlines[0]['platform']} {deadlines[0]['event']} "
+                    f"check deadline failure ({', '.join(deadlines[0]['timed_out_checks'])})"),
+        'command': 'pnpm project:timing',
+    } if deadlines and not unassigned_deadlines else None)
+    timing_summary = {}
+    if (deadlines or breach_scopes or budget.get('input_issues')
+            or (timing_review and (timing_review.get('review_due') or timing_review.get('state') in attention))):
+        timing_summary = {'verification_timing': {
+            'review_due': bool(timing_review and timing_review.get('review_due')),
+            'next_review_by': timing_review.get('next_review_by') if timing_review else None,
+            'hosted_deadline_failures': len(deadlines),
+            'hosted_deadline_assignment_needed': len(unassigned_deadlines),
+            'budget_assignment_needed': breach_scopes,
+            'input_issues': len(budget.get('input_issues') or ()),
+            'command': 'pnpm project:timing',
+        }}
     next_action = (critical or failure or missing or owned or (unassigned_major if engagement_action else None)
                    or engagement_action or (action(first) if first else None) or needs_assignment
+                   or unassigned_deadline or unassigned_budget
                    or {'owner': 'development AI', 'command': context})
-    other_urgent = next((candidate for candidate in (critical, failure, missing, owned, unassigned_major)
+    other_urgent = next((candidate for candidate in (critical, failure, missing, owned, unassigned_major,
+                                                     unassigned_deadline, unassigned_budget, assigned_deadline)
                          if candidate and candidate != next_action), None)
     calendar = next((review for review in reviews if review['review_due']
                      and review['state'] not in {'evidence_missing', 'evidence_invalid'}), None)
@@ -851,6 +897,7 @@ def project_overview(state, *, read_only=False):
                                                  for review in reviews),
                         'dependency_review_due': (state.get('dependency_maintenance') or {}).get('review_due'),
                         'follow_through': additional,
+                        **timing_summary,
                         **engagement_summary},
         'next': next_action,
         'also_urgent': other_urgent,

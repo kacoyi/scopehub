@@ -9,7 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.verification_scope import SCOPED_PROFILES, checkout_git_environment, committed_scope, repository_root
+from scripts.verification_scope import (SCOPED_PROFILES, ScopeError, checkout_git_environment,
+                                        committed_scope, read_blobs, repository_root)
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'verification_scope.py'
@@ -747,6 +748,20 @@ class VerificationScopeTest(unittest.TestCase):
         self.assertEqual((decision['profile'], decision['base']), ('full', base))
         self.assertIn('Shallow', decision['reason'])
         self.assertEqual(list(map(json.loads, lines)), [['project.py', 'history', '--base', base], ['check.py']])
+
+    def test_read_blobs_batches_existing_missing_and_rejects_invalid_paths(self):
+        self.write('a.txt', 'alpha\nwith newline')
+        self.write('dir/b.bin', 'beta\r\n')
+        commit = self.commit('add batch fixture blobs')
+        blobs = read_blobs(self.root, commit, ['a.txt', 'missing.txt', 'dir/b.bin', 'dir'])
+        self.assertEqual(b'alpha\nwith newline', blobs['a.txt'])
+        self.assertNotIn('missing.txt', blobs)
+        self.assertEqual(b'beta\r\n', blobs['dir/b.bin'])
+        self.assertNotIn('dir', blobs)
+        self.assertEqual({}, read_blobs(self.root, commit, []))
+        for bad in ('../escape', 'bad\npath', 'a.txt\r'):
+            with self.assertRaises(ScopeError):
+                read_blobs(self.root, commit, [bad])
 
 
 if __name__ == '__main__':
