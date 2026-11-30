@@ -31099,7 +31099,12 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-201-b833268d72f4a7a5.json",
+          "sha256": "37925e7ea4a8f9181db11bcad5211649246c942606cbfeb6f8bef95c4d296afe"
+        }
+      ],
       "diagnostic_reports": [
         {
           "run_id": "windows-change-46334141001-1",
@@ -31112,7 +31117,7 @@
           "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
         }
       ],
-      "next_action": "Review the source-bound offline replay and selected Linux checks independently. Confirm protected native verification on this candidate with its actual selection. M0-200 owns the Windows Python headroom repair on codex/windows-python-suite-headroom. The coordinator owns the unassigned elapsed cohorts and the older Windows timeout in main run 45969084025 attempt 1.",
+      "next_action": "The Linux task receipt is archived. Resolve the independent source review and observe protected full Linux and native Windows verification on the candidate. M0-200 owns the Windows Python headroom repair on codex/windows-python-suite-headroom. The coordinator owns the unassigned elapsed cohorts and the older Windows timeout in main run 45969084025 attempt 1.",
       "blocker": null,
       "closure_reason": null,
       "plan": {

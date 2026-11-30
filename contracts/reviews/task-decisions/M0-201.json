@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-201",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "468c74ac021d42ae39b41a87ecac5d3207871b6e",
+      "scope": "Independently replay the ordinary read-only overview, full status and timing on protected base 97f901a5. Inspect the November 30 Windows originals and PR 162 run 46334698682 attempt 2 (artifact 15341588131), matching the checkout, execution digest and all 35 selected checks. Check the dormant M0-139/M0-141 binding and active protection controls in integration, historical five-producer evidence and exact timeout routing with negative controls. Review the Linux receipt and keep full protected verification of the candidate outstanding.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T02:34:31.210396+00:00",
+      "request_id": "d948ce8744530c930e22192114500759ff3b0f782b238c7a3ca9260d27fafa1d",
+      "evidence_sha256": "adeebba26ededcac2310c94983d6b62076686a9aa99512a6249a4f6f197ac7d8"
+    }
+  ]
+}
