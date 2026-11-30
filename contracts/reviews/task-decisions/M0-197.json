@@ -30,6 +30,15 @@
       },
       "supersedes": "540a6b8d4abe331d1273b6efd8845dbc32adfab7564434f5eb6a8ce8889f9763",
       "evidence_sha256": "9358fa6eb7c94b7dd4f8066d4be3dc78bd16443e5ea29e377ce28abc809efda9"
+    },
+    {
+      "kind": "request",
+      "source_commit": "264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "scope": "Recheck the first changes request on the corrected source. Replay the two retained M0-158 returns through ordinary task handoff and full status with real Git, an ancestry timeout and a Git launch error. Confirm that only the advisory is omitted on uncertainty, including the pending-request ancestry probe, and that ordinary review validation still rejects invalid records. Verify the M0-195 policy and existing controls.",
+      "supersedes": "7d85afd931d56c0b2b7ee60d7f892b4b47f75adfe96cdbe90aa7b7674aece685",
+      "requested_at": "2026-11-30T01:30:34.505002+00:00",
+      "request_id": "4fb6c77364165ff0332eb4b5602a31197c7699acde5c8e35cc42bf92fdfe25c1",
+      "evidence_sha256": "dccb5756fae69e374deae87d07aad547ec191ab907a4a0aad0f4e111bdfc1b2a"
     }
   ]
 }

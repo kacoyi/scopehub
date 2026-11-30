@@ -59,6 +59,15 @@
       },
       "supersedes": "a869274625e5f8edb0933859a6fc71643867545f43d83a876a67d47635544ae1",
       "evidence_sha256": "3fd7055731aadbd3e06e8469917728f092839845074c90489e60185c78b0ad16"
+    },
+    {
+      "kind": "request",
+      "source_commit": "264771e8a774f9ed7a0b7936ec7917ab584ba752",
+      "scope": "Recheck the accepted five-item November audit intake from the same clean M0-197 correction. Follow ordinary status and maintenance handoff to all five findings, their owners and next actions. Open M0-197, M0-198 and M2-044 through ordinary task context, and verify that M2-003 remains available for restoration after the active tooling slice.",
+      "supersedes": "8cabb3fcf0393dedf5717005ab034fd9ddf5237a90dca904dcf78321baf62cf3",
+      "requested_at": "2026-11-30T01:30:35.729317+00:00",
+      "request_id": "68dadf4298366ac824512d1ec314003d8dc4cb3ddcae9cd5ac81316f047939fd",
+      "evidence_sha256": "aa4fe32c9b23b8ce8ade778f6e364ec746c50f6b94e64fb73b117fbbe293e81c"
     }
   ]
 }
