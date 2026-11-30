@@ -323,7 +323,9 @@ class VerificationSchedulingTests(unittest.TestCase):
 
 class HostedSchedulingTests(ProjectFixture):
     def test_online_dependency_failure_is_reported_before_expensive_selected_checks(self):
-        project = harness.load_project(harness.ROOT)
+        real_root = harness.ROOT
+        real_history = harness.local_feedback_history
+        project = harness.load_project(real_root)
 
         def execute(name, command, env, run_dir, timeout):
             failed = name == 'dependency-review'
@@ -335,6 +337,7 @@ class HostedSchedulingTests(ProjectFixture):
 
         for args in ([], ['--fail-fast'], ['--profile', 'tooling'], ['--task', 'M0-081']):
             with (self.subTest(args=args), patch.object(harness, 'load_project', return_value=project),
+                  patch.object(harness, 'local_feedback_history', side_effect=lambda _root, loaded: real_history(real_root, loaded)),
                   patch.object(harness, 'ROOT', self.root), patch.object(harness, 'REPORTS', self.root / '.reports'),
                   patch.object(harness, 'ci_provenance', return_value=None), patch.object(harness, 'maintain_automatically'),
                   patch.object(harness, 'tool_version', return_value='fixture'),

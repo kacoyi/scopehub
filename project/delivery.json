@@ -926,20 +926,10 @@
       },
       "workstreams": {
         "repository-cleanup": {
-          "next_action": null,
-          "closure": {
-            "path": "contracts/reviews/2026-11-30-repository-cleanup-closure.json",
-            "pointer": "",
-            "sha256": "e587ce60915c934dbe40741e235803a1fa0d8aa5207d0fe16a6f6dda27e67891"
-          }
+          "next_action": "All queued November 29 defect and architecture PRs (#166, #157, #165, #177, #154, #178/M0-203 fixing the Windows MSVC LNK1104 parallel local_import_bridge race, #173 combining #171 and #172, #162, #159 with M0-202, #174, and #179/M0-204) are integrated through protected main c1cb27ad0b741f85a6b96b124a3afc64b2130d3c, superseded draft PR #161 is retired with remote and local tips preserved in verified recovery bundles, and stale local worktrees were retired from 184 checkouts to the single primary checkout (~183 GB freed with archived runs and verified recovery bundles). Remaining open in-scope items before recording accepted closure are reproduced Windows defects M2-045 and M2-046, plus tracked backlog items M4-014, M0-119, M5-001, M0-196, M0-194, M0-206 (four 2026-11-30 hosted verification_budget findings), deferred M0-144, shared-recovery investigation M2-044, separate physical Windows/release gates, and the 21 open PRs outside this cleanup (#36, #61-#66, #68, #70, #71, #93, #95, #107, #110, #137, #138, #146, #147, #150, #164, #170)."
         },
         "ongoing-maintenance": {
-          "next_action": null,
-          "closure": {
-            "path": "contracts/reviews/2026-11-30-ongoing-maintenance-closure.json",
-            "pointer": "",
-            "sha256": "250b4e74b2284512d56e6640d5322ab9b9f807f20f348a9a01d0fa14211e2880"
-          }
+          "next_action": "All November 29 maintenance tooling deliveries (M0-195, M0-197, M0-198, M0-199, M0-200, M0-203, M0-204) and the four protected 2026-11-30 periodic review records (weekly-regression-continuity, verification-timing with 51.121s local_fast on 4f304037 and M0-206 budget assignments, branches-and-pull-requests with 18 exact-head dispositions tracked in contracts/reviews/2026-11-30-remote-branch-dispositions.json, and worktrees-and-evidence) are attached in project/delivery.json with zero unassigned findings. Upon fresh owner instruction to resume product delivery from focus M2-003 (and resolve M2-045/M2-046), reassess recurrence, comparable product-delivery timing, the next --dispositions branches observation, and the first qualifying real M0-194 tooling-review reassessment on a later comparable change before recording engagement closure."
         }
       }
     },
