@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-197",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30817,7 +30817,7 @@
       "id": "M0-197",
       "title": "Surface consecutive tooling review revisions that need coordinator reassessment",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [],
       "scope": [
         "scripts/review_acceptance.py",
@@ -30838,8 +30838,13 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Obtain independent decisions for M0-197 and M0-199 on the same corrected source. Use the retained M0-158 replay to verify that ancestry failures suppress only the reminder. After both approvals, run the final harness, attach matching acceptance evidence and restore M2-003 as the product focus.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-197-426c32ba237d342f.json",
+          "sha256": "8544150134f76f590e2a78883cdc2de7825fd679ecb957d9cd5867c2fda7f24a"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
       "closure_reason": null,
       "plan": {

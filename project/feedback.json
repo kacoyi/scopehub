@@ -10010,7 +10010,7 @@
       "id": "tooling-review-reassessment-missing-from-handoff",
       "source": "November 29 maintenance review of 3346ef6e0b1f50e7c862981b17c1a318c801760d and the M0-195 rule and M0-194 observation on PR 166 (kacoyi/scopehub).",
       "severity": "minor",
-      "status": "open",
+      "status": "addressed",
       "observation": "The M0-195 rule calls for reassessment after two consecutive substantive review returns. The ordinary review and status projections on the inspected sources show review state without a distinct signal for that sequence. M0-194 tracks observation of a real qualifying case after integration.",
       "task_ids": [
         "M0-197"
@@ -10019,7 +10019,11 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The ordinary review and status entries did not surface consecutive substantive returns on the same tooling proposal.",
+        "correction": "The ordinary status and task handoff now show reassessment_needed with the task and both decision IDs when two consecutive changes_requested decisions concern the same proposal.",
+        "prevention": "The M0-158 replay checks both public entries. Controls cover a single return, intervening approval, another proposal and non-tooling work. When the optional ancestry query times out or cannot start, the entries still report the original review state."
+      },
       "deferral_reason": null
     },
     {
