@@ -30961,7 +30961,7 @@
       "id": "M2-041",
       "title": "Distinguish retryable admission from a withheld note list after peer deletion",
       "milestone": "M2",
-      "status": "active",
+      "status": "blocked",
       "depends_on": [
         "M2-040"
       ],
@@ -31002,7 +31002,7 @@
         }
       ],
       "next_action": "Obtain independent review of the composed material and verify the exact native candidate before closing M2-041.",
-      "blocker": null,
+      "blocker": "Independent approval and protected native verification are pending for the composed source.",
       "closure_reason": null,
       "plan": {
         "outcome": "The observer journal identifies which response the timeout case actually withheld and the ordinary note entry recovers without a second mutation.",
