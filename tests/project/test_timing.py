@@ -2214,3 +2214,146 @@ class RecentTimingTests(unittest.TestCase):
         self.assertEqual(['gh', 'run', 'download', '11'], argv[:4])
         self.assertEqual(['verification-timing-windows-latest'],
                          [argv[index + 1] for index, arg in enumerate(argv[:-1]) if arg == '--name'])
+
+
+class HostedDeadlineAndHistoricalLayoutTests(unittest.TestCase):
+    def deadline_sample(self, *, run_id='200', attempt='1', event='push', profile='full',
+                        source='b' * 40, check_id='python-contracts-workers', duration_seconds=1200.05):
+        report = {
+            'run_id': f'windows-change-{run_id}-{attempt}' if profile == 'full' else f'windows-lane-python-{run_id}-{attempt}',
+            'generated_at': '2026-11-30T01:45:00Z',
+            'status': 'failed',
+            'source_unchanged': True,
+            'project_unchanged': True,
+            'source': {'git_head': source, 'sha256': '1' * 64, 'working_tree_dirty': False},
+            'environment': {'system': 'Windows', 'machine': 'AMD64'},
+            'selection': {'profile': profile, 'task_id': None, 'checks': [check_id]},
+            'checks': [{
+                'id': check_id,
+                'status': 'failed',
+                'exit_code': None,
+                'reason_code': 'timeout',
+                'duration_seconds': duration_seconds,
+            }],
+            'ci': {
+                'repository': 'fixture/scopehub',
+                'run_id': run_id,
+                'run_attempt': attempt,
+                'event': event,
+                'head_sha': source,
+                'checkout_sha': source,
+            },
+        }
+        return timing.report_sample(report, cache='warm' if profile == 'full' else 'not_requested')
+
+    def test_hosted_deadlines_preserve_producer_reports_prioritize_unassigned_and_clear_when_addressed(self):
+        unassigned = self.deadline_sample(run_id='100', event='push', source='a' * 40)
+        assigned_full = self.deadline_sample(run_id='200', event='pull_request', source='b' * 40)
+        assigned_lane = self.deadline_sample(run_id='200', event='pull_request', profile='ci-windows-python', source='b' * 40)
+        new_recurrence = self.deadline_sample(run_id='300', event='push', source='c' * 40)
+
+        # Producer and aggregate reports coexist in either input order without losing either.
+        for ordered in ([assigned_lane, assigned_full, unassigned], [unassigned, assigned_full, assigned_lane]):
+            with self.subTest(first_profile=ordered[0]['profile']):
+                issues = []
+                view = timing.timing_view(ordered, hosted=[], issues=issues)
+                self.assertEqual([], issues)
+                self.assertEqual([], view['reviews'])
+                wrong_check = [{
+                    'id': 'wrong-check',
+                    'status': 'open',
+                    'task_ids': ['M0-200'],
+                    'regression_checks': ['project-state'],
+                    'diagnostic_reports': [{'run_id': assigned_full['run_id'], 'source_commit': 'b' * 40, 'report_sha256': '2' * 64}],
+                }]
+                tasks = {'M0-200': {'id': 'M0-200', 'status': 'active', 'next_action': 'Fix suite', 'blocker': None}}
+                unmatched = timing.budget_follow_up(view, wrong_check, tasks)['hosted_deadline_failures']
+                self.assertEqual(['200', '100'], [row['hosted_run_id'] for row in unmatched])
+                self.assertEqual(['assignment_needed', 'assignment_needed'], [row['status'] for row in unmatched])
+                self.assertEqual('full', unmatched[0]['profile'])
+
+                # Once 200 is assigned to active M0-200, unassigned 100 MUST sort ahead of higher-ID assigned 200.
+                assigned_feedback = [{
+                    'id': 'windows-timeout',
+                    'status': 'open',
+                    'task_ids': ['M0-200'],
+                    'regression_checks': ['python-contracts-workers'],
+                    'diagnostic_reports': [{'run_id': assigned_full['run_id'], 'source_commit': 'b' * 40, 'report_sha256': '2' * 64}],
+                }]
+                routed = timing.budget_follow_up(view, assigned_feedback, tasks)
+                deadlines = routed['hosted_deadline_failures']
+                self.assertEqual([('100', 'assignment_needed'), ('200', 'assigned')],
+                                 [(row['hosted_run_id'], row['status']) for row in deadlines])
+
+        # Addressing the feedback clears linked historical failures, while an unlinked later timeout re-surfaces.
+        addressed_feedback = [{
+            'id': 'windows-timeout',
+            'status': 'addressed',
+            'task_ids': ['M0-200'],
+            'regression_checks': ['python-contracts-workers'],
+            'diagnostic_reports': [
+                {'run_id': unassigned['run_id'], 'source_commit': 'a' * 40, 'report_sha256': '1' * 64},
+                {'run_id': assigned_full['run_id'], 'source_commit': 'b' * 40, 'report_sha256': '2' * 64},
+            ],
+        }]
+        done_tasks = {'M0-200': {'id': 'M0-200', 'status': 'done'}}
+        cleared = timing.budget_follow_up(timing.timing_view([unassigned, assigned_full]), addressed_feedback, done_tasks)
+        self.assertEqual([], cleared['hosted_deadline_failures'])
+        recurred = timing.budget_follow_up(
+            timing.timing_view([unassigned, assigned_full, new_recurrence]), addressed_feedback, done_tasks
+        )
+        self.assertEqual([('300', 'assignment_needed')],
+                         [(row['hosted_run_id'], row['status']) for row in recurred['hosted_deadline_failures']])
+
+    def test_historical_five_lane_captures_validate_without_weakening_current_four_lane_policy(self):
+        five_lane_caches = {
+            'core': 'warm', 'browser': 'warm', 'workspace': 'warm',
+            'python': 'not_requested', 'recovery': 'not_requested',
+        }
+        with self.assertRaises(ValueError):
+            timing.windows_aggregate_cache(five_lane_caches)
+        self.assertEqual('warm', timing.windows_aggregate_cache(five_lane_caches, allow_historical_workspace=True))
+
+        report = historical_report()
+        report['environment'] = {'system': 'Windows', 'machine': 'AMD64'}
+        report['checks'] = [
+            {'id': 'environment', 'status': 'passed', 'exit_code': 0, 'duration_seconds': 5},
+            {'id': 'project-state', 'status': 'passed', 'exit_code': 0, 'duration_seconds': 5},
+        ]
+        report['selection']['checks'] = ['environment', 'project-state']
+        report['status'] = 'passed'
+        sample = {**timing.report_sample(report, cache='warm'), 'windows_caches': five_lane_caches}
+        self.assertTrue(timing.valid_sample(sample))
+        self.assertFalse(timing.valid_sample({**sample, 'cache': 'cold'}))
+
+        def sibling(job_id, name):
+            return {
+                'job_id': str(job_id), 'platform': 'Windows', 'runner_label': 'windows-latest',
+                'name': name, 'status': 'completed', 'conclusion': 'success',
+                'identity_issues': {'missing': [], 'conflicts': []},
+                'seconds': {key: 10.0 for key in timing.ATTEMPT_SECONDS},
+            }
+
+        five_siblings = [sibling(index + 10, label) for index, label in enumerate(timing.HISTORICAL_WINDOWS_PRODUCERS.values())]
+        clock = {
+            'repository': 'fixture/scopehub', 'run_id': '46127361251', 'run_attempt': '1',
+            'event': 'pull_request', 'head_sha': 'a' * 40, 'status': 'completed', 'conclusion': 'success',
+            'jobs': [
+                {'job_id': '1', 'platform': 'Linux', 'runner_label': 'ubuntu-latest', 'status': 'completed',
+                 'conclusion': 'success', 'identity_issues': {'missing': [], 'conflicts': []},
+                 'seconds': {key: 10.0 for key in timing.ATTEMPT_SECONDS}},
+                {'job_id': '2', 'platform': 'Windows', 'runner_label': 'windows-latest', 'status': 'completed',
+                 'conclusion': 'success', 'identity_issues': {'missing': [], 'conflicts': []},
+                 'seconds': {key: 10.0 for key in timing.ATTEMPT_SECONDS}},
+            ],
+            'sibling_jobs': five_siblings,
+            'workflow': {
+                'matrix_complete': True, 'identity_complete': True,
+                'total_elapsed_seconds': 1100.0, 'runner_work_seconds': 4000.0,
+                'windows_split': True, 'windows_recovery_producer': True, 'windows_workspace_producer': True,
+            },
+        }
+        self.assertTrue(timing.valid_clock(clock))
+        self.assertTrue(timing.clock_capture_complete(clock))
+        four_lane_clock = {**clock, 'workflow': {k: v for k, v in clock['workflow'].items() if k != 'windows_workspace_producer'}}
+        self.assertFalse(timing.clock_capture_complete(four_lane_clock))

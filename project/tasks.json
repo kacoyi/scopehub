@@ -30814,6 +30814,539 @@
       }
     },
     {
+      "id": "M0-194",
+      "title": "Observe a proportionate decision on the next development-tool proposal that needs reassessment",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-195"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Use the first real development-tool proposal after integration that materially expands or is returned for substantive changes in two consecutive review rounds. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
+        "Identify the affected delivery or agreed maintenance obligation and the consequences of a wrong result. Compare the simplest sufficient alternative, including original observations when applicable. Record what the coordinator chose, why, the stopping condition and what actually happened at the affected entry.",
+        "Verify the required behavior and checks. Trace any unresolved defect to its original evidence, owner and reopening condition. If the coordinator missed the trigger or a required check was lost, retain the observation and reassess the correction on the next comparable case."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "later"
+    },
+    {
+      "id": "M0-195",
+      "title": "Give reviewers and coordinators a stopping rule for development-tool rework",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-190"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "At the ordinary verification and source-bound review entries, recover the consequences that govern review effort, the reassessment trigger, the simplest sufficient alternative, and the coordinator responsible for the decision. A commit count is advisory. Destructive and permission changes retain their required review.",
+        "At the normal coordination handoff, recover the product-first action, both original workstreams and their stopping conditions, and an event-triggered observation assigned to M0-194. The field observation remains open until an actual case supplies evidence."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-195-76293e21273bfa22.json",
+          "sha256": "14e0ae621b09a483165a71101fc22821f6d06c65e4295efd27334230e2870a8b"
+        }
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46215249486-1",
+          "source_commit": "178c2872e012c915de4dcc71549f90dac1075dc1",
+          "report_sha256": "b4bcc92a20a2b4638976ec512ddebd301c046212aca2669e6e125ed945a90b66"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/development.json",
+          "project/delivery.json",
+          "scripts/development.py",
+          "scripts/review_acceptance.py",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json"
+        ],
+        "hypotheses": [
+          "The existing review and handoff entries already carry quality.review, so one policy entry can reach both roles."
+        ],
+        "risks": [
+          {
+            "failure": "A numerical threshold weakens required checks or a future tooling observation displaces the product handoff.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the review and handoff wording together on a reviewed change. Preserve the original owner observation, task history and protected checks.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "scripts/review_acceptance.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/review"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            }
+          ],
+          "non_goals": [
+            "New counters, CI gates, review verdicts, ADRs or changes to the two workstreams."
+          ],
+          "open_questions": [
+            "Does the normal source-bound entry give an independent reviewer enough information to distinguish simplification from waiving required checks?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Existing risk-based review selection, product priority, original failure evidence and maintenance acceptance."
+          ],
+          "change": [
+            "Expose a decision before another patch and link the prospective observation from the current handoff."
+          ],
+          "data_plan": "Change project guidance and task records only.",
+          "cleanup": "Use the existing task and finding for the decision and review the conditional handoff reference when the field observation closes."
+        }
+      }
+    },
+    {
+      "id": "M0-186",
+      "title": "Keep local import worker behavior and its native tests independently navigable",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M1-045"
+      ],
+      "scope": [
+        "crates/worker-host/src/local_import.rs",
+        "crates/worker-host/src/local_import/tests.rs",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "The local import implementation remains at its existing module and public entry. Its native test suite is independently navigable with the same module-qualified test names.",
+        "Compare the names and first-run results of all 18 native import tests before and after the change. Preserve the original validation assertions, synthetic inputs, worker cleanup and cancellation behavior.",
+        "Verify runtime compilation and module boundaries with the project checks. Retain the first native results and an independent exact-source review."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "rust-contracts-workers",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-186-2d38d7de5d2da9c3.json",
+          "sha256": "29a89fd1a75cedb115d5f2cee632f1fa068c3f21632b02b65c620627ad6f8beb"
+        },
+        {
+          "path": "project/evidence/M0-186-5d2762217296264f.json",
+          "sha256": "f1f3f20f4f30b73c27e1583ae7a09880ea5270878d94c5b5138b860ac7850015"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The local import runtime remains at its public entry. All 18 native Cargo import tests retained their qualified names and passed before and after the move. Review compared the runtime prefix, assertion tokens and literal fixture bytes, and independently executed the stalled-cleanup case through the compiled test binary. All five selected local task checks passed on f8b2f85f4f32e57a72bebbc9701ebc9c7c391c9a. The production file now has 676 lines and the test module has 855 lines. Windows CI is tracked at the pull request.",
+      "plan": {
+        "outcome": "An engineer working on the local import runtime can inspect its process lifecycle and protocol without traversing the inline native fixture suite. The same tests continue to exercise published worker behavior.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "crates/worker-host/src/local_import.rs",
+          "crates/worker-host/src/lib.rs",
+          "project/development.json"
+        ],
+        "hypotheses": [
+          "The self-contained test module occupies 855 lines of the 1,530-line worker file and uses a crate-root fixture path. It can move as one Rust test module while preserving test identity and behavior."
+        ],
+        "risks": [
+          {
+            "failure": "Relocating the test source changes its Rust name, relative fixtures, test discovery or coverage for cancellation and worker cleanup.",
+            "checks": [
+              "rust-contracts-workers"
+            ]
+          },
+          {
+            "failure": "The reorganization changes production code or exports test-only helpers through the worker public surface.",
+            "checks": [
+              "architecture",
+              "rust-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Restore the original inline module and re-run the named worker suite if any case, fixture or runtime entry changes.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "worker-host"
+          ],
+          "entrypoints": [
+            "crates/worker-host/src/local_import.rs",
+            "crates/worker-host/src/lib.rs"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/evolution"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing runtime control flow, introducing a shared async abstraction, changing the worker protocol, or reorganizing the desktop and persistence code."
+          ],
+          "open_questions": [
+            "Does the normal Rust test runner discover exactly the original qualified tests after the move?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Rust worker entrypoints and process lifetime rules, fixture lookup, the full set of assertions and test names."
+          ],
+          "change": [
+            "Store the test-only module separately from its runtime module."
+          ],
+          "data_plan": "No persistent data or wire format changes. The original synthetic fixtures and temporary worker resources keep their established lifecycle.",
+          "cleanup": "Remove the old inline test body after the moved suite passes through the existing Cargo entrypoint."
+        }
+      }
+    },
+    {
+      "id": "M2-041",
+      "title": "Distinguish retryable admission from a withheld note list after peer deletion",
+      "milestone": "M2",
+      "status": "done",
+      "depends_on": [
+        "M2-040"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "apps/desktop/ui/src/decision-notes.tsx",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "At the real two-window note-deletion entry, retain the original Windows observation and distinguish a retryable list refusal from a withheld admitted list with the surviving note IDs. Demonstrate the valid and rejected paths.",
+        "Verify one committed deletion, honest observer state under admission refusal, and the ordinary deadline, Reload and late delivery on the admitted case. Preserve existing ownership and permissions.",
+        "Obtain independent exact-source review and applicable local, protected and native verification."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M2-041-303f3588c3a95c72.json",
+          "sha256": "f75a3fe124fc5799c18d235c2e94551d184206aefc47f491e0ed91e41762b9f6"
+        },
+        {
+          "path": "project/evidence/M2-041-000293cb9cb2cdf6.json",
+          "sha256": "25899be5298d697b96aaff361b47ef24e5be1f9d639aea7f481ca146780d5bd9"
+        },
+        {
+          "path": "project/evidence/M2-041-5dc5bcb26a3ccee1.json",
+          "sha256": "55393e02cb29da6fde4af37513dc7fd0a693c7c5d14b60ad300fb857e7201ca2"
+        },
+        {
+          "path": "project/evidence/M2-041-44bfb27dba0f7ff4.json",
+          "sha256": "985ef1cefef18e9f3559889c921c0c3c1e7de425ae5ae10f76b774fd9bbd131f"
+        },
+        {
+          "path": "project/evidence/M2-041-aa268198ff632d95.json",
+          "sha256": "f3b2bd2baf7f80de9bc64825cc8e86394b0d377dd244911e5bd5a3efaca7f777"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The independently reviewed two-window note workflow distinguishes a refused list from a delayed admitted list of both surviving notes. Three task receipts cover local, Windows and Ubuntu execution. The first guarded and ordinary native runs passed at 77c62664.",
+      "plan": {
+        "outcome": "The observer journal identifies which response the timeout case actually withheld and the ordinary note entry recovers without a second mutation.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "project/feedback.json",
+          "apps/desktop/ui/src/decision-notes.tsx"
+        ],
+        "hypotheses": [
+          "The retained Windows first attempt and the controlled Linux reproduction show that a fixture that holds the second list attempt can withhold a real retryable refusal. Holding the writer for the rejected control and forwarding that refusal should let the existing bounded browser retry prove whether the next real reply can be withheld."
+        ],
+        "risks": [
+          {
+            "failure": "A fixture swallows an authentic refusal or masks a lost product recovery.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A late response, repeated deletion or ownership change replaces the newer selection.",
+            "checks": [
+              "ui-build",
+              "workspace-timeframe"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous observation path, preserve the authentic refusal and keep the confirmed boundary open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "apps/desktop/ui/src/decision-notes.tsx"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing write admission limits, product deadlines, permissions, persisted records or unrelated CSV or timing machinery."
+          ],
+          "open_questions": [
+            "Confirm on ordinary Windows that the same bounded product flow handles the controlled refusal and admitted reply as observed locally."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Single-writer deletion, actual refused reads, late-response isolation, selection identity and manual recovery."
+          ],
+          "change": [
+            "Record writer admission and browser delivery separately. Forward authentic refusals and withhold only the verified survivor list at the designated attempt."
+          ],
+          "data_plan": "Use synthetic local note profiles, inspect original persisted IDs and revision, and keep the existing storage format.",
+          "cleanup": "Remove any temporary narrowing or injection used solely to reproduce the discovery."
+        }
+      }
+    },
+    {
+      "id": "M0-200",
+      "title": "Restore Windows Python suite headroom, rebalance browser/recovery lanes, and close deadline governance gaps",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [],
+      "scope": [
+        "scripts/python_suite.py",
+        "scripts/check.py",
+        "scripts/verification_scope.py",
+        "scripts/review_acceptance.py",
+        "scripts/project.py",
+        "scripts/timing.py",
+        "scripts/development.py",
+        "scripts/integration.py",
+        "project/checks.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence",
+        "tests/project/test_python_suite.py",
+        "tests/project/test_worktree_retirement.py",
+        "tests/project/test_recovery.py",
+        "tests/project/test_verification_scheduling.py",
+        "tests/project/test_verification_scope.py",
+        "tests/project/test_timing.py",
+        "tests/project/test_development.py",
+        "tests/project/test_integration.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Run canonical python-contracts-workers discovery through scripts.python_suite with bounded sharded worker execution on both Linux and Windows, Git blob batching, cached schema validators, and a lazy per-worker baseline Git template in test_worktree_retirement, removing the 1200s Windows timeout override in favor of the unified 900s limit while preserving exact unittest outcomes, module/class hooks, crash/timeout recovery, and process-tree cleanup.",
+        "Rebalance the existing four Windows CI lanes (core, browser, python, recovery) disjointly without adding workflow jobs or changing the four-lane aggregate schema so browser and recovery lanes stay under the 900s objective.",
+        "Surface active hosted check-deadline timeouts and unassigned timing budget breaches in timing, project:status --overview (prioritizing assignment_needed over assigned and clearing addressed failures without suppressing new recurrences), and failed-workflow project:integration (matching exact platform job IDs), while validating retained historical five-lane captures with zero input_issues and clarifying ongoing-maintenance guidance for blocking CI timeouts.",
+        "Obtain independent exact-source review and passing local and native hosted Linux/Windows verification receipts."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-200-b6c2e1e53323033d.json",
+          "sha256": "65dabb9c83f380d0270f955af1f403d82db8c7ac3e0a0a951effb9599bb60b2d"
+        },
+        {
+          "path": "project/evidence/M0-200-b6c70770b542117d.json",
+          "sha256": "719f32aad3035b441f414796145084774df6b73ddb728fdfd4692201611cc50c"
+        },
+        {
+          "path": "project/evidence/M0-200-16ba13c1a828cc40.json",
+          "sha256": "aa157fc78344357c517e79e3e6a97a3783aaf8590e5dc7e538f29329f972901c"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent exact-source review approved 4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839. Local verification and hosted Linux/Windows PR #177 run 46352482331 passed every required check with python-contracts-workers completing in 320.61s on Windows and 107.19s on hosted Linux (44.38s locally), windows_browser in 836s, windows_recovery in 609s, and both Linux (833s) and Windows (880s) total workflow times under the 900s objective.",
+      "plan": {
+        "outcome": "python-contracts-workers completes well inside its unified 900s timeout on both Windows and Linux, all four Windows CI lanes finish well below the 900s objective, and hosted check-deadline timeouts surface cleanly in project:timing, project:status --overview, and failed PR inspection.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/check.py",
+          "scripts/project.py",
+          "scripts/review_acceptance.py",
+          "scripts/verification_scope.py",
+          "scripts/timing.py",
+          "scripts/development.py",
+          "scripts/integration.py",
+          "project/checks.json",
+          "project/delivery.json",
+          "project/feedback.json",
+          "tests/project/test_worktree_retirement.py"
+        ],
+        "hypotheses": [
+          "Batching repeated git object reads via git cat-file --batch, caching compiled JSON Schema validators by content digest, reusing a lazy per-worker baseline Git repo in test_worktree_retirement, and running hook-free test modules in sharded bounded workers across both Windows and Linux eliminates both the straggler bottleneck and the 1200s Windows timeout without weakening any test assertion.",
+          "Moving local-import-ui and the five market preview checks alongside market-recovery in the existing Windows recovery lane balances browser and recovery harnesses without adding runners or modifying workflow topology.",
+          "Surfacing active hosted_deadline_failures in budget_follow_up, prioritizing assignment_needed over assigned in project_overview, clearing addressed linked failures while catching new unlinked timeouts, and tolerating retained historical five-lane captures closes the recurring governance blind spot without schema bloat."
+        ],
+        "risks": [
+          {
+            "failure": "Sharded parallel execution alters test counts, splits module/class setup hooks, hides an abnormal worker os._exit(0), loses pre-timeout diagnostics, or leaks descendant processes.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Rebalanced Windows lanes omit or duplicate a required change check, or fail to satisfy build/cache prerequisites.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Hosted deadline routing lets assigned failures mask unassigned ones, keeps addressed historical failures permanently urgent, drops producer/aggregate reports during coalescing, or matches swapped Linux/Windows job IDs.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Git blob batching or validator caching returns stale or unvalidated content on invalid paths or mutated schema files.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Restore serial unittest discovery in project/checks.json, revert the Windows browser/recovery check partition in scripts/check.py, and restore the prior timing, overview, and integration routing helpers.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/python_suite.py",
+            "scripts/check.py",
+            "scripts/verification_scope.py",
+            "scripts/review_acceptance.py",
+            "scripts/project.py",
+            "scripts/timing.py",
+            "scripts/development.py",
+            "scripts/integration.py"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Adding a fifth Windows CI lane or changing the GitHub Actions workflow topology, changing project.schema.json, or weakening any existing test assertion including M0-115's 20,000-entry default coverage."
+          ],
+          "open_questions": [
+            "Measure exact native Windows python-contracts-workers, windows_browser, windows_recovery, and total workflow wall times on the first full hosted PR run."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "All 923+ existing test assertions and discovery semantics, four-lane Windows aggregate schema, strict four-lane new capture validation, unrelated PR isolation from offline timing queries, and immutable completed task/decision history."
+          ],
+          "change": [
+            "Replace serial python-contracts-workers invocation with sharded bounded parallel execution (scripts.python_suite) and a unified 900s timeout, batch git object reads and cache schema validators, rebalance Windows browser and recovery lane check sets, and wire active hosted check-deadline timeouts and timing budget status into timing, overview, and failed PR inspection."
+          ],
+          "data_plan": "No persistent product schema or project schema changes. Retained historical five-lane captures remain untouched on disk and validate read-only during timing review.",
+          "cleanup": "Remove the superseded windows_timeout_seconds=1200 override from project/checks.json and clean up per-run python-suite temporary journals inside scripts/check.py after publishing or recovering diagnostics."
+        }
+      }
+    },
+    {
       "id": "M3-009",
       "title": "Recover indicator acceptance controls when a desktop reply misses its deadline",
       "milestone": "M3",
@@ -31091,260 +31624,6 @@
           ],
           "data_plan": "Only synthetic profiles and locked development fixtures are used. The application data format and existing user data remain intact.",
           "cleanup": "Replace the in-case build with the scoped fixture. Retain the per-case bridge shutdown and temporary profile cleanup."
-        }
-      }
-    },
-    {
-      "id": "M0-194",
-      "title": "Observe a proportionate decision on the next development-tool proposal that needs reassessment",
-      "milestone": "M0",
-      "status": "planned",
-      "depends_on": [
-        "M0-195"
-      ],
-      "scope": [
-        "project/development.json",
-        "project/delivery.json",
-        "project/tasks.json",
-        "project/feedback.json"
-      ],
-      "decision_refs": [
-        "0004",
-        "0007",
-        "0030"
-      ],
-      "acceptance": [
-        "Use the first real development-tool proposal after integration that materially expands or is returned for substantive changes in two consecutive review rounds. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
-        "Identify the affected delivery or agreed maintenance obligation and the consequences of a wrong result. Compare the simplest sufficient alternative, including original observations when applicable. Record what the coordinator chose, why, the stopping condition and what actually happened at the affected entry.",
-        "Verify the required behavior and checks. Trace any unresolved defect to its original evidence, owner and reopening condition. If the coordinator missed the trigger or a required check was lost, retain the observation and reassess the correction on the next comparable case."
-      ],
-      "checks": [
-        "project-state",
-        "python-contracts-workers"
-      ],
-      "evidence": [],
-      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
-      "blocker": null,
-      "closure_reason": null,
-      "delivery": "later"
-    },
-    {
-      "id": "M0-195",
-      "title": "Give reviewers and coordinators a stopping rule for development-tool rework",
-      "milestone": "M0",
-      "status": "done",
-      "depends_on": [
-        "M0-190"
-      ],
-      "scope": [
-        "project/development.json",
-        "project/delivery.json",
-        "project/tasks.json",
-        "project/feedback.json",
-        "project/evidence"
-      ],
-      "decision_refs": [
-        "0004",
-        "0007",
-        "0030"
-      ],
-      "acceptance": [
-        "At the ordinary verification and source-bound review entries, recover the consequences that govern review effort, the reassessment trigger, the simplest sufficient alternative, and the coordinator responsible for the decision. A commit count is advisory. Destructive and permission changes retain their required review.",
-        "At the normal coordination handoff, recover the product-first action, both original workstreams and their stopping conditions, and an event-triggered observation assigned to M0-194. The field observation remains open until an actual case supplies evidence."
-      ],
-      "checks": [
-        "project-state",
-        "python-contracts-workers"
-      ],
-      "evidence": [
-        {
-          "path": "project/evidence/M0-195-76293e21273bfa22.json",
-          "sha256": "14e0ae621b09a483165a71101fc22821f6d06c65e4295efd27334230e2870a8b"
-        }
-      ],
-      "diagnostic_reports": [
-        {
-          "run_id": "windows-change-46215249486-1",
-          "source_commit": "178c2872e012c915de4dcc71549f90dac1075dc1",
-          "report_sha256": "b4bcc92a20a2b4638976ec512ddebd301c046212aca2669e6e125ed945a90b66"
-        }
-      ],
-      "next_action": null,
-      "blocker": null,
-      "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
-      "delivery": "current-contract",
-      "plan": {
-        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
-        "change_types": [
-          "tooling"
-        ],
-        "context": [
-          "project/development.json",
-          "project/delivery.json",
-          "scripts/development.py",
-          "scripts/review_acceptance.py",
-          "contracts/reviews/2026-11-26-maintenance-workstreams.json"
-        ],
-        "hypotheses": [
-          "The existing review and handoff entries already carry quality.review, so one policy entry can reach both roles."
-        ],
-        "risks": [
-          {
-            "failure": "A numerical threshold weakens required checks or a future tooling observation displaces the product handoff.",
-            "checks": [
-              "project-state",
-              "python-contracts-workers"
-            ]
-          }
-        ],
-        "rollback": "Revert the review and handoff wording together on a reviewed change. Preserve the original owner observation, task history and protected checks.",
-        "independent_review": true,
-        "implementation": {
-          "modules": [
-            "development-tooling"
-          ],
-          "entrypoints": [
-            "scripts/project.py",
-            "scripts/development.py",
-            "scripts/review_acceptance.py"
-          ],
-          "rules": [
-            {
-              "path": "project/development.json",
-              "pointer": "/quality/review"
-            },
-            {
-              "path": "project/delivery.json",
-              "pointer": "/scaffold_maintenance/engagement"
-            }
-          ],
-          "non_goals": [
-            "New counters, CI gates, review verdicts, ADRs or changes to the two workstreams."
-          ],
-          "open_questions": [
-            "Does the normal source-bound entry give an independent reviewer enough information to distinguish simplification from waiving required checks?"
-          ]
-        },
-        "evolution": {
-          "kind": "additive",
-          "preserve": [
-            "Existing risk-based review selection, product priority, original failure evidence and maintenance acceptance."
-          ],
-          "change": [
-            "Expose a decision before another patch and link the prospective observation from the current handoff."
-          ],
-          "data_plan": "Change project guidance and task records only.",
-          "cleanup": "Use the existing task and finding for the decision and review the conditional handoff reference when the field observation closes."
-        }
-      }
-    },
-    {
-      "id": "M0-186",
-      "title": "Keep local import worker behavior and its native tests independently navigable",
-      "milestone": "M0",
-      "status": "done",
-      "depends_on": [
-        "M1-045"
-      ],
-      "scope": [
-        "crates/worker-host/src/local_import.rs",
-        "crates/worker-host/src/local_import/tests.rs",
-        "project/tasks.json",
-        "project/evidence"
-      ],
-      "decision_refs": [
-        "0004",
-        "0007"
-      ],
-      "acceptance": [
-        "The local import implementation remains at its existing module and public entry. Its native test suite is independently navigable with the same module-qualified test names.",
-        "Compare the names and first-run results of all 18 native import tests before and after the change. Preserve the original validation assertions, synthetic inputs, worker cleanup and cancellation behavior.",
-        "Verify runtime compilation and module boundaries with the project checks. Retain the first native results and an independent exact-source review."
-      ],
-      "checks": [
-        "project-state",
-        "architecture",
-        "rust-contracts-workers",
-        "python-contracts-workers"
-      ],
-      "evidence": [
-        {
-          "path": "project/evidence/M0-186-2d38d7de5d2da9c3.json",
-          "sha256": "29a89fd1a75cedb115d5f2cee632f1fa068c3f21632b02b65c620627ad6f8beb"
-        },
-        {
-          "path": "project/evidence/M0-186-5d2762217296264f.json",
-          "sha256": "f1f3f20f4f30b73c27e1583ae7a09880ea5270878d94c5b5138b860ac7850015"
-        }
-      ],
-      "next_action": null,
-      "blocker": null,
-      "closure_reason": "The local import runtime remains at its public entry. All 18 native Cargo import tests retained their qualified names and passed before and after the move. Review compared the runtime prefix, assertion tokens and literal fixture bytes, and independently executed the stalled-cleanup case through the compiled test binary. All five selected local task checks passed on f8b2f85f4f32e57a72bebbc9701ebc9c7c391c9a. The production file now has 676 lines and the test module has 855 lines. Windows CI is tracked at the pull request.",
-      "plan": {
-        "outcome": "An engineer working on the local import runtime can inspect its process lifecycle and protocol without traversing the inline native fixture suite. The same tests continue to exercise published worker behavior.",
-        "change_types": [
-          "tooling"
-        ],
-        "context": [
-          "crates/worker-host/src/local_import.rs",
-          "crates/worker-host/src/lib.rs",
-          "project/development.json"
-        ],
-        "hypotheses": [
-          "The self-contained test module occupies 855 lines of the 1,530-line worker file and uses a crate-root fixture path. It can move as one Rust test module while preserving test identity and behavior."
-        ],
-        "risks": [
-          {
-            "failure": "Relocating the test source changes its Rust name, relative fixtures, test discovery or coverage for cancellation and worker cleanup.",
-            "checks": [
-              "rust-contracts-workers"
-            ]
-          },
-          {
-            "failure": "The reorganization changes production code or exports test-only helpers through the worker public surface.",
-            "checks": [
-              "architecture",
-              "rust-contracts-workers"
-            ]
-          }
-        ],
-        "rollback": "Restore the original inline module and re-run the named worker suite if any case, fixture or runtime entry changes.",
-        "independent_review": true,
-        "implementation": {
-          "modules": [
-            "worker-host"
-          ],
-          "entrypoints": [
-            "crates/worker-host/src/local_import.rs",
-            "crates/worker-host/src/lib.rs"
-          ],
-          "rules": [
-            {
-              "path": "project/development.json",
-              "pointer": "/quality/evolution"
-            },
-            {
-              "path": "engineering-contract-v1.json",
-              "pointer": "/implementation_policy/first_test"
-            }
-          ],
-          "non_goals": [
-            "Changing runtime control flow, introducing a shared async abstraction, changing the worker protocol, or reorganizing the desktop and persistence code."
-          ],
-          "open_questions": [
-            "Does the normal Rust test runner discover exactly the original qualified tests after the move?"
-          ]
-        },
-        "evolution": {
-          "kind": "refactor",
-          "preserve": [
-            "Rust worker entrypoints and process lifetime rules, fixture lookup, the full set of assertions and test names."
-          ],
-          "change": [
-            "Store the test-only module separately from its runtime module."
-          ],
-          "data_plan": "No persistent data or wire format changes. The original synthetic fixtures and temporary worker resources keep their established lifecycle.",
-          "cleanup": "Remove the old inline test body after the moved suite passes through the existing Cargo entrypoint."
         }
       }
     },
