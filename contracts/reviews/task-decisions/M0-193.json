@@ -59,6 +59,15 @@
       },
       "supersedes": "e55d776852d49523fec6489f7d227afdb819a820ddd8ba8ff37967d8a6237cc8",
       "evidence_sha256": "87c8ff38fb362e68322420ffe976be67eeacee110299e8232c22d8facd9a3587"
+    },
+    {
+      "kind": "request",
+      "source_commit": "00dfd0b66a06e49eda812b7de35e3f22507d5ad0",
+      "scope": "Review the retained guarded Windows preparation cutoff and the scoped, bounded real workspace_bridge fixture. Verify the unchanged 45-second frozen interaction, preparation failure, unrelated selection, preserved first attempts, and protected-base composition.",
+      "supersedes": "6e90e5ae4d92c631475ff97eb8993b509ce07d97cabb006b1293887847a6d4cd",
+      "requested_at": "2026-11-30T01:56:47.450732+00:00",
+      "request_id": "df900bbae39e316b98d0e7f58a66d3cc52609e44f35c59a773c965900564cb44",
+      "evidence_sha256": "10eb4b5eab34eb52a31d3baa63c5c123292702900d5832fe05e36cb3ee6b18f5"
     }
   ]
 }

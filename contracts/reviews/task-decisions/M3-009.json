@@ -117,6 +117,15 @@
       },
       "supersedes": "079a97eccb3e25fe2b67c8055cdfaca298284795392ce428c13d2120a2005fc0",
       "evidence_sha256": "b96efafafae3f369a250fc0e529dc1ae6e11ade22ef7215598873aa6e62a9af2"
+    },
+    {
+      "kind": "request",
+      "source_commit": "00dfd0b66a06e49eda812b7de35e3f22507d5ad0",
+      "scope": "Review the indicator acceptance and writer-refusal controls on this same composed source. Verify that sharing the Cargo preparation helper preserves the real local_import_bridge, its budgets, and separate M3-009 product acceptance and evidence.",
+      "supersedes": "e328774aeb2ba27504e565f3e6fe18639daf064ef52b5d368d97a7759d325ac8",
+      "requested_at": "2026-11-30T01:56:48.584163+00:00",
+      "request_id": "2a45f1d6ae03857937cc06cbbb3f49f6d166fef0cb5d2ad42c89090519656dee",
+      "evidence_sha256": "2ef51d9c13701eb2fa8c0a00e6273545f10d0c3e8e10808af3ebc19ecd36e41d"
     }
   ]
 }
