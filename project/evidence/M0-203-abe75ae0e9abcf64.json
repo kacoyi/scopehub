@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-203",
+  "task_definition_sha256": "e4b9a5837b1b577ab3a2abcac99d712ade5797fb8de5fe638a63334e89fbc34e",
+  "run_id": "20261130T073352.288655Z-61c3c732",
+  "recorded_at": "2026-11-30T07:47:40.557553+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "3b917a7a9aac96c06da46ed6c52a3ca437f5e24147feed3eea96825014bf8273",
+    "file_count": 643,
+    "git_head": "f47f73f97c4e4221526d11328a30f5209fff065b",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "abe75ae0e9abcf641af3b54e02cd46717f4129ccc832341871b5c75a0892439f",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/fix-windows-bridge-prebuild/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/fix-windows-bridge-prebuild/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d7837ef320c2bbd435208ab46900e79442db645f25ea757dd587f8b895c009c6"
+    },
+    {
+      "id": "architecture",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/fix-windows-bridge-prebuild/.venv/bin/python",
+        "scripts/check_architecture.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "21394e146442aeb8b6a2927b16e5377ec5098398d42b0b7ad4f232b27003b445"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/fix-windows-bridge-prebuild/.venv/bin/python",
+        "-m",
+        "scripts.python_suite"
+      ],
+      "exit_code": 0,
+      "log_sha256": "545ddb66aba990109ff36506c4a873a559e55e454cdc6c8019878bbb52c51d6a"
+    },
+    {
+      "id": "workspace-timeframe",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/workspace.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "cfe7321f0f89722fa38652dea1a014626844c7dfeeb32a5c233dfa6d39d246f7"
+    }
+  ],
+  "project_definition_sha256": "8af32b61ec5111f58c91224140d68e41ec62970049456706b721e81f344c817f",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "f401c3b7d1df004182198f63e982ef8086c26ee2968908f0c6734dc396160ec2"
+  ]
+}

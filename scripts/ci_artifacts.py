@@ -41,6 +41,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 SCOPE_FILE = 'verification-scope.json'
 WINDOWS_GENERATOR_SAMPLE = 'windows-generator-sample.json'
+FROZEN_CONSUMER_OUTPUT = 'desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation'
 SCOPE_FIELDS = {'profile', 'reason_code', 'base', 'checkout', 'change_count'}
 COMMIT_SHA = re.compile(r'(?!0{40})[0-9a-f]{40}')
 NATIVE_REVISION_ACCESS = 'windows-published-revision-access'
@@ -104,7 +105,10 @@ def browser_artifacts(reports, relative, check):
     for test in sorted(browser.iterdir()):
         if not test.name.startswith(test_prefix):
             continue
-        for name in (*screenshots, 'test-failed-1.png'):
+        names = (*screenshots, 'test-failed-1.png')
+        if check == 'desktop-workspace-transport' and test.name == FROZEN_CONSUMER_OUTPUT:
+            names += ('frozen-consumer-ipc.jsonl', 'error-context.md')
+        for name in names:
             path = optional_path(reports, f'{relative}/browser/{test.name}/{name}')
             if path is not None:
                 yield path
