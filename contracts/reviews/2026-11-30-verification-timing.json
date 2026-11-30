@@ -73,19 +73,19 @@
   "findings": [
     {
       "id": "verification-linux-pr-warm-budget-20261130",
-      "fingerprint": "122ae321b7f2a6fbe2ea5614bef10e4d206cd7e5b2f70ff060d62bfe57b8ccda"
+      "fingerprint": "4d0ea550691466bcb2c19d60767cb600275b2093d5b5dd870a81dd2e70488d6c"
     },
     {
       "id": "verification-linux-push-warm-budget-20261130",
-      "fingerprint": "724f7d9a894b051ff415f98034748dd3435e0a480f00e2f37e22254eab15d5f1"
+      "fingerprint": "789be04a60c8f4539004a033135930c9a3a8818ba9fccd336dd3b4aed4aa234d"
     },
     {
       "id": "verification-windows-pr-budget-20261130",
-      "fingerprint": "e009426d0546ce5ca3cb97853c5911b7fe8247ce1cdd2229800cac78024e1ead"
+      "fingerprint": "adc8dbcb5b9af3ca28e31b2fe2d89244d6219c7e1cbffa0b639242e90b098ee3"
     },
     {
       "id": "verification-windows-push-warm-budget-20261130",
-      "fingerprint": "9f44e7827c860fd9a79a2dc9b4812e6d83531e7bf31031ac1c22909a5358a22c"
+      "fingerprint": "631b576601d1d52b91026d88f917eb1fae33db1ade15c2cb2ea027d04676e66c"
     }
   ],
   "facts": {
