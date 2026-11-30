@@ -10051,7 +10051,7 @@
     {
       "id": "windows-python-suite-deadline-timeout",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "source": "Protected main Windows runs 45969084025 and 46334141001 and ordinary PR Windows run 46334698682, each timing out in python-contracts-workers at 1200s while windows_browser also exceeded the 900s wall objective and project:status --overview omitted both hosted deadline failures and overdue timing breaches.",
       "observation": "The serial python-contracts-workers suite grew to 923 tests spawning ~27,000 git/python subprocesses across tests.project.* and repeatedly hit its 1200s Windows timeout around test 780-805 (runs 45969084025, 46334141001 and 46334698682). Meanwhile windows_browser carried 11 browser checks (1011-1247s) while windows_recovery carried only market-recovery (333s). Governance checks missed recurring deadline failures because timing excluded failed runs without surfacing hosted check timeouts, retained historical five-lane captures produced input_issues, and project:status --overview omitted verification_budget status and hosted deadline alerts.",
       "task_ids": [
@@ -10078,7 +10078,11 @@
           "report_sha256": "4ec6e8894e0ab8c5dc50680ec4541f7110e3df09b12c1805fe5c47e2b486deae"
         }
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "Serial unittest execution across 923 tests spawned ~27,000 git/python subprocesses and repeatedly hit the 1200s Windows check deadline while windows_browser carried 11 browser checks (1011-1247s) against an underloaded windows_recovery lane (333s). Timing excluded failed runs without routing check-deadline timeouts, historical five-lane captures produced input_issues, and project:status --overview omitted verification_budget and deadline signals.",
+        "correction": "Added bounded sharded cross-platform parallel runner scripts/python_suite.py with crash/timeout recovery, batched Git object reads via git cat-file --batch, cached JSON Schema validators by content digest, reused a lazy per-worker baseline Git template in test_worktree_retirement, removed the 1200s Windows override in favor of the unified 900s limit, rebalanced Windows browser (5 checks) and recovery (7 checks) lanes within the existing four-lane topology, and surfaced active hosted_deadline_failures and budget alerts across timing, project:status --overview, and failed PR integration.",
+        "prevention": "PR #177 run 46352482331 passed all Linux and native Windows jobs with python-contracts-workers completing in 320.61s on Windows and 107.19s on hosted Linux (44.38s locally), windows_browser in 836s, windows_recovery in 609s, and both Linux (833s) and Windows (880s) total workflow times under the 900s objective. Regression tests cover sharding parity, hook preservation, abnormal zero-exit crashes, timeout recovery, disjoint four-lane partitioning, historical five-lane compatibility, and deadline prioritization/clearing."
+      },
       "deferral_reason": null
     }
   ]
