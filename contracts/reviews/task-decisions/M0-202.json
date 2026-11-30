@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-202",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "68f34143ee638ee4e0a55e31729198501dc6574b",
+      "scope": "Review the M0-202 definition and new finding on the clean candidate. Compare the retained 20 ms callback failure on eaa17f38 with the already reviewed 894b51e4 fixture, and check exact request and upstream HTTP 200 revision 1 readiness, snapshot ordering, late content visibility, HTTP 403, revision 2, two receipts and zero deletions. Preserve the ordinary and contended controls and identify the first guarded Windows and Ubuntu receipts still due.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T02:39:38.413726+00:00",
+      "request_id": "abb39beb92fb3bee08bf17ca7075e80976b128a0a32a5e25b28b273b0b98657e",
+      "evidence_sha256": "a2bb0c137bb44b3af1587039796606aa2a5a39b104e07ce5858d541d67126aff"
+    }
+  ]
+}

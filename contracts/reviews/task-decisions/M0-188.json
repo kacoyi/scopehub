@@ -117,6 +117,15 @@
       },
       "supersedes": "5bd7054f09028614e008605425626b7b42ac34910376ee2bf06057869a5251ee",
       "evidence_sha256": "f27e979fb787238446746a4a2e64c4e811a078b4276556cda47f0bb9dc59efb2"
+    },
+    {
+      "kind": "request",
+      "source_commit": "68f34143ee638ee4e0a55e31729198501dc6574b",
+      "scope": "Compare the restored M0-188 definition, addressed finding, ordered receipts and original review approval to published checkpoint 779d1aeecbbdd263eba37ea9eab6e61ae8862f87. Assess the existing M0-188 acceptance against the composed PR 159 source and protected 97f901a57e85442344b5eec4e0f854869e235458. Preserve every original review event and distinguish the later fixture correction and its outstanding native acceptance owned by M0-202.",
+      "supersedes": "98ba5bc6f1ac35c1f7ee5c1458b3da40c068364125deba6070255fcb4f20d567",
+      "requested_at": "2026-11-30T02:39:37.191507+00:00",
+      "request_id": "9b0b0e825b6f0f2d8a58f05f37b4f855eb7f117e563ab4cf0a9f8f6d9494b7c9",
+      "evidence_sha256": "43c5af998a875b854a9f71c6d1cfe00acaa81d3dd0f1c389c0d649ef603ce8d3"
     }
   ]
 }
