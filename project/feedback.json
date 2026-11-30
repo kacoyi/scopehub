@@ -10115,6 +10115,49 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "development-tool-review-reassessment-not-visible",
+      "severity": "minor",
+      "status": "open",
+      "source": "Owner follow-up on 2026-11-29. Retained PR 145 history at cc774a83989aa5ca31b51e24a72d752155957ab4, contracts/reviews/task-decisions/M0-155.json#/events. Ordinary M0-190 verification and handoff on protected 68651815520e78c388d25f2312487e9193df44a5.",
+      "observation": "The retained M0-155 review history has 25 decisions requesting changes and seven approvals. Its last five decisions requested changes. The owner redirected the work toward product delivery. The protected verification and handoff entries conveyed risk-based review guidance without identifying when the coordinator should reassess a growing tooling proposal. The owner requested guidance now and a follow-up on the next real case, with development agents owning implementation and architecture and the owner providing experience feedback, necessary inputs and reserved decisions.",
+      "task_ids": [
+        "M0-194"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "guarded-windows-live-frozen-consumer-times-out-in-cargo-preparation",
+      "source": "Guarded PR 154 run 46333998839, first attempt, on 1dbcc82a390ad588acf817b5322df2349cd5a6ab. Under archives/runs/20261130T011932.449821Z-d5d3962f/desktop-workspace-transport, results.json SHA-256 is afa26d3731e5c8ee6b984988c9ca07b1c5dbef78c40c4ca6460630409e1971b4. Under browser/desktop-workspace-a-briefl-74ef0-fore-a-confirmed-revocation, the screenshot test-failed-1.png SHA-256 is a24cca4eaaaa01c2bde82e985e7a5ec84cdd39d82989fd1978b770adcb05a5aa, error-context.md SHA-256 is f576162f177e41f1032edef4523f841b1d934fcd9e3c916aab314f959dae4006, and frozen-consumer-ipc.jsonl SHA-256 is 796d3433f937d0ee2cbc12612fd0c983a49e1e830de7751eec0fe48b16d85de7. The earlier Windows original remains linked by guarded-windows-live-frozen-consumer-times-out-without-phase-evidence.",
+      "severity": "major",
+      "status": "open",
+      "observation": "Windows ran 44 desktop cases and passed 43, including indicator writer refusal and all seven indicator acceptance controls. The live frozen revision case timed out after 45085 ms against a 45000 ms deadline. The entire retained phase journal is cargo-start at elapsed_ms 0. There is no Cargo completion, IPC or navigation event. The paired Ubuntu first attempt passed and its journal recorded Cargo completion at 25968 ms followed by the complete interaction. The separate Windows python-contracts-workers check reached 1200.016 seconds. The Windows trace locates the observed preparation cutoff and establishes no product outcome.",
+      "task_ids": [
+        "M0-193"
+      ],
+      "regression_checks": [
+        "desktop-workspace-transport"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261130T011932.449821Z-d5d3962f",
+          "source_commit": "1dbcc82a390ad588acf817b5322df2349cd5a6ab",
+          "report_sha256": "a0d3eb7450d69fad8bd839d5ba93d758f085166b3692b3879b25926eeb6f270d"
+        },
+        {
+          "run_id": "20261130T011844.495307Z-95c4b996",
+          "source_commit": "1dbcc82a390ad588acf817b5322df2349cd5a6ab",
+          "report_sha256": "d06cf06cfeddd50c7380cf00021db6ecb2b42270aa45d9df8a024dc3cdbc44a6"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-193",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30955,7 +30955,7 @@
       "id": "M0-193",
       "title": "Prepare the native bridge before verifying indicator status at the writer lock",
       "milestone": "M0",
-      "status": "active",
+      "status": "planned",
       "depends_on": [
         "M2-011",
         "M3-009"
@@ -30993,7 +30993,7 @@
           "sha256": "7033bf735d5dad6cc77fce30b5369f64fc9423eb3c35e90e7eb895bbd6390ef9"
         }
       ],
-      "next_action": "Obtain the separate M0-193 and M3-009 decisions on material a72609d2, then recheck project state and history against protected base 3346ef6e. Local run 20261129T130714.602449Z-c1e3f0bf passed Python and all 44 desktop cases. Project state stopped at stale M3-009 review. Guarded Windows run 46259808556 passed indicator writer refusal in 7.0 seconds. The frozen consumer reached 45 seconds with a blank screenshot and no retained error context or case IPC. The local empty-target control passed in 35.2 seconds with 34.4 seconds in Cargo. On the next guarded Windows first attempt retain the complete task outcome, frozen phase and IPC journal, and Playwright error context if present. The ordinary Windows run 46259776870 separately reached the Python 1200.047-second process limit under M0-153.",
+      "next_action": "Obtain separate M0-193 and M3-009 decisions on the composed material. Recheck project state and accepted history against protected 51bd31d6 and published 1dbcc82a. The coordinator owns the next guarded Windows observation of workspace_bridge preparation, frozen recovery and confirmed revocation, and the indicator controls. Retain the complete results, case journal, screenshot and error context when present. Run 46333998839 locates the frozen cutoff at Cargo preparation. Run 46259808556 remains unclassified and the separate Windows Python process limit remains outside this correction.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -31009,7 +31009,8 @@
         ],
         "hypotheses": [
           "The native bridge is compiled for the first time inside one browser case. Cold preparation used its entire 120-second subprocess deadline before starting the real workspace interaction. A scoped, existing build boundary may support this test without global warmup.",
-          "The separate frozen-chart case builds the Rust workspace bridge before navigation. The passing local empty-target run consumed 34.4 seconds of the 45-second budget in Cargo. The original Windows artifact cannot distinguish preparation, navigation or an incomplete access outcome."
+          "The separate frozen-chart case builds the Rust workspace bridge before navigation. The passing local empty-target run consumed 34.4 seconds of the 45-second budget in Cargo. The original Windows artifact cannot distinguish preparation, navigation or an incomplete access outcome.",
+          "The first observed cutoff in guarded Windows run 46333998839 is the in-case workspace_bridge Cargo await. The full journal has no cargo-complete, profile, IPC or navigation event. The earlier Windows cutoff has no journal or error context and remains unclassified."
         ],
         "risks": [
           {
@@ -31031,6 +31032,12 @@
             "checks": [
               "desktop-workspace-transport",
               "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Isolated frozen-consumer preparation fails opaquely, builds unrelated targets or displaces the original 45000 ms interaction deadline.",
+            "checks": [
+              "desktop-workspace-transport"
             ]
           }
         ],
@@ -31056,7 +31063,7 @@
           ],
           "open_questions": [
             "Does the 295-second Cargo limit cover a fresh Windows build under the guarded task runner?",
-            "Which preparation, navigation or IPC boundary first fails to complete in the guarded Windows frozen-chart case?"
+            "Does the frozen case reach the genuine chart read and permanent revocation on the coordinator's next guarded Windows run?"
           ]
         },
         "evolution": {
@@ -31067,10 +31074,155 @@
           ],
           "change": [
             "Apply the M2-011 fixture budgets to the eight native indicator cases and require Cargo to report the expected executable before starting the interaction.",
-            "Retain case-local phase and IPC outcomes and Playwright error context for the frozen-chart consumer."
+            "Retain case-local phase and IPC outcomes and Playwright error context for the frozen-chart consumer.",
+            "Prepare only the locked workspace_bridge target for the frozen consumer in the separate bounded fixture and retain its journal through preparation failure."
           ],
           "data_plan": "Only synthetic profiles and locked development fixtures are used. The application data format and existing user data remain intact.",
           "cleanup": "Replace the in-case build with the scoped fixture. Retain the per-case bridge shutdown and temporary profile cleanup."
+        }
+      }
+    },
+    {
+      "id": "M0-194",
+      "title": "Observe a proportionate decision on the next development-tool proposal that needs reassessment",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-195"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Use the first real development-tool proposal after integration that materially expands or is returned for substantive changes in two consecutive review rounds. Retain the scope change or review decisions and the coordinator decision in the owning task or finding. Establish whether the coordinator reassessed the proposal before the next patch and before an owner reminder. The development AI owns the technical choice. Identify any experience feedback, necessary input or reserved decision that required the owner.",
+        "Identify the affected delivery or agreed maintenance obligation and the consequences of a wrong result. Compare the simplest sufficient alternative, including original observations when applicable. Record what the coordinator chose, why, the stopping condition and what actually happened at the affected entry.",
+        "Verify the required behavior and checks. Trace any unresolved defect to its original evidence, owner and reopening condition. If the coordinator missed the trigger or a required check was lost, retain the observation and reassess the correction on the next comparable case."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "later"
+    },
+    {
+      "id": "M0-195",
+      "title": "Give reviewers and coordinators a stopping rule for development-tool rework",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-190"
+      ],
+      "scope": [
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "At the ordinary verification and source-bound review entries, recover the consequences that govern review effort, the reassessment trigger, the simplest sufficient alternative, and the coordinator responsible for the decision. A commit count is advisory. Destructive and permission changes retain their required review.",
+        "At the normal coordination handoff, recover the product-first action, both original workstreams and their stopping conditions, and an event-triggered observation assigned to M0-194. The field observation remains open until an actual case supplies evidence."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-195-76293e21273bfa22.json",
+          "sha256": "14e0ae621b09a483165a71101fc22821f6d06c65e4295efd27334230e2870a8b"
+        }
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46215249486-1",
+          "source_commit": "178c2872e012c915de4dcc71549f90dac1075dc1",
+          "report_sha256": "b4bcc92a20a2b4638976ec512ddebd301c046212aca2669e6e125ed945a90b66"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "project/development.json",
+          "project/delivery.json",
+          "scripts/development.py",
+          "scripts/review_acceptance.py",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json"
+        ],
+        "hypotheses": [
+          "The existing review and handoff entries already carry quality.review, so one policy entry can reach both roles."
+        ],
+        "risks": [
+          {
+            "failure": "A numerical threshold weakens required checks or a future tooling observation displaces the product handoff.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the review and handoff wording together on a reviewed change. Preserve the original owner observation, task history and protected checks.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/project.py",
+            "scripts/development.py",
+            "scripts/review_acceptance.py"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/review"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance/engagement"
+            }
+          ],
+          "non_goals": [
+            "New counters, CI gates, review verdicts, ADRs or changes to the two workstreams."
+          ],
+          "open_questions": [
+            "Does the normal source-bound entry give an independent reviewer enough information to distinguish simplification from waiving required checks?"
+          ]
+        },
+        "evolution": {
+          "kind": "additive",
+          "preserve": [
+            "Existing risk-based review selection, product priority, original failure evidence and maintenance acceptance."
+          ],
+          "change": [
+            "Expose a decision before another patch and link the prospective observation from the current handoff."
+          ],
+          "data_plan": "Change project guidance and task records only.",
+          "cleanup": "Use the existing task and finding for the decision and review the conditional handoff reference when the field observation closes."
         }
       }
     }

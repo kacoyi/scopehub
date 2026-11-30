@@ -131,6 +131,57 @@ function observeWorkspaceNetwork(page, baseURL) {
   return unexpected;
 }
 
+async function buildDesktopBridge(testInfo, { args, kind, name, directory, attachment }) {
+  const repository = fileURLToPath(new URL('../../', import.meta.url));
+  const binary = join(repository, directory, process.platform === 'win32' ? `${name}.exe` : name);
+  const { stdout, stderr } = await promisify(execFile)('cargo', [
+    'build', '--locked', ...args, '--target-dir', 'target', '--message-format=json-render-diagnostics',
+  ], {
+    cwd: repository, env: { ...process.env, CARGO_BUILD_JOBS: '2' },
+    timeout: 295_000, maxBuffer: 8 * 1024 * 1024,
+  });
+  await testInfo.attach(attachment, { body: stderr, contentType: 'text/plain' });
+  const builtBridge = stdout.split('\n').some(line => {
+    if (!line.startsWith('{')) return false;
+    const artifact = JSON.parse(line);
+    return artifact.reason === 'compiler-artifact' && artifact.target.kind.includes(kind)
+      && artifact.target.name === name && artifact.executable
+      && relative(binary, artifact.executable) === '';
+  });
+  if (!builtBridge) throw new Error(`Cargo did not report the expected desktop bridge executable: ${binary}`);
+  return binary;
+}
+
+const nativeBridgeTest = test.extend({
+  localImportBridge: [async ({}, use, testInfo) => {
+    const binary = await buildDesktopBridge(testInfo, {
+      args: ['-p', 'scopehub-desktop', '--example', 'local_import_bridge', '--features', 'portable-test-bridge'],
+      kind: 'example', name: 'local_import_bridge', directory: 'target/debug/examples',
+      attachment: 'local-import-bridge-build',
+    });
+    await use(binary);
+  }, { timeout: 300_000 }],
+  recordFrozenConsumer: [async ({}, use, testInfo) => {
+    const journal = testInfo.outputPath('frozen-consumer-ipc.jsonl');
+    const started = performance.now();
+    const record = (event, details = {}) => appendFileSync(journal,
+      JSON.stringify({ elapsed_ms: Math.round(performance.now() - started), event, ...details }) + '\n');
+    record('cargo-start');
+    try {
+      await buildDesktopBridge(testInfo, {
+        args: ['-p', 'scopehub-persistence', '--bin', 'workspace_bridge'],
+        kind: 'bin', name: 'workspace_bridge', directory: 'target/debug',
+        attachment: 'workspace-bridge-build',
+      });
+    } catch (error) {
+      record('cargo-failed', { name: error.name, code: error.code, signal: error.signal });
+      throw error;
+    }
+    record('cargo-complete');
+    await use(record);
+  }, { timeout: 300_000 }],
+});
+
 function expectMutation(args, name, revision, values) {
   expect(args.operation).toBe(name);
   expect(args.payload.intent).toEqual({ operation: name, arguments: values });
@@ -343,15 +394,7 @@ test('frozen access refresh releases a silent native reply and ignores its late 
   }
 });
 
-test('a briefly missing live frozen revision can recover before a confirmed revocation', async ({ page }, testInfo) => {
-  const journal = testInfo.outputPath('frozen-consumer-ipc.jsonl');
-  const started = performance.now();
-  const record = (event, details = {}) => appendFileSync(journal,
-    JSON.stringify({ elapsed_ms: Math.round(performance.now() - started), event, ...details }) + '\n');
-
-  record('cargo-start');
-  await buildPreview();
-  record('cargo-complete');
+nativeBridgeTest('a briefly missing live frozen revision can recover before a confirmed revocation', async ({ recordFrozenConsumer: record, page }) => {
   record('profile-start');
   await withProfile(async profile => {
     record('profile-ready');
@@ -1659,32 +1702,7 @@ for (const scenario of [
   });
 }
 
-const nativeIndicatorTest = test.extend({
-  localImportBridge: [async ({}, use, testInfo) => {
-    const repository = fileURLToPath(new URL('../../', import.meta.url));
-    const binary = join(repository, 'target/debug/examples',
-      process.platform === 'win32' ? 'local_import_bridge.exe' : 'local_import_bridge');
-    const { stdout, stderr } = await promisify(execFile)('cargo', [
-      'build', '--locked', '-p', 'scopehub-desktop', '--example', 'local_import_bridge',
-      '--features', 'portable-test-bridge', '--target-dir', 'target', '--message-format=json-render-diagnostics',
-    ], {
-      cwd: repository, env: { ...process.env, CARGO_BUILD_JOBS: '2' },
-      timeout: 295_000, maxBuffer: 8 * 1024 * 1024,
-    });
-    await testInfo.attach('local-import-bridge-build', { body: stderr, contentType: 'text/plain' });
-    const builtBridge = stdout.split('\n').some(line => {
-      if (!line.startsWith('{')) return false;
-      const artifact = JSON.parse(line);
-      return artifact.reason === 'compiler-artifact' && artifact.target.kind.includes('example')
-        && artifact.target.name === 'local_import_bridge' && artifact.executable
-        && relative(binary, artifact.executable) === '';
-    });
-    if (!builtBridge) throw new Error(`Cargo did not report the expected portable desktop bridge executable: ${binary}`);
-    await use(binary);
-  }, { timeout: 300_000 }],
-});
-
-nativeIndicatorTest('native indicator status retries only a proven writer refusal', async ({ localImportBridge: binary, browser, baseURL }, testInfo) => {
+nativeBridgeTest('native indicator status retries only a proven writer refusal', async ({ localImportBridge: binary, browser, baseURL }, testInfo) => {
   test.setTimeout(180_000);
   const temp = await mkdtemp(join(tmpdir(), 'scopehub-native-indicator-'));
   const app = join(temp, 'app');
@@ -1819,7 +1837,7 @@ for (const { name, heldOperation, deferWrite, holdOutput, loseApproval, rejectAp
   { name: 'immediate approval delivery failure after commit', loseApproval: true },
   { name: 'correlated approval rejection', rejectApproval: true },
 ]) {
-  nativeIndicatorTest(`native indicator acceptance: ${name}`, async ({ localImportBridge: binary, browser, baseURL }, testInfo) => {
+  nativeBridgeTest(`native indicator acceptance: ${name}`, async ({ localImportBridge: binary, browser, baseURL }, testInfo) => {
     test.setTimeout(180_000);
     const temp = await mkdtemp(join(tmpdir(), 'scopehub-native-indicator-acceptance-'));
     const prices = [80, 80, 80].map((close, index) => {
