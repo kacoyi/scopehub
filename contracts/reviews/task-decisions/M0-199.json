@@ -30,6 +30,15 @@
       },
       "supersedes": "0a898523e559743365a2231c96026385060ad0ef8001b3ba5c8edd723f889618",
       "evidence_sha256": "a2d9588f0bfb137cc01beb722024e3ef817d48df72a8e442efd0179ec1a77729"
+    },
+    {
+      "kind": "request",
+      "source_commit": "b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "scope": "Recheck the accepted PR 171 intake from the same clean M0-197 material. Recover all five November findings and the three follow-ups from ordinary status and maintenance handoff. Verify that M0-197 has the active tooling focus during this slice, the other follow-ups remain available, and the existing product focus remains available for restoration.",
+      "supersedes": "5733ec4ed7aa9ce5b90de55d111e545fc7953c18c13ceeab69d3f74bb2cb829b",
+      "requested_at": "2026-11-30T01:15:20.223420+00:00",
+      "request_id": "a869274625e5f8edb0933859a6fc71643867545f43d83a876a67d47635544ae1",
+      "evidence_sha256": "e3e1f7371367a206445e7861db1ecb23b29b11ad5ef2181fc10ab68056bde552"
     }
   ]
 }

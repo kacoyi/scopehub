@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-197",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "b48ea4607a8ece434b114c93860f5417ee81ddb2",
+      "scope": "Review the ordinary task handoff and full status reminder. Replay the two retained M0-158 returns and check the single return, pending request, intervening approval, replacement source and non-tooling controls. Confirm that review validation and the M0-195 stopping rule are preserved.",
+      "supersedes": null,
+      "requested_at": "2026-11-30T01:15:08.981343+00:00",
+      "request_id": "540a6b8d4abe331d1273b6efd8845dbc32adfab7564434f5eb6a8ce8889f9763",
+      "evidence_sha256": "4360e40e861ef6f46dd4ae5fe968a46d5808db1a1d82c21eefeb566bc8178409"
+    }
+  ]
+}
