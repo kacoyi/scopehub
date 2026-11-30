@@ -10,6 +10,26 @@
       "requested_at": "2026-11-30T02:34:31.210396+00:00",
       "request_id": "d948ce8744530c930e22192114500759ff3b0f782b238c7a3ca9260d27fafa1d",
       "evidence_sha256": "adeebba26ededcac2310c94983d6b62076686a9aa99512a6249a4f6f197ac7d8"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "468c74ac021d42ae39b41a87ecac5d3207871b6e",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-201 468c74ac021d42ae39b41a87ecac5d3207871b6e",
+      "scope": "CHANGES_REQUESTED M0-201 468c74ac021d42ae39b41a87ecac5d3207871b6e",
+      "observation": "Replaying main run 45702463807 attempt 1 reported the 1200.047-second Windows timeout, but adding that attempt’s original Python producer report made the timing command discard the full Windows report and return zero deadlines.",
+      "reviewer": "Independent Astra Standard (t1vm)",
+      "original_sha256": "05e7cf071c5134e263dceb07205117f8620688adb04055fbd58a36eb4a79a3da",
+      "response_id": "fb7c860d0054882633a4e3ba3a00a3c9e4264074c297717b2fe591e8fb9d52e7",
+      "response_sha256": "1c6d7f712e6b70940d42b639eb8fa53c311f48185ba95d1f346f77ed1ff8975b",
+      "legacy_response_sha256": "f5524217f7cd33b7017596eed6908a2706fcadc843aac2cd4409b388cea4ae2e",
+      "observation_body_sha256": "20d0fc7a1374d7fab805ff59f38aff0b9dae1956e8a2bbff4d4f8246970ed3f4",
+      "event": {
+        "id": "msg_0d582decea90e91e016b0ce247b3c087d0a3383aa1473347a0",
+        "timestamp": "2026-11-30T02:41:38.962Z"
+      },
+      "supersedes": "d948ce8744530c930e22192114500759ff3b0f782b238c7a3ca9260d27fafa1d",
+      "evidence_sha256": "32caae815c7a5e4722709d8026b071708a4a4dd2c2443441b82d82cda78fae0c"
     }
   ]
 }
