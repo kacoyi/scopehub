@@ -30839,7 +30839,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Use the retained M0-158 replay and the scoped check results for independent review of the handoff reminder. After exact-source approval and matching checks, attach acceptance evidence and restore M2-003 as the product focus.",
+      "next_action": "Obtain independent decisions for M0-197 and M0-199 on the same corrected source. Use the retained M0-158 replay to verify that ancestry failures suppress only the reminder. After both approvals, run the final harness, attach matching acceptance evidence and restore M2-003 as the product focus.",
       "blocker": null,
       "closure_reason": null,
       "plan": {

@@ -493,6 +493,8 @@ class TaskReviewTests(ProjectFixture):
         record = json.loads(file.read_bytes())
         record['events'][0]['observation'] = 'Changed local projection with unchanged original SHA.'
         file.write_bytes(project.json_bytes(record))
+        self.command('context', TASK, '--phase', 'handoff', error='public evidence digest mismatch')
+        self.command('status', error='public evidence digest mismatch')
         self.command('check', error='public evidence digest mismatch')
         self.command('history', '--base', base, error='public evidence digest mismatch')
 
@@ -679,6 +681,25 @@ class TaskReviewTests(ProjectFixture):
         view = handoff()
         self.assertEqual('pending', view['status'])
         self.assertEqual(expected, view['reassessment_needed'])
+
+        def status():
+            return self.command('status')['independent_review'][TASK]
+
+        git_run = subprocess.run
+        for read_view in (handoff, status):
+            normal = read_view()
+            self.assertEqual(expected, normal.pop('reassessment_needed'))
+            for pair in ((source, second['source_commit']), (second['source_commit'], revision)):
+                probe = ['merge-base', '--is-ancestor', *pair]
+                for failure in (subprocess.TimeoutExpired(probe, 30), OSError('Git could not start')):
+                    with self.subTest(entry=read_view.__name__, probe=probe, failure=type(failure).__name__):
+                        def run(command, *args, **kwargs):
+                            if command[-4:] == probe:
+                                raise failure
+                            return git_run(command, *args, **kwargs)
+
+                        with patch.object(subprocess, 'run', side_effect=run):
+                            self.assertEqual(normal, read_view())
 
         approval = self.review(
             revision, supersedes=request['request_id'],

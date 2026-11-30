@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import re
+from subprocess import TimeoutExpired
 
 if __package__:
     from .review_observation import markdown_source, response_body, review_line_contexts, standalone_passage
@@ -457,12 +458,12 @@ def reassessment_needed(root, task, entries):
     latest, previous = next(decisions, None), next(decisions, None)
     if not previous or any(entry['verdict'] != 'changes_requested' for entry in (previous, latest)):
         return None
-    # A replacement source can start a different proposal under the same task.
+    # Show the advisory only when Git can establish continuity of the proposal.
     try:
         require_ancestor(root, previous['source_commit'], latest['source_commit'])
         if entries[-1]['kind'] == 'request':
             require_ancestor(root, latest['source_commit'], entries[-1]['source_commit'])
-    except ScopeError:
+    except (ScopeError, TimeoutExpired, OSError):
         return None
     return {'task_id': task['id'], 'decision_ids': [entry_id(previous), entry_id(latest)]}
 
