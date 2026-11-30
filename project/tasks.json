@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M3-012",
+  "focus_task_id": "M2-003",
   "tasks": [
     {
       "id": "M0-001",
@@ -30817,7 +30817,7 @@
       "id": "M3-012",
       "title": "Recover exact indicator acceptance replay after an observed admission refusal",
       "milestone": "M3",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M3-010"
       ],
@@ -30857,11 +30857,19 @@
         {
           "path": "project/evidence/M3-012-168a6aba1569bcca.json",
           "sha256": "793756851767fce4c30ad112b0fd900db61019abe35dc364b27d2af056002867"
+        },
+        {
+          "path": "project/evidence/M3-012-ef2e91abe7a7ec59.json",
+          "sha256": "3bb33b9b132d2491f9c8a8d1dd040c87175c563a5989ef2dfa68db065ab48fca"
+        },
+        {
+          "path": "project/evidence/M3-012-73b4a82470b3a816.json",
+          "sha256": "68258e7405583559a0115cefae47116703d7c378fbc518a7142a2cdfafc85335"
         }
       ],
-      "next_action": "Obtain independent review and an ordinary native Windows result for the exact fixture candidate. Inspect the indicator-preview attachment for the correlated committed replay, the controlled refusal followed by admission and the unchanged SQLite witness.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Independent review approved 07f728e9b6760406a6c680e00fa715f98ad0dfe2. Task dispatch 46335681755 attempt 1, admitted against protected base 51bd31d6558d2fc9f3e81c9ffc7ea02e68339648, passed environment, project-state, workspace-timeframe and indicator-workflow on Windows and Ubuntu at that candidate. The indicator-preview attachments agree with the local witness. Ordinary exact replay returned the original committed outcome, and the controlled replay reused the identical request after HTTP 429 BUSY and obtained a correlated HTTP 200 with the same receipt. The SQLite witnesses agreed on workspace revision 1, selection revision 0, and one operation, replay row, version, layer state and attachment. The admitted fresh-key STALE_CONTEXT result, the bridge PERMISSION_DENIED result, the separate same-approval recovery, the locked SQLite witness and indicator cancellation remained covered. Windows skipped the POSIX controls “handoff subprocess diagnostics distinguish termination by signal” and “terminal SIGINT and SIGTERM remove the handoff and reap the writer before relaunch”. Ubuntu ran both. The original PR 171 Windows failure remains retained. The competing request and exact admission guard in that run remain unknown. The dispatch covered the selected task checks. Release, physical Windows use and protected integration have separate gates.",
       "plan": {
         "outcome": "After a browser confirms a frozen indicator, the collecting fixture records any explicit admission refusals and obtains a correlated admitted exact replay with the original receipt and unchanged durable state.",
         "change_types": [
