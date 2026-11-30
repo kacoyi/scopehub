@@ -15367,7 +15367,9 @@
       "closure_reason": "The six local fast checks and independent read-only review passed at d355f5c. The brief and task context expose M2-013 as planned later work. Comparison against the base confirmed the first-release scope, release gates and protocol. The chart-free interaction awaits implementation and product verification.",
       "plan": {
         "outcome": "Future contributors can find the owner's product goal, the initial selection rule and an observable example without assuming a particular UI architecture.",
-        "change_types": ["tooling"],
+        "change_types": [
+          "tooling"
+        ],
         "context": [
           "engineering-contract-v1.json",
           "project/development.json",
@@ -15380,24 +15382,45 @@
         "risks": [
           {
             "failure": "A chart-free goal becomes a first-release gate or a fixed document format, or an empty display obscures unavailable data.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           }
         ],
         "rollback": "Revise the policy and prospective acceptance together if product evidence changes the tradeoff.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["engineering-contract-v1.json", "project/development.json", "project/tasks.json"],
-          "rules": [
-            {"path": "engineering-contract-v1.json", "pointer": "/ui/customization"},
-            {"path": "project/development.json", "pointer": "/quality/evolution"}
+          "modules": [
+            "development-tooling"
           ],
-          "non_goals": ["Implementing a new renderer, granting source access or scheduling a product release."],
+          "entrypoints": [
+            "engineering-contract-v1.json",
+            "project/development.json",
+            "project/tasks.json"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/ui/customization"
+            },
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/evolution"
+            }
+          ],
+          "non_goals": [
+            "Implementing a new renderer, granting source access or scheduling a product release."
+          ],
           "open_questions": []
         },
         "evolution": {
           "kind": "requirements-change",
-          "preserve": ["Current single-chart commitments, supported saved layouts, existing grants and accepted decisions."],
-          "change": ["Specify a user-defined information view and make future change cost explicit at initial design time."],
+          "preserve": [
+            "Current single-chart commitments, supported saved layouts, existing grants and accepted decisions."
+          ],
+          "change": [
+            "Specify a user-defined information view and make future change cost explicit at initial design time."
+          ],
           "data_plan": "Describe future verification with local synthetic records. The contract edit writes no product data.",
           "cleanup": "Use the existing capability and task views. Restore the native desktop delivery focus after verification."
         }
@@ -15447,15 +15470,32 @@
       "title": "Make a user-composed workbench a first-release acceptance gate",
       "milestone": "M0",
       "status": "done",
-      "depends_on": ["M0-072"],
-      "decision_refs": ["0007", "0008", "0016", "0024", "0027"],
-      "scope": ["AGENTS.md", "engineering-contract-v1.json", "contracts", "project", "tests/project"],
+      "depends_on": [
+        "M0-072"
+      ],
+      "decision_refs": [
+        "0007",
+        "0008",
+        "0016",
+        "0024",
+        "0027"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "engineering-contract-v1.json",
+        "contracts",
+        "project",
+        "tests/project"
+      ],
       "acceptance": [
         "Align V1 scope, desktop defaults, input and rendering boundaries, indicator presentation, prototype selection and contributor guidance with the owner's release decision.",
         "The project brief, task graph, acceptance map and release profile require a workbench built from a blank canvas beyond built-in panels. Passing every other check leaves this requirement blocked until the product check passes.",
         "Keep the commercial exclusions, shared operation authority, saved layouts and existing gates. Distinguish contract verification from rendering, isolation and packaged product evidence."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M0-073-fc0e8d303655bc0f.json",
@@ -15467,22 +15507,67 @@
       "closure_reason": "Verified contract 1.7.0, both current-contract tasks and the required release check at bac2583. The regression covered missing, blocked, failed and passing gate results. Independent review confirmed the blank-canvas priority and the separate native-development and packaged acceptance stages. Renderer selection and product behavior await their own evidence.",
       "plan": {
         "outcome": "A first release made entirely of preset panels cannot satisfy the workbench acceptance requirement.",
-        "change_types": ["tooling"],
-        "context": ["engineering-contract-v1.json", "contracts/contract.json", "project/checks.json", "project/delivery.json", "project/development.json", "apps/desktop/src-tauri/capabilities/main.json", "scripts/check.py", "scripts/project.py"],
-        "hypotheses": ["The existing acceptance and release machinery can enforce the new owner decision through its normal selectors and readiness calculation."],
-        "risks": [{"failure": "A task-only check gets omitted from release, a prototype counts as acceptance or a default chart becomes mandatory again.", "checks": ["project-state", "python-contracts-workers"]}],
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "engineering-contract-v1.json",
+          "contracts/contract.json",
+          "project/checks.json",
+          "project/delivery.json",
+          "project/development.json",
+          "apps/desktop/src-tauri/capabilities/main.json",
+          "scripts/check.py",
+          "scripts/project.py"
+        ],
+        "hypotheses": [
+          "The existing acceptance and release machinery can enforce the new owner decision through its normal selectors and readiness calculation."
+        ],
+        "risks": [
+          {
+            "failure": "A task-only check gets omitted from release, a prototype counts as acceptance or a default chart becomes mandatory again.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
         "rollback": "Revise an unsuitable renderer after prototype evidence while keeping the owner-approved product gate. Keep older supported layouts readable.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["engineering-contract-v1.json", "project/tasks.json", "project/checks.json", "project/delivery.json"],
-          "rules": [{"path": "project/development.json", "pointer": "/quality/evolution"}, {"path": "project/delivery.json", "pointer": "/release_policy"}],
-          "non_goals": ["Shipping a renderer, granting new runtime access or retiring accepted capabilities."],
-          "open_questions": ["Which renderer meets the interaction, isolation and recovery requirements on both native hosts?"]
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "engineering-contract-v1.json",
+            "project/tasks.json",
+            "project/checks.json",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/evolution"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/release_policy"
+            }
+          ],
+          "non_goals": [
+            "Shipping a renderer, granting new runtime access or retiring accepted capabilities."
+          ],
+          "open_questions": [
+            "Which renderer meets the interaction, isolation and recovery requirements on both native hosts?"
+          ]
         },
         "evolution": {
           "kind": "requirements-change",
-          "preserve": ["The first chart journey, existing data and indicator formats, permissions and accepted task history."],
-          "change": ["Promote product and prototype work into V1 and bind product acceptance to the released workbench."],
+          "preserve": [
+            "The first chart journey, existing data and indicator formats, permissions and accepted task history."
+          ],
+          "change": [
+            "Promote product and prototype work into V1 and bind product acceptance to the released workbench."
+          ],
           "data_plan": "Use synthetic records for the prospective journeys and a copy of an existing chart layout for compatibility.",
           "cleanup": "Remove later-only scheduling from live plans and keep the historical proposal and receipts intact."
         }
@@ -17573,7 +17658,9 @@
       "milestone": "M2",
       "status": "done",
       "delivery": "current-contract",
-      "depends_on": ["M2-021"],
+      "depends_on": [
+        "M2-021"
+      ],
       "scope": [
         "contracts/workbench-v1.json",
         "tests/fixtures/workbench-qualification-v1.json",
@@ -17581,12 +17668,19 @@
         "project/delivery.json",
         "project/tasks.json"
       ],
-      "decision_refs": ["0004", "0027", "0028"],
+      "decision_refs": [
+        "0004",
+        "0027",
+        "0028"
+      ],
       "acceptance": [
         "The workbench contract links one versioned specification containing six authoring cases, five pass gates, independently checkable synthetic expectations and a challenge disclosed after package freeze.",
         "The renderer prototype, the chart-free journey and the packaged qualification have named owners and distinct evidence. The release catalog exposes the new gate as planned."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M2-025-5551b094bf471f4a.json",
@@ -17598,7 +17692,9 @@
       "closure_reason": "The contract and catalog expose the six cases, five gates and frozen-package challenge. The task harness passed on bf95684. Independent recalculation confirmed the spread and scatter expectations, and the readiness view blocked a missing qualification. The new release check and the renderer decision remain planned.",
       "plan": {
         "outcome": "A reviewer can decide what to verify on a frozen build and see which product results are still outstanding.",
-        "change_types": ["tooling"],
+        "change_types": [
+          "tooling"
+        ],
         "context": [
           "contracts/workbench-v1.json",
           "contracts/market-data-v1.json",
@@ -17612,28 +17708,52 @@
         "risks": [
           {
             "failure": "A prototype receipt or a documentation check closes the new product gate.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           },
           {
             "failure": "A duplicated performance or financial oracle drifts from its existing owner.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           }
         ],
         "rollback": "Revert the qualification specification and its catalog bindings together.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["contracts/workbench-v1.json", "project/checks.json", "project/delivery.json"],
-          "rules": [
-            {"path": "contracts/workbench-v1.json", "pointer": "/customization/extensibility"},
-            {"path": "project/checks.json", "pointer": "/desktop_performance"}
+          "modules": [
+            "development-tooling"
           ],
-          "non_goals": ["Product implementation, renderer selection, running the proposed trials or approving a release."],
+          "entrypoints": [
+            "contracts/workbench-v1.json",
+            "project/checks.json",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/customization/extensibility"
+            },
+            {
+              "path": "project/checks.json",
+              "pointer": "/desktop_performance"
+            }
+          ],
+          "non_goals": [
+            "Product implementation, renderer selection, running the proposed trials or approving a release."
+          ],
           "open_questions": []
         },
         "evolution": {
           "kind": "requirements-change",
-          "preserve": ["The existing chart-free release journey, operation registry, permissions and accepted evidence."],
-          "change": ["Add the owner-approved qualification to release planning."],
+          "preserve": [
+            "The existing chart-free release journey, operation registry, permissions and accepted evidence."
+          ],
+          "change": [
+            "Add the owner-approved qualification to release planning."
+          ],
           "data_plan": "The specification uses synthetic data and opaque evidence identities.",
           "cleanup": "Archive the documentary task check and return focus to the planned renderer decision."
         }
@@ -17645,47 +17765,104 @@
       "milestone": "M2",
       "status": "done",
       "delivery": "current-contract",
-      "depends_on": ["M2-025"],
-      "scope": [
-        "contracts/workbench-v1.json", "tests/fixtures/workbench-qualification-v2.json",
-        "tests/fixtures/workbench-inputs-v2.json", "project/checks.json", "project/delivery.json", "project/tasks.json"
+      "depends_on": [
+        "M2-025"
       ],
-      "decision_refs": ["0004", "0008", "0027", "0028"],
+      "scope": [
+        "contracts/workbench-v1.json",
+        "tests/fixtures/workbench-qualification-v2.json",
+        "tests/fixtures/workbench-inputs-v2.json",
+        "project/checks.json",
+        "project/delivery.json",
+        "project/tasks.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0008",
+        "0027",
+        "0028"
+      ],
       "acceptance": [
         "The current contract resolves eight qualification cases and five gates. It specifies process and egress isolation, synchronized geometry, calculation authority, actual style application, shared evidence with independent client grants and revoked-source recovery on cold restart.",
         "Local synthetic event and paired-market inputs support a renderer trial. The catalog identifies an unimplemented SDK and shell smoke check, native trials and packaged qualification. Earlier qualification records remain reproducible."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
-        {"path": "project/evidence/M2-026-42f5a725cf4cd620.json", "sha256": "1198b982ab92429de514f6dd41299a8a16aaf6f825d25f4f4e69692d8934d931"}
+        {
+          "path": "project/evidence/M2-026-42f5a725cf4cd620.json",
+          "sha256": "1198b982ab92429de514f6dd41299a8a16aaf6f825d25f4f4e69692d8934d931"
+        }
       ],
       "next_action": null,
       "blocker": null,
       "closure_reason": "The task harness passed on 338599e. The effective contract resolved eight cases and five gates. A separate review recomputed the seven paired-market rows and validated all three selection targets against the protocol and source records. The runtime smoke, native and packaged qualifications remain planned.",
       "plan": {
         "outcome": "A reviewer can distinguish an isolated, truthful, state-preserving workbench from an apparently successful demo on the same inputs.",
-        "change_types": ["tooling"],
-        "context": ["contracts/workbench-v1.json", "contracts/ai-workflows-v1.json", "tests/fixtures/workbench-qualification-v1.json", "project/checks.json", "project/delivery.json"],
-        "hypotheses": ["Versioned inputs and normal-entry observations make all eight cases reproducible without selecting a renderer or purchasing a service."],
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/workbench-v1.json",
+          "contracts/ai-workflows-v1.json",
+          "tests/fixtures/workbench-qualification-v1.json",
+          "project/checks.json",
+          "project/delivery.json"
+        ],
+        "hypotheses": [
+          "Versioned inputs and normal-entry observations make all eight cases reproducible without selecting a renderer or purchasing a service."
+        ],
         "risks": [
-          {"failure": "A browser smoke run is recorded as native isolation or packaged acceptance.", "checks": ["project-state", "python-contracts-workers"]},
-          {"failure": "A numeric display or a restored cache silently becomes a financial fact or a new grant.", "checks": ["project-state", "python-contracts-workers"]}
+          {
+            "failure": "A browser smoke run is recorded as native isolation or packaged acceptance.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A numeric display or a restored cache silently becomes a financial fact or a new grant.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
         ],
         "rollback": "Restore the preceding qualification pointer and catalog bindings from the reviewed commit.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["contracts/workbench-v1.json", "project/checks.json", "project/delivery.json"],
-          "rules": [
-            {"path": "contracts/workbench-v1.json", "pointer": "/shared_evidence/selection_ownership"},
-            {"path": "project/checks.json", "pointer": "/desktop_performance"}
+          "modules": [
+            "development-tooling"
           ],
-          "non_goals": ["Implementing the renderer, writing executable probes or changing the CI workflow."],
+          "entrypoints": [
+            "contracts/workbench-v1.json",
+            "project/checks.json",
+            "project/delivery.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/shared_evidence/selection_ownership"
+            },
+            {
+              "path": "project/checks.json",
+              "pointer": "/desktop_performance"
+            }
+          ],
+          "non_goals": [
+            "Implementing the renderer, writing executable probes or changing the CI workflow."
+          ],
           "open_questions": []
         },
         "evolution": {
           "kind": "requirements-change",
-          "preserve": ["All prior qualification cases, existing grants, native platform requirements and the sustained workload."],
-          "change": ["Strengthen the qualification and declare the future smoke gate."],
+          "preserve": [
+            "All prior qualification cases, existing grants, native platform requirements and the sustained workload."
+          ],
+          "change": [
+            "Strengthen the qualification and declare the future smoke gate."
+          ],
           "data_plan": "Commit synthetic inputs only. All evidence targets are scoped and versioned.",
           "cleanup": "Archive the specification check and return focus to the planned renderer task."
         }
@@ -17697,38 +17874,84 @@
       "milestone": "M2",
       "status": "done",
       "delivery": "current-contract",
-      "depends_on": ["M2-026"],
-      "scope": ["tests/fixtures/workbench-qualification-v2.json", "project/tasks.json"],
-      "decision_refs": ["0027", "0028"],
+      "depends_on": [
+        "M2-026"
+      ],
+      "scope": [
+        "tests/fixtures/workbench-qualification-v2.json",
+        "project/tasks.json"
+      ],
+      "decision_refs": [
+        "0027",
+        "0028"
+      ],
       "acceptance": [
         "The motion trial has an absolute alignment oracle, a separate bounded frame-loss rule and examples on either side of each limit.",
         "The native trial specifies per-canvas bridge admission, clipboard and device denial, production style and network restrictions, and observed WebView2 renderer failure and recovery."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
-        {"path": "project/evidence/M2-027-202658fef445417d.json", "sha256": "c7fd824ce8de1150dd5e3e3dd0231895093f0fb2d66e51431cd263b0453c3deb"}
+        {
+          "path": "project/evidence/M2-027-202658fef445417d.json",
+          "sha256": "c7fd824ce8de1150dd5e3e3dd0231895093f0fb2d66e51431cd263b0453c3deb"
+        }
       ],
       "next_action": null,
       "blocker": null,
       "closure_reason": "The task harness passed on ca15314. Each of the five motion examples matched its independent verdict. The effective qualification carries the bridge, device, production CSP and native failure procedures. Runtime observation remains planned.",
       "plan": {
         "outcome": "The declared motion, bridge, permission and native failure outcomes can each be falsified by a named observation.",
-        "change_types": ["tooling"],
-        "context": ["tests/fixtures/workbench-qualification-v2.json", "contracts/workbench-v1.json", "project/checks.json"],
-        "hypotheses": ["Presented viewport and overlay revisions can be checked independently of occasional missed display refreshes."],
-        "risks": [{"failure": "A stale frame or privileged side effect passes a superficially successful trial.", "checks": ["project-state", "python-contracts-workers"]}],
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "tests/fixtures/workbench-qualification-v2.json",
+          "contracts/workbench-v1.json",
+          "project/checks.json"
+        ],
+        "hypotheses": [
+          "Presented viewport and overlay revisions can be checked independently of occasional missed display refreshes."
+        ],
+        "risks": [
+          {
+            "failure": "A stale frame or privileged side effect passes a superficially successful trial.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
         "rollback": "Revert this qualification amendment and its native task reference together.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["tests/fixtures/workbench-qualification-v2.json", "project/tasks.json"],
-          "rules": [{"path": "contracts/workbench-v1.json", "pointer": "/customization/extensibility"}],
-          "non_goals": ["Runtime or CI implementation and executing fault trials."],
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "tests/fixtures/workbench-qualification-v2.json",
+            "project/tasks.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/customization/extensibility"
+            }
+          ],
+          "non_goals": [
+            "Runtime or CI implementation and executing fault trials."
+          ],
           "open_questions": []
         },
         "evolution": {
           "kind": "requirements-change",
-          "preserve": ["The eight cases, five gates, independent host recovery and the existing release workload."],
-          "change": ["Define motion tolerances, bridge and device limits, production style policy and the Windows process observation."],
+          "preserve": [
+            "The eight cases, five gates, independent host recovery and the existing release workload."
+          ],
+          "change": [
+            "Define motion tolerances, bridge and device limits, production style policy and the Windows process observation."
+          ],
           "data_plan": "Use bounded synthetic observations and disposable test devices.",
           "cleanup": "Archive the documentary evidence and return focus to the planned renderer task."
         }
@@ -17740,30 +17963,49 @@
       "milestone": "M2",
       "status": "done",
       "delivery": "current-contract",
-      "depends_on": ["M2-027"],
-      "scope": [
-        "tests/fixtures/workbench-qualification-v2.json", "tests/project/test_workbench_qualification.py",
-        "project/tasks.json", "project/checks.json", "project/feedback.json"
+      "depends_on": [
+        "M2-027"
       ],
-      "decision_refs": ["0004", "0027", "0028"],
+      "scope": [
+        "tests/fixtures/workbench-qualification-v2.json",
+        "tests/project/test_workbench_qualification.py",
+        "project/tasks.json",
+        "project/checks.json",
+        "project/feedback.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0027",
+        "0028"
+      ],
       "acceptance": [
         "The effective qualification preserves each v1 denied path, including direct access to the application SQLite database and saved credentials, with synthetic controls, per-path host and independent observations and zero unauthorized data or mutations.",
         "A WebView2 candidate retains the process reuse and ProcessFailed evidence. A demonstrably different native candidate supplies its actual loss signal and equivalent Rust, independent process exit and restored first-frame evidence. The native and exact-package gates remain required.",
         "The granted cold reopen reproduces a concrete frozen value and its saved selection with provenance. Its revoked counterpart proves zero protected reads and zero protected data frames. The existing project tests exercise source resolution and valid and rejected specification examples."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
-        {"path": "project/evidence/M2-028-462b29a0b2053939.json", "sha256": "e5a0b247b403e2c1d19e63a75bfa0bb8f90eb13bcf0bd76c135de76a0ed9ec8f"}
+        {
+          "path": "project/evidence/M2-028-462b29a0b2053939.json",
+          "sha256": "e5a0b247b403e2c1d19e63a75bfa0bb8f90eb13bcf0bd76c135de76a0ed9ec8f"
+        }
       ],
       "next_action": null,
       "blocker": null,
       "closure_reason": "The task checks passed on 045c76d. Independent review verified the four denied paths, candidate-specific native loss evidence and the paired granted and revoked cold-restore requirements. Runtime observations remain with M2-003, M2-013 and M5-001.",
       "plan": {
         "outcome": "Each of the three omissions found in PR 73 is independently detectable in the effective specification before any native or packaged trial is credited.",
-        "change_types": ["tooling"],
+        "change_types": [
+          "tooling"
+        ],
         "context": [
-          "tests/fixtures/workbench-qualification-v1.json", "tests/fixtures/workbench-qualification-v2.json",
-          "tests/fixtures/workbench-inputs-v2.json", "contracts/decisions/0027-v1-user-composed-workbench.json",
+          "tests/fixtures/workbench-qualification-v1.json",
+          "tests/fixtures/workbench-qualification-v2.json",
+          "tests/fixtures/workbench-inputs-v2.json",
+          "contracts/decisions/0027-v1-user-composed-workbench.json",
           "project/checks.json"
         ],
         "hypotheses": [
@@ -17771,26 +18013,62 @@
           "An engine-specific loss observation can prove the same recovery sequence without prescribing WebView2 to a different native candidate."
         ],
         "risks": [
-          {"failure": "Generic local-resource or network evidence masks a missing application database, saved credential or other v1 denied path.", "checks": ["python-contracts-workers"]},
-          {"failure": "A WebView2 case loses its reuse or ProcessFailed proof, or another runtime bypasses independent native loss and recovery evidence.", "checks": ["python-contracts-workers"]},
-          {"failure": "A restore that shows no authorized data or loses the saved selection appears to pass the paired cold-reopen case.", "checks": ["python-contracts-workers"]}
+          {
+            "failure": "Generic local-resource or network evidence masks a missing application database, saved credential or other v1 denied path.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A WebView2 case loses its reuse or ProcessFailed proof, or another runtime bypasses independent native loss and recovery evidence.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A restore that shows no authorized data or loses the saved selection appears to pass the paired cold-reopen case.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          }
         ],
         "rollback": "Revert the specification and regression together if the selected representation fails to preserve the existing controls. Retain the review feedback and historical receipts.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["engineering-contract-v1.json", "tests/fixtures/workbench-qualification-v2.json", "tests/project/test_workbench_qualification.py"],
-          "rules": [
-            {"path": "contracts/workbench-v1.json", "pointer": "/customization/extensibility"},
-            {"path": "tests/fixtures/workbench-qualification-v1.json", "pointer": "/cases/fault-and-permission-containment"},
-            {"path": "contracts/decisions/0027-v1-user-composed-workbench.json", "pointer": "/consequences"}
+          "modules": [
+            "development-tooling"
           ],
-          "non_goals": ["Implementing product probes or runtime changes, taking on M0-086, recording acceptance receipts, posting or integrating PR 73."],
+          "entrypoints": [
+            "engineering-contract-v1.json",
+            "tests/fixtures/workbench-qualification-v2.json",
+            "tests/project/test_workbench_qualification.py"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/customization/extensibility"
+            },
+            {
+              "path": "tests/fixtures/workbench-qualification-v1.json",
+              "pointer": "/cases/fault-and-permission-containment"
+            },
+            {
+              "path": "contracts/decisions/0027-v1-user-composed-workbench.json",
+              "pointer": "/consequences"
+            }
+          ],
+          "non_goals": [
+            "Implementing product probes or runtime changes, taking on M0-086, recording acceptance receipts, posting or integrating PR 73."
+          ],
           "open_questions": []
         },
         "evolution": {
           "kind": "requirements-change",
-          "preserve": ["The existing gate set, native platform coverage, synthetic inputs, and accepted M2-026 and M2-027 records."],
-          "change": ["Make access denial, conditional native loss evidence and both cold-reopen outcomes explicit and testable in the live specification."],
+          "preserve": [
+            "The existing gate set, native platform coverage, synthetic inputs, and accepted M2-026 and M2-027 records."
+          ],
+          "change": [
+            "Make access denial, conditional native loss evidence and both cold-reopen outcomes explicit and testable in the live specification."
+          ],
           "data_plan": "Use synthetic marker categories and the existing frozen input. No product profile changes or live credentials.",
           "cleanup": "Hand the local correction and verification to the coordinator for the evidence and review lifecycle."
         }
@@ -17927,9 +18205,21 @@
       "title": "Probe authored numeric annotations in the candlestick draw cycle",
       "milestone": "M2",
       "status": "done",
-      "depends_on": ["M2-014", "M2-025"],
-      "scope": ["apps/desktop/ui", "tests/ui", "project/checks.json", "project/development.json"],
-      "decision_refs": ["0004", "0007", "0027"],
+      "depends_on": [
+        "M2-014",
+        "M2-025"
+      ],
+      "scope": [
+        "apps/desktop/ui",
+        "tests/ui",
+        "project/checks.json",
+        "project/development.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0027"
+      ],
       "acceptance": [
         "Through the normal synthetic prototype entry, author a candlestick binding that displays 3.2% only on the 09:40 UTC five-minute candle and 4.7% on the 09:30 UTC fifteen-minute candle. Show result, revision, unit and bar attribution, including missing values.",
         "Add a valid editable candlestick example through the existing draft flow. Scope source disclosures to their blocks in chart-only and mixed compositions and keep the original disclosure on the blank canvas.",
@@ -17938,7 +18228,12 @@
         "Keep the selected timeframe and result revision when appending an identical block or applying an unambiguous same-source edit to its threshold, plotted field or condition field. Verify independent replicas, reorder distinguishable blocks by binding, and document the fallback order for indistinguishable definitions.",
         "Extend the native WebView2 editor probe to verify accessible UTC rows, values and revisions during the timeframe round trip, rejection recovery and threshold-only preview and acceptance. Hand off the repeatable slice to the coordinator for the Windows run and the independent Ubuntu trial."
       ],
-      "checks": ["architecture", "ui-build", "market-workflow", "renderer-prototype-interaction"],
+      "checks": [
+        "architecture",
+        "ui-build",
+        "market-workflow",
+        "renderer-prototype-interaction"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M2-029-a54db22ae150b4d4.json",
@@ -17962,7 +18257,9 @@
       "closure_reason": "Archived local and hosted Linux and Windows task checks on c637c35. Read-only review, Chromium, the staged Ubuntu native window and hosted WebView2 verified the scoped synthetic binding and recovery. Six settled Ubuntu captures placed the annotation tip within one logical pixel of its wick. See contracts/reviews/2026-11-24-candlestick-native-observations.json. M2-003 retains moving-frame, native containment and renderer selection work.",
       "plan": {
         "outcome": "A declarative numeric annotation follows its exact candle as the viewport or timeframe changes. A reviewer can inspect the frozen input and recover the accepted draft.",
-        "change_types": ["ui"],
+        "change_types": [
+          "ui"
+        ],
         "context": [
           "apps/desktop/ui/src/workbench-prototype.tsx",
           "apps/desktop/ui/src/chart-adapter/history.ts",
@@ -17977,36 +18274,54 @@
         "risks": [
           {
             "failure": "A label drifts from its candle, goes stale during a timeframe switch, or is drawn for a missing value.",
-            "checks": ["renderer-prototype-interaction"]
+            "checks": [
+              "renderer-prototype-interaction"
+            ]
           },
           {
             "failure": "An ungranted field or source is admitted, or a rejected edit loses the accepted composition or its source identity.",
-            "checks": ["architecture", "renderer-prototype-interaction"]
+            "checks": [
+              "architecture",
+              "renderer-prototype-interaction"
+            ]
           },
           {
             "failure": "Native WebView2 exposes stale or mismatched attribution even when the Chromium pixel check is green.",
-            "checks": ["renderer-prototype-interaction"]
+            "checks": [
+              "renderer-prototype-interaction"
+            ]
           },
           {
             "failure": "A canvas-wide source disclosure attributes the synthetic equity candles to the legacy futures fixture.",
-            "checks": ["renderer-prototype-interaction"]
+            "checks": [
+              "renderer-prototype-interaction"
+            ]
           },
           {
             "failure": "An empty preview unmounts a 15-minute accepted binding and rejection restores its text with a different timeframe, result revision and financial value.",
-            "checks": ["renderer-prototype-interaction"]
+            "checks": [
+              "renderer-prototype-interaction"
+            ]
           },
           {
             "failure": "Appending a duplicate or scoping an edit to a threshold, plotted field or condition field resets the accepted chart's timeframe or assigns a sibling's timeframe, changing the observed financial value and revision.",
-            "checks": ["renderer-prototype-interaction"]
+            "checks": [
+              "renderer-prototype-interaction"
+            ]
           },
           {
             "failure": "The native probe assumes InvokePattern for every button and stops without reporting which control and capabilities it observed.",
-            "checks": ["renderer-prototype-interaction"]
+            "checks": [
+              "renderer-prototype-interaction"
+            ]
           }
         ],
         "rollback": "Revert the prototype block, its fixture and the scoped chart entry together. Retain observations for M2-003.",
         "implementation": {
-          "modules": ["ui", "chart-adapter"],
+          "modules": [
+            "ui",
+            "chart-adapter"
+          ],
           "entrypoints": [
             "apps/desktop/ui/src/workbench-prototype.tsx",
             "apps/desktop/ui/src/chart-adapter/candle-annotations.ts",
@@ -18014,9 +18329,18 @@
             "tests/ui/renderer-probe-windows.ps1"
           ],
           "rules": [
-            {"path": "contracts/workbench-v1.json", "pointer": "/customization/extensibility"},
-            {"path": "contracts/workbench-v1.json", "pointer": "/shared_evidence/attribution"},
-            {"path": "tests/fixtures/workbench-qualification-v1.json", "pointer": "/cases/unconventional-indicator"}
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/customization/extensibility"
+            },
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/shared_evidence/attribution"
+            },
+            {
+              "path": "tests/fixtures/workbench-qualification-v1.json",
+              "pointer": "/cases/unconventional-indicator"
+            }
           ],
           "non_goals": [
             "Author code execution, real data, permissions or persistence.",
@@ -18028,8 +18352,12 @@
         },
         "evolution": {
           "kind": "additive",
-          "preserve": ["Blank startup, threshold tiles, value tables, accepted draft recovery and the existing chart workspace."],
-          "change": ["Allow an authored candlestick block to bind scoped read-only numeric fields to a conditional annotation. Seed an editable example and disclose each source only for its applicable blocks. Retain each accepted block's timeframe in the host with its validated definition and keep preview changes separate."],
+          "preserve": [
+            "Blank startup, threshold tiles, value tables, accepted draft recovery and the existing chart workspace."
+          ],
+          "change": [
+            "Allow an authored candlestick block to bind scoped read-only numeric fields to a conditional annotation. Seed an editable example and disclose each source only for its applicable blocks. Retain each accepted block's timeframe in the host with its validated definition and keep preview changes separate."
+          ],
           "data_plan": "Use immutable synthetic inputs, identified by source, timeframe, revision and bar open time. Within each source and field binding, pair identical definitions in occurrence order. For threshold edits within an equal-size group, reserve unchanged occurrences first and pair remaining edits in order. Match a remaining field edit only when one previous and one draft block share that source. Unmatched blocks use five minutes. Instance identities and timeframes stay in memory and outside author JSON.",
           "cleanup": "Revisit the prototype entry and primitive at the M2-003 renderer decision."
         }
@@ -18743,15 +19071,29 @@
       "title": "Keep rejected chart evidence and the question composer consistent",
       "milestone": "M4",
       "status": "done",
-      "depends_on": ["M4-015"],
-      "scope": ["apps/desktop/ui", "tests/ui", "project/checks.json"],
-      "decision_refs": ["0007", "0019"],
+      "depends_on": [
+        "M4-015"
+      ],
+      "scope": [
+        "apps/desktop/ui",
+        "tests/ui",
+        "project/checks.json"
+      ],
+      "decision_refs": [
+        "0007",
+        "0019"
+      ],
       "delivery": "current-contract",
       "acceptance": [
         "A confirmed peer revocation observed during a chart jump invalidates the matching outdated composer binding before send, keeps the draft and completed answer, and preserves a newer valid binding.",
         "A keyboard retry of a returned citation after revocation keeps the citation focused and preserves the transcript reading position. Deliberate follow-up retains normal composer focus and scrolling. Rejected navigation creates no model operation or provider request."
       ],
-      "checks": ["architecture", "ui-build", "market-workflow", "model-connection-workflow"],
+      "checks": [
+        "architecture",
+        "ui-build",
+        "market-workflow",
+        "model-connection-workflow"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M4-016-4a2e783a5d4c61b0.json",
@@ -18763,33 +19105,61 @@
       "closure_reason": "Astra confirmed both corrections on d1d04a3. Both citation task suites passed on merge 325610b using Linux Chromium and the existing local synthetic model peer. The focused personal CSV test also opened Settings, previewed a corrected mapping through the portable Rust bridge, restored Settings focus, and resumed the same review. Its browser report is retained at .reports/m4-csv-integration-325610b/browser-results.json. No hosted or native Windows verification was performed by this local run.",
       "plan": {
         "outcome": "A rejected citation leaves the reader at that citation and prevents the composer from reusing a binding already shown to be stale.",
-        "change_types": ["ui"],
-        "context": ["apps/desktop/ui/src/main.tsx", "apps/desktop/ui/src/model-chat.tsx", "apps/desktop/ui/src/chart-workspace.tsx", "tests/ui/ai-workflow.spec.mjs"],
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/ui/src/main.tsx",
+          "apps/desktop/ui/src/model-chat.tsx",
+          "apps/desktop/ui/src/chart-workspace.tsx",
+          "tests/ui/ai-workflow.spec.mjs"
+        ],
         "hypotheses": [
           "The workspace snapshot already read by a chart jump can identify an outdated composer binding without another read. The conversation can distinguish reading a citation from deliberate composing."
         ],
         "risks": [
           {
             "failure": "A confirmed obsolete selection still permits send, rejection of an old citation clears a current binding, or rejection overwrites the draft.",
-            "checks": ["model-connection-workflow"]
+            "checks": [
+              "model-connection-workflow"
+            ]
           },
           {
             "failure": "Retrying a rejected citation sends focus or scroll to the composer or interferes with deliberate follow-up.",
-            "checks": ["model-connection-workflow"]
+            "checks": [
+              "model-connection-workflow"
+            ]
           }
         ],
         "rollback": "Revert the composer binding and reading position correction with its regression changes while keeping the original chart navigation and receipt.",
         "implementation": {
-          "modules": ["ui"],
-          "entrypoints": ["apps/desktop/ui/src/main.tsx", "apps/desktop/ui/src/model-chat.tsx", "tests/ui/ai-workflow.spec.mjs"],
-          "rules": [{"path": "contracts/workbench-v1.json", "pointer": "/shared_evidence/navigation"}],
-          "non_goals": ["New operations, additional model traffic during navigation, profile mutations and Settings navigation changes."],
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/main.tsx",
+            "apps/desktop/ui/src/model-chat.tsx",
+            "tests/ui/ai-workflow.spec.mjs"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/shared_evidence/navigation"
+            }
+          ],
+          "non_goals": [
+            "New operations, additional model traffic during navigation, profile mutations and Settings navigation changes."
+          ],
           "open_questions": []
         },
         "evolution": {
           "kind": "additive",
-          "preserve": ["The existing read-only chart jump, answer, draft and deliberate follow-up behavior."],
-          "change": ["Use confirmed selection authority in the composer and keep the transcript position on a rejected citation."],
+          "preserve": [
+            "The existing read-only chart jump, answer, draft and deliberate follow-up behavior."
+          ],
+          "change": [
+            "Use confirmed selection authority in the composer and keep the transcript position on a rejected citation."
+          ],
           "data_plan": "Keep observed selection authority and citation reading state in the current window. Reuse the existing workspace snapshot and keep all persisted data and historical receipts.",
           "cleanup": "Keep one check for matching an observed selection and use the existing composer reselection path."
         }
@@ -19117,13 +19487,24 @@
       "title": "Measure the first ordinary Windows main push containing the verification repair",
       "milestone": "M0",
       "status": "done",
-      "depends_on": ["M0-087"],
-      "scope": ["scripts/timing.py", "project/feedback.json"],
-      "decision_refs": ["0004", "0007"],
+      "depends_on": [
+        "M0-087"
+      ],
+      "scope": [
+        "scripts/timing.py",
+        "project/feedback.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
       "acceptance": [
         "Retain the actual protected main-push report and comparable Windows elapsed observation for the merge containing the M0-087 repair. Use the existing timing proof to assess the objective. A missing, failed, incomparable, or over-budget result keeps the finding open and requires a concrete corrective action."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M0-091-fa998352ab6ba274.json",
@@ -19135,27 +19516,55 @@
       "closure_reason": "The authentic full warm Windows main push 45478822360 passed in 897 seconds against the 900-second objective, and the clean ordinary status read the same recovery. The exact Windows receipt confirms the required checks. The observed source, previous attempts, job costs and handoff are retained in archives/observations/m0-091-closure-c4f07b3/review.json (SHA-256 2246234ef554b05453ea89e011d6bc76e18b9a7caea48d43bf9322011ce7ba49).",
       "plan": {
         "outcome": "The coordinator records a comparable ordinary main-push observation for the integrated repair and retains the actual verdict.",
-        "change_types": ["tooling"],
-        "context": ["scripts/timing.py", "project/delivery.json", "project/feedback.json"],
-        "hypotheses": ["A full main push containing the repaired inputs can show whether the pull-request improvement carries over."],
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/timing.py",
+          "project/delivery.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "A full main push containing the repaired inputs can show whether the pull-request improvement carries over."
+        ],
         "risks": [
           {
             "failure": "A PR run, wrong merge, failed workflow, incomparable control or over-budget clock is mistaken for main-push recovery.",
-            "checks": ["python-contracts-workers"]
+            "checks": [
+              "python-contracts-workers"
+            ]
           }
         ],
         "rollback": "Keep the original finding and observations open, and record the next corrective action if recovery is unproven.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["scripts/timing.py", "project/feedback.json"],
-          "rules": [{"path": "project/delivery.json", "pointer": "/source_control/post_merge_main_push_budget"}],
-          "non_goals": ["No simulated clocks, PR timing substitution, or repair changes before the main observation."],
-          "open_questions": ["Does the first comparable full Windows main push meet the existing objective?"]
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/timing.py",
+            "project/feedback.json"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/post_merge_main_push_budget"
+            }
+          ],
+          "non_goals": [
+            "No simulated clocks, PR timing substitution, or repair changes before the main observation."
+          ],
+          "open_questions": [
+            "Does the first comparable full Windows main push meet the existing objective?"
+          ]
         },
         "evolution": {
           "kind": "additive",
-          "preserve": ["The independent PR and main-push observations and the original timing evidence."],
-          "change": ["Assign the protected main-push observation after the verified repair integrates."],
+          "preserve": [
+            "The independent PR and main-push observations and the original timing evidence."
+          ],
+          "change": [
+            "Assign the protected main-push observation after the verified repair integrates."
+          ],
           "data_plan": "Use the ordinary main-push report and existing timing artifacts with recorded revision, coverage and cache state.",
           "cleanup": "Keep the main-push finding open until the authoritative timing result and required evidence support closure."
         }
@@ -23025,7 +23434,9 @@
       "title": "Bound operator-selected worktree retirement observation budgets",
       "milestone": "M0",
       "status": "done",
-      "depends_on": ["M0-035"],
+      "depends_on": [
+        "M0-035"
+      ],
       "scope": [
         "AGENTS.md",
         "scripts/worktree.py",
@@ -23033,14 +23444,20 @@
         "tests/project",
         "project"
       ],
-      "decision_refs": ["0004", "0007"],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
       "acceptance": [
         "The existing read-only retirement command accepts an explicit bounded per-checkout entry limit, rejects invalid input before observation, and retains the 20,000-entry default.",
         "The same selected limit applies to the directory and consumer scans. A real downstream consumer past the default is observed with a sufficient explicit limit, and genuinely exhausted scans retain their holds.",
         "A real checkout with many ignored sibling roots retains at most one entry beyond the supplied limit to detect overflow before sorting. Independent tracked dirty status and Git failures remain observable.",
         "A retained read-only inventory using the development archive observes the three affected registrations with a sufficient explicit limit, records the report digest and distinguishes candidates, process visibility, observed activity and unresolved evidence."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M0-115-6305e120f6261f97.json",
@@ -23052,7 +23469,9 @@
       "closure_reason": "The corrected source d2c15146bb2f8c3606f4df3e12fca469d775f9b7 passed both required Linux checks. The already-running 200,000-entry read-only capture used 10bd459fae00e67c3f8d7ae0b3b7ef860351d22a and cleared all three prior consumer budget errors. It classified all 92 registrations as held, with zero candidates or review intake and eight rows with observed activity. Host process visibility was unavailable. The invoking checkout's sandbox mount and changes to registrations and recovery references produced additional holds. The raw capture remains at .reports/audit-20261125/retirement-after-entry-limit.json with SHA-256 64e394ada899cdb84aa109920a66dc18e9bc30dc3c95038cdc48464fa7f5800c. The coordinator owns supported-host review and publication.",
       "plan": {
         "outcome": "An operator can complete retirement consumer observation on large worktrees while every uncertain checkout remains held.",
-        "change_types": ["tooling"],
+        "change_types": [
+          "tooling"
+        ],
         "context": [
           "M0-035 worktree protection and evidence semantics.",
           "The 2026-11-25 retirement observation of 88 Git registrations.",
@@ -23067,24 +23486,43 @@
         "risks": [
           {
             "failure": "A larger budget permits an incomplete traversal to claim eligibility, or one pass silently keeps using the fixed limit.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           },
           {
             "failure": "Invalid input admits unbounded enumeration, or incomplete process and evidence observations are mistaken for viable retirement.",
-            "checks": ["python-contracts-workers"]
+            "checks": [
+              "python-contracts-workers"
+            ]
           },
           {
             "failure": "A tiny limit permits unbounded ignored path intake, or an overflow or interrupted status process loses dirty or incomplete observation holds.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           }
         ],
         "rollback": "Revert the new option and retain the original reports. The command only observes filesystem and Git state.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["scripts/worktree.py", "scripts/worktree_retirement.py"],
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/worktree.py",
+            "scripts/worktree_retirement.py"
+          ],
           "rules": [
-            {"path": "project/delivery.json", "pointer": "/scaffold_maintenance"},
-            {"path": "project/delivery.json", "pointer": "/source_control/verification"}
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/verification"
+            }
           ],
           "non_goals": [
             "Worktree, ref or file retirement, publication and supported host qualification."
@@ -23109,19 +23547,27 @@
       "title": "Stop reading ignored worktree status after budget overflow",
       "milestone": "M0",
       "status": "done",
-      "depends_on": ["M0-115"],
+      "depends_on": [
+        "M0-115"
+      ],
       "scope": [
         "scripts/worktree_retirement.py",
         "tests/project/test_worktree_retirement.py",
         "project"
       ],
-      "decision_refs": ["0004", "0007"],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
       "acceptance": [
         "The retirement entry retains the existing default and reports budget exhaustion after reading the ignored-root overflow witness, with bounded pipe read-ahead and a closed, reaped status child.",
         "An independent ordinary status query preserves tracked and untracked dirtiness even when the ignored listing ends early. Small ignored inventories preserve Git pathname semantics and verify successful completion.",
         "A measured real Git regression limits ignored records and bytes at a budget of one. Tail-dirty and failed or unreadable status streams preserve the applicable holds and process cleanup."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M0-116-36fa036d0b2cb670.json",
@@ -23133,7 +23579,9 @@
       "closure_reason": "A real Git fixture with 2,048 sibling ignored roots and a budget of one fell from 2,048 records and 165,888 bytes consumed to two records and 4,096 bytes read from stdout. The tail-dirty, status failure, unreadable pipe, cleanup and small-tree controls passed. Both required Linux checks passed on 4e54112a55a00764b0a268a53f925c9536592a09. The existing retirement default and holds were preserved. M0-115's accepted definition and receipt were verified unchanged. The coordinator owns the separate host capture and publication.",
       "plan": {
         "outcome": "A small retirement observation budget stops ignored pathname consumption at overflow while preserving dirty and incomplete observations.",
-        "change_types": ["tooling"],
+        "change_types": [
+          "tooling"
+        ],
         "context": [
           "M0-115 accepted limits and receipt.",
           "Second independent Astra Standard review of 95f20e9.",
@@ -23146,20 +23594,36 @@
         "risks": [
           {
             "failure": "An ignored overflow still consumes the rest of stdout or hides a tracked or untracked change.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           },
           {
             "failure": "Early cutoff hides a completed Git error, leaks a child or stream, or changes the ignored roots of a small checkout.",
-            "checks": ["python-contracts-workers"]
+            "checks": [
+              "python-contracts-workers"
+            ]
           }
         ],
         "rollback": "Revert this correction while preserving the accepted M0-115 task, receipts and conservative candidate rules.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["scripts/worktree.py", "scripts/worktree_retirement.py"],
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/worktree.py",
+            "scripts/worktree_retirement.py"
+          ],
           "rules": [
-            {"path": "project/delivery.json", "pointer": "/scaffold_maintenance"},
-            {"path": "project/delivery.json", "pointer": "/source_control/verification"}
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/verification"
+            }
           ],
           "non_goals": [
             "Changes to accepted M0-115 records, publication, host observation, and worktree or file retirement."
@@ -23184,19 +23648,27 @@
       "title": "Retain dirty worktree observations across status queries",
       "milestone": "M0",
       "status": "done",
-      "depends_on": ["M0-116"],
+      "depends_on": [
+        "M0-116"
+      ],
       "scope": [
         "scripts/worktree_retirement.py",
         "tests/project/test_worktree_retirement.py",
         "project"
       ],
-      "decision_refs": ["0004", "0007"],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
       "acceptance": [
         "A tracked modification or ordinary untracked path introduced between the two status queries produces a dirty checkout hold when Git reports it through the retirement entry.",
         "Any ordinary status record observed by either query keeps the dirty result true. The ignored-root cutoff, pathname handling, status errors, and process cleanup retain their established behavior.",
         "The coordinator receives the clean implementation revision for independent review. Task closure follows confirmed review approval and required evidence."
       ],
-      "checks": ["project-state", "python-contracts-workers"],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
       "evidence": [
         {
           "path": "project/evidence/M0-117-f629b37066178251.json",
@@ -23216,7 +23688,9 @@
       "closure_reason": "The coordinator confirmed Astra Standard approval of exact source 37cb4e896e8a99f8af07eb7829d2550d84c99c19. Both full-entry replays held a tracked or ordinary untracked change observed on the second read. The small clean fixture remained eligible. At a limit of one the 2,048-path fixture consumed two ignored records and 4,096 bytes. All 47 retirement tests were confirmed, and the attached receipt covers both required Linux checks on the approved source.",
       "plan": {
         "outcome": "A retirement observation retains every dirty status it actually observes while keeping bounded ignored-path intake.",
-        "change_types": ["tooling"],
+        "change_types": [
+          "tooling"
+        ],
         "context": [
           "M0-116 accepted bounds, process cleanup, and receipt.",
           "Astra Standard review of the M0-116 retirement entry.",
@@ -23229,20 +23703,36 @@
         "risks": [
           {
             "failure": "An observed intervening tracked or ordinary untracked change leaves an otherwise eligible worktree marked clean.",
-            "checks": ["project-state", "python-contracts-workers"]
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
           },
           {
             "failure": "Retaining ordinary observations expands the ignored read or changes error, literal pathname, or cleanup behavior.",
-            "checks": ["python-contracts-workers"]
+            "checks": [
+              "python-contracts-workers"
+            ]
           }
         ],
         "rollback": "Revert the dirty observation correction as a separate change while retaining the accepted earlier records.",
         "implementation": {
-          "modules": ["development-tooling"],
-          "entrypoints": ["scripts/worktree.py", "scripts/worktree_retirement.py"],
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/worktree.py",
+            "scripts/worktree_retirement.py"
+          ],
           "rules": [
-            {"path": "project/delivery.json", "pointer": "/scaffold_maintenance"},
-            {"path": "project/delivery.json", "pointer": "/source_control/verification"}
+            {
+              "path": "project/delivery.json",
+              "pointer": "/scaffold_maintenance"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/verification"
+            }
           ],
           "non_goals": [
             "Changes to accepted history, the separate host inventory, publication, and checkout retirement."
@@ -25464,7 +25954,7 @@
       "acceptance": [
         "Reproduce the observing window receiving committed revision 5, an unavailable deleted detail and a retryable busy reply for its fallback list. The initiating deletion commits exactly once.",
         "Return the observer to the current list after a recoverable read. Exercise continuing contention, nonretryable errors, cancellation and a new selection without replaying a mutation or showing the deleted content.",
-        "Preserve the initiating window\u2019s verified list retry and both windows\u2019 ability to recover. Run the actual paired-window workspace journey on Linux and Windows and retain the original failed trace.",
+        "Preserve the initiating window’s verified list retry and both windows’ ability to recover. Run the actual paired-window workspace journey on Linux and Windows and retain the original failed trace.",
         "Bound the observer fallback from its revision read through delivery of the list reply. A held genuine reply must release the drawer to Reload or close, and its later delivery must not replace a newer selection or a reopened drawer.",
         "Retry a definite pre-admission busy fallback snapshot, then obtain the current list within the original shared deadline. Verify snapshot-only denial or missing delivery, mixed admission retries and one committed peer delete."
       ],
@@ -25512,7 +26002,7 @@
           "apps/desktop/ui/src/use-local-workspace.ts"
         ],
         "hypotheses": [
-          "The observer\u2019s fallback list read after an unavailable deleted detail can stop at one retryable refusal. Inspect the regular and manual recovery read owners and their deadline.",
+          "The observer’s fallback list read after an unavailable deleted detail can stop at one retryable refusal. Inspect the regular and manual recovery read owners and their deadline.",
           "A retryable busy response starts the same request again, but the admission retry function only checks its budget after an exchange settles. The revision read and in-flight list response need a shared caller deadline.",
           "The observed fallback snapshot uses the non-retrying snapshot read while its subsequent note list opts into definite admission retry. Apply the same admission classification only to this snapshot under the existing shared deadline."
         ],
@@ -25580,7 +26070,7 @@
         "evolution": {
           "kind": "refactor",
           "preserve": [
-            "The initiating window\u2019s deletion receipt and single committed delete, manual reload, freshness checks, and the handling of denied access and stale confirmations."
+            "The initiating window’s deletion receipt and single committed delete, manual reload, freshness checks, and the handling of denied access and stale confirmations."
           ],
           "change": [
             "Restore a temporarily refused observer-side fallback list read within its existing observation deadline.",
@@ -26221,8 +26711,8 @@
           "crates/persistence/src/bin/workspace_bridge.rs",
           ".reports/runs/20261126T041510.475356Z-783b4a68/test-report.json",
           ".reports/m2-039-native-access-gap/coverage.json",
-        ".reports/m2-039-withdrawal-status/red/local-folder-refresh-preview/browser-results.json",
-        "tests/ui/published-revision-controls.mjs",
+          ".reports/m2-039-withdrawal-status/red/local-folder-refresh-preview/browser-results.json",
+          "tests/ui/published-revision-controls.mjs",
           "tests/ui/published-revision-access-windows.config.mjs",
           "tests/ui/published-revision-access-windows.fixture.mjs",
           "tests/ui/published-revision-access-windows.spec.mjs",
@@ -26451,7 +26941,7 @@
           ],
           "entrypoints": [
             "apps/desktop/ui/src/workspace-source.ts",
-          "apps/desktop/ui/src/local-preview-chart.tsx",
+            "apps/desktop/ui/src/local-preview-chart.tsx",
             "apps/desktop/ui/src/published-revision-access.ts",
             "apps/desktop/ui/src/use-local-workspace.ts",
             "apps/desktop/src-tauri/src/workspace.rs",
@@ -28079,8 +28569,8 @@
           "An injected Linux interruption of the first scratch removal reproduced the surviving directory after cancellation with both processes gone. An ordinary success and an uninjected cancellation removed their scratch directories. This establishes a silent removal failure mechanism, while attribution of the original Windows failure remains open.",
           "The first protected producer and the linked Windows aggregate both recorded the same failed scratch assertion before the process assertions. Both PR 135 Windows reports passed the same test with identical worker and test source blobs. These observations provide no process, handle or filesystem error evidence for the original failure.",
           "The independent review of 5623272d found that partial backoff can initiate a retry at the deadline and that synchronous scratch removal can block the current-thread caller's timer. The deadline test and the controlled slow filesystem test distinguish these from the historical Windows assertion.",
-        "The independent review of 5585d26a observed the preview transport waiting for child close before relaying a complete WORKER_EXITED frame. The carrier already owns the reaper beyond terminal publication. Exercise the public writer path with separate frame delivery, child close and scratch removal observations.",
-        "The independent review of cf1eb9da observed identical success delivery after exit 0, exit 1 and SIGTERM. The preview closes over stdout length when evaluating the exit status, and the writer only receives the resulting frame. Exercise the same valid frame through the public registry with each close outcome."
+          "The independent review of 5585d26a observed the preview transport waiting for child close before relaying a complete WORKER_EXITED frame. The carrier already owns the reaper beyond terminal publication. Exercise the public writer path with separate frame delivery, child close and scratch removal observations.",
+          "The independent review of cf1eb9da observed identical success delivery after exit 0, exit 1 and SIGTERM. The preview closes over stdout length when evaluating the exit status, and the writer only receives the resulting frame. Exercise the same valid frame through the public registry with each close outcome."
         ],
         "risks": [
           {
@@ -28110,12 +28600,12 @@
               "rust-contracts-workers",
               "indicator-workflow"
             ]
-        },
-        {
-          "failure": "A valid indicator success can pass through an abnormal close, or correcting close validation can overwrite an already delivered error or explicit cancellation. Exercise the ordinary preview registry with zero, nonzero and signal termination, the same valid frame and no effects on rejection, then verify neighboring admission, late frames and bounded cleanup.",
-          "checks": [
-            "indicator-workflow"
-          ]
+          },
+          {
+            "failure": "A valid indicator success can pass through an abnormal close, or correcting close validation can overwrite an already delivered error or explicit cancellation. Exercise the ordinary preview registry with zero, nonzero and signal termination, the same valid frame and no effects on rejection, then verify neighboring admission, late frames and bounded cleanup.",
+            "checks": [
+              "indicator-workflow"
+            ]
           }
         ],
         "rollback": "Restore the preceding implementation and retain the diagnosed failures and controls if the ordinary contract changes.",
@@ -28160,7 +28650,7 @@
           ],
           "change": [
             "Observe scratch removal after supervisor exit. Allow one initial removal and only retry transient interruptions or Windows sharing and lock failures before the same deadline used for the caller wait. Offload blocking removal with the task-owned scratch and permit, and make the terminal response observable while cleanup continues. Require confirmed cleanup before returning a successful result.",
-          "Replace the status-coupled preview reply with an ordered, private completion notification. Deliver a validated indicator failure while the carrier owns cleanup. Stage a success only after carrier close with exit status 0 and continue to publish only through an ordinary status read. Bound the preview to two live indicator carriers and wait for their close during shutdown."
+            "Replace the status-coupled preview reply with an ordered, private completion notification. Deliver a validated indicator failure while the carrier owns cleanup. Stage a success only after carrier close with exit status 0 and continue to publish only through an ordinary status read. Bound the preview to two live indicator carriers and wait for their close during shutdown."
           ],
           "data_plan": "Use synthetic data and isolated owned test resources. Keep the original production-shaped reports and existing data format.",
           "cleanup": "Remove superseded fixture or cleanup paths after verifying both controls; retain unresolved observations and archived originals."
@@ -28762,25 +29252,25 @@
           "project/delivery.json",
           "project/development.json",
           "scripts/development.py",
-        "scripts/project.py",
-        "tests/project/test_development.py",
-        "tests/project/test_delivery.py"
+          "scripts/project.py",
+          "tests/project/test_development.py",
+          "tests/project/test_delivery.py"
         ],
         "hypotheses": [
           "The overview computes its first action before considering the engagement. A detached summary presents the correct authority but leaves the fallback action on the unrelated product plan.",
-        "The engagement takes priority over pending assignment, while the major feedback route before the engagement only considers findings linked to active work. This can hide the finding from the first command even when the overview counts it.",
-        "The feedback destination supplies assignment instructions independently of the verified engagement state. The ordinary fallback also discards the severity order already used by unassigned feedback lookup."
+          "The engagement takes priority over pending assignment, while the major feedback route before the engagement only considers findings linked to active work. This can hide the finding from the first command even when the overview counts it.",
+          "The feedback destination supplies assignment instructions independently of the verified engagement state. The ordinary fallback also discards the severity order already used by unassigned feedback lookup."
         ],
         "risks": [
           {
-          "failure": "A global priority change could hide real critical failures, actual task work, or later authorized product work. A package-managed continuation could break read-only use. Reading the engagement for a historical finding could incorrectly require a policy that did not exist at its source.",
+            "failure": "A global priority change could hide real critical failures, actual task work, or later authorized product work. A package-managed continuation could break read-only use. Reading the engagement for a historical finding could incorrectly require a policy that did not exist at its source.",
             "checks": [
               "project-state",
               "python-contracts-workers"
             ]
           },
           {
-          "failure": "A major finding awaiting assignment can lose its route to engagement handoff or to an earlier minor row when no engagement exists. Following the emitted record command could also instruct a coordinator to assign work after the engagement has ended. Execute the complete destination in both CLI modes and compare open, partially accepted, ended and absent engagements, both insertion orders, and urgent controls.",
+            "failure": "A major finding awaiting assignment can lose its route to engagement handoff or to an earlier minor row when no engagement exists. Following the emitted record command could also instruct a coordinator to assign work after the engagement has ended. Execute the complete destination in both CLI modes and compare open, partially accepted, ended and absent engagements, both insertion orders, and urgent controls.",
             "checks": [
               "project-state",
               "python-contracts-workers"
@@ -28829,7 +29319,7 @@
           ],
           "change": [
             "Route the autonomous coordinator to its applicable next action using existing engagement state and navigation.",
-          "Use the existing unassigned feedback order for navigation and show the same verified owner stop in the feedback destination and handoff. Preserve direct inspection of the finding."
+            "Use the existing unassigned feedback order for navigation and show the same verified owner stop in the feedback destination and handoff. Preserve direct inspection of the finding."
           ],
           "data_plan": "Development records only. Keep task originals private and preserve existing product data and permissions.",
           "cleanup": "Use the supported repository entry for the corrected behavior. Retire superseded local workarounds after matched verification and preserve originals required for audit."
@@ -29578,7 +30068,7 @@
           "tests/ubuntu-preview/workspace.spec.mjs",
           "apps/desktop/ui/src/decision-notes.tsx",
           "apps/desktop/ui/src/decision-note-transport.ts",
-        "scripts/generate_output_validators.mjs",
+          "scripts/generate_output_validators.mjs",
           "project/checks.json",
           "contracts/reviews/2026-11-26-maintenance-workstreams.json"
         ],
@@ -29586,7 +30076,7 @@
           "The first Windows journal observes one approval without a correlated response before the initiating assertion fails. The stored marker establishes commit by teardown, while the observer still reads revision 4 within the assertion window. A controlled browser delivery interruption exercises the existing recovery path without attributing the original failure.",
           "Sequential receipt parsing delays reporting an already failed notice assertion while the body remains pending. Sequential attachment and teardown prevent both closes when attachment rejects. Exercise each distinction at its ordinary fixture entry.",
           "Decision-note receipt consumers can accept a matching target and revision with an absent or malformed operation ID. Apply the existing receipt validation at the shared boundary and exercise the normal initiating approval.",
-        "The initiating action verifies selected receipt values but can accept additional fields at the outcome or receipt level. Decode the closed canonical committed outcome and its nested receipt before evaluating the prepared approval binding.",
+          "The initiating action verifies selected receipt values but can accept additional fields at the outcome or receipt level. Decode the closed canonical committed outcome and its nested receipt before evaluating the prepared approval binding.",
           "PR 131 received an explicit retryable BUSY before a write, while its fixture unconditionally expected a commit. Inspect owned reads and distinguish a proved refusal from ambiguous delivery before any repeat of approval."
         ],
         "risks": [
@@ -29610,25 +30100,25 @@
             "checks": [
               "workspace-timeframe"
             ]
-        },
-        {
-          "failure": "A missing or malformed operation ID can produce a false success notice. Check the original valid receipt and rejected variants at the public initiating approval, preserving its unverified state and same-approval recovery.",
-          "checks": [
-            "workspace-timeframe"
-          ]
-        },
-        {
-          "failure": "A malformed committed outcome, malformed nested receipt or mismatched approval binding can produce a false success notice. At the initiating deletion exercise a canonical success and representative rejected replies, including each independently observed extra-field placement, and check an explicit recovery returns the same receipt with one durable marker and no automatic repeat.",
-          "checks": [
-            "workspace-timeframe",
-            "generated-contracts"
-          ]
-        },
-        {
-          "failure": "A real pre-admission refusal can be mistaken for a commit or an ambiguous mutation can be repeated. Observe the BUSY response, unchanged revision and rows, and a separate single durable commit at the public peer draft workflow.",
-          "checks": [
-            "workspace-timeframe"
-          ]
+          },
+          {
+            "failure": "A missing or malformed operation ID can produce a false success notice. Check the original valid receipt and rejected variants at the public initiating approval, preserving its unverified state and same-approval recovery.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A malformed committed outcome, malformed nested receipt or mismatched approval binding can produce a false success notice. At the initiating deletion exercise a canonical success and representative rejected replies, including each independently observed extra-field placement, and check an explicit recovery returns the same receipt with one durable marker and no automatic repeat.",
+            "checks": [
+              "workspace-timeframe",
+              "generated-contracts"
+            ]
+          },
+          {
+            "failure": "A real pre-admission refusal can be mistaken for a commit or an ambiguous mutation can be repeated. Observe the BUSY response, unchanged revision and rows, and a separate single durable commit at the public peer draft workflow.",
+            "checks": [
+              "workspace-timeframe"
+            ]
           }
         ],
         "rollback": "Restore the preceding implementation and retain the diagnosed failures and controls if the ordinary contract changes.",
@@ -30954,6 +31444,395 @@
           ],
           "data_plan": "Change project guidance and task records only.",
           "cleanup": "Use the existing task and finding for the decision and review the conditional handoff reference when the field observation closes."
+        }
+      }
+    },
+    {
+      "id": "M0-186",
+      "title": "Keep local import worker behavior and its native tests independently navigable",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M1-045"
+      ],
+      "scope": [
+        "crates/worker-host/src/local_import.rs",
+        "crates/worker-host/src/local_import/tests.rs",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "The local import implementation remains at its existing module and public entry. Its native test suite is independently navigable with the same module-qualified test names.",
+        "Compare the names and first-run results of all 18 native import tests before and after the change. Preserve the original validation assertions, synthetic inputs, worker cleanup and cancellation behavior.",
+        "Verify runtime compilation and module boundaries with the project checks. Retain the first native results and an independent exact-source review."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "rust-contracts-workers",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-186-2d38d7de5d2da9c3.json",
+          "sha256": "29a89fd1a75cedb115d5f2cee632f1fa068c3f21632b02b65c620627ad6f8beb"
+        },
+        {
+          "path": "project/evidence/M0-186-5d2762217296264f.json",
+          "sha256": "f1f3f20f4f30b73c27e1583ae7a09880ea5270878d94c5b5138b860ac7850015"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The local import runtime remains at its public entry. All 18 native Cargo import tests retained their qualified names and passed before and after the move. Review compared the runtime prefix, assertion tokens and literal fixture bytes, and independently executed the stalled-cleanup case through the compiled test binary. All five selected local task checks passed on f8b2f85f4f32e57a72bebbc9701ebc9c7c391c9a. The production file now has 676 lines and the test module has 855 lines. Windows CI is tracked at the pull request.",
+      "plan": {
+        "outcome": "An engineer working on the local import runtime can inspect its process lifecycle and protocol without traversing the inline native fixture suite. The same tests continue to exercise published worker behavior.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "crates/worker-host/src/local_import.rs",
+          "crates/worker-host/src/lib.rs",
+          "project/development.json"
+        ],
+        "hypotheses": [
+          "The self-contained test module occupies 855 lines of the 1,530-line worker file and uses a crate-root fixture path. It can move as one Rust test module while preserving test identity and behavior."
+        ],
+        "risks": [
+          {
+            "failure": "Relocating the test source changes its Rust name, relative fixtures, test discovery or coverage for cancellation and worker cleanup.",
+            "checks": [
+              "rust-contracts-workers"
+            ]
+          },
+          {
+            "failure": "The reorganization changes production code or exports test-only helpers through the worker public surface.",
+            "checks": [
+              "architecture",
+              "rust-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Restore the original inline module and re-run the named worker suite if any case, fixture or runtime entry changes.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "worker-host"
+          ],
+          "entrypoints": [
+            "crates/worker-host/src/local_import.rs",
+            "crates/worker-host/src/lib.rs"
+          ],
+          "rules": [
+            {
+              "path": "project/development.json",
+              "pointer": "/quality/evolution"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing runtime control flow, introducing a shared async abstraction, changing the worker protocol, or reorganizing the desktop and persistence code."
+          ],
+          "open_questions": [
+            "Does the normal Rust test runner discover exactly the original qualified tests after the move?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Rust worker entrypoints and process lifetime rules, fixture lookup, the full set of assertions and test names."
+          ],
+          "change": [
+            "Store the test-only module separately from its runtime module."
+          ],
+          "data_plan": "No persistent data or wire format changes. The original synthetic fixtures and temporary worker resources keep their established lifecycle.",
+          "cleanup": "Remove the old inline test body after the moved suite passes through the existing Cargo entrypoint."
+        }
+      }
+    },
+    {
+      "id": "M2-041",
+      "title": "Distinguish retryable admission from a withheld note list after peer deletion",
+      "milestone": "M2",
+      "status": "done",
+      "depends_on": [
+        "M2-040"
+      ],
+      "scope": [
+        "tests/ubuntu-preview/workspace.spec.mjs",
+        "apps/desktop/ui/src/decision-notes.tsx",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "At the real two-window note-deletion entry, retain the original Windows observation and distinguish a retryable list refusal from a withheld admitted list with the surviving note IDs. Demonstrate the valid and rejected paths.",
+        "Verify one committed deletion, honest observer state under admission refusal, and the ordinary deadline, Reload and late delivery on the admitted case. Preserve existing ownership and permissions.",
+        "Obtain independent exact-source review and applicable local, protected and native verification."
+      ],
+      "checks": [
+        "project-state",
+        "ui-build",
+        "market-workflow",
+        "workspace-timeframe"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M2-041-303f3588c3a95c72.json",
+          "sha256": "f75a3fe124fc5799c18d235c2e94551d184206aefc47f491e0ed91e41762b9f6"
+        },
+        {
+          "path": "project/evidence/M2-041-000293cb9cb2cdf6.json",
+          "sha256": "25899be5298d697b96aaff361b47ef24e5be1f9d639aea7f481ca146780d5bd9"
+        },
+        {
+          "path": "project/evidence/M2-041-5dc5bcb26a3ccee1.json",
+          "sha256": "55393e02cb29da6fde4af37513dc7fd0a693c7c5d14b60ad300fb857e7201ca2"
+        },
+        {
+          "path": "project/evidence/M2-041-44bfb27dba0f7ff4.json",
+          "sha256": "985ef1cefef18e9f3559889c921c0c3c1e7de425ae5ae10f76b774fd9bbd131f"
+        },
+        {
+          "path": "project/evidence/M2-041-aa268198ff632d95.json",
+          "sha256": "f3b2bd2baf7f80de9bc64825cc8e86394b0d377dd244911e5bd5a3efaca7f777"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The independently reviewed two-window note workflow distinguishes a refused list from a delayed admitted list of both surviving notes. Three task receipts cover local, Windows and Ubuntu execution. The first guarded and ordinary native runs passed at 77c62664.",
+      "plan": {
+        "outcome": "The observer journal identifies which response the timeout case actually withheld and the ordinary note entry recovers without a second mutation.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "tests/ubuntu-preview/workspace.spec.mjs",
+          "project/feedback.json",
+          "apps/desktop/ui/src/decision-notes.tsx"
+        ],
+        "hypotheses": [
+          "The retained Windows first attempt and the controlled Linux reproduction show that a fixture that holds the second list attempt can withhold a real retryable refusal. Holding the writer for the rejected control and forwarding that refusal should let the existing bounded browser retry prove whether the next real reply can be withheld."
+        ],
+        "risks": [
+          {
+            "failure": "A fixture swallows an authentic refusal or masks a lost product recovery.",
+            "checks": [
+              "workspace-timeframe"
+            ]
+          },
+          {
+            "failure": "A late response, repeated deletion or ownership change replaces the newer selection.",
+            "checks": [
+              "ui-build",
+              "workspace-timeframe"
+            ]
+          }
+        ],
+        "rollback": "Restore the previous observation path, preserve the authentic refusal and keep the confirmed boundary open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "ui"
+          ],
+          "entrypoints": [
+            "tests/ubuntu-preview/workspace.spec.mjs",
+            "apps/desktop/ui/src/decision-notes.tsx"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            }
+          ],
+          "non_goals": [
+            "Changing write admission limits, product deadlines, permissions, persisted records or unrelated CSV or timing machinery."
+          ],
+          "open_questions": [
+            "Confirm on ordinary Windows that the same bounded product flow handles the controlled refusal and admitted reply as observed locally."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Single-writer deletion, actual refused reads, late-response isolation, selection identity and manual recovery."
+          ],
+          "change": [
+            "Record writer admission and browser delivery separately. Forward authentic refusals and withhold only the verified survivor list at the designated attempt."
+          ],
+          "data_plan": "Use synthetic local note profiles, inspect original persisted IDs and revision, and keep the existing storage format.",
+          "cleanup": "Remove any temporary narrowing or injection used solely to reproduce the discovery."
+        }
+      }
+    },
+    {
+      "id": "M0-200",
+      "title": "Restore Windows Python suite headroom, rebalance browser/recovery lanes, and close deadline governance gaps",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [],
+      "scope": [
+        "scripts/python_suite.py",
+        "scripts/check.py",
+        "scripts/verification_scope.py",
+        "scripts/review_acceptance.py",
+        "scripts/project.py",
+        "scripts/timing.py",
+        "scripts/development.py",
+        "scripts/integration.py",
+        "project/checks.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence",
+        "tests/project/test_python_suite.py",
+        "tests/project/test_worktree_retirement.py",
+        "tests/project/test_recovery.py",
+        "tests/project/test_verification_scheduling.py",
+        "tests/project/test_verification_scope.py",
+        "tests/project/test_timing.py",
+        "tests/project/test_development.py",
+        "tests/project/test_integration.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Run canonical python-contracts-workers discovery through scripts.python_suite with bounded sharded worker execution on both Linux and Windows, Git blob batching, cached schema validators, and a lazy per-worker baseline Git template in test_worktree_retirement, removing the 1200s Windows timeout override in favor of the unified 900s limit while preserving exact unittest outcomes, module/class hooks, crash/timeout recovery, and process-tree cleanup.",
+        "Rebalance the existing four Windows CI lanes (core, browser, python, recovery) disjointly without adding workflow jobs or changing the four-lane aggregate schema so browser and recovery lanes stay under the 900s objective.",
+        "Surface active hosted check-deadline timeouts and unassigned timing budget breaches in timing, project:status --overview (prioritizing assignment_needed over assigned and clearing addressed failures without suppressing new recurrences), and failed-workflow project:integration (matching exact platform job IDs), while validating retained historical five-lane captures with zero input_issues and clarifying ongoing-maintenance guidance for blocking CI timeouts.",
+        "Obtain independent exact-source review and passing local and native hosted Linux/Windows verification receipts."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-200-b6c2e1e53323033d.json",
+          "sha256": "65dabb9c83f380d0270f955af1f403d82db8c7ac3e0a0a951effb9599bb60b2d"
+        },
+        {
+          "path": "project/evidence/M0-200-b6c70770b542117d.json",
+          "sha256": "719f32aad3035b441f414796145084774df6b73ddb728fdfd4692201611cc50c"
+        },
+        {
+          "path": "project/evidence/M0-200-16ba13c1a828cc40.json",
+          "sha256": "aa157fc78344357c517e79e3e6a97a3783aaf8590e5dc7e538f29329f972901c"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Independent exact-source review approved 4bac1d18eeb2fd83ed4b89755ec18ed24b5c0839. Local verification and hosted Linux/Windows PR #177 run 46352482331 passed every required check with python-contracts-workers completing in 320.61s on Windows and 107.19s on hosted Linux (44.38s locally), windows_browser in 836s, windows_recovery in 609s, and both Linux (833s) and Windows (880s) total workflow times under the 900s objective.",
+      "plan": {
+        "outcome": "python-contracts-workers completes well inside its unified 900s timeout on both Windows and Linux, all four Windows CI lanes finish well below the 900s objective, and hosted check-deadline timeouts surface cleanly in project:timing, project:status --overview, and failed PR inspection.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/check.py",
+          "scripts/project.py",
+          "scripts/review_acceptance.py",
+          "scripts/verification_scope.py",
+          "scripts/timing.py",
+          "scripts/development.py",
+          "scripts/integration.py",
+          "project/checks.json",
+          "project/delivery.json",
+          "project/feedback.json",
+          "tests/project/test_worktree_retirement.py"
+        ],
+        "hypotheses": [
+          "Batching repeated git object reads via git cat-file --batch, caching compiled JSON Schema validators by content digest, reusing a lazy per-worker baseline Git repo in test_worktree_retirement, and running hook-free test modules in sharded bounded workers across both Windows and Linux eliminates both the straggler bottleneck and the 1200s Windows timeout without weakening any test assertion.",
+          "Moving local-import-ui and the five market preview checks alongside market-recovery in the existing Windows recovery lane balances browser and recovery harnesses without adding runners or modifying workflow topology.",
+          "Surfacing active hosted_deadline_failures in budget_follow_up, prioritizing assignment_needed over assigned in project_overview, clearing addressed linked failures while catching new unlinked timeouts, and tolerating retained historical five-lane captures closes the recurring governance blind spot without schema bloat."
+        ],
+        "risks": [
+          {
+            "failure": "Sharded parallel execution alters test counts, splits module/class setup hooks, hides an abnormal worker os._exit(0), loses pre-timeout diagnostics, or leaks descendant processes.",
+            "checks": [
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Rebalanced Windows lanes omit or duplicate a required change check, or fail to satisfy build/cache prerequisites.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Hosted deadline routing lets assigned failures mask unassigned ones, keeps addressed historical failures permanently urgent, drops producer/aggregate reports during coalescing, or matches swapped Linux/Windows job IDs.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Git blob batching or validator caching returns stale or unvalidated content on invalid paths or mutated schema files.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Restore serial unittest discovery in project/checks.json, revert the Windows browser/recovery check partition in scripts/check.py, and restore the prior timing, overview, and integration routing helpers.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/python_suite.py",
+            "scripts/check.py",
+            "scripts/verification_scope.py",
+            "scripts/review_acceptance.py",
+            "scripts/project.py",
+            "scripts/timing.py",
+            "scripts/development.py",
+            "scripts/integration.py"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/implementation_policy/first_test"
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Adding a fifth Windows CI lane or changing the GitHub Actions workflow topology, changing project.schema.json, or weakening any existing test assertion including M0-115's 20,000-entry default coverage."
+          ],
+          "open_questions": [
+            "Measure exact native Windows python-contracts-workers, windows_browser, windows_recovery, and total workflow wall times on the first full hosted PR run."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "All 923+ existing test assertions and discovery semantics, four-lane Windows aggregate schema, strict four-lane new capture validation, unrelated PR isolation from offline timing queries, and immutable completed task/decision history."
+          ],
+          "change": [
+            "Replace serial python-contracts-workers invocation with sharded bounded parallel execution (scripts.python_suite) and a unified 900s timeout, batch git object reads and cache schema validators, rebalance Windows browser and recovery lane check sets, and wire active hosted check-deadline timeouts and timing budget status into timing, overview, and failed PR inspection."
+          ],
+          "data_plan": "No persistent product schema or project schema changes. Retained historical five-lane captures remain untouched on disk and validate read-only during timing review.",
+          "cleanup": "Remove the superseded windows_timeout_seconds=1200 override from project/checks.json and clean up per-run python-suite temporary journals inside scripts/check.py after publishing or recovering diagnostics."
         }
       }
     },

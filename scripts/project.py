@@ -3,6 +3,7 @@
 import argparse
 import ast
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from graphlib import CycleError, TopologicalSorter
 import hashlib
 from io import BytesIO
@@ -26,7 +27,9 @@ if __package__:
     from .retained_failures import retained_failure_view
     from .operational_paths import OPERATIONAL_PATHS, is_operational_path
     from .review_tree import CommittedPath
-    from .verification_scope import ScopeError, checkout_git_environment, exact_commit, git, nul_fields, oid, require_ancestor
+    from .verification_scope import (
+        ScopeError, checkout_git_environment, exact_commit, git, nul_fields, oid, read_blobs, require_ancestor,
+    )
     from .worktree import WorktreeError, exclusive_git_lock, git as worktree_git, git_path, has_git_metadata
 else:
     import maintenance
@@ -39,7 +42,9 @@ else:
     from retained_failures import retained_failure_view
     from operational_paths import OPERATIONAL_PATHS, is_operational_path
     from review_tree import CommittedPath
-    from verification_scope import ScopeError, checkout_git_environment, exact_commit, git, nul_fields, oid, require_ancestor
+    from verification_scope import (
+        ScopeError, checkout_git_environment, exact_commit, git, nul_fields, oid, read_blobs, require_ancestor,
+    )
     from worktree import WorktreeError, exclusive_git_lock, git as worktree_git, git_path, has_git_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -394,11 +399,21 @@ def committed_source_identity(root, commit):
     return source_snapshot(entries, commit, False, exclusions)
 
 
-def validate_model(root, name, value):
-    schema = read_json(root / 'contracts/schemas/project.schema.json')
-    validator = Draft202012Validator(
+@lru_cache(maxsize=64)
+def _cached_model_validator(schema_sha256, raw_schema, name):
+    schema = json.loads(raw_schema)
+    return Draft202012Validator(
         {'$ref': f'#/$defs/{name}', '$defs': schema['$defs']}, format_checker=FormatChecker(),
     )
+
+
+def validate_model(root, name, value):
+    path = root / 'contracts/schemas/project.schema.json'
+    try:
+        raw = path.read_bytes()
+        validator = _cached_model_validator(digest(raw), raw, name)
+    except (OSError, ValueError, KeyError) as error:
+        raise ProjectError(f'Cannot read JSON record {path}: {error}') from error
     errors = list(validator.iter_errors(value))
     if errors:
         first = errors[0]
@@ -2283,8 +2298,29 @@ def task_review_status(root, project, *, base=None, local=False, enforce=False):
         # HEAD preserves observed decisions and planning history. It cannot
         # certify its own administrative completion when no prior basis exists.
         revisions = [base, protected, explicit, head]
-        snapshots = [(sha, tasks_at_feedback_checkpoint(root, sha), list(feedback_at(root, sha).values()))
-                     for sha in dict.fromkeys(revisions) if sha]
+        snapshots = []
+        for sha in dict.fromkeys(revisions):
+            if not sha:
+                continue
+            blobs = read_blobs(root, sha, ('project/tasks.json', 'project/feedback.json'))
+            if 'project/tasks.json' in blobs:
+                try:
+                    tasks = indexed(json.loads(blobs['project/tasks.json'])['tasks'], 'previous task')
+                except (KeyError, TypeError, UnicodeError, json.JSONDecodeError) as error:
+                    raise ProjectError(f'Invalid project/tasks.json at local feedback checkpoint {sha}: {error}') from error
+            else:
+                tasks = tasks_at_feedback_checkpoint(root, sha)
+            if 'project/feedback.json' in blobs:
+                try:
+                    records = json.loads(blobs['project/feedback.json'])['items']
+                    if not isinstance(records, list):
+                        raise ValueError('Expected a list of feedback items')
+                    items = list(indexed(records, 'previous feedback').values())
+                except (TypeError, ValueError, KeyError) as error:
+                    raise ProjectError(f'Invalid project/feedback.json at local feedback checkpoint {sha}: {error}') from error
+            else:
+                items = list(feedback_at(root, sha).values())
+            snapshots.append((sha, tasks, items))
         hosted = os.environ.get('SCOPEHUB_REVIEW_BASE') if os.environ.get('GITHUB_ACTIONS') == 'true' else None
         protected_source = protected or (hosted if hosted in trusted else None)
         accepted = next((tasks for sha, tasks, _ in snapshots if sha == protected_source), {})
@@ -2401,7 +2437,18 @@ def compare_history(root, base, inherited=None):
                               cwd=root, env=env, capture_output=True, text=True, check=True).stdout.strip()
     project = load_project(root)
 
+    decision_paths = [
+        path for path in subprocess.run(
+            ['git', 'ls-tree', '-r', '--name-only', resolved, '--', 'contracts/decisions'],
+            cwd=root, env=env, capture_output=True, text=True, check=True,
+        ).stdout.splitlines() if path.endswith('.json')
+    ]
+    batched = read_blobs(root, resolved, ['project/tasks.json', 'project/checks.json', *decision_paths])
+
     def previous(path):
+        data = batched.get(path)
+        if data is not None:
+            return json.loads(data)
         result = subprocess.run(['git', 'show', f'{resolved}:{path}'], cwd=root, env=env, capture_output=True)
         return json.loads(result.stdout) if result.returncode == 0 else None
 
@@ -2445,11 +2492,7 @@ def compare_history(root, base, inherited=None):
             replaced[key] = replacement
             pending.extend(reversed(replacement['replacement_checks']))
     compared = verify_accepted_tasks(root, project, old_tasks.values())
-    paths = subprocess.run(['git', 'ls-tree', '-r', '--name-only', resolved, '--', 'contracts/decisions'],
-                           cwd=root, env=env, capture_output=True, text=True, check=True).stdout.splitlines()
-    for path in paths:
-        if not path.endswith('.json'):
-            continue
+    for path in decision_paths:
         decision = previous(path)
         if decision and decision['status'] == 'accepted':
             if project['decisions'].get(decision['id']) != decision:

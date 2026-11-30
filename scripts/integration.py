@@ -718,6 +718,38 @@ def assess(*, source, pr, final_pr, base_current, workflow, jobs, policy, protec
     }
 
 
+def verification_budget_attention(root, project, workflow):
+    """Surface active hosted check-deadline failures and unassigned budget breaches offline."""
+    observed = timing.offline_budget_status(root, project['feedback']['items'], project['tasks'])
+    deadlines = observed.get('hosted_deadline_failures', [])
+    unassigned_deadlines = [row for row in deadlines if row.get('status') == 'assignment_needed']
+    unassigned_breaches = [
+        {key: row[key] for key in ('event', 'profile', 'platform', 'cache', 'recent_runs')}
+        for row in (*observed.get('repeated_breaches', ()), *observed.get('sustained_growth', ()))
+        if row.get('status') == 'assignment_needed'
+    ]
+    run = (workflow or {}).get('run') or {}
+    checkout = (workflow or {}).get('checkout') or {}
+    checked_jobs = {job['name']: str(job['job_id']) for job in (workflow or {}).get('required_checkouts') or ()}
+    runner_for_platform = {'Linux': 'verify (ubuntu-latest)', 'Windows': 'verify (windows-latest)'}
+    pr_deadlines = [
+        row for row in deadlines
+        if run.get('id') is not None
+        and str(row.get('hosted_run_id')) == str(run.get('id'))
+        and row.get('source_commit') == checkout.get('commit')
+        and (runner := runner_for_platform.get(row.get('platform'))) is not None
+        and (row.get('job_id') is None or str(row.get('job_id')) == checked_jobs.get(runner))
+    ]
+    return {
+        'hosted_deadline_failures': len(deadlines),
+        'hosted_deadline_assignment_needed': len(unassigned_deadlines),
+        'pr_hosted_deadline_failures': pr_deadlines,
+        'budget_assignment_needed': unassigned_breaches,
+        'input_issues': len(observed.get('input_issues', ())),
+        'command': 'pnpm project:timing',
+    }
+
+
 def inspect(root=ROOT, pr_number=None):
     if not isinstance(pr_number, int) or pr_number < 1:
         raise ProjectError('Supply a positive PR number with --pr')
@@ -772,6 +804,8 @@ def inspect(root=ROOT, pr_number=None):
                                  for job in jobs],
                   protection={'status': 'failed' if violations(protection, policy['configuration']) else 'passed',
                               'branch': policy['branch']})
+    if workflow['status'] != 'passed':
+        result['verification_budget_attention'] = verification_budget_attention(root, project, workflow)
     return result
 
 

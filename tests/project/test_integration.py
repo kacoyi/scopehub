@@ -1247,3 +1247,32 @@ class RecurringBudgetHandoffTests(IntegrationFixture):
             witness['elapsed_seconds'] = 899
             receipt['report_sha256'] = '5' * 64
             self.assertFalse(verify())
+
+    def test_verification_budget_attention_binds_exact_platform_job_id(self):
+        project = {'feedback': {'items': []}, 'tasks': {}}
+        workflow = {
+            'run': {'id': 46334698682},
+            'checkout': {'commit': 'b' * 40},
+            'required_checkouts': [
+                {'name': 'verify (ubuntu-latest)', 'job_id': 111},
+                {'name': 'verify (windows-latest)', 'job_id': 222},
+            ],
+        }
+        swapped = {
+            'hosted_deadline_failures': [{
+                'hosted_run_id': '46334698682', 'platform': 'Windows', 'source_commit': 'b' * 40,
+                'job_id': '111', 'status': 'assignment_needed', 'timed_out_checks': ['python-contracts-workers'],
+            }],
+            'repeated_breaches': [], 'sustained_growth': [], 'input_issues': [],
+        }
+        matched = {
+            **swapped,
+            'hosted_deadline_failures': [{**swapped['hosted_deadline_failures'][0], 'job_id': '222'}],
+        }
+        with patch.object(integration.timing, 'offline_budget_status', return_value=swapped):
+            result = integration.verification_budget_attention(self.root, project, workflow)
+            self.assertEqual([], result['pr_hosted_deadline_failures'])
+            self.assertEqual(1, result['hosted_deadline_assignment_needed'])
+        with patch.object(integration.timing, 'offline_budget_status', return_value=matched):
+            result = integration.verification_budget_attention(self.root, project, workflow)
+            self.assertEqual(1, len(result['pr_hosted_deadline_failures']))
