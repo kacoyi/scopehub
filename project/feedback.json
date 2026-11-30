@@ -10446,7 +10446,7 @@
       "id": "private-record-late-refocus-callback-readiness",
       "source": "Independent PR 159 CHANGES_REQUESTED on eaa17f382498efe5ec4514520b9251946d505274 and APPROVE on 894b51e40eec7fbcb6f7af444e099252ad603756, retained in contracts/reviews/task-decisions/M0-188.json#/events/5 and contracts/reviews/task-decisions/M0-188.json#/events/7. The local pre-correction delay control is .reports/M0-188-late-refocus-before-both/results.json (SHA-256 819d677061ebe66ab23729e343d56332b94b9cdaf94142f389d9eb22b18ae6ad). The intermediate replay is .reports/M0-188-late-refocus-after/results.json (SHA-256 cf61eb39c33784a22e4b5179f7a09c2777d523d2324cd1eff2f4612c4d7e95c6). The corrected Chromium replay is .reports/M0-188-late-refocus-after-gated/results.json (SHA-256 1708cee23fb9c3fb94cc1dd3a8a0df3f6644e31897ed5a897f0bb10397a23a21).",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "task_ids": [
         "M0-202"
       ],
@@ -10456,7 +10456,11 @@
         "private-record-lifecycle"
       ],
       "deferral_reason": null,
-      "resolution": null
+      "resolution": {
+        "cause": "The pre-correction late-refocus readiness poll captured its expected request ID before a 20 ms delayed route callback assigned the held request, and an ungated origin focus snapshot could contend for writer admission ahead of the older detail read.",
+        "correction": "Updated tests/ubuntu-preview/workspace.spec.mjs to wait for both the held browser request and its correlated upstream HTTP 200 revision 1 reply before peer correction while gating the origin focus snapshot until that read is admitted, preserving separate contention and cancellation controls.",
+        "prevention": "Verified both immediate and 20 ms callback cases on Windows and Ubuntu in guarded first-attempt run 46344925485 (M0-202 receipts attached), passed ordinary PR 159 dual-platform run 46368543908, and obtained independent read-only Astra approval of the composed commit fdc4497b."
+      }
     }
   ]
 }

@@ -175,6 +175,26 @@
       },
       "supersedes": "008756f7f37ff05239160181e3f5fd8cf80b5119606cebe2efdfc14b3f27767f",
       "evidence_sha256": "463548557e1728efe115b857d14440a428b5cfa3139fe9aba988572ff03b387e"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "verdict": "approved",
+      "decision": "APPROVE M0-188 fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "scope": "APPROVE M0-188 fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "observation": "Source comparison confirmed that the M0-203 prebuild preserves the approved private-refocus behavior and its controls for the first read’s HTTP 429, the same-envelope retry’s HTTP 200, cancellation, access denial, and stale-content visibility.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "994b0c8e9c29bf83fea0d2b8dc75aa9c3f1a4551d80b67e76116a6a272e84e29",
+      "response_id": "d57f8d16db100c4a137975946677ec21b925ee9c80b3d617a4710a00961e9673",
+      "response_sha256": "12eccf04820db9b38360b3eb0e0f638c36a8974197cc042c4dc68a5b99ac2a86",
+      "legacy_response_sha256": "82898aefe9987f68ddeaaf654dedced4b9d969e61c359b7d92e2d4346dc25918",
+      "observation_body_sha256": "7b79e85d79b54b9d6dc1632b3e02b73d01370fcc649acf06f7211a5b48681547",
+      "event": {
+        "id": "msg_0e40e2ddbd9894d6016b0d35bdfe8487d093b04867e8dd6a20",
+        "timestamp": "2026-11-30T08:37:20.053Z"
+      },
+      "supersedes": "7f4799c3a6903b0e04a40d393c227ebcba2822a564ba0d3f77f15e61e389e4d5",
+      "evidence_sha256": "6a93fe23e3ebd601d5dac8d4aa7fd021252174306ff1bc2d13fcf5ac5418ee6a"
     }
   ]
 }

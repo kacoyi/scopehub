@@ -32548,7 +32548,7 @@
       "id": "M0-202",
       "title": "Qualify the late private-record refocus callback readiness",
       "milestone": "M0",
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "M0-188"
       ],
@@ -32584,9 +32584,9 @@
           "sha256": "465ec958a3d073b441b33747a0c41185eceb3a9107c8e607908e5eeee498d1c6"
         }
       ],
-      "next_action": "Obtain independent approval of the combined private-record and decision-note browser suite on protected main. Both first-attempt M0-202 native receipts from guarded run 46344925485 are attached to the original execution source. Verify the composed consumer and scoped checks before closing the finding.",
-      "blocker": "Protected main changes the shared browser suite, so the composed source needs a new independent decision.",
-      "closure_reason": null,
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Guarded first-attempt run 46344925485 passed all six M0-202 checks on Windows and Ubuntu (project/evidence/M0-202-0486777716f20d5e.json and project/evidence/M0-202-a07913b839029018.json), ordinary PR 159 run 46368543908 passed both platforms, and independent read-only Astra review approved the composed commit fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8 on top of protected main 4db7977a (including PR 154 and M0-203).",
       "plan": {
         "outcome": "The late-refocus verification can wait for the held browser request and its upstream reply before correlating them, then prove body-free private recovery across a peer correction even when the route callback starts 20 ms late.",
         "change_types": [

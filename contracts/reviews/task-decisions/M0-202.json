@@ -48,6 +48,26 @@
       "requested_at": "2026-11-30T08:36:18.268490+00:00",
       "request_id": "bd6dafa1814c2ac92956820392447af5fb7afe8b2b73936f5bc2a692cbadee4d",
       "evidence_sha256": "960e236cd803912e4b39930520b7a9e38dea91ab507822e8f636970176b3cf47"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "verdict": "approved",
+      "decision": "APPROVE M0-202 fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "scope": "APPROVE M0-202 fdc4497bb7b07ba84224e2a0ad6b6c2dc6c7b8f8",
+      "observation": "The reviewed commit preserves the ordinary and contended controls, and first-attempt Windows and Ubuntu results on b0d15add show that both callback timings held the origin snapshot until the exact request’s upstream HTTP 200 revision 1 reply was ready, kept private content hidden through late delivery, refused an unauthorized read with HTTP 403, and recovered revision 2 on explicit retry with two receipts and zero deletions.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra)",
+      "original_sha256": "aabb4729913c835b92e29761a058d46e5042ca7acf7de1b41da7601a2e3a83f3",
+      "response_id": "8ab7341e0eed673b904c17b548517e94f4abc6af269bcadbd1c837eef144b26e",
+      "response_sha256": "804c2c983125eb962144735c69626e05990e97d243427a494c3fbf77af358355",
+      "legacy_response_sha256": "4c108b28dabe669546dc4ccbc126f2a6dec931cc910b8943100b118e36d1bbb8",
+      "observation_body_sha256": "6ab04fdd243db67c346f868a61d818cecff6742687d64ff40862d06773ebaac5",
+      "event": {
+        "id": "msg_0cd667755adb9bd8016b0d35e93fe887d0892d79429fc87cf0",
+        "timestamp": "2026-11-30T08:38:03.621Z"
+      },
+      "supersedes": "bd6dafa1814c2ac92956820392447af5fb7afe8b2b73936f5bc2a692cbadee4d",
+      "evidence_sha256": "c72d17a52ecd73b3fd29cf39a4c884eb761fcb1d129e95b2051ce4531246ecf0"
     }
   ]
 }
