@@ -59,6 +59,15 @@
       },
       "supersedes": "307c4da53a20eac74b37f0e4690e4d9cbdc58f22107b15717787726e643874ae",
       "evidence_sha256": "6a0742e7beb610f612eeaa431f036ae79c389a9193b87d0ea3510f987111bf79"
+    },
+    {
+      "kind": "request",
+      "source_commit": "fe2331a449e9035fba946286d9f6317fc62a4064",
+      "scope": "Final read-only review of M0-205 candidate fe2331a449e9035fba946286d9f6317fc62a4064 against base c1cb27ad0b741f85a6b96b124a3afc64b2130d3c: fixed the single wording defect on project/delivery.json ongoing-maintenance.next_action so ordinary maintenance items (M2-045, M2-046, M0-194 on the first qualifying tooling review, next --dispositions branches observation, and comparable reassessment) proceed under ordinary maintenance while reserving fresh owner instruction strictly for post-closure feature or milestone implementation per contracts/reviews/2026-11-26-maintenance-workstreams.json.",
+      "supersedes": "66ea47ddc5554cccfd2332ef902dd529a9694ca74c6b8db67af95f8034c26778",
+      "requested_at": "2026-11-30T12:06:09.247420+00:00",
+      "request_id": "8b2bc4dfd2090ac476ce515b2ed767840c49534d0bf7011ffb5e21cf88b9f9fb",
+      "evidence_sha256": "1f1472f9a6384fc59c2bf485c80491585e67f6193e85ae6845f8fe051fc9af9b"
     }
   ]
 }
