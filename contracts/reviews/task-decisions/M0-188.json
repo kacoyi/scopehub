@@ -88,6 +88,15 @@
       },
       "supersedes": "d983850baaa5fd24aa838bc0b616cdd66c523c6c83b1381f2aae8577785f7dce",
       "evidence_sha256": "2799bf4723c63762afc2e2404794606c69d0bfab86da28359364a3ad88cfca07"
+    },
+    {
+      "kind": "request",
+      "source_commit": "894b51e40eec7fbcb6f7af444e099252ad603756",
+      "scope": "Replay immediate and 20 ms delayed callbacks at the real two-window consumer. Check readiness and correlation for HTTP 200 revision 1 and the origin snapshot gate. Verify first-request 429 and same-envelope retry 200, denial 403, profile isolation, hidden late revision 1 after switching, and explicit revision 2 recovery with two SQLite receipts and zero deletions. Check protected indicator SQLite controls and retained native evidence. Identify the fresh native Windows and Ubuntu qualification still due.",
+      "supersedes": "bcd52d0499575c9f1a33c8961ff79822edf097c06f1088341e4406c282fa0882",
+      "requested_at": "2026-11-30T02:18:26.290725+00:00",
+      "request_id": "5bd7054f09028614e008605425626b7b42ac34910376ee2bf06057869a5251ee",
+      "evidence_sha256": "0db215ae603abceffcbb49a6861d45b91d4a41e73acccb1734f7d9a527b8578a"
     }
   ]
 }
