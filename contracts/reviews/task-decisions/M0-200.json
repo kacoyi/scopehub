@@ -10,6 +10,26 @@
       "requested_at": "2026-11-30T02:51:16.332301+00:00",
       "request_id": "a3c6bc3d6282a63b78fde22d3d42e41397a808ae4254cf30eeb1a8c8272f054d",
       "evidence_sha256": "f4f4004329a432fb99c067df5f6dac60d44d41a91b86d261fff1ed1468d274f5"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "e1cf1605af1a0e41a9edefee70891f247ccdceda",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-200 e1cf1605af1a0e41a9edefee70891f247ccdceda",
+      "scope": "CHANGES_REQUESTED M0-200 e1cf1605af1a0e41a9edefee70891f247ccdceda",
+      "observation": "I reproduced a worker timeout that lost an earlier assertion traceback and duration, and a KeyboardInterrupt that reported zero unfinished cases while the interrupted test had no terminal outcome.",
+      "reviewer": "Independent Astra Standard (t1vt)",
+      "original_sha256": "f304270b74e70b8deb5af07bbfda6ecf437c49208b673661ee77c224a21f75cc",
+      "response_id": "ff62800a22ea91f8b38598423c795eef1fc8389d8928e8b1904a3de85df76dae",
+      "response_sha256": "c4ec270f234ece26a032fe1a3ab8f4cc87302c41afb0d90961d28650feccd028",
+      "legacy_response_sha256": "4ba270d579097e9494bec71e07495881d92746782f548e7f7f82bb0c374f01d5",
+      "observation_body_sha256": "db0a490894363f4b2e517feed2ffcd3fa56de6c730b04373d91046c806bbcc56",
+      "event": {
+        "id": "msg_094782707c587329016b0ce5396e4c87d08a5405dd501aac73",
+        "timestamp": "2026-11-30T02:54:05.359Z"
+      },
+      "supersedes": "a3c6bc3d6282a63b78fde22d3d42e41397a808ae4254cf30eeb1a8c8272f054d",
+      "evidence_sha256": "c52d8b1725e8d2c24e472aa5f8d7a68032197b0ff950e83eea871239dc1e8154"
     }
   ]
 }
