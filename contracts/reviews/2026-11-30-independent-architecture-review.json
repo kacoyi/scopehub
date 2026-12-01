@@ -1,0 +1,10 @@
+{
+  "kind": "owner_development_direction",
+  "date": "2026-11-30",
+  "scope": "Independent architecture and simplification review for development of ScopeHub.",
+  "discussion": "contracts/reviews/2026-11-30-sustainable-product-delivery.json",
+  "reviewed_discussion_sha256": "8862c3a016990bd361f99927eb433868eeeeb99eedc15ad7b5c301472d1539a6",
+  "owner_direction": "Codex remains the primary implementation system. The coordinator may assign independent architecture and simplification review to an available Gemini or Claude model through a local client, including Claude offered by the Antigravity client. Gemini alone is sufficient when it is the available option.",
+  "application": "Use one independent reviewer for a consequential architecture decision, a recurring failure that may need a shared fix, or a tooling proposal that reaches the existing review stop condition. Ask for the original failure evidence, the simplest viable alternative, the code or process that can be retired, and an observable acceptance check. Codex owns verification and follow-through.",
+  "availability": "Check the current account model list and quota when assigning a review. On the discussion date Gemini 4 Neon XHigh completed the T1S6 repository review and a separate synthetic request to Claude Opus 5.5 High succeeded through the local Antigravity CLI. These observations establish access for those calls. Select the model within existing data-sharing, access and spending permissions."
+}
