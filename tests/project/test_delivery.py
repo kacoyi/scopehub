@@ -1,12 +1,13 @@
 """Exercise false completion, stale decisions and delivery feedback with isolated records."""
 
 from contextlib import redirect_stdout
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from io import StringIO
 import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import base64
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import tempfile
 from unittest.mock import patch
 
 from scripts import check as harness
+from scripts import ci
 from scripts import project as project_cli
 from scripts.project import (
     ProjectError, archive_evidence, digest, json_bytes, load_project, product_progress, readiness,
@@ -21,11 +23,1104 @@ from scripts.project import (
     verified_main, source_identity, validate_model,
 )
 from tests.project.test_continuity import ProjectFixture
-from tests.project.fixtures import task_by_id
+from tests.project.fixtures import owner_workbench_fixture, task_by_id, ubuntu_test_host
 from scripts.verification_evidence import integration_validation, release_artifacts, collect_session, performance_verdict, field_observation
 
 
 class DeliveryTests(ProjectFixture):
+    def periodic_fixture(self):
+        class ReviewClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 11, self.review_day, self.review_hour, tzinfo=tz)
+
+        self.review_day, self.review_hour = 25, 10
+        self.enterContext(patch.object(project_cli, 'datetime', ReviewClock))
+        policy = self.root / 'project/branch-protection.json'
+        shutil.copyfile(project_cli.ROOT / 'project/branch-protection.json', policy)
+        path = self.root / 'project/delivery.json'
+        delivery = read_json(path)
+        delivery['scaffold_maintenance']['periodic_reviews'] = [
+            {'id': key, 'reviewed_on': day, 'interval_days': 7, 'actions': ['Review the existing observation.']}
+            for key, (day, _) in project_cli.maintenance.REVIEW_SOURCES.items()]
+        path.write_bytes(json_bytes(delivery))
+        return path, delivery
+
+    def project_command(self, *args):
+        out = StringIO()
+        with (patch.object(project_cli, 'ROOT', self.root), patch.object(sys, 'argv', ['project.py', *args]),
+              redirect_stdout(out)):
+            try:
+                project_cli.main()
+            except SystemExit as error:
+                self.assertEqual(1, error.code)
+        return json.loads(out.getvalue())
+
+    def timing_review(self, clock):
+        scopes = []
+        samples = []
+        for platform in ('Linux', 'Windows'):
+            for event in ('pull_request', 'push'):
+                runs = [str(45556251399 + len(samples) + i) for i in range(3)]
+                scopes.append({'repository': 'kacoyi/scopehub', 'event': event, 'profile': 'full',
+                               'platform': platform, 'sample_count': 3, 'recent_runs': runs,
+                               'recent_objective_breaches': 0})
+                samples.extend({'run_id': run, 'platform': platform, 'event': event} for run in runs)
+        return {'recent_collection': {'collected_at': clock, 'collected_samples': samples}, 'objective_reviews': scopes,
+                'input_issues': [], 'budget_follow_up': {'repeated_breaches': [], 'sustained_growth': []}}
+
+    def protect_observation(self, record, *reports):
+        verified = self.project_command('verify-maintenance', str(record),
+                                        *(arg for report in reports for arg in ('--report', str(report))))
+        self.assertEqual('originals_verified', verified.get('status'), verified)
+        relative = record.relative_to(self.root).as_posix()
+        subprocess.run(['git', '-c', 'user.name=Independent Fixture', '-c', 'user.email=fixture@example.invalid',
+                        '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--only',
+                        '-m', 'Accept the independently checked observation', '--', relative],
+                       cwd=self.root, check=True, capture_output=True)
+        subprocess.run(['git', 'update-ref', 'refs/remotes/origin/main', 'HEAD'],
+                       cwd=self.root, check=True, capture_output=True)
+
+    def add_periodic_record(self, item, raw, *findings):
+        input_path = self.root / '.reports' / 'observation.json'
+        input_path.parent.mkdir(exist_ok=True)
+        input_path.write_bytes(json_bytes(raw))
+        args = [arg for finding in findings for arg in ('--finding', finding)]
+        generated = self.project_command('observe-maintenance', item['id'], '--report', str(input_path), *args)
+        self.assertEqual(item['id'], generated.get('review_id'), generated)
+        relative = f'contracts/reviews/{item["id"]}-{generated["observed_at"][:10]}.json'
+        if item.get('review_record') and item['review_record'] != relative:
+            item.setdefault('review_history', []).append(item['review_record'])
+        item.update(reviewed_on=generated['observed_at'][:10], review_record=relative)
+        record = self.root / item['review_record']
+        record.parent.mkdir(exist_ok=True)
+        record.write_bytes(json_bytes(generated))
+        subprocess.run(['git', 'add', '--', str(record)], cwd=self.root, check=True, capture_output=True)
+        self.protect_observation(record, input_path)
+        return record
+
+    def test_startup_and_both_history_routes_reject_date_only_for_all_five_reviews(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        clean = self.project_command('status', '--overview')
+        self.assertLess(len(json_bytes(clean)), 2000)
+        self.assertEqual('unobserved', clean['verification']['local'])
+        for item in delivery['scaffold_maintenance']['periodic_reviews']:
+            with self.subTest(review=item['id']):
+                previous = item['reviewed_on']
+                item['reviewed_on'] = '2026-11-25'
+                path.write_bytes(json_bytes(delivery))
+                next_action = self.project_command('status', '--overview')['next']
+                self.assertEqual(item['id'], next_action['id'])
+                self.assertEqual('evidence_missing', next_action['state'])
+                self.assertEqual('coordinator', next_action['owner'])
+                for command in [('check',), ('history', '--base', base)]:
+                    self.assertIn(item['id'], self.project_command(*command)['error'])
+                item['reviewed_on'] = previous
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('check')['status'])
+
+    def test_fresh_periodic_observation_cannot_be_removed_or_reused(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        item, other = delivery['scaffold_maintenance']['periodic_reviews'][1:3]
+        record = self.add_periodic_record(item, self.timing_review('2026-11-24T00:00:00Z'))
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', base)['status'])
+        self.assertEqual('checks_needed', self.project_command('status')['periodic_reviews'][1]['state'])
+        first = self.commit_fixture()
+        previous = record.read_bytes()
+        record.unlink()
+        self.assertEqual('evidence_missing', self.project_command('status', '--overview')['next']['state'])
+        self.assertIn('verification-timing', self.project_command('check')['error'])
+        record.write_bytes(previous)
+        other.update(reviewed_on=item['reviewed_on'], review_record=item['review_record'])
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('category', self.project_command('history', '--base', first)['error'])
+        other.update(reviewed_on='2026-11-21')
+        del other['review_record']
+        self.add_periodic_record(item, self.timing_review('2026-11-25T00:00:00Z'))
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('fresh comparable observation', self.project_command('check')['error'])
+
+    def test_future_cadence_and_review_retirement_preserve_due_or_open_obligations(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        item = delivery['scaffold_maintenance']['periodic_reviews'][1]
+        item['interval_days'] = 14
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', base)['status'])
+        item['retired_reason'] = 'Review at the independently verified successor cadence.'
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('retired', self.project_command('status')['periodic_reviews'][1]['state'])
+        self.assertEqual('passed', self.project_command('check')['status'])
+        del item['retired_reason']
+        item['interval_days'] = 1
+        path.write_bytes(json_bytes(delivery))
+        overdue = self.commit_fixture()
+        item['interval_days'] = 14
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('postpone', self.project_command('history', '--base', overdue)['error'])
+
+    def test_due_retirement_transfers_the_missed_cycle_until_post_due_observation(self):
+        path, delivery = self.periodic_fixture()
+        tasks = self.ledger()
+        owner = task_by_id(tasks, 'M0-001')
+        owner['scope'].append('project/delivery.json')
+        self.save_ledger(tasks)
+        base = self.commit_fixture()
+        item = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        item['interval_days'] = 1
+        observed = {'observed_at': '2026-11-24T08:00:00Z', 'repository': 'kacoyi/scopehub',
+                    'default_branch': {'name': 'main', 'sha': base}, 'delete_branch_on_merge': True,
+                    'errors': [], 'branches': [{'name': 'main', 'sha': base, 'status': 'default', 'protected': True}],
+                    'open_pull_requests': []}
+        settings = read_json(self.root / 'project/branch-protection.json')['configuration']
+        for key in ('enforce_admins', 'allow_force_pushes', 'allow_deletions', 'required_conversation_resolution'):
+            settings[key] = {'enabled': settings[key]}
+        raw, protection = (self.root / '.reports' / name for name in ('branches.json', 'protection.json'))
+        raw.parent.mkdir(exist_ok=True)
+        args = ('observe-maintenance', item['id'], '--report', str(raw), '--report', str(protection))
+
+        def capture(day):
+            observed['observed_at'] = f'2026-11-{day}T08:00:00Z'
+            raw.write_bytes(json_bytes(observed))
+            protection.write_bytes(json_bytes({'repository': 'kacoyi/scopehub', 'branch': 'main', 'branch_sha': base,
+                                               'observed_at': observed['observed_at'], 'observed': settings}))
+            record = self.project_command(*args)
+            self.assertEqual([], record['evidence']['pending'])
+            relative = f'contracts/reviews/branch-{day}.json'
+            written = self.root / relative
+            written.parent.mkdir(exist_ok=True)
+            written.write_bytes(json_bytes(record))
+            subprocess.run(['git', 'add', '--', relative], cwd=self.root, check=True)
+            self.protect_observation(written, raw, protection)
+            if item.get('review_record'):
+                item['review_history'] = [item['review_record']]
+            item.update(reviewed_on=f'2026-11-{day}', review_record=relative)
+            path.write_bytes(json_bytes(delivery))
+            return written
+
+        original = capture(24)
+        unchanged = original.read_bytes()
+        active = self.commit_fixture()
+        self.assertEqual('due', self.project_command('status')['periodic_reviews'][2]['state'])
+        item.update(retired_reason='Move overdue work to its scoped owner.', follow_through_task=owner['id'])
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('retired_due_on set to 2026-11-25', self.project_command('history', '--base', active)['error'])
+        item['retired_due_on'] = '2026-11-25'
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('check')['status'])
+        retired = self.commit_fixture()
+        for day in (25, 26):
+            self.review_day = day
+            status = self.project_command('status')['periodic_reviews'][2]
+            self.assertEqual(('owned_action', '2026-11-25'), (status['state'], status['next_review_by']))
+            context = self.project_command('context', owner['id'], '--phase', 'verify')
+            self.assertIn('scheduled observation due 2026-11-25', context['transferred_reviews'][0]['obligations'])
+        item['retired_due_on'] = '2026-11-24'
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('accepted retirement calendar cutoff', self.project_command('history', '--base', retired)['error'])
+        item['retired_due_on'] = '2026-11-25'
+        capture(25)
+        for compared in (active, retired):
+            self.assertEqual('passed', self.project_command('history', '--base', compared)['status'])
+        self.assertEqual('retired', self.project_command('status')['periodic_reviews'][2]['state'])
+        self.assertFalse(self.project_command('context', owner['id'], '--phase', 'verify')['transferred_reviews'])
+        self.assertEqual(unchanged, original.read_bytes())
+
+    def test_standalone_local_timing_progress_uses_run_and_source_not_hosted_scopes(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        row = delivery['scaffold_maintenance']['periodic_reviews'][1]
+        report = {'samples': [], 'objective_reviews': [], 'input_issues': [],
+                  'budget_follow_up': {'repeated_breaches': [], 'sustained_growth': []}}
+
+        def sample(source, run, day, seconds):
+            return {'run_id': run, 'source_commit': source, 'recorded_at': f'2026-11-{day}T08:00:00Z',
+                    'ci': None, 'profile': 'fast', 'report_status': 'passed', 'review_exclusion': None,
+                    'working_tree_dirty': False, 'seconds': {'harness': seconds}}
+
+        first = sample(base, 'local-first', 24, 80.812)
+        report['samples'] = [first]
+        self.add_periodic_record(row, report)
+        path.write_bytes(json_bytes(delivery))
+        accepted = self.commit_fixture()
+        second = sample(accepted, 'local-next', 25, 105.207)
+        report['samples'] = [second]
+        latest = self.add_periodic_record(row, report)
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('check')['status'])
+        self.assertEqual('passed', self.project_command('history', '--base', accepted)['status'])
+        evidence = read_json(latest)['evidence']
+        self.assertEqual(second['run_id'], evidence['local_fast']['run_id'])
+        self.assertEqual({'Linux pull_request', 'Linux push', 'Windows pull_request', 'Windows push',
+                          project_cli.maintenance.PRODUCT_TIMING}, set(evidence['pending']))
+        accepted = self.commit_fixture()
+        self.review_day = 26
+        # A later hosted collection clock does not make a repeated or older local run new.
+        for replay in (second, sample(base, 'uncaptured-older-run', 24, 81.0)):
+            with self.subTest(run=replay['run_id']):
+                report.update(samples=[replay], recent_collection={'collected_at': '2026-11-26T08:00:00Z',
+                                                                    'collected_samples': []})
+                self.add_periodic_record(row, report)
+                path.write_bytes(json_bytes(delivery))
+                self.assertIn('fresh comparable observation', self.project_command('history', '--base', accepted)['error'])
+                row['review_record'] = row['review_history'].pop()
+                row['reviewed_on'] = '2026-11-25'
+
+    def test_same_day_branch_progress_preserves_exact_outstanding_tips_and_adverse_review(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        key = 'branches-and-pull-requests'
+        item = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        tips = [f'{index:040x}' for index in range(1, 10)]
+        branches = [{'name': 'main', 'sha': base, 'status': 'default', 'protected': True}]
+        branches.extend({'name': f'topic-{index}', 'sha': tip, 'status': 'unique_history'}
+                        for index, tip in enumerate(tips))
+        raw = {'observed_at': '2026-11-25T06:00:00Z', 'repository': 'kacoyi/scopehub',
+               'default_branch': {'name': 'main', 'sha': base}, 'delete_branch_on_merge': True,
+               'errors': [], 'branches': branches, 'open_pull_requests': []}
+        original = self.add_periodic_record(item, raw)
+        before = original.read_bytes()
+        path.write_bytes(json_bytes(delivery))
+        accepted = self.commit_fixture()
+        raw_path = self.root / '.reports/observation.json'
+
+        def propose(label, hour, rows, *, deletes=True, finding=None):
+            raw_path.write_bytes(json_bytes({**raw, 'observed_at': f'2026-11-25T{hour:02}:00:00Z',
+                                            'branches': rows, 'delete_branch_on_merge': deletes}))
+            extra = ('--finding', finding) if finding else ()
+            record = self.project_command('observe-maintenance', key, '--report', str(raw_path), *extra)
+            if 'error' in record:
+                return record
+            relative = f'contracts/reviews/branch-{label}.json'
+            supplement = self.root / relative
+            supplement.write_bytes(json_bytes(record))
+            subprocess.run(['git', 'add', '--', relative], cwd=self.root, check=True)
+            self.protect_observation(supplement, raw_path)
+            item.update(review_history=[original.relative_to(self.root).as_posix()], review_record=relative)
+            path.write_bytes(json_bytes(delivery))
+            return record
+
+        traced = [{**branches[1], 'status': 'in_use', 'open_pr_heads': [12]}, *branches[2:]]
+        unchanged = propose('unchanged', 7, branches[:1] + branches[2:])
+        self.assertEqual(8, len(unchanged['evidence']['untraced_tips']))
+        self.assertIn('later same-day', self.project_command('history', '--base', accepted)['error'])
+        propose('old-clock', 6, [branches[0], *traced])
+        self.assertIn('later same-day', self.project_command('check')['error'])
+        replacement = {**branches[2], 'sha': 'f' * 40}
+        propose('rewritten', 7, [branches[0], traced[0], replacement, *branches[3:]])
+        self.assertIn('later same-day', self.project_command('check')['error'])
+        progress = propose('one-traced', 7, [branches[0], *traced])
+        expected = sorted(project_cli.maintenance.tip_identity('kacoyi/scopehub', tip) for tip in tips[1:])
+        self.assertEqual(expected, progress['evidence']['untraced_tips'])
+        self.assertEqual('passed', self.project_command('history', '--base', accepted)['status'])
+        self.assertIn(project_cli.maintenance.BRANCH_TRACE, self.project_command('status')['periodic_reviews'][2]['problem'])
+        self.assertEqual(before, original.read_bytes())
+        adverse = propose('simultaneous-adverse', 8, [branches[0], *traced], deletes=False)
+        self.assertIn('canonical feedback', adverse['error'])
+
+    def test_timing_review_freshness_uses_all_admitted_scopes_and_accepts_new_overlap(self):
+        path, delivery = self.periodic_fixture()
+        baseline = self.commit_fixture()
+        row = delivery['scaffold_maintenance']['periodic_reviews'][1]
+        self.review_day = 29
+
+        def attach(day, event, runs=None):
+            raw = self.timing_review(f'2026-11-{day}T08:00:00Z')
+            cohorts = [item for item in raw['objective_reviews'] if (item['platform'], item['event']) == ('Linux', event)]
+            identity = cohorts[0]['recent_runs']
+            if runs is not None:
+                identity[:] = runs
+            raw['objective_reviews'] = cohorts
+            raw['recent_collection']['collected_samples'] = [
+                {'run_id': run, 'platform': 'Linux', 'event': event} for run in identity]
+            self.add_periodic_record(row, raw)
+            path.write_bytes(json_bytes(delivery))
+            return identity
+
+        pr_runs = attach(24, 'pull_request')
+        self.commit_fixture()
+        push_runs = attach(25, 'push')
+        self.assertEqual('passed', self.project_command('check')['status'])
+        accepted = self.commit_fixture()
+        saved = read_json(path)['scaffold_maintenance']['periodic_reviews'][1]
+        attach(26, 'pull_request', list(reversed(pr_runs)))
+        for args in (('check',), ('history', '--base', accepted), ('history', '--base', baseline)):
+            self.assertIn('fresh comparable observation', self.project_command(*args)['error'])
+        self.assertEqual('evidence_invalid', self.project_command('status')['periodic_reviews'][1]['state'])
+
+        row.clear()
+        row.update(saved)
+        attach(27, 'pull_request', [pr_runs[1], pr_runs[0], '45556290000'])
+        for args in (('check',), ('history', '--base', accepted), ('history', '--base', baseline)):
+            self.assertEqual('passed', self.project_command(*args)['status'])
+        accepted = self.commit_fixture()
+        attach(28, 'push', list(reversed(push_runs)))
+        for args in (('check',), ('history', '--base', accepted), ('history', '--base', baseline)):
+            self.assertIn('fresh comparable observation', self.project_command(*args)['error'])
+
+    def test_same_day_branch_progress_follows_ancestry_and_binds_each_protection_revision(self):
+        path, delivery = self.periodic_fixture()
+        initial = self.commit_fixture()
+        tree = project_cli.feedback_git(self.root, 'rev-parse', f'{initial}^{{tree}}').stdout.decode().strip()
+
+        def checkpoint(message, *parents):
+            args = [arg for parent in parents for arg in ('-p', parent)]
+            return subprocess.check_output(
+                ['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                 '-c', 'commit.gpgsign=false', 'commit-tree', tree, *args, '-m', message],
+                cwd=self.root, text=True).strip()
+
+        old = checkpoint('Original default tip', initial)
+        advanced = checkpoint('Normal default-branch integration', old)
+        unrelated = checkpoint('Unrelated lineage from the common base', initial)
+        # A review checkout can contain valid observations from both lines. The transition still needs ancestry.
+        joined = checkpoint('Fixture holding both revisions', advanced, unrelated)
+        subprocess.run(['git', 'checkout', '--detach', joined], cwd=self.root, check=True, capture_output=True)
+
+        row = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        raw, protection = (self.root / '.reports' / name for name in ('branches.json', 'protection.json'))
+        raw.parent.mkdir(exist_ok=True)
+        settings = read_json(self.root / 'project/branch-protection.json')['configuration']
+        for key in ('enforce_admins', 'allow_force_pushes', 'allow_deletions', 'required_conversation_resolution'):
+            settings[key] = {'enabled': settings[key]}
+        names = ('alpha', 'beta', 'gamma')
+
+        def attach(label, hour, source, traced, protection_source):
+            clock = f'2026-11-25T{hour:02}:00:00Z'
+            branches = [{'name': 'main', 'sha': source, 'status': 'default', 'protected': True}]
+            for index, name in enumerate(names, 1):
+                entry = {'name': name, 'sha': f'{index:040x}', 'status': 'unique_history'}
+                if index <= traced:
+                    entry.update(status='in_use', open_pr_heads=[index])
+                branches.append(entry)
+            capture = {'observed_at': clock, 'repository': 'kacoyi/scopehub',
+                       'default_branch': {'name': 'main', 'sha': source}, 'delete_branch_on_merge': True,
+                       'errors': [], 'branches': branches, 'open_pull_requests': []}
+            raw.write_bytes(json_bytes(capture))
+            protection.write_bytes(json_bytes({'repository': capture['repository'], 'branch': 'main',
+                                               'branch_sha': protection_source, 'observed_at': clock,
+                                               'observed': settings}))
+            record = self.project_command('observe-maintenance', row['id'], '--report', str(raw),
+                                          '--report', str(protection))
+            self.assertEqual(source, record['source_commit'])
+            relative = f'contracts/reviews/branch-progress-{label}.json'
+            proposed = self.root / relative
+            proposed.parent.mkdir(exist_ok=True)
+            proposed.write_bytes(json_bytes(record))
+            subprocess.run(['git', 'add', '--', relative], cwd=self.root, check=True)
+            self.protect_observation(proposed, raw, protection)
+            row.update(reviewed_on='2026-11-25', review_record=relative)
+            path.write_bytes(json_bytes(delivery))
+            return record
+
+        first = attach('first', 6, old, 0, old)
+        self.assertTrue(first['evidence']['protection_observed'])
+        self.assertEqual(3, len(first['evidence']['untraced_tips']))
+        original_path = self.root / row['review_record']
+        original_bytes = original_path.read_bytes()
+        accepted = self.commit_fixture()
+        row['review_history'] = [row['review_record']]
+
+        wrong = attach('misbound', 7, advanced, 1, old)
+        self.assertFalse(wrong['evidence']['protection_observed'])
+        self.assertIn('later same-day', self.project_command('check')['error'])
+        attach('unrelated', 7, unrelated, 1, unrelated)
+        self.assertIn('same-day', self.project_command('history', '--base', accepted)['error'])
+
+        progress = attach('descendant', 8, advanced, 1, advanced)
+        self.assertTrue(progress['evidence']['protection_observed'])
+        self.assertEqual(2, len(progress['evidence']['untraced_tips']))
+        self.assertLess(set(progress['evidence']['untraced_tips']), set(first['evidence']['untraced_tips']))
+        for args in (('check',), ('history', '--base', accepted), ('history', '--base', initial)):
+            self.assertEqual('passed', self.project_command(*args)['status'])
+        self.assertEqual('checks_needed', self.project_command('status')['periodic_reviews'][2]['state'])
+        self.assertEqual(original_bytes, original_path.read_bytes())
+
+        accepted = self.commit_fixture()
+        row['review_history'].append(row['review_record'])
+        attach('reversal', 9, old, 2, old)
+        for args in (('check',), ('history', '--base', accepted), ('history', '--base', initial)):
+            self.assertIn('same-day', self.project_command(*args)['error'])
+        self.assertEqual('evidence_invalid', self.project_command('status')['periodic_reviews'][2]['state'])
+
+    def test_periodic_observation_assigns_real_followup_and_reopens_on_changed_occurrence(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        item = delivery['scaffold_maintenance']['periodic_reviews'][1]
+        review = self.timing_review('2026-11-24T00:00:00Z')
+        review['objective_reviews'][0]['recent_objective_breaches'] = 2
+        sha = digest(json_bytes(review))
+        feedback_path = self.root / 'project/feedback.json'
+        feedback = read_json(feedback_path)
+        entry = {'id': 'timing-observed-regression', 'source': f'Original timing observation {sha}.',
+                 'observation': 'Two verified ordinary runs exceeded the objective.', 'severity': 'minor',
+                 'status': 'open', 'task_ids': ['M0-001'], 'regression_checks': ['project-state'],
+                 'resolution': None, 'deferral_reason': None}
+        feedback['items'].append(entry)
+        feedback_path.write_bytes(json_bytes(feedback))
+        self.add_periodic_record(item, review, entry['id'])
+        path.write_bytes(json_bytes(delivery))
+        next_action = self.project_command('status', '--overview')['next']
+        self.assertEqual('owned_action', next_action['state'])
+        self.assertEqual('pnpm project:context M0-001 --phase verify', next_action['command'])
+        self.assertEqual('passed', self.project_command('history', '--base', base)['status'])
+        linked = self.commit_fixture()
+        item['interval_days'] = 15
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('postpone', self.project_command('history', '--base', linked)['error'])
+        item['interval_days'] = 7
+        path.write_bytes(json_bytes(delivery))
+        entry.update(status='deferred', deferral_reason='Wait for the next ordinary full PR cohort.')
+        feedback_path.write_bytes(json_bytes(feedback))
+        self.assertEqual('checks_needed', self.project_command('status')['periodic_reviews'][1]['state'])
+        entry.update(status='open', deferral_reason=None, occurrence=2)
+        feedback_path.write_bytes(json_bytes(feedback))
+        self.assertEqual('recheck_needed', self.project_command('status', '--overview')['next']['state'])
+
+    def test_clean_checkout_ages_into_due_and_keeps_owned_critical_feedback_visible(self):
+        self.periodic_fixture()
+        base = self.commit_fixture()
+        quiet = self.project_command('status', '--overview')
+        self.assertEqual(0, quiet['maintenance']['periodic_attention'])
+        self.assertIsNone(quiet['maintenance']['follow_through'])
+        self.review_day = 29
+        late = self.project_command('status', '--overview')
+        self.assertEqual('due', late['next']['state'])
+        self.assertEqual('coordinator', late['next']['owner'])
+        self.assertEqual('pnpm project:timing --recent 12', late['next']['command'])
+        self.assertEqual('passed', self.project_command('check')['status'])
+        self.assertEqual('passed', self.project_command('history', '--base', base)['status'])
+        subprocess.run(['git', 'diff', '--exit-code', 'HEAD'], cwd=self.root, check=True)
+
+        # The view consumes the same active work and unresolved feedback already
+        # selected by workfront. The calendar signal still has an actionable slot.
+        from scripts.development import status_view
+        state = workfront(self.root)
+        state['active_task_ids'] = ['M0-001']
+        state['unresolved_feedback'].append({'severity': 'critical', 'status': 'open',
+                                             'task_ids': state['active_task_ids'],
+                                             'id': 'synthetic-critical-followup'})
+        overview = status_view(state, overview=True)
+        self.assertEqual('synthetic-critical-followup', overview['next']['id'])
+        self.assertEqual('verification-timing', overview['maintenance']['follow_through']['id'])
+
+    def test_compatibility_intake_distinguishes_unchanged_changed_and_unavailable(self):
+        delivery_path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        historical = self.root / project_cli.maintenance.COMPATIBILITY_BASELINE
+        historical.parent.mkdir(exist_ok=True)
+        historical.write_bytes(json_bytes({'baseline': {'main': base}}))
+        untouched = self.commit_fixture()
+        key = 'compatibility-and-recovery'
+        args = ('observe-maintenance', key)
+        quiet = self.project_command(*args)
+        self.assertEqual(key, quiet['review_id'])
+        self.assertEqual([], quiet['evidence']['observations'])
+        self.assertEqual({}, quiet['evidence']['unverified_boundaries'])
+        item = delivery['scaffold_maintenance']['periodic_reviews'][-1]
+        item.update(reviewed_on=quiet['observed_at'][:10], review_record='contracts/reviews/compatibility.json')
+        record = self.root / item['review_record']
+        record.write_bytes(json_bytes(quiet))
+        delivery_path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', untouched)['status'])
+        baseline = self.commit_fixture()
+        load = project_cli.load_project
+        def with_owner(root):
+            project = load(root)
+            project['development'] = {'modules': [{'id': 'persistence', 'paths': ['crates/persistence']}]}
+            return project
+
+        self.enterContext(patch.object(project_cli, 'load_project', side_effect=with_owner))
+        consumer = self.root / 'crates/persistence/src/lib.rs'
+        consumer.parent.mkdir(parents=True)
+        consumer.write_text('pub const VERSION: u8 = 9;\n')
+        self.commit_fixture()
+        changed = self.project_command(*args)
+        self.assertEqual({'workspace-migrations': {'paths': ['crates/persistence/src/lib.rs'],
+                                                   'checks': ['state-migrations']}}, changed['changed_boundaries'])
+        self.assertEqual('checks_needed', self.project_command('status')['periodic_reviews'][-1]['state'])
+        delivery = read_json(delivery_path)
+        item = delivery['scaffold_maintenance']['periodic_reviews'][-1]
+        del item['review_record']
+        delivery_path.write_bytes(json_bytes(delivery))
+        historical.write_bytes(json_bytes({'baseline': {'main': 'a' * 40}}))
+        self.commit_fixture()
+        self.assertIn('comparable accepted', self.project_command(*args)['error'])
+        self.assertIn(key, self.project_command('history', '--base', baseline)['error'])
+
+    def test_quiet_timing_does_not_prove_recovery_from_a_task_receipt(self):
+        path, delivery = self.periodic_fixture()
+        self.commit_fixture()
+        feedback_path = self.root / 'project/feedback.json'
+        feedback = read_json(feedback_path)
+        row = {'id': 'timing-regression-repaired', 'source': 'Retained timing observation.',
+               'observation': 'A retained timing window exceeded the objective.', 'severity': 'minor',
+               'status': 'open', 'task_ids': ['M0-001'], 'regression_checks': ['project-state'],
+               'resolution': None, 'deferral_reason': None}
+        feedback['items'].append(row)
+        feedback_path.write_bytes(json_bytes(feedback))
+        report = self.report()
+        report_data = read_json(report)
+        report_data['observed_feedback'] = [project_cli.feedback_fingerprint(row)]
+        report.write_bytes(json_bytes(report_data))
+        receipt = archive_evidence(self.root, 'M0-001', report)
+        self.finish_first(receipt)
+        row.update(status='addressed', resolution={'cause': 'Repeated work.', 'correction': 'Reused work.',
+                                                  'prevention': 'Verify the selected check.'})
+        feedback_path.write_bytes(json_bytes(feedback))
+        self.review_hour = 13
+        item = delivery['scaffold_maintenance']['periodic_reviews'][1]
+        self.add_periodic_record(item, self.timing_review('2026-11-25T11:00:00Z'), row['id'])
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('checks_needed', self.project_command('status')['periodic_reviews'][1]['state'])
+        adverse = self.timing_review('2026-11-25T12:00:00Z')
+        adverse['objective_reviews'][0]['recent_objective_breaches'] = 2
+        again = self.root / '.reports/adverse.json'
+        again.write_bytes(json_bytes(adverse))
+        row['source'] += ' New comparable observation ' + digest(again.read_bytes())
+        feedback_path.write_bytes(json_bytes(feedback))
+        args = ('observe-maintenance', item['id'], '--report', str(again), '--finding', row['id'])
+        new_record = self.project_command(*args)
+        self.assertEqual(item['id'], new_record['review_id'])
+        recurrence = self.root / 'contracts/reviews/timing-recurrence.json'
+        recurrence.write_bytes(json_bytes(new_record))
+        subprocess.run(['git', 'add', '--', str(recurrence)], cwd=self.root, check=True)
+        self.protect_observation(recurrence, again)
+        item.setdefault('review_history', []).append(item['review_record'])
+        item['review_record'] = recurrence.relative_to(self.root).as_posix()
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('bound adverse finding', self.project_command('check')['error'])
+
+    def test_branch_projection_and_date_are_bound_to_minimized_input(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        item = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        raw = {'observed_at': '2026-11-25T09:00:00Z', 'repository': 'kacoyi/scopehub',
+               'default_branch': {'name': 'main', 'sha': base}, 'delete_branch_on_merge': True, 'errors': [],
+               'branches': [{'name': 'main', 'sha': base, 'status': 'default', 'protected': True},
+                            {'name': 'private-retained-name', 'sha': '7' * 40, 'status': 'unique_history'}],
+               'open_pull_requests': []}
+        record = self.add_periodic_record(item, raw)
+        path.write_bytes(json_bytes(delivery))
+        self.assertNotIn('private-retained-name', record.read_text())
+        (self.root / '.reports/observation.json').unlink()
+        self.assertEqual('passed', self.project_command('history', '--base', base)['status'])
+        view = self.project_command('status')['periodic_reviews'][2]
+        self.assertEqual('checks_needed', view['state'])
+        self.assertEqual('pnpm project:protection', view['command'])
+
+        row = read_json(record)
+        row['observed_at'] = '2026-11-24T09:00:00+00:00'
+        row['evidence']['summary']['branches']['unique_history'] = 0
+        item['reviewed_on'] = '2026-11-24'
+        path.write_bytes(json_bytes(delivery))
+        record.write_bytes(json_bytes(row))
+        self.assertIn('hash-bound', self.project_command('history', '--base', base)['error'])
+        self.assertIn('hash-bound', self.project_command('check')['error'])
+        row['facts']['branch_statuses'].remove('unique_history')
+        row['facts']['unique_tips'] = []
+        row['evidence']['untraced_tips'] = []
+        row['evidence']['pending'].remove(project_cli.maintenance.BRANCH_TRACE)
+        row['facts']['observed_at'] = row['observed_at']
+        del row['evidence']['summary']['branches']['unique_history']
+        row['report_sha256'] = digest(json_bytes(row['facts']))
+        record.write_bytes(json_bytes(row))
+        self.assertIn('protected intake', self.project_command('history', '--base', base)['error'])
+        self.assertIn('protected intake', self.project_command('check')['error'])
+        self.assertEqual('intake_needed', self.project_command('status')['periodic_reviews'][2]['state'])
+
+    def test_weekly_ref_and_incomplete_worktree_and_timing_are_scoped(self):
+        path, delivery = self.periodic_fixture()
+        base = self.commit_fixture()
+        report = self.root / '.reports/observation.json'
+        report.parent.mkdir()
+        key = 'weekly-regression-continuity'
+        raw = {'repository': 'alternate/repo', 'head_sha': base, 'observed_at': '2026-11-25T09:00:00Z',
+               'weekly_regression': {'status': 'passed', 'run': {
+                   'id': 1, 'run_attempt': 1, 'status': 'completed', 'conclusion': 'success',
+                   'head_sha': base, 'head_branch': 'elsewhere', 'event': 'schedule',
+                   'created_at': '2026-11-24T00:00:00Z'}}}
+        for repository, branch in [('alternate/repo', 'main'), ('kacoyi/scopehub', 'elsewhere')]:
+            raw['repository'], raw['weekly_regression']['run']['head_branch'] = repository, branch
+            report.write_bytes(json_bytes(raw))
+            self.assertIn('another repository or branch',
+                          self.project_command('observe-maintenance', key, '--report', str(report))['error'])
+        raw['weekly_regression']['run']['head_branch'] = 'main'
+        self.add_periodic_record(delivery['scaffold_maintenance']['periodic_reviews'][0], raw)
+        worktree = {'integration_tip': base, 'integration_ref': 'refs/remotes/origin/main',
+                    'observed_at': '2026-11-25T09:00:00Z', 'activity_issues': [], 'archive_error': None,
+                    'archive_root': '/private/archive/root', 'worktrees': [
+                        {'path': '/private/worktree/path', 'state': 'held', 'holds': ['checkout_observation_incomplete']}]}
+        record = self.add_periodic_record(delivery['scaffold_maintenance']['periodic_reviews'][3], worktree)
+        self.assertNotIn('/private', record.read_text())
+        pending = read_json(record)['evidence']['pending']
+        self.assertIn('complete worktree, process and checkout observations', pending)
+        self.assertIn('project-owned staging outside registered worktrees', pending)
+        raw_timing = self.timing_review('2026-11-25T09:00:00Z')
+        scopes = raw_timing['objective_reviews']
+        scopes[2]['recent_runs'] = scopes[0]['recent_runs']
+        raw_timing['recent_collection']['collected_samples'] = [
+            sample for sample in raw_timing['recent_collection']['collected_samples'] if sample['platform'] == 'Linux']
+        timing = self.add_periodic_record(delivery['scaffold_maintenance']['periodic_reviews'][1], raw_timing)
+        self.assertIn('Windows pull_request', read_json(timing)['evidence']['pending'])
+        path.write_bytes(json_bytes(delivery))
+        reviews = self.project_command('status')['periodic_reviews']
+        self.assertEqual(['observed', 'checks_needed', 'checks_needed'], [reviews[i]['state'] for i in (0, 1, 3)])
+
+    def test_uncatalogued_due_rule_and_retained_urgent_work_remain_visible(self):
+        path, delivery = self.periodic_fixture()
+        self.commit_fixture()
+        self.review_day = 29
+        delivery['scaffold_maintenance']['periodic_reviews'].append({
+            'id': 'replacement-rule', 'interval_days': 7, 'reviewed_on': '2026-11-21',
+            'actions': ['Agree on the source observation.'],
+        })
+        path.write_bytes(json_bytes(delivery))
+        from scripts.development import status_view
+        quiet = workfront(self.root)
+        self.assertEqual('policy_needed', quiet['periodic_reviews'][-1]['state'])
+        self.assertEqual('replacement-rule', status_view(quiet, overview=True)['next']['id'])
+        for tasks, expected in [([], 'assignment_needed'), (['M0-999'], 'planned_follow_through')]:
+            with self.subTest(expected=expected):
+                state = {**quiet, 'unresolved_feedback': [{
+                    'severity': 'critical', 'status': 'open', 'task_ids': tasks, 'id': 'synthetic-critical'}]}
+                result = status_view(state, overview=True)
+                self.assertEqual(expected, result['next']['state'])
+                self.assertEqual('replacement-rule', result['maintenance']['follow_through']['id'])
+        retained = {'matching_inputs': {'count': 1, 'items': [{
+            'check_id': 'project-state', 'report': '.reports/runs/20261125T005000.000000Z-abcdef12/test-report.json'}]}}
+        result = status_view({**quiet, 'retained_failures': retained}, overview=True)
+        self.assertEqual('retained_failure', result['next']['state'])
+        self.assertIn('project:diagnostic identify', result['next']['command'])
+        self.assertEqual('replacement-rule', result['maintenance']['follow_through']['id'])
+        self.assertEqual('pnpm project:source project/development.json /modules', result['details']['modules'])
+
+    def test_timing_recovery_uses_the_matching_producer_finding_and_scope(self):
+        from scripts.maintenance import producer_recovery
+        scope = {'repository': 'kacoyi/scopehub', 'event': 'pull_request', 'profile': 'full', 'platform': 'Windows'}
+        repair = 'a' * 40
+        finding = {'id': 'timing-pr-windows', 'verification_budget': {**scope, 'repair_commit': repair}}
+        sample = {'run_id': 'windows-change-45563183277-1', 'source_commit': 'b' * 40,
+                  'recorded_at': '2026-11-25T12:00:00Z'}
+        verified = {'status': 'recovered', 'repair_commit': repair, 'comparisons': [{'recovered': sample}]}
+        row = {'feedback_id': finding['id'], 'scope': scope, 'recovery': verified}
+        self.assertEqual(sample['run_id'], producer_recovery(finding, [row])['run_id'])
+        for bad in [
+            {**row, 'feedback_id': 'another-finding'},
+            {**row, 'scope': {**scope, 'event': 'push'}},
+            {**row, 'scope': {**scope, 'platform': 'Linux'}},
+            {**row, 'recovery': {**verified, 'status': 'pending'}},
+            {**row, 'recovery': {**verified, 'repair_commit': 'c' * 40}},
+            {**row, 'recovery': {**verified, 'comparisons': []}},
+        ]:
+            with self.subTest(bad=bad):
+                self.assertIsNone(producer_recovery(finding, [bad]))
+
+    def test_verified_branch_copy_covers_only_its_exact_unique_tip(self):
+        path, delivery = self.periodic_fixture()
+        first = self.commit_fixture()
+        tree = subprocess.check_output(['git', 'rev-parse', f'{first}^{{tree}}'], cwd=self.root, text=True).strip()
+        tip = subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                                       '-c', 'commit.gpgsign=false', 'commit-tree', tree, '-m', 'Retained tip'],
+                                      cwd=self.root, text=True).strip()
+        subprocess.run(['git', 'update-ref', 'refs/tags/retained-tip', tip], cwd=self.root, check=True)
+        dispositions = self.root / 'contracts/reviews/recovery-disposition.json'
+        dispositions.parent.mkdir(exist_ok=True)
+        dispositions.write_bytes(json_bytes({'version': 1, 'dispositions': [{
+            'head': tip, 'disposition': 'superseded', 'reason': 'Exact bytes retained independently.',
+            'recoverable_ref': 'refs/tags/retained-tip'}]}))
+        source = self.commit_fixture()
+        key = 'branches-and-pull-requests'
+        branch = {'observed_at': '2026-11-24T08:00:00Z', 'repository': 'kacoyi/scopehub',
+                  'default_branch': {'name': 'main', 'sha': source}, 'delete_branch_on_merge': True,
+                  'errors': [], 'branches': [{'name': 'main', 'sha': source, 'status': 'default', 'protected': True},
+                                             {'name': 'private-tip', 'sha': tip, 'status': 'unique_history'}],
+                  'open_pull_requests': []}
+        row = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        first_observation = self.add_periodic_record(row, branch)
+        self.assertIn(project_cli.maintenance.BRANCH_TRACE, read_json(first_observation)['evidence']['pending'])
+        path.write_bytes(json_bytes(delivery))
+        before = self.commit_fixture()
+        # Merely disappearing from a subsequent inventory does not establish recovery.
+        branch['branches'].pop()
+        branch['observed_at'] = '2026-11-25T08:00:00Z'
+        latest = self.add_periodic_record(row, branch)
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', before)['status'])
+        view = self.project_command('status')['periodic_reviews'][2]
+        self.assertEqual('checks_needed', view['state'])
+        self.assertIn(project_cli.maintenance.BRANCH_TRACE, view['problem'])
+        raw = self.root / '.reports/observation.json'
+        recovered = self.project_command('observe-maintenance', key, '--report', str(raw), '--dispositions',
+                                         f'{source}:contracts/reviews/recovery-disposition.json')
+        self.assertEqual([project_cli.maintenance.tip_identity('kacoyi/scopehub', tip)], recovered['facts']['traced_tips'])
+        self.assertNotIn('private-tip', json.dumps(recovered))
+        self.assertIn('effective protection', recovered['evidence']['pending'][0])
+        self.assertIn(latest.relative_to(self.root).as_posix(), row['review_record'])
+
+    def test_independent_local_and_product_timing_evidence_can_cover_each_scope(self):
+        self.periodic_fixture()
+        base = self.commit_fixture()
+        project = load_project(self.root)
+        slices = ('M0-001', 'M0-002')
+        project['delivery']['scenarios'].append({'id': 'synthetic-comparable-scenario',
+                                                 'task_ids': list(slices), 'checks': ['project-state']})
+        evidence_directory = self.root / 'project/evidence'
+        evidence_directory.mkdir(exist_ok=True)
+        product = {'kind': 'scopehub-product-delivery-timing-v1', 'scenario': 'synthetic-comparable-scenario',
+                   'slices': []}
+        for task_id in slices:
+            task = project['tasks'][task_id]
+            usable = f'project/evidence/{task_id}-usable.json'
+            main = f'project/evidence/{task_id}-main.json'
+            receipt = {'recorded_at': '2026-11-25T08:30:00Z',
+                       'source': {'git_head': base, 'working_tree_dirty': False},
+                       'checks': [{'id': 'project-state', 'status': 'passed'}]}
+            (self.root / usable).write_bytes(json_bytes(receipt))
+            (self.root / main).write_bytes(json_bytes({**receipt, 'ci': {'repository': 'kacoyi/scopehub',
+                           'event': 'push', 'head_sha': base}}))
+            task['evidence'] = [{'path': usable}, {'path': main}]
+            product['slices'].append({'task_id': task_id, 'usable_receipt': usable, 'verified_main_receipt': main,
+                   'work_started_at': '2026-11-25T08:00:00Z', 'usable_at': '2026-11-25T08:08:00Z',
+                   'pr_created_at': '2026-11-25T08:10:00Z', 'verified_main_at': '2026-11-25T08:13:00Z'})
+        raw = self.root / '.reports/timing-input.json'
+        raw.parent.mkdir()
+        timing = self.timing_review('2026-11-25T09:00:00Z')
+        timing['samples'] = [{'run_id': 'synthetic-local-fast', 'source_commit': base,
+                              'recorded_at': '2026-11-25T08:00:00Z', 'profile': 'fast',
+                              'report_status': 'passed', 'review_exclusion': None, 'working_tree_dirty': False,
+                              'seconds': {'harness': 13.0}, 'ci': None}]
+        raw.write_bytes(json_bytes(timing))
+        supplement = self.root / '.reports/product-timing.json'
+        supplement.write_bytes(json_bytes(product))
+        args = ('observe-maintenance', 'verification-timing', '--report', str(raw))
+        with patch.object(project_cli, 'load_project', return_value=project):
+            local = self.project_command(*args)
+            self.assertEqual([project_cli.maintenance.PRODUCT_TIMING], local['evidence']['pending'])
+            both = self.project_command(*args, '--report', str(supplement))
+            self.assertEqual([], both['evidence']['pending'])
+            self.assertEqual(480, both['evidence']['product_delivery']['work_to_usable_median_seconds'])
+            self.assertEqual(180, both['evidence']['product_delivery']['pr_to_verified_main_median_seconds'])
+            local_only = {**timing, 'recent_collection': None, 'objective_reviews': []}
+            raw.write_bytes(json_bytes(local_only))
+            local_capture = self.project_command(*args)
+            self.assertIsNone(local_capture['source_commit'])
+            self.assertEqual('synthetic-local-fast', local_capture['evidence']['local_fast']['run_id'])
+            self.assertIn('Windows push', local_capture['evidence']['pending'])
+            raw.write_bytes(json_bytes(timing))
+            product['slices'][0]['verified_main_receipt'] = product['slices'][1]['verified_main_receipt']
+            supplement.write_bytes(json_bytes(product))
+            self.assertIn('same slice', self.project_command(*args, '--report', str(supplement))['error'])
+
+    def test_timing_original_does_not_inherit_the_review_checkout_source(self):
+        self.periodic_fixture()
+        base = self.commit_fixture()
+        key = 'verification-timing'
+        raw = self.root / '.reports/timing.json'
+        raw.parent.mkdir(exist_ok=True)
+        inputs = self.timing_review('2026-11-25T07:00:00Z')
+        raw.write_bytes(json_bytes(inputs))
+        args = ('observe-maintenance', key, '--report', str(raw))
+        pending = self.project_command(*args)
+        self.assertIsNone(pending['source_commit'])
+        self.assertIn(project_cli.maintenance.LOCAL_FAST, pending['evidence']['pending'])
+        self.assertIn(project_cli.maintenance.PRODUCT_TIMING, pending['evidence']['pending'])
+        marker = self.root / 'reviewer.txt'
+        marker.write_text('A later independent review checkout.\n')
+        later = self.commit_fixture()
+        self.assertNotEqual(base, later)
+        self.assertEqual(pending, self.project_command(*args))
+        file = self.root / '.reports/proposed-timing.json'
+        verify = ('verify-maintenance', str(file), '--report', str(raw))
+        file.write_bytes(json_bytes(pending))
+        self.assertIsNone(self.project_command(*verify)['source_commit'])
+        for substitute in (base, later):
+            pending['source_commit'] = pending['facts']['source_commit'] = substitute
+            pending['report_sha256'] = digest(json_bytes(pending['facts']))
+            file.write_bytes(json_bytes(pending))
+            self.assertIn('differs from', self.project_command(*verify)['error'])
+        inputs['recent_collection']['capture_source'] = base
+        raw.write_bytes(json_bytes(inputs))
+        positive = self.project_command(*args)
+        self.assertEqual(base, positive['source_commit'])
+        file.write_bytes(json_bytes(positive))
+        self.assertEqual(base, self.project_command(*verify)['source_commit'])
+
+    def test_adverse_supplement_and_next_day_preserve_every_admitted_predecessor(self):
+        path, delivery = self.periodic_fixture()
+        source = self.commit_fixture()
+        key = 'branches-and-pull-requests'
+        row = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        branch = {'observed_at': '2026-11-24T06:00:00Z', 'repository': 'kacoyi/scopehub',
+                  'default_branch': {'name': 'main', 'sha': source}, 'delete_branch_on_merge': True,
+                  'errors': [], 'branches': [{'name': 'main', 'sha': source, 'status': 'default', 'protected': True}],
+                  'open_pull_requests': []}
+        original = self.add_periodic_record(row, branch)
+        original_bytes = original.read_bytes()
+        path.write_bytes(json_bytes(delivery))
+        initial = self.commit_fixture()
+        feedback_path = self.root / 'project/feedback.json'
+        feedback = read_json(feedback_path)
+        raw = self.root / '.reports/observation.json'
+        policy = read_json(self.root / 'project/branch-protection.json')['configuration']
+        for setting in ('enforce_admins', 'allow_force_pushes', 'allow_deletions', 'required_conversation_resolution'):
+            policy[setting] = {'enabled': policy[setting]}
+        protection = self.root / '.reports/protection.json'
+        settings = {'repository': 'kacoyi/scopehub', 'branch': 'main', 'branch_sha': source,
+                    'observed_at': '2026-11-24T07:00:00Z', 'observed': policy}
+        policy['allow_deletions']['enabled'] = True
+        protection.write_bytes(json_bytes(settings))
+        args = ('observe-maintenance', key, '--report', str(raw), '--report', str(protection))
+        self.assertIn('canonical feedback', self.project_command(*args)['error'])
+        feedback['items'].append({'id': 'branch-deletion-observed', 'severity': 'minor', 'status': 'open',
+                                  'source': 'Original digest ' + digest(protection.read_bytes()),
+                                  'observation': 'Protected branch permitted deletion.', 'task_ids': ['M0-001'],
+                                  'regression_checks': ['project-state'], 'resolution': None, 'deferral_reason': None})
+        feedback_path.write_bytes(json_bytes(feedback))
+        adverse = self.project_command(*args, '--finding', 'branch-deletion-observed')
+        second = self.root / 'contracts/reviews/accepted-adverse.json'
+        second.write_bytes(json_bytes(adverse))
+        subprocess.run(['git', 'add', '--', str(second)], cwd=self.root, check=True)
+        self.protect_observation(second, raw, protection)
+        row['review_history'] = [row['review_record']]
+        row['review_record'] = second.relative_to(self.root).as_posix()
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', initial)['status'])
+        second_base = self.commit_fixture()
+        self.assertEqual('owned_action', self.project_command('status')['periodic_reviews'][2]['state'])
+        branch['observed_at'] = '2026-11-25T06:00:00Z'
+        settings['observed_at'] = '2026-11-25T07:00:00Z'
+        policy['allow_deletions']['enabled'] = False
+        raw.write_bytes(json_bytes(branch))
+        protection.write_bytes(json_bytes(settings))
+        third = self.root / 'contracts/reviews/accepted-next-day.json'
+        third.write_bytes(json_bytes(self.project_command(*args, '--finding', 'branch-deletion-observed')))
+        subprocess.run(['git', 'add', '--', str(third)], cwd=self.root, check=True)
+        self.protect_observation(third, raw, protection)
+        row['review_history'].append(row['review_record'])
+        row.update(reviewed_on='2026-11-25', review_record=third.relative_to(self.root).as_posix())
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', second_base)['status'])
+        third_base = self.commit_fixture()
+        self.assertEqual('passed', self.project_command('check')['status'])
+        original.write_bytes(original_bytes + b' ')
+        self.assertIn('predecessor', self.project_command('history', '--base', third_base)['error'])
+        self.assertIn('predecessor', self.project_command('check')['error'])
+        original.write_bytes(original_bytes)
+        original.unlink()
+        self.assertTrue(self.project_command('status')['periodic_reviews'][2]['review_due'])
+        original.write_bytes(original_bytes)
+        old = row['review_history'].pop(0)
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('admitted predecessor', self.project_command('history', '--base', third_base)['error'])
+        row['review_history'].insert(0, old)
+
+    def test_same_day_protection_supplement_preserves_approved_predecessor(self):
+        path, delivery = self.periodic_fixture()
+        ledger = self.ledger()
+        successor = task_by_id(ledger, 'M0-001')
+        successor['scope'].append('project/delivery.json')
+        self.save_ledger(ledger)
+        base = self.commit_fixture()
+        branch = 'branches-and-pull-requests'
+        item = delivery['scaffold_maintenance']['periodic_reviews'][2]
+        branch_input = {'observed_at': '2026-11-25T08:00:00Z', 'repository': 'kacoyi/scopehub',
+                        'default_branch': {'name': 'main', 'sha': base}, 'delete_branch_on_merge': True,
+                        'errors': [], 'branches': [{'name': 'main', 'sha': base, 'status': 'default', 'protected': True}],
+                        'open_pull_requests': []}
+        previous = self.add_periodic_record(item, branch_input)
+        original = previous.read_bytes()
+        path.write_bytes(json_bytes(delivery))
+        item.update(retired_reason='Transfer exact missing protection observation.', follow_through_task=successor['id'])
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('owned_action', self.project_command('status')['periodic_reviews'][2]['state'])
+        before = self.commit_fixture()
+        raw = self.root / '.reports/observation.json'
+        settings = read_json(self.root / 'project/branch-protection.json')['configuration']
+        for key in ('enforce_admins', 'allow_force_pushes', 'allow_deletions', 'required_conversation_resolution'):
+            settings[key] = {'enabled': settings[key]}
+        protection = self.root / '.reports/protection.json'
+        protection.write_bytes(json_bytes({'repository': 'kacoyi/scopehub', 'branch': 'main', 'branch_sha': base,
+                                            'observed_at': '2026-11-25T09:00:00Z', 'observed': settings}))
+        args = ('observe-maintenance', branch, '--report', str(raw), '--report', str(protection))
+        observation = self.project_command(*args)
+        self.assertEqual(observation, self.project_command(*args))
+        self.assertEqual([], observation['evidence']['pending'])
+        supplement = self.root / 'contracts/reviews/branch-supplement.json'
+        supplement.write_bytes(json_bytes(observation))
+        subprocess.run(['git', 'add', '--', str(supplement)], cwd=self.root, check=True)
+        self.protect_observation(supplement, raw, protection)
+        item['review_history'] = [item['review_record']]
+        item['review_record'] = supplement.relative_to(self.root).as_posix()
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', before)['status'])
+        closed = self.project_command('status')['periodic_reviews'][2]
+        self.assertEqual('retired', closed['state'])
+        self.assertEqual(successor['id'], closed['follow_through_task'])
+        self.assertFalse(closed['review_due'])
+        self.review_day = 30
+        self.assertEqual('retired', self.project_command('status')['periodic_reviews'][2]['state'])
+        self.assertEqual(original, previous.read_bytes())
+        previous.unlink()
+        self.assertIn('observation file', self.project_command('status')['periodic_reviews'][2]['problem'].lower())
+
+    def test_legacy_worktree_retirement_must_retain_owned_external_stage_scope(self):
+        path, delivery = self.periodic_fixture()
+        ledger = self.ledger()
+        owner = task_by_id(ledger, 'M0-001')
+        owner['scope'].append('project/delivery.json')
+        self.save_ledger(ledger)
+        base = self.commit_fixture()
+        item = delivery['scaffold_maintenance']['periodic_reviews'][3]
+        item.update(retired_reason='Use the scoped successor task.')
+        path.write_bytes(json_bytes(delivery))
+        self.assertIn('external staging', self.project_command('history', '--base', base)['error'].lower())
+        item['follow_through_task'] = owner['id']
+        path.write_bytes(json_bytes(delivery))
+        self.assertEqual('passed', self.project_command('history', '--base', base)['status'])
+        status = self.project_command('status')['periodic_reviews'][3]
+        self.assertEqual('owned_action', status['state'])
+        self.assertIn('staging outside registered worktrees', status['problem'])
+        self.assertIn(owner['id'], status['command'])
+
+    def test_cold_critical_lookup_is_stable_and_read_only(self):
+        self.periodic_fixture()
+        feedback_file = self.root / 'project/feedback.json'
+        original = read_json(feedback_file)
+        item = {'id': 'critical-from-a-new-session', 'source': 'Synthetic isolated report.',
+                'observation': 'Restoring shows an earlier selection.', 'severity': 'critical',
+                'status': 'open', 'task_ids': ['M0-001'], 'regression_checks': ['project-state'],
+                'resolution': None, 'deferral_reason': None}
+        other = {**item, 'id': 'unassigned-minor', 'severity': 'minor'}
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.commit_fixture()
+        for items in ([item, other], [other, item]):
+            feedback_file.write_bytes(json_bytes({**original, 'items': items}))
+            overview = self.project_command('status', '--overview', '--read-only')
+            command = shlex.split(overview['next']['command'])
+            executable = './.venv/Scripts/python.exe' if os.name == 'nt' else './.venv/bin/python'
+            self.assertEqual([executable, '-B', 'scripts/project.py'], command[:3])
+            focused = self.project_command(*command[3:])
+            self.assertEqual(item, focused['value'])
+            self.assertLess(len(json_bytes(focused)), 1500)
+            self.assertIn('--id critical-from-a-new-session', overview['next']['command'])
+            self.assertIn('scripts/project.py source project/development.json /modules', overview['details']['modules'])
+        task_id = 'M0-002'
+        owned = {**item, 'id': 'another-critical-with-owner', 'task_ids': [task_id]}
+        updated = self.ledger()
+        task = task_by_id(updated, task_id)
+        task.update(status='active', plan=task_by_id(updated, 'M0-001')['plan'])
+        self.save_ledger(updated)
+        for items in ([owned, item], [item, owned]):
+            feedback_file.write_bytes(json_bytes({**original, 'items': items}))
+            for read_only in (False, True):
+                overview = self.project_command('status', '--overview', *(['--read-only'] if read_only else []))
+                self.assertEqual(owned['id'], overview['next']['id'])
+                self.assertEqual(1, overview['backlog']['unassigned_findings'])
+                command = shlex.split(overview['backlog']['unassigned_lookup'])
+                query = self.project_command(*command[3:] if read_only else ['source', *command[2:]])
+                self.assertEqual([item['id']], [row['id'] for row in query['items']])
+                self.assertLess(len(json_bytes(query)), 1000)
+                detail = shlex.split(query['items'][0]['command'])
+                self.assertEqual(item, self.project_command(*detail[3:] if read_only else ['source', *detail[2:]])['value'])
+        from scripts.development import read_only_project_command
+        with patch('scripts.development.os.name', 'nt'):
+            self.assertEqual('./.venv/Scripts/python.exe -B scripts/project.py source project/feedback.json --id '
+                             'critical-from-a-new-session',
+                             read_only_project_command('source', 'project/feedback.json', '--id', item['id']))
+
+    def test_bound_feedback_lookup_and_paged_queue_read_the_same_committed_tree(self):
+        self.periodic_fixture()
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        path = self.root / 'project/feedback.json'
+        feedback = read_json(path)
+        rows = [{'id': f'fixture-unassigned-{index}', 'source': 'Synthetic review input.',
+                 'observation': f'Observed state {index}.', 'severity': 'critical', 'status': 'open',
+                 'task_ids': ['M0-001'], 'regression_checks': ['project-state'],
+                 'resolution': None, 'deferral_reason': None} for index in range(7)]
+        path.write_bytes(json_bytes({**feedback, 'items': list(reversed(rows))}))
+        delivery_path = self.root / 'project/delivery.json'
+        current_delivery = delivery_path.read_bytes()
+        historical_delivery = json.loads(current_delivery)
+        del historical_delivery['scaffold_maintenance']
+        delivery_path.write_bytes(json_bytes(historical_delivery))
+        reviewed = self.commit_fixture()
+        delivery_path.write_bytes(current_delivery)
+        args = ('source', 'project/feedback.json')
+        live_args = (*args, '--unassigned')
+        bound_args = (*live_args, '--source', reviewed)
+        self.assertEqual(7, self.project_command(*live_args)['total'])
+        initial = self.project_command(*bound_args, '--read-only')
+        self.assertEqual(reviewed, initial['source_commit'])
+        self.assertEqual([row['id'] for row in rows[:5]], [row['id'] for row in initial['items']])
+        self.assertIn(f'--source {reviewed}', initial['more'])
+        # Existing scoped review commands reopen the named tree even when the working data differs.
+        changed = {**rows[0], 'observation': 'Changed and assigned in the working tree.', 'task_ids': ['M0-002']}
+        path.write_bytes(json_bytes({**feedback, 'items': [changed, *rows[1:]]}))
+        self.assertEqual(6, self.project_command(*live_args)['total'])
+        self.assertEqual(changed, self.project_command(*args, '--id', changed['id'])['value'])
+        self.assertEqual(7, self.project_command(*bound_args)['total'])
+        for mode in ((), ('--read-only',)):
+            queue = self.project_command(*bound_args, *mode)
+            continued = self.project_command(*shlex.split(queue['more'])[3:])
+            self.assertEqual(reviewed, continued['source_commit'])
+            self.assertEqual([row['id'] for row in rows[5:]], [row['id'] for row in continued['items']])
+            detail = self.project_command(*shlex.split(queue['items'][0]['command'])[3:])
+            self.assertEqual(reviewed, detail['source_commit'])
+            self.assertEqual(rows[0], detail['value'])
+            self.assertEqual('Link this existing finding to an unfinished corrective task and verify its assigned checks.',
+                             detail['follow_through'])
+        dirty = self.project_command('context', 'M0-002', '--phase', 'verify', '--source', reviewed)
+        self.assertIn('requires a clean checkout', dirty['error'])
+        self.commit_fixture()
+        self.assertEqual(7, self.project_command(*bound_args)['total'])
+        moved = self.project_command('context', 'M0-002', '--phase', 'verify', '--source', reviewed)
+        self.assertIn('does not match checkout HEAD', moved['error'])
+        self.assertIn('no JSON pointer', self.project_command(*args, '/items', '--unassigned', '--source', reviewed)['error'])
+
+    def test_bound_context_routes_transferred_scope_to_immutable_policy(self):
+        path, delivery = self.periodic_fixture()
+        ledger = self.ledger()
+        owner = task_by_id(ledger, 'M0-001')
+        owner['scope'].append('project/delivery.json')
+        self.save_ledger(ledger)
+        row = delivery['scaffold_maintenance']['periodic_reviews'][3]
+        row.update(retired_reason='Keep the staging scope assigned to the successor.', follow_through_task=owner['id'])
+        path.write_bytes(json_bytes(delivery))
+        reviewed = self.commit_fixture()
+        args = ('context', owner['id'], '--phase', 'verify')
+        ordinary = self.project_command(*args)
+        self.assertIn('staging outside registered worktrees', ordinary['transferred_reviews'][0]['obligations'])
+        result = self.project_command(*args, '--source', reviewed)
+        transfer, = result['transferred_reviews']
+        self.assertEqual('recorded transfer policy', transfer['scope'])
+        policy = self.project_command(*shlex.split(transfer['policy_command'])[3:])
+        self.assertEqual(row, policy['value'])
+        self.assertEqual(reviewed, policy['source_commit'])
+
+    def test_chart_and_prototype_passes_cannot_satisfy_the_v1_workbench_gate(self):
+        project = load_project(project_cli.ROOT)
+        gate = 'chart-free-workbench'
+        self.assertIn(gate, harness.select_checks(project, profile='release'))
+        self.assertIn(gate, project['delivery']['release_policy']['required_checks'])
+        self.assertIn(gate, harness.select_checks(project, task_id='M2-013'))
+        self.assertEqual('current-contract', project['tasks']['M2-013']['delivery'])
+
+        # Give every other check a passing result, including the chart and renderer probe.
+        results = [{'id': key, 'status': 'passed'} for key in project['checks'] if key != gate]
+        for result, expected in (([], 'blocked'), ([{'id': gate, 'status': 'blocked'}], 'blocked'),
+                                 ([{'id': gate, 'status': 'failed'}], 'failed'),
+                                 ([{'id': gate, 'status': 'passed'}], 'passed')):
+            with self.subTest(result=result):
+                milestones, acceptance = product_progress(project, results + result)
+                workbench, = (row for row in acceptance if gate in row['checks'])
+                self.assertEqual(expected, workbench['status'])
+                milestone = next(row for row in milestones if row['id'] == 'M2')
+                self.assertEqual(expected, milestone['verification'])
+
     def test_recurring_review_becomes_due_and_exposes_the_action(self):
         delivery = load_project(self.root)['delivery']
         before, = periodic_reviews(delivery, date(2026, 11, 27))
@@ -189,13 +1284,14 @@ class DeliveryTests(ProjectFixture):
             ),
         )
         notice = save('THIRD_PARTY_NOTICES', b'Synthetic third-party notices and license text.\n')
+        owner = save('owner-workbench.json', owner_workbench_fixture(identity, installer['sha256']))
         save(
             'build-manifest.json',
-            dict(identity, installer=installer, windows_observations=observations, performance=performance,
+            dict(identity, installer=installer, windows_observations=observations, performance=performance, owner_workbench=owner,
                  third_party_licenses=[notice]),
         )
         report['candidate_artifacts'] = release_artifacts(
-            run_dir, report['source'], load_project(self.root)['spec']['acceptance']['performance']
+            run_dir, report['source'], load_project(self.root)['catalog']['desktop_performance']
         )
         report_path.write_bytes(json_bytes(report))
         return report_path, report
@@ -208,6 +1304,20 @@ class DeliveryTests(ProjectFixture):
         self.assertTrue(result['technical_ready'])
         self.assertEqual('not_evaluated', result['authorization'])
         self.assertEqual('present_release_proposal', result['recommendation'])
+
+    def test_release_readiness_rejects_install_and_performance_only_ownerless_candidate(self):
+        path, report = self.completed_release_fixture()
+        manifest_path = self.root / '.reports/runs/fixture/candidate/build-manifest.json'
+        manifest = read_json(manifest_path)
+        del manifest['owner_workbench']
+        contents = json_bytes(manifest)
+        manifest_path.write_bytes(contents)
+        report['candidate_artifacts']['manifest_sha256'] = digest(contents)
+        path.write_bytes(json_bytes(report))
+        result = readiness(self.root)
+        self.assertFalse(result['technical_ready'])
+        self.assertIn('owner workbench', ' '.join(result['blockers']))
+        self.assertEqual('not_evaluated', result['authorization'])
 
     def test_bound_hosted_release_and_main_provenance(self):
         latest, report = self.completed_release_fixture()
@@ -470,17 +1580,52 @@ class DeliveryTests(ProjectFixture):
         ]
         obs = {
             'kind': key,
+            'observation_version': 2,
             'commit': source['git_head'],
             'inputs_sha256': source['sha256'],
             'operator': 'synthetic operator',
             'observed_at': '2026-01-01T12:00:00Z',
-            'surface': 'ubuntu-graphical-workspace',
+            'surface': 'native-ubuntu-tauri-webkitgtk', 'host': ubuntu_test_host(),
+            'screenshot_scope': 'synthetic', 'sharing_scope': 'redacted',
             'actions': dict.fromkeys(names, {'status': 'passed', 'observed': 'Observed synthetic test outcome.'}),
             'external_sessions': dict.fromkeys(['text', 'voice', 'cli', 'desktop'], 'pending'),
             'screenshots': [{'path': 'fixture.png', 'sha256': digest(image)}],
         }
-        (directory / 'observation.json').write_bytes(json_bytes(obs))
+        observation_path = directory / 'observation.json'
+        def check_variation(record, message):
+            observation_path.write_bytes(json_bytes(record))
+            for hosted in (False, True):
+                with self.subTest(message=message, hosted=hosted), self.assertRaisesRegex(ProjectError, message):
+                    field_observation(self.root, key, hosted=hosted)
+
+        legacy = {key: value for key, value in obs.items() if key not in ('observation_version', 'host')}
+        check_variation(dict(legacy, surface='ubuntu-graphical-workspace'), 'observation_version')
+        check_variation(obs, 'lacks required actions')
+        chart_free = {'workbench-from-blank', 'workbench-edit', 'workbench-ai-reshape', 'workbench-manual-detail',
+                      'workbench-refresh', 'workbench-source-selection', 'workbench-undo', 'workbench-recover',
+                      'workbench-reopen'}
+        obs['actions'].update(dict.fromkeys(chart_free, {'status': 'passed', 'observed': 'Visible fixture outcome.'}))
+        for timestamp, error in (('2999-01-01T02:00:00+02:00', 'future observation time'),
+                                 ('2026-01-01T12:00:00', 'timezone-aware')):
+            check_variation(dict(obs, observed_at=timestamp), error)
+        for surface in ('ubuntu-graphical-workspace', 'chromium-app-mode', 'standalone-vite'):
+            check_variation(dict(obs, surface=surface), 'native Ubuntu')
+        for field in ('os', 'ubuntu_version', 'webkitgtk_version', 'process_name', 'process_id', 'window_id', 'window_process_id'):
+            check_variation(dict(obs, host={k: v for k, v in obs['host'].items() if k != field}),
+                            'Ubuntu|ubuntu_version|webkitgtk_version|process|window_id')
+        for field, value in (('os', 'Debian'), ('ubuntu_version', 'latest'), ('webkitgtk_version', 'unknown'),
+                             ('process_name', 'chromium'), ('window_process_id', 456), ('process_id', True)):
+            check_variation(dict(obs, host={**obs['host'], field: value}), 'Ubuntu|ubuntu_version|webkitgtk_version|process')
+        observation_path.write_bytes(json_bytes(obs))
         result = field_observation(self.root, key)
+        self.assertEqual(2, result['observation_version'])
+        offset = timezone(timedelta(hours=-7))
+        near = (datetime.now(timezone.utc) + timedelta(minutes=4)).astimezone(offset).isoformat()
+        observation_path.write_bytes(json_bytes(dict(obs, observed_at=near)))
+        for hosted in (False, True):
+            self.assertEqual(2, field_observation(self.root, key, hosted=hosted)['observation_version'])
+        late = (datetime.now(timezone.utc) + timedelta(minutes=6)).astimezone(offset).isoformat()
+        check_variation(dict(obs, observed_at=late), 'future observation time')
         self.assertEqual(obs['external_sessions'], result['external_sessions'])
         failed = dict(obs, actions={**obs['actions'], 'reconnect': {'status': 'failed', 'observed': 'No chart'}})
         (directory / 'observation.json').write_bytes(json_bytes(failed))
@@ -514,6 +1659,7 @@ class DeliveryTests(ProjectFixture):
         ]
         win = {
             'kind': key,
+            'observation_version': 2, 'screenshot_scope': 'synthetic', 'sharing_scope': 'redacted',
             'commit': source['git_head'],
             'inputs_sha256': source['sha256'],
             'operator': 'test operator',
@@ -529,14 +1675,41 @@ class DeliveryTests(ProjectFixture):
         ubuntu_path = self.root / '.reports/ubuntu-receipt.json'
         receipt = {
             'source': dict(source, git_head='c' * 40),
-            'field_observations': {'ubuntu-workspace-observation': {}},
+            'field_observations': {'ubuntu-workspace-observation': {
+                'kind': 'ubuntu-workspace-observation', 'commit': 'c' * 40,
+                'surface': 'native-ubuntu-tauri-webkitgtk', 'observation_version': 2}},
         }
         ubuntu_path.write_bytes(json_bytes(receipt))
         ledger = {
             'tasks': {'M1-012': {'status': 'done', 'evidence': [{'path': '.reports/ubuntu-receipt.json'}]}}
         }
         with patch('scripts.verification_evidence.load_project', return_value=ledger):
+            for hosted in (False, True):
+                with self.subTest(hosted=hosted), self.assertRaisesRegex(ProjectError, 'lacks required actions'):
+                    field_observation(self.root, key, hosted=hosted)
+            for name in ('workbench-edit', 'workbench-selection', 'workbench-display-scaling',
+                         'workbench-reopen', 'workbench-recover'):
+                win['actions'][name] = {'status': 'passed', 'observed': 'Visible fixture result.'}
+            for name in ('workbench-edit', 'workbench-selection', 'workbench-display-scaling',
+                         'workbench-reopen', 'workbench-recover'):
+                incomplete = {k: v for k, v in win['actions'].items() if k != name}
+                obs_path.write_bytes(json_bytes(dict(win, actions=incomplete)))
+                for hosted in (False, True):
+                    with self.subTest(name=name, hosted=hosted), self.assertRaisesRegex(ProjectError, name):
+                        field_observation(self.root, key, hosted=hosted)
+            obs_path.write_bytes(json_bytes(win))
             self.assertEqual(key, field_observation(self.root, key)['kind'])
+            obs_path.write_bytes(json_bytes(dict(win, observed_at='2999-01-01T01:00:00-05:00')))
+            for hosted in (False, True):
+                with self.subTest(hosted=hosted), self.assertRaisesRegex(ProjectError, 'future observation time'):
+                    field_observation(self.root, key, hosted=hosted)
+            obs_path.write_bytes(json_bytes(win))
+            historical = {**receipt, 'field_observations': {'ubuntu-workspace-observation': {
+                'kind': 'ubuntu-workspace-observation', 'surface': 'ubuntu-graphical-workspace'}}}
+            ubuntu_path.write_bytes(json_bytes(historical))
+            with self.assertRaisesRegex(ProjectError, 'matching Ubuntu'):
+                field_observation(self.root, key)
+            ubuntu_path.write_bytes(json_bytes(receipt))
             obs_path.write_bytes(json_bytes(dict(win, surface='hosted-build-only')))
             with self.assertRaisesRegex(ProjectError, 'physical native WebView2'):
                 field_observation(self.root, key)
@@ -546,14 +1719,94 @@ class DeliveryTests(ProjectFixture):
             with self.assertRaisesRegex(ProjectError, 'matching Ubuntu'):
                 field_observation(self.root, key)
 
+    def test_release_profile_covers_product_obligations_without_selecting_task_only_work(self):
+        project = load_project(project_cli.ROOT)
+        obligations = {
+            'decision-note-lifecycle', 'indicator-workflow', 'local-folder-import', 'model-connection-replay',
+            'model-connection-workflow', 'private-record-lifecycle', 'state-migrations', 'workspace-layout',
+            'workspace-widget-bindings',
+        }
+        release = harness.select_checks(project, profile='release')
+        self.assertLessEqual(obligations, release)
+        changes = {key for key, check in project['checks'].items()
+                   if check['status'] != 'retired' and check.get('cadence', 'change') == 'change'}
+        release_cadence = {key for key, check in project['checks'].items()
+                           if check['status'] != 'retired' and check.get('cadence') == 'release'}
+        self.assertLessEqual(changes | release_cadence, release)
+        self.assertEqual(changes, harness.select_checks(project))
+        for name, expected in project['catalog']['profiles'].items():
+            with self.subTest(profile=name):
+                self.assertEqual(set(expected), harness.select_checks(project, profile=name))
+
+    def test_new_task_cadence_obligations_enter_release_with_platform_and_implementation_limits(self):
+        catalog_path = self.root / 'project/checks.json'
+        delivery_path = self.root / 'project/delivery.json'
+        catalog = read_json(catalog_path)
+        delivery = read_json(delivery_path)
+        base = next(check for check in catalog['checks'] if check['id'] == 'project-state')
+        bindings = {
+            'milestone-only': catalog['milestones'][0]['checks'],
+            'acceptance-only': catalog['acceptance'][0]['checks'],
+            'scenario-only': delivery['scenarios'][0]['checks'],
+            'release-policy-only': delivery['release_policy']['required_checks'],
+        }
+        ledger = self.ledger()
+        scenario_task = task_by_id(ledger, delivery['scenarios'][0]['task_ids'][0])
+        scenario_task['checks'].append('scenario-only')
+        self.save_ledger(ledger)
+        for key, checks in bindings.items():
+            check = dict(base, id=key, cadence='task')
+            if key == 'acceptance-only':
+                check.update(status='planned', command=None)
+            if key == 'scenario-only':
+                check['platforms'] = 'windows-x64'
+            catalog['checks'].append(check)
+            checks.append(key)
+        catalog['checks'].append(dict(base, id='retired-check', status='retired', command=None))
+        catalog_path.write_bytes(json_bytes(catalog))
+        delivery_path.write_bytes(json_bytes(delivery))
+
+        for system in ('Linux', 'Windows'):
+            with self.subTest(system=system):
+                code, report = self.run_harness(['--profile', 'release'], system=system)
+                self.assertEqual(1, code)
+                self.assertEqual('blocked', report['status'])
+                self.assertLessEqual(set(bindings), set(report['selection']['checks']))
+                rows = {row['id']: row for row in report['checks']}
+                self.assertEqual('passed', rows['milestone-only']['status'])
+                self.assertEqual('passed', rows['release-policy-only']['status'])
+                self.assertEqual('not_implemented', rows['acceptance-only']['reason_code'])
+                self.assertEqual('not_selected', rows['retired-check']['reason_code'])
+                if system == 'Windows':
+                    self.assertEqual('passed', rows['scenario-only']['status'])
+                else:
+                    self.assertEqual('unsupported_platform', rows['scenario-only']['reason_code'])
+
+    def test_retired_check_cannot_remain_an_explicit_release_obligation(self):
+        catalog_path = self.root / 'project/checks.json'
+        catalog = read_json(catalog_path)
+        retired = dict(catalog['checks'][0], id='former-release-check', status='retired', command=None)
+        catalog['checks'].append(retired)
+        catalog_path.write_bytes(json_bytes(catalog))
+        delivery_path = self.root / 'project/delivery.json'
+        delivery = read_json(delivery_path)
+        delivery['release_policy']['required_checks'].append(retired['id'])
+        delivery_path.write_bytes(json_bytes(delivery))
+        with self.assertRaisesRegex(ProjectError, 'Release policy depends on a retired check'):
+            load_project(self.root)
+
     def test_task_only_observations_do_not_enter_change_or_release_selection(self):
         project = load_project(self.root)
         key = 'one-observed-session'
         project['checks'][key] = {'id': key, 'status': 'implemented', 'cadence': 'task'}
-        project['tasks']['M0-001']['checks'].append(key)
-        self.assertNotIn(key, harness.select_checks(project))
-        self.assertNotIn(key, harness.select_checks(project, profile='release'))
-        self.assertIn(key, harness.select_checks(project, task_id='M0-001'))
+        task = project['tasks']['M0-001']
+        task['checks'].append(key)
+        for delivery in ('current-contract', 'later'):
+            with self.subTest(delivery=delivery):
+                task['delivery'] = delivery
+                self.assertNotIn(key, harness.select_checks(project))
+                self.assertNotIn(key, harness.select_checks(project, profile='release'))
+                self.assertIn(key, harness.select_checks(project, task_id=task['id']))
 
     def test_single_stream_and_quality_checks_cannot_pass_full_market_acceptance(self):
         project = load_project(self.root)
@@ -719,6 +1972,44 @@ class DeliveryTests(ProjectFixture):
         self.assertEqual('not_requested', report['integration_gates']['status'])
         code, report = self.run_harness(['--profile', 'fast', '--require-windows'], system='Windows')
         self.assertEqual(1, code)
+
+    def test_narrow_profiles_on_windows_report_native_and_release_checks_as_omitted(self):
+        path = self.root / 'project/checks.json'
+        fixture = read_json(path)
+        production = load_project(harness.ROOT)
+        profiles = {name: production['catalog']['profiles'][name]
+                    for name in ('records', 'tooling', 'localization')}
+        added = set().union(*profiles.values()) - {check['id'] for check in fixture['checks']}
+        fixture['checks'].extend(production['checks'][key] for key in sorted(added))
+        fixture['required_change_checks'].extend(sorted(added))
+        fixture['profiles'].update(profiles)
+        path.write_bytes(json_bytes(fixture))
+
+        for profile, selected in profiles.items():
+            with self.subTest(profile=profile):
+                code, report = self.run_harness(['--profile', profile], system='Windows')
+                self.assertEqual(0, code)
+                self.assertEqual('passed', report['status'])
+                self.assertEqual('Windows', report['environment']['system'])
+                self.assertEqual({'profile': profile, 'task_id': None, 'checks': sorted(selected)}, report['selection'])
+                self.assertFalse(report['native_requirement']['requested'])
+                self.assertEqual('not_requested', report['integration_gates']['status'])
+                self.assertIn('windows-native-build', report['integration_gates']['unverified'])
+                self.assertFalse(report['product_complete'])
+                self.assertIsNone(report['candidate_artifacts'])
+                observed = {item['id']: item for item in report['checks']}
+                self.assertEqual(set(selected), {key for key, item in observed.items() if item['status'] == 'passed'})
+                self.assertEqual({key for key in observed if key not in selected},
+                                 {key for key, item in observed.items() if item.get('reason_code') == 'not_selected'})
+                self.assertEqual([sys.executable, 'scripts/dependencies.py'], observed['dependency-review']['command'])
+                for key in ('windows-native-build', 'release-artifacts'):
+                    self.assertEqual('blocked', observed[key]['status'])
+                    self.assertNotIn('exit_code', observed[key])
+
+        code, report = self.run_harness(['--profile', 'localization', '--require-windows'], system='Windows')
+        self.assertEqual(1, code)
+        self.assertFalse(report['native_requirement']['satisfied'])
+        self.assertEqual('blocked', report['integration_gates']['status'])
 
     def replace_gate(self):
         path = self.root / 'project/checks.json'
@@ -938,6 +2229,449 @@ class DeliveryTests(ProjectFixture):
         self.assertFalse(result['release_ready'])
         self.assertTrue(any('fixture-defect' in blocker for blocker in result['blockers']))
 
+    def test_feedback_intake_and_active_plan_assign_each_regression_to_linked_work(self):
+        item = self.feedback()
+        item['regression_checks'] = ['environment']
+        for severity, status in [('minor', 'open'), ('critical', 'deferred')]:
+            item.update(severity=severity, status=status, deferral_reason='Needs a native target.' if status == 'deferred' else None)
+            self.save_feedback(item)
+            with self.subTest(severity=severity), self.assertRaisesRegex(ProjectError, 'fixture-defect.*without a linked task.*environment'):
+                load_project(self.root)
+
+        item.update(task_ids=['M0-001', 'M4-001'], regression_checks=['rust-lints', 'ai-workflow'])
+        self.save_feedback(item)
+        load_project(self.root)
+        ledger = self.ledger()
+        task = task_by_id(ledger, 'M0-001')
+        task['status'] = 'active'
+        self.save_ledger(ledger)
+        with self.assertRaisesRegex(ProjectError, r"M0-001.*fixture-defect.*plan risks: \['rust-lints'\]"):
+            load_project(self.root)
+        item['severity'] = 'minor'
+        self.save_feedback(item)
+        load_project(self.root)
+        item['severity'] = 'major'
+        self.save_feedback(item)
+        task['plan']['risks'].append({'failure': 'The reported fixture defect recurs.', 'checks': ['rust-lints']})
+        self.save_ledger(ledger)
+        load_project(self.root)
+
+    def test_retiring_last_open_feedback_owner_requires_a_handoff(self):
+        item = self.feedback()
+        self.save_feedback(item)
+        observed = self.commit_fixture()
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+
+        with self.assertRaisesRegex(ProjectError, 'fixture-defect.*unfinished corrective task'):
+            project_cli.local_feedback_history(self.root, load_project(self.root))
+        with self.assertRaisesRegex(ProjectError, 'fixture-defect.*unfinished corrective task'):
+            review_history(self.root, observed)
+
+        # The original finding survives a handoff and its historical task stays in the record.
+        self.save_feedback({**item, 'task_ids': ['M0-001', 'M0-002']})
+        self.assertEqual('passed', review_history(self.root, observed)['status'])
+
+        transferred = self.commit_fixture()
+        self.save_feedback(item)
+        with self.assertRaisesRegex(ProjectError, 'fixture-defect.*unfinished corrective task'):
+            review_history(self.root, transferred)
+
+        # A deliberate deferral stays visible with its reason and release consequences.
+        self.save_feedback({**item, 'status': 'deferred', 'deferral_reason': 'Await a physical host.'})
+        self.assertEqual('passed', review_history(self.root, observed)['status'])
+        self.assertTrue(any(item['id'] in reason for reason in readiness(self.root)['blockers']))
+
+    def test_working_feedback_checkpoint_is_checked_before_any_verification_commands(self):
+        shutil.copytree(Path(harness.__file__).parent, self.root / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
+        env = {**os.environ, 'SCOPEHUB_STORAGE': 'off', 'SCOPEHUB_REVIEW_BASE': '', 'SCOPEHUB_CHECKPOINT_BASE': ''}
+
+        def invoke(script, *args, expected=0):
+            result = subprocess.run([sys.executable, str(self.root / 'scripts' / script), *args], cwd=self.root,
+                                    env=env, capture_output=True, text=True, timeout=30)
+            self.assertEqual(expected, result.returncode, (result.stdout, result.stderr))
+            return result.stdout
+
+        # An old archived receipt predates the finding and must not qualify the closure.
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.save_feedback(self.feedback())
+        observed = self.commit_fixture()
+        self.save_feedback(self.feedback('addressed'))
+        runs = self.root / '.reports' / 'runs'
+        original_runs = set(runs.iterdir())
+        for script, args in [('project.py', ('check',)), ('check.py', ('--task', 'M0-001'))]:
+            with self.subTest(script=script):
+                result = json.loads(invoke(script, *args, expected=1))
+                self.assertIn('Closing feedback fixture-defect requires new regression evidence', result['error'])
+                if script == 'check.py':
+                    self.assertTrue((self.root / result['recovery_snapshot']).is_file())
+                self.assertEqual(original_runs, set(runs.iterdir()))
+
+        # A known review base also detects an unsupported closure already committed on the branch.
+        self.commit_fixture()
+        env['SCOPEHUB_REVIEW_BASE'] = observed
+        self.assertIn('new regression evidence', json.loads(invoke('project.py', 'check', expected=1))['error'])
+        item = self.feedback()
+        self.save_feedback(item)
+        self.assertIn('requires a new occurrence', json.loads(invoke('project.py', 'check', expected=1))['error'])
+        item['occurrence'] = 2
+        self.save_feedback(item)
+        invoke('check.py', '--task', 'M0-001')
+        receipt = archive_evidence(self.root, 'M0-001', self.root / '.reports' / 'test-report.json')
+        ledger = self.ledger()
+        task_by_id(ledger, 'M0-001')['evidence'].append(receipt)
+        self.save_ledger(ledger)
+        self.save_feedback(dict(self.feedback('addressed'), occurrence=2))
+        verified = json.loads(invoke('project.py', 'check'))
+        self.assertEqual(2, len(verified['feedback_history']['compared_commits']))
+        invoke('check.py', '--task', 'M0-001')
+        (self.root / 'project/feedback.json').write_bytes(json_bytes({'schema_version': '1.0', 'items': []}))
+        self.assertIn('Feedback disappeared: fixture-defect', json.loads(invoke('project.py', 'check', expected=1))['error'])
+
+    def test_feedback_checkpoint_preserves_legacy_receipts_and_identifies_missing_local_history(self):
+        project = load_project(self.root)
+        with patch.dict(os.environ, {'SCOPEHUB_REVIEW_BASE': '', 'SCOPEHUB_CHECKPOINT_BASE': ''}):
+            self.assertEqual('not_applicable', project_cli.local_feedback_history(self.root, project)['status'])
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.save_feedback(self.feedback('addressed'))
+        legacy = self.commit_fixture()
+        project = load_project(self.root)
+        with patch.dict(os.environ, {'SCOPEHUB_REVIEW_BASE': legacy, 'SCOPEHUB_CHECKPOINT_BASE': legacy}):
+            self.assertEqual([legacy], project_cli.local_feedback_history(self.root, project)['compared_commits'])
+        with patch.dict(os.environ, {'SCOPEHUB_REVIEW_BASE': 'missing-review-base'}):
+            with self.assertRaisesRegex(ProjectError, 'unavailable locally: missing-review-base'):
+                project_cli.local_feedback_history(self.root, project)
+        with tempfile.TemporaryDirectory() as outside:
+            self.assertEqual('not_applicable', project_cli.local_feedback_history(Path(outside), project)['status'])
+        (self.root / 'project/feedback.json').write_bytes(json_bytes({'items': {}}))
+        self.commit_fixture()
+        self.save_feedback(self.feedback())
+        with self.assertRaisesRegex(ProjectError, 'Invalid project/feedback.json at local feedback checkpoint'):
+            project_cli.local_feedback_history(self.root, load_project(self.root))
+
+    def test_two_parent_feedback_import_is_confined_to_exact_reviewed_dispositions(self):
+        def git(*args):
+            return subprocess.run(['git', '-c', 'user.name=Test Fixture', '-c', 'user.email=fixture@example.invalid',
+                                   '-c', 'commit.gpgsign=false', *args], cwd=self.root, check=True, capture_output=True).stdout
+
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        fork = self.commit_fixture()
+        git('checkout', '-qb', 'fixture-feature')
+        (self.root / 'feature.txt').write_text('Independent branch.\n')
+        absent = self.commit_fixture()
+        self.save_feedback(self.feedback())
+        open_checkpoint = self.commit_fixture()
+        git('checkout', '-qb', 'fixture-reviewed', fork)
+        accepted = self.feedback('addressed')
+        self.save_feedback(accepted)
+        reviewed = self.commit_fixture()
+        git('checkout', '-qb', 'fixture-merge', absent)
+        git('merge', '--no-edit', '--no-ff', reviewed)
+        self.assertEqual([absent, reviewed], git('show', '-s', '--format=%P', 'HEAD').decode().split())
+
+        def checks(base=reviewed, checkpoint=absent, *, error=None):
+            env = {'SCOPEHUB_REVIEW_BASE': base, 'SCOPEHUB_CHECKPOINT_BASE': checkpoint}
+            with patch.dict(os.environ, env):
+                for command in (lambda: project_cli.local_feedback_history(self.root, load_project(self.root)),
+                                lambda: review_history(self.root, base, checkpoint_base=checkpoint)):
+                    if error:
+                        with self.assertRaisesRegex(ProjectError, error):
+                            command()
+                    else:
+                        self.assertEqual('passed', command()['status'])
+
+        checks()
+        checks(checkpoint=open_checkpoint, error='new regression evidence')
+        checks(base='HEAD', error='new regression evidence')
+        checks(base='', error='new regression evidence')
+        with patch.dict(os.environ, {'SCOPEHUB_SOURCE_HEAD': reviewed}):
+            checks(error='new regression evidence')
+        # A source-label edit also defeats the import exception although the regression fingerprint is unchanged.
+        self.save_feedback(dict(accepted, source='Edited on the candidate branch.'))
+        checks(error='new regression evidence')
+        self.save_feedback(self.feedback())
+        checks(error='requires a new occurrence')
+        self.save_feedback(dict(accepted, occurrence=2))
+        checks(error='new regression evidence')
+        (self.root / 'project/feedback.json').write_bytes(json_bytes({'schema_version': '1.0', 'items': []}))
+        checks(error='Feedback disappeared')
+
+    def legacy_feedback(self, status='open'):
+        item = self.feedback(status)
+        item['source'] = 'Original check at .reports/runs/field-1/test-report.json.'
+        item['diagnostic_reports'] = [{'run_id': 'field-1', 'source_commit': '1' * 40, 'report_sha256': '2' * 64}]
+        return item
+
+    def feedback_rule_cutover(self):
+        """Build two protected merges around an independently selected receipt-format introduction."""
+        def git(*args):
+            return subprocess.run(['git', '-c', 'user.name=Test Fixture', '-c', 'user.email=fixture@example.invalid',
+                                   '-c', 'commit.gpgsign=false', *args], cwd=self.root, capture_output=True,
+                                  check=True, text=True).stdout.strip()
+
+        before = self.commit_fixture()
+        git('checkout', '-qb', 'receipt-rule')
+        (self.root / 'rule.txt').write_text('Synthetic verification rule.\n')
+        self.commit_fixture()
+        git('checkout', '-qb', 'protected', before)
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.save_feedback(self.legacy_feedback())
+        observed = self.commit_fixture()
+        self.save_feedback(self.legacy_feedback('addressed'))
+        last_legacy = self.commit_fixture()
+        git('merge', '--quiet', '--no-ff', '--no-edit', 'receipt-rule')
+        introduction = git('rev-parse', 'HEAD')
+        self.assertEqual(last_legacy, git('rev-parse', 'HEAD^1'))
+        self.enterContext(patch.object(project_cli, 'FEEDBACK_RECEIPT_INTRODUCTION', introduction))
+        # The candidate is a synthetic PR merge with the rule on its base parent.
+        git('checkout', '-qb', 'candidate', last_legacy)
+        (self.root / 'feature.txt').write_text('Separate feature.\n')
+        self.commit_fixture()
+        git('checkout', '-q', 'protected')
+        git('merge', '--quiet', '--no-ff', '--no-edit', 'candidate')
+        return git, before, observed, last_legacy, introduction
+
+    def check_feedback_range(self, base, checkpoint=None, *, error=None):
+        env = {'SCOPEHUB_REVIEW_BASE': base, 'SCOPEHUB_CHECKPOINT_BASE': checkpoint or ''}
+        with patch.dict(os.environ, env):
+            for command in (lambda: review_history(self.root, base, checkpoint_base=checkpoint),
+                            lambda: project_cli.local_feedback_history(self.root, load_project(self.root))):
+                if error:
+                    with self.assertRaisesRegex(ProjectError, error):
+                        command()
+                else:
+                    self.assertEqual('passed', command()['status'])
+
+    def test_feedback_range_crosses_protected_rule_introduction_with_exact_legacy_rows(self):
+        git, before, observed, last_legacy, introduction = self.feedback_rule_cutover()
+        for base in (before, observed, last_legacy, introduction):
+            with self.subTest(base=base):
+                self.check_feedback_range(base)
+        self.check_feedback_range(observed, before)
+        accepted = self.legacy_feedback('addressed')
+        # An already closed observation may relocate its source without pretending to recur.
+        # Inheriting that same legacy resolution for a newly seen closure needs the exact row.
+        self.save_feedback({**accepted, 'source': 'Verified retained public observation.'})
+        self.check_feedback_range(introduction)
+        self.check_feedback_range(last_legacy)
+        self.check_feedback_range(observed, error='new regression evidence')
+        for edit in ({'source': 'Edited source.'}, {'observation': 'Different failure.'}, {'occurrence': 2},
+                     {'resolution': {**accepted['resolution'], 'cause': 'Edited after review.'}}):
+            with self.subTest(edit=edit):
+                self.save_feedback({**accepted, **edit})
+                self.check_feedback_range(before, error='new regression evidence')
+        self.save_feedback(self.legacy_feedback())
+        self.check_feedback_range(before, error='requires a new occurrence')
+        self.save_feedback({**self.legacy_feedback(), 'occurrence': 2})
+        self.check_feedback_range(before)
+        self.save_feedback(dict(accepted, id='new-major-closure'))
+        self.check_feedback_range(before, error='Feedback disappeared')
+        path = self.root / 'project/feedback.json'
+        path.write_bytes(json_bytes({'schema_version': '1.0', 'items': [accepted, dict(accepted, id='new-major-closure')]}))
+        self.check_feedback_range(before, error='Closing feedback new-major-closure requires new regression evidence')
+
+    def test_legacy_disposition_cannot_overrule_a_later_checkpoint_or_working_candidate(self):
+        git, before, observed, last_legacy, introduction = self.feedback_rule_cutover()
+        candidate = git('rev-parse', 'HEAD')
+        accepted = self.legacy_feedback('addressed')
+        for row, message in ((self.legacy_feedback(), 'new regression evidence'),
+                             ({**self.legacy_feedback(), 'occurrence': 2}, 'occurrence cannot go backwards'),
+                             (None, 'new regression evidence')):
+            with self.subTest(row=row):
+                git('checkout', '--quiet', '--detach', introduction)
+                if row:
+                    self.save_feedback(row)
+                else:
+                    (self.root / 'project/feedback.json').write_bytes(json_bytes({'schema_version': '1.0', 'items': []}))
+                post_rule = self.commit_fixture()
+                # A dirty restoration over the current candidate must also be checked.
+                self.save_feedback(accepted)
+                self.check_feedback_range(before, error=message)
+                git('checkout', '--quiet', '--detach', '--force', candidate)
+                for prior in (observed, last_legacy, introduction):
+                    self.check_feedback_range(prior, post_rule, error=message)
+                    self.check_feedback_range(post_rule, prior, error=message)
+
+    def test_long_review_preserves_the_closing_task_and_its_original_receipt(self):
+        git, before, observed, last_legacy, introduction = self.feedback_rule_cutover()
+        second = archive_evidence(self.root, 'M0-001', self.report(system='Windows'))
+        ledger = self.ledger()
+        task = task_by_id(ledger, 'M0-001')
+        task['evidence'].append(second)
+        self.save_ledger(ledger)
+        self.check_feedback_range(before)
+        original = task['evidence'][:]
+        for replacement in ([second], list(reversed(original))):
+            with self.subTest(replacement=replacement):
+                task['evidence'] = replacement
+                self.save_ledger(ledger)
+                self.check_feedback_range(before, error='Accepted task history changed')
+        task['evidence'] = original
+        task['closure_reason'] = 'Rewritten historical disposition.'
+        self.save_ledger(ledger)
+        self.check_feedback_range(before, error='Accepted task history changed')
+        task['title'] += ' Edited after acceptance'
+        self.save_ledger(ledger)
+        self.check_feedback_range(before, error='lacks passing evidence for its definition')
+
+    def test_verified_source_relocation_remains_auditable_after_another_protected_merge(self):
+        git, before, observed, last_legacy, introduction = self.feedback_rule_cutover()
+        accepted = self.legacy_feedback('addressed')
+        source = accepted['source'].replace('.reports/', 'archives/')
+        git('checkout', '-qb', 'relocate')
+        self.save_feedback({**accepted, 'source': source})
+        self.check_feedback_range(introduction)
+        self.commit_fixture()
+        git('checkout', '--quiet', 'protected')
+        git('merge', '--quiet', '--no-ff', '--no-edit', 'relocate')
+        self.check_feedback_range(before, observed)
+        self.check_feedback_range(last_legacy)
+        for edited in (source.replace('field-1', 'unverified'), source.replace('Original check', 'Another report'),
+                       source.replace('archives/', 'vendor/archives/'), source.replace('.json.', '.json.copy.')):
+            with self.subTest(edited=edited):
+                self.save_feedback({**accepted, 'source': edited})
+                with self.assertRaisesRegex(ProjectError, 'new regression evidence|nonlocal report path'):
+                    review_history(self.root, before)
+        for field, value in (('source_commit', '3' * 40), ('report_sha256', '4' * 64)):
+            with self.subTest(field=field):
+                self.save_feedback({**accepted, 'source': source,
+                                    'diagnostic_reports': [{**accepted['diagnostic_reports'][0], field: value}]})
+                self.check_feedback_range(before, error='new regression evidence')
+
+    def test_unrelated_candidate_and_shallow_history_cannot_claim_the_receipt_cutover(self):
+        git, before, observed, last_legacy, introduction = self.feedback_rule_cutover()
+        merged = git('rev-parse', 'HEAD')
+        git('checkout', '--quiet', '--detach', observed)
+        self.save_feedback(self.legacy_feedback('addressed'))
+        (self.root / 'candidate-rule.txt').write_text('Candidate-declared cutover.\n')
+        forged = self.commit_fixture()
+        git('update-ref', 'refs/remotes/origin/main', forged)
+        git('replace', forged, merged)
+        with patch.dict(os.environ, {'SCOPEHUB_FEEDBACK_RECEIPT_INTRODUCTION': forged}):
+            self.check_feedback_range(before, error='new regression evidence')
+        git('replace', '-d', forged)
+        git('checkout', '--quiet', '--detach', merged)
+        (self.root / 'project/feedback.json').write_bytes(json_bytes({'schema_version': '1.0', 'items': []}))
+        removed = self.commit_fixture()
+        git('checkout', '--quiet', '--detach', merged)
+        # A separate review base has the row, but the second checkpoint's ancestry is cut off.
+        (self.root / '.git/shallow').write_text(removed + '\n', encoding='ascii')
+        self.check_feedback_range(last_legacy, removed, error='new regression evidence')
+        # All objects are readable, but Git cannot prove the introduction's parent.
+        (self.root / '.git/shallow').write_text(introduction + '\n', encoding='ascii')
+        self.check_feedback_range(before, error='new regression evidence')
+        self.check_feedback_range(merged)
+
+    def test_default_feedback_preflight_uses_the_locally_observed_protected_merge_base(self):
+        def git(*args):
+            return subprocess.run(['git', *args], cwd=self.root, capture_output=True, check=True).stdout
+
+        def check(*, expected=0):
+            proc = subprocess.run([sys.executable, str(self.root / 'scripts/project.py'), 'check'], cwd=self.root,
+                                  capture_output=True, text=True, timeout=30)
+            self.assertEqual(expected, proc.returncode, (proc.stdout, proc.stderr))
+            return json.loads(proc.stdout)
+
+        shutil.copytree(Path(harness.__file__).parent, self.root / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
+        (self.root / 'project/branch-protection.json').write_bytes(json_bytes({'branch': 'fixture-main'}))
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.save_feedback(self.feedback())
+        fork = self.commit_fixture()
+        ref = 'refs/remotes/origin/fixture-main'
+        git('update-ref', ref, fork)
+        git('checkout', '-qb', 'fixture-work')
+        (self.root / 'feature.txt').write_text('Work in progress.\n')
+        legitimate = self.commit_fixture()
+        self.save_feedback(self.feedback('addressed'))
+        self.assertIn('new regression evidence', check(expected=1)['error'])
+        self.commit_fixture()
+        self.assertIn('new regression evidence', check(expected=1)['error'])
+        git('checkout', '-qb', 'fixture-advanced-main', fork)
+        pending = self.feedback()
+        extra = dict(pending, id='only-on-advanced-main')
+        (self.root / 'project/feedback.json').write_bytes(json_bytes({'schema_version': '1.0', 'items': [pending, extra]}))
+        advanced = self.commit_fixture()
+        git('update-ref', ref, advanced)
+        git('checkout', '--detach', legitimate)
+        result = check()['feedback_history']
+        self.assertEqual([fork, legitimate], result['compared_commits'])
+        self.assertEqual({'source': 'local_protected_merge_base', 'ref': ref, 'tracking_commit': advanced, 'commit': fork},
+                         result['review_basis'])
+        git('update-ref', '-d', ref)
+        result = check()['feedback_history']
+        self.assertEqual([legitimate], result['compared_commits'])
+        self.assertEqual(('none', ref), (result['review_basis']['source'], result['review_basis']['ref']))
+
+    def test_feedback_intake_survives_history_and_stale_task_evidence(self):
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.save_feedback(self.feedback())
+        observed = self.commit_fixture()
+        self.assertEqual(['fixture-defect'], workfront(self.root)['feedback_needing_assignment'])
+
+        self.save_feedback(self.feedback('addressed'))
+        with self.assertRaisesRegex(ProjectError, 'new regression evidence'):
+            review_history(self.root, observed)
+
+        # A run which saw the observation can be checkpointed before closure.
+        self.save_feedback(self.feedback())
+        code, verified = self.run_harness(('--task', 'M0-001'))
+        self.assertEqual(0, code)
+        self.assertTrue(verified['observed_feedback'])
+        extra = archive_evidence(self.root, 'M0-001', self.root / '.reports/test-report.json')
+        ledger = self.ledger()
+        task_by_id(ledger, 'M0-001')['evidence'].append(extra)
+        self.save_ledger(ledger)
+        checkpoint = self.commit_fixture()
+        self.save_feedback(self.feedback('addressed'))
+        self.assertEqual('passed', review_history(self.root, observed)['status'])
+        self.assertEqual('passed', review_history(self.root, checkpoint)['status'])
+        self.assertEqual([], workfront(self.root)['feedback_needing_assignment'])
+
+        resolved = self.commit_fixture()
+        amended = self.feedback('addressed')
+        amended['observation'] += ' A distinct second failure was observed.'
+        self.save_feedback(amended)
+        for base in (observed, resolved):
+            with self.subTest(base=base), self.assertRaisesRegex(ProjectError, 'new regression evidence'):
+                review_history(self.root, base)
+
+        reopened = self.feedback()
+        self.save_feedback(reopened)
+        with self.assertRaisesRegex(ProjectError, 'requires a new occurrence'):
+            review_history(self.root, resolved)
+        reopened['occurrence'] = 2
+        self.save_feedback(reopened)
+        self.assertEqual('passed', review_history(self.root, resolved)['status'])
+        recurrence = self.commit_fixture()
+        closed_again = dict(self.feedback('addressed'), occurrence=2)
+        self.save_feedback(closed_again)
+        for base in (resolved, recurrence):
+            with self.subTest(base=base), self.assertRaisesRegex(ProjectError, 'new regression evidence'):
+                review_history(self.root, base)
+        self.save_feedback(self.feedback())
+        with self.assertRaisesRegex(ProjectError, 'cannot go backwards'):
+            review_history(self.root, recurrence)
+        self.save_feedback(reopened)
+        code, rerun = self.run_harness(('--task', 'M0-001'))
+        self.assertEqual(0, code)
+        self.assertNotEqual(verified['observed_feedback'], rerun['observed_feedback'])
+        receipt = archive_evidence(self.root, 'M0-001', self.root / '.reports/test-report.json')
+        task_by_id(ledger, 'M0-001')['evidence'].append(receipt)
+        self.save_ledger(ledger)
+        self.save_feedback(closed_again)
+        self.assertEqual('passed', review_history(self.root, recurrence)['status'])
+
+        path = self.root / 'project/feedback.json'
+        path.write_bytes(json_bytes({'schema_version': '1.0', 'items': []}))
+        with self.assertRaisesRegex(ProjectError, 'Feedback disappeared: fixture-defect'):
+            review_history(self.root, observed)
+
+    def test_newly_recorded_resolution_requires_post_base_regression_evidence(self):
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        before_finding = self.commit_fixture()
+        self.save_feedback(self.feedback('addressed'))
+        with self.assertRaisesRegex(ProjectError, 'new regression evidence'):
+            review_history(self.root, before_finding)
+
     def test_history_rejects_rewritten_decisions_and_reopened_completed_tasks(self):
         self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
         base = self.commit_fixture()
@@ -952,6 +2686,78 @@ class DeliveryTests(ProjectFixture):
         self.save_ledger(ledger)
         with self.assertRaisesRegex(ProjectError, 'Accepted task history changed'):
             review_history(self.root, base)
+
+    def test_git_subprocess_cannot_borrow_another_checkout_for_feedback_history_or_evidence(self):
+        shutil.copytree(Path(harness.__file__).parent, self.root / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
+        catalog_path = self.root / 'project/checks.json'
+        catalog = read_json(catalog_path)
+        probe = next(row for row in catalog['checks'] if row['id'] == 'rust-lints')
+        probe['command'] = ['{python}', '-c', 'from pathlib import Path; import subprocess; '
+                            'root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"]).decode().strip(); '
+                            'raise SystemExit(Path(root).resolve() != Path.cwd().resolve())']
+        catalog_path.write_bytes(json_bytes(catalog))
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.save_feedback(self.feedback())
+        target_head = self.commit_fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            other = Path(directory) / 'caller'
+            subprocess.run(['git', 'clone', '--quiet', '--no-local', str(self.root), str(other)], check=True)
+            self.save_feedback(self.feedback('addressed'))
+            shutil.copyfile(self.root / 'project/feedback.json', other / 'project/feedback.json')
+            subprocess.run(['git', 'add', 'project/feedback.json'], cwd=other, check=True)
+            subprocess.run(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                            '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'Preserve a distinct legacy disposition'],
+                           cwd=other, check=True)
+
+            def from_caller(script, *args, code=0, root=self.root, isolated=False):
+                command = [Path(sys.executable).as_posix(), *(['-I', '-S'] if isolated else []),
+                           (root / 'scripts' / script).as_posix(), *args]
+                alias = f'!cd {shlex.quote(root.as_posix())} && ' + shlex.join(command)
+                result = subprocess.run(['git', '--git-dir=' + (other / '.git').as_posix(), '--work-tree=' + other.as_posix(),
+                                         '-c', 'alias.verify-target=' + alias, 'verify-target'], cwd=other,
+                                        capture_output=True, text=True, timeout=30, env={**os.environ, 'SCOPEHUB_STORAGE': 'off'})
+                self.assertEqual(code, result.returncode, (result.stdout, result.stderr))
+                return result.stdout
+
+            for checkout, repo, account in ((self.root, 'fixture/target', 'target-user'), (other, 'fixture/caller', 'caller-user')):
+                subprocess.run(['git', 'config', '--local', 'remote.origin.url', f'https://github.com/{repo}.git'], cwd=checkout, check=True)
+                subprocess.run(['git', 'config', '--local', 'github.account', account], cwd=checkout, check=True)
+            real_command = ci.command
+            def github(argv, root):
+                if argv[0] == 'git':
+                    return real_command(argv, root)
+                if argv[1:3] == ['auth', 'switch']:
+                    self.assertEqual('target-user', argv[-1])
+                return 'target-user'
+            with (patch.dict(os.environ, {'GIT_DIR': str(other / '.git'), 'GIT_WORK_TREE': str(other)}),
+                  patch.object(ci, 'command', side_effect=github)):
+                self.assertEqual('fixture/target', ci.github_identity(self.root))
+
+            rejected = json.loads(from_caller('project.py', 'check', code=1))
+            self.assertIn('Closing feedback fixture-defect requires new regression evidence', rejected['error'])
+            self.assertIn('new regression evidence', json.loads(from_caller('check.py', '--task', 'M0-001', code=1))['error'])
+            self.save_feedback(self.feedback())
+            (self.root / 'implementation.py').write_text('value = 2\n')
+            self.assertEqual([target_head], json.loads(from_caller('project.py', 'check'))['feedback_history']['compared_commits'])
+            self.assertEqual(target_head, json.loads(from_caller('project.py', 'history', '--base', 'HEAD'))['base_commit'])
+            self.assertEqual(target_head, json.loads(from_caller('recovery.py', isolated=True))['git']['head'])
+            self.assertEqual(target_head, json.loads(from_caller('verification_scope.py', '--base', 'HEAD'))['checkout'])
+
+            from_caller('check.py', '--task', 'M0-001')
+            report = self.root / '.reports/test-report.json'
+            source = read_json(report)['source']
+            self.assertEqual(source_identity(self.root), source)
+            self.assertTrue(source['working_tree_dirty'])
+            receipt = json.loads(from_caller('project.py', 'record', 'M0-001', '--report', report.as_posix()))
+            self.assertEqual(source, read_json(self.root / receipt['path'])['source'])
+
+            # The target can also be a registered Git worktree with a .git file and a shared object store.
+            linked = Path(directory) / 'linked'
+            subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(linked), target_head], cwd=self.root, check=True)
+            self.assertTrue((linked / '.git').is_file())
+            state = json.loads(from_caller('project.py', 'status', root=linked))
+            self.assertEqual(target_head, state['source']['git_head'])
+            self.assertFalse(state['source']['working_tree_dirty'])
 
     def test_history_json_is_read_as_utf8_under_a_legacy_windows_locale(self):
         base = self.commit_fixture()

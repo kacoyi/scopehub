@@ -1,7 +1,38 @@
 """Small synthetic project records, independent of the product's task history."""
 
+import os
+from unittest.mock import patch
+
+
+def isolated_git_environment():
+    environment = {key: value for key, value in os.environ.items()
+                   if not key.startswith('GIT_') and key not in {'SCOPEHUB_REVIEW_BASE', 'SCOPEHUB_CHECKPOINT_BASE'}}
+    environment.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+    return patch.dict(os.environ, environment, clear=True)
+
+
 def task_by_id(ledger, task_id):
     return next(task for task in ledger['tasks'] if task['id'] == task_id)
+
+
+def ubuntu_test_host():
+    return {'os': 'Ubuntu', 'ubuntu_version': '24.04.3', 'webkitgtk_version': '2.50.2',
+            'process_name': 'scopehub-desktop', 'process_id': 123, 'window_id': '0x321', 'window_process_id': 123}
+
+
+def owner_workbench_fixture(identity, installer_sha256):
+    observations = {
+        'workbench-from-blank': 'The fixture note and disclosures appeared in a new chart-free view.',
+        'workbench-edit': 'Moving the note changed the arrangement.',
+        'workbench-refresh': 'A new matching disclosure appeared after the refresh.',
+        'workbench-reopen': 'The saved arrangement and its source binding reopened.',
+    }
+    return dict(identity, observation_version=2, kind='packaged-owner-workbench', installer_sha256=installer_sha256,
+                reviewer_role='product-owner', method='hands-on', operator='fixture-owner',
+                observed_at='2026-01-01T12:00:00Z', sharing_scope='redacted',
+                host={'family': 'Windows 11', 'product_type': 1, 'build': 22631, 'arch': 'x64', 'webview2': 'fixture'},
+                actions={name: {'status': 'passed', 'observed': outcome} for name, outcome in observations.items()},
+                feedback='The fixture owner could find the newest matching disclosure after reopening.')
 
 
 def records():
@@ -68,14 +99,14 @@ def records():
     ]
     result = {
         'engineering-contract-v1.json': {'milestones': [{'id': key} for key in milestone_checks],
-                                         'acceptance': {'required': ['Synthetic installed outcome', 'Synthetic model outcome'],
-                                                        'performance': {'initial_bars_to_chart_p95_ms': 1000, 'chart_update_p95_ms': 200}}},
+                                         'acceptance': {'required': ['installed-outcome', 'model-outcome']}},
         'project/tasks.json': {'schema_version': '1.0', 'focus_task_id': 'M0-001', 'tasks': tasks},
         'project/checks.json': {'schema_version': '1.0', 'checks': checks,
                                 'required_change_checks': implemented, 'gate_changes': [],
+                                'desktop_performance': {'initial_bars_to_chart_p95_ms': 1000, 'chart_update_p95_ms': 200},
                                 'milestones': [{'id': key, 'checks': values} for key, values in milestone_checks.items()],
-                                'acceptance': [{'requirement': 'Synthetic installed outcome', 'checks': ['windows-installation']},
-                                               {'requirement': 'Synthetic model outcome', 'checks': ['ai-workflow']}],
+                                'acceptance': [{'id': 'installed-outcome', 'requirement': 'Synthetic installed outcome', 'checks': ['windows-installation']},
+                                               {'id': 'model-outcome', 'requirement': 'Synthetic model outcome', 'checks': ['ai-workflow']}],
                                 'profiles': {'fast': ['environment', 'project-state']}},
         'project/delivery.json': delivery,
         'project/feedback.json': {'schema_version': '1.0', 'items': []},

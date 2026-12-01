@@ -4,6 +4,7 @@ import {
 } from 'lightweight-charts';
 import type { Bar, DatasetDescriptor, FrozenSnapshot, IndicatorResult, Instrument, VisibleRange } from '../../../../../contracts/generated/protocol';
 import { clipIndicatorRegions, indicatorBarIntervals, mountIndicatorRegions } from './indicator-regions';
+import { priceTickFormat } from './price-format';
 
 export type ChartStyle = 'candlestick' | 'line';
 export type ChartCursorMode = 'crosshair' | 'pan';
@@ -25,6 +26,16 @@ export type HistoryChartData = {
 
 export type IndicatorChartLayer = { result: IndicatorResult; range: VisibleRange };
 
+export type HistoryChartLocalization = {
+  locale: string;
+  regionLabels: { preview: string; accepted: string };
+};
+
+const defaultChartLocalization: HistoryChartLocalization = {
+  locale: 'en',
+  regionLabels: { preview: 'Preview', accepted: 'Accepted' },
+};
+
 export interface HistoryChartHandle {
   dispose(): void;
   fit(): void;
@@ -33,7 +44,9 @@ export interface HistoryChartHandle {
   setCursor(mode: ChartCursorMode): void;
   setStyle(style: ChartStyle): void;
   setAppearance(appearance: ChartAppearance): void;
+  setLocale(localization: HistoryChartLocalization): void;
   setSelectedBar(time: number | undefined): void;
+  revealEvidenceBar(reference: Pick<Bar, 'time_ms' | 'close'>): (() => void) | undefined;
   replaceBars(bars: readonly Bar[]): void;
   updateLast(bar: Bar): void;
   setIndicatorLayers(preview: IndicatorChartLayer | undefined, accepted: readonly IndicatorChartLayer[]): void;
@@ -43,18 +56,32 @@ export interface HistoryChartHandle {
 export function mountHistoryChart(
   element: HTMLElement, history: HistoryChartData, instrument: Pick<Instrument, 'price_tick'>,
   style: ChartStyle, select: (bar: Bar) => void, activate?: (bar: Bar) => void,
+  localization = defaultChartLocalization,
 ): HistoryChartHandle {
   let appearance = defaultChartAppearance;
   let bars = [...history.bars];
   const lookup = new Map(bars.map(bar => [bar.time_ms / 1000, bar]));
-  const localTime = new Intl.DateTimeFormat('en-GB', {
+  const priceOptions = priceTickFormat(instrument.price_tick);
+  const numericTick = Number(instrument.price_tick);
+  const tick = Number.isFinite(numericTick) && numericTick > 0 && priceOptions.maximumFractionDigits !== undefined
+    ? numericTick : undefined;
+  const minMove = tick ?? observedDisplayStep(bars);
+  const chartLocale = (locale: string) => locale === 'en' ? 'en-GB' : locale;
+  const intradayTime = (locale: string) => new Intl.DateTimeFormat(chartLocale(locale), {
     timeZone: history.dataset.timezone, month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
+  const makeFormatters = (locale: string) => ({
+    time: intradayTime(locale),
+    price: new Intl.NumberFormat(locale, { useGrouping: false, ...priceOptions }),
+    volume: new Intl.NumberFormat(locale, { useGrouping: false, notation: 'compact', maximumFractionDigits: 2 }),
+    indicator: new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  });
+  let formatters = makeFormatters(localization.locale);
   const formatTime = (time: Time) => {
     const timestamp = Number(time);
     return history.dataset.timeframe === '1d'
       ? (lookup.get(timestamp)?.trading_day ?? '')
-      : localTime.format(new Date(timestamp * 1000));
+      : formatters.time.format(new Date(timestamp * 1000));
   };
   const colors = (theme: ChartAppearance['theme']) => ({
     layout: {
@@ -75,13 +102,21 @@ export function mountHistoryChart(
       fixLeftEdge: true, fixRightEdge: true,
       tickMarkMaxCharacterLength: history.dataset.timeframe === '1d' ? 10 : 13,
     },
-    localization: { locale: 'en-GB', timeFormatter: formatTime },
+    localization: { locale: chartLocale(localization.locale), timeFormatter: formatTime },
   });
   try {
-    const tick = instrument.price_tick;
-    const priceFormat = tick
-      ? { type: 'price' as const, precision: tick.split('.')[1]?.length ?? 0, minMove: Number(tick) || 0.01 }
-      : { type: 'custom' as const, minMove: observedDisplayStep(bars), formatter: (value: number) => String(value) };
+    const priceFormat = {
+      type: 'custom' as const, minMove,
+      formatter: (value: number) => {
+        const steps = tick === undefined ? undefined : Math.round(Math.abs(value) / tick);
+        const price = tick !== undefined && steps !== undefined && Number.isSafeInteger(steps)
+          ? steps * tick * Math.sign(value) : value;
+        return formatters.price.format(price === 0 ? 0 : price);
+      },
+    };
+    const indicatorFormat = {
+      type: 'custom' as const, minMove: 0.01, formatter: (value: number) => formatters.indicator.format(value),
+    };
     const timestamp = (bar: Bar) => (bar.time_ms / 1000) as UTCTimestamp;
     const candle = (bar: Bar) => ({ time: timestamp(bar), open: bar.open, high: bar.high, low: bar.low, close: bar.close });
     const linePoint = (bar: Bar) => ({ time: timestamp(bar), value: bar.close });
@@ -110,16 +145,28 @@ export function mountHistoryChart(
       }
     }
     let priceSeries = addPriceSeries(style);
-    const volumes = chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }, 1);
+    const volumes = chart.addSeries(HistogramSeries, {
+      priceFormat: { type: 'custom', minMove: 0.01, formatter: (value: number) => formatters.volume.format(value) },
+      priceLineVisible: false, lastValueVisible: false,
+    }, 1);
     volumes.setData(bars.map(volume));
     chart.panes()[1]?.setHeight(100);
     const markerPositions = { above: 'aboveBar', below: 'belowBar', on: 'inBar' } as const;
     const timeScale = chart.timeScale();
     let markerPlugin = createSeriesMarkers<Time>(priceSeries, []);
-    const setRegions = mountIndicatorRegions(priceSeries.getPane(), timeScale);
+    const regionsOverlay = mountIndicatorRegions(priceSeries.getPane(), timeScale, localization.regionLabels);
     let indicatorMarkers: SeriesMarker<Time>[] = [];
+    let evidenceBar: Bar | undefined;
     let indicatorSeries: (ISeriesApi<'Line'> | ISeriesApi<'Histogram'>)[] = [];
     let indicatorLayers: (IndicatorChartLayer & { preview: boolean })[] = [];
+
+    function renderMarkers(markers = indicatorMarkers) {
+      const evidenceColor = appearance.theme === 'dark' ? '#ffd166' : '#805900';
+      markerPlugin.setMarkers(evidenceBar ? [...markers, {
+        time: timestamp(evidenceBar), position: 'atPriceMiddle', price: evidenceBar.close,
+        color: evidenceColor, shape: 'circle', size: 0.6,
+      } as const].sort((a, b) => Number(a.time) - Number(b.time)) : markers);
+    }
 
     function renderIndicatorLayers(layers: typeof indicatorLayers) {
       const nextSeries: typeof indicatorSeries = [];
@@ -141,7 +188,7 @@ export function mountHistoryChart(
             if (!points.length) continue;
             const pane = spec.pane === 'price' ? 0 : panes.get(spec.pane) ?? chart.panes().length;
             if (pane !== 0) panes.set(spec.pane, pane);
-            const options = { color: spec.style.color, lastValueVisible: false, priceLineVisible: false };
+            const options = { color: spec.style.color, priceFormat: indicatorFormat, lastValueVisible: false, priceLineVisible: false };
             const series = spec.type === 'line'
               ? chart.addSeries(LineSeries, { ...options, lineWidth: spec.style.width as LineWidth, lineStyle: layer.preview ? 2 : 0 }, pane)
               : chart.addSeries(HistogramSeries, options, pane);
@@ -152,7 +199,7 @@ export function mountHistoryChart(
             }));
           }
         }
-        markerPlugin.setMarkers(markers);
+        renderMarkers(markers);
       } catch (error) {
         for (const series of nextSeries) chart.removeSeries(series);
         throw error;
@@ -160,7 +207,7 @@ export function mountHistoryChart(
       for (const series of indicatorSeries) chart.removeSeries(series);
       indicatorSeries = nextSeries;
       indicatorMarkers = markers;
-      setRegions(regions);
+      regionsOverlay.setBands(regions);
     }
 
     timeScale.fitContent();
@@ -197,7 +244,7 @@ export function mountHistoryChart(
     return {
       dispose() {
         element.style.cursor = originalCursor;
-        setRegions([]);
+        regionsOverlay.setBands([]);
         markerPlugin.detach();
         chart.remove();
       },
@@ -228,7 +275,8 @@ export function mountHistoryChart(
         markerPlugin.detach();
         chart.removeSeries(priceSeries);
         priceSeries = next;
-        markerPlugin = createSeriesMarkers(priceSeries, indicatorMarkers);
+        markerPlugin = createSeriesMarkers(priceSeries, []);
+        renderMarkers();
         style = nextStyle;
         if (range) timeScale.setVisibleLogicalRange(range);
       },
@@ -239,6 +287,17 @@ export function mountHistoryChart(
         if (style === 'candlestick') (priceSeries as ISeriesApi<'Candlestick'>).applyOptions(candleColors());
         else (priceSeries as ISeriesApi<'Line'>).applyOptions({ color: chartThemes[next.theme].price });
         volumes.setData(bars.map(volume));
+        if (evidenceBar) renderMarkers();
+      },
+      setLocale(next) {
+        if (next.locale === localization.locale && next.regionLabels.preview === localization.regionLabels.preview
+          && next.regionLabels.accepted === localization.regionLabels.accepted) return;
+        const range = timeScale.getVisibleLogicalRange();
+        formatters = makeFormatters(next.locale);
+        localization = next;
+        chart.applyOptions({ localization: { locale: chartLocale(next.locale), timeFormatter: formatTime } });
+        regionsOverlay.setLabels(next.regionLabels);
+        if (range) timeScale.setVisibleLogicalRange(range);
       },
       setSelectedBar(time) {
         if (selectedTime === time) return;
@@ -258,6 +317,29 @@ export function mountHistoryChart(
         }
         const selected = displayedBar();
         if (selected) select(selected);
+      },
+      revealEvidenceBar(reference) {
+        const bar = lookup.get(reference.time_ms / 1000);
+        const range = timeScale.getVisibleLogicalRange();
+        const index = bar ? timeScale.timeToIndex(timestamp(bar)) : null;
+        if (!bar?.is_closed || bar.close !== reference.close || !range || index === null || evidenceBar) return;
+        const scale = priceSeries.priceScale();
+        const autoScale = scale.options().autoScale;
+        const priceRange = scale.getVisibleRange();
+        if (index <= range.from || index >= range.to) {
+          const half = (range.to - range.from) / 2;
+          timeScale.setVisibleLogicalRange({ from: index - half, to: index + half });
+        }
+        if (!autoScale && priceRange && (bar.close <= priceRange.from || bar.close >= priceRange.to)) scale.setAutoScale(true);
+        evidenceBar = bar;
+        renderMarkers();
+        return () => {
+          evidenceBar = undefined;
+          renderMarkers();
+          timeScale.setVisibleLogicalRange(range);
+          if (autoScale) scale.setAutoScale(true);
+          else if (priceRange) scale.setVisibleRange(priceRange);
+        };
       },
       replaceBars(nextBars) {
         const range = timeScale.getVisibleLogicalRange();

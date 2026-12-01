@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "observed_at": "2026-11-22T01:29:26.764765+00:00",
+  "observed_at": "2026-11-25T05:44:07.660947+00:00",
   "lock_sha256": {
-    "Cargo.lock": "31a18cef72389638cf5ceaa83f40b437eee42d8ebc8a26fba947de67b77c8a01",
-    "uv.lock": "628c3231c45d1c644d8909dcf009367266104f5978d3d87976af6760c78c2842",
-    "pnpm-lock.yaml": "baa4c0c5c4776cdb58bb3e654f5cadd4e681c9b45f82312b3cfa7a88376ddcfc"
+    "Cargo.lock": "3d82c15f1080dfea0f6e9462a2c7f74914915456fccd86c0cd4bd9c01265a769",
+    "uv.lock": "c64faf3fc1912c0a52d3c088b35b491875063972a67fc7113d1224a57978240c",
+    "pnpm-lock.yaml": "273fc2842fdc1eff02288f414b15188f81a4603e2808254c1a01404919a5231c"
   },
   "packages": [
     {
@@ -34,6 +34,13 @@
       "version": "0.16.0",
       "license": "MIT",
       "metadata_url": "https://pypi.org/pypi/librt/0.16.0/json"
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "marko",
+      "version": "2.2.5",
+      "license": "MIT",
+      "metadata_url": "https://pypi.org/pypi/marko/2.2.5/json"
     },
     {
       "ecosystem": "PyPI",
@@ -444,9 +451,9 @@
     {
       "ecosystem": "crates.io",
       "name": "cookie",
-      "version": "0.18.2",
+      "version": "0.18.3",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/cookie/0.18.2"
+      "metadata_url": "https://crates.io/crates/cookie/0.18.3"
     },
     {
       "ecosystem": "crates.io",
@@ -857,9 +864,9 @@
     {
       "ecosystem": "crates.io",
       "name": "form_urlencoded",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/form_urlencoded/1.2.2"
+      "metadata_url": "https://crates.io/crates/form_urlencoded/1.2.3"
     },
     {
       "ecosystem": "crates.io",
@@ -1403,23 +1410,23 @@
     {
       "ecosystem": "crates.io",
       "name": "jsonschema",
-      "version": "0.61.2",
+      "version": "0.62.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/jsonschema/0.61.2"
+      "metadata_url": "https://crates.io/crates/jsonschema/0.62.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "jsonschema-regex",
-      "version": "0.61.2",
+      "version": "0.62.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/jsonschema-regex/0.61.2"
+      "metadata_url": "https://crates.io/crates/jsonschema-regex/0.62.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "jsonschema-value",
-      "version": "0.61.2",
+      "version": "0.62.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/jsonschema-value/0.61.2"
+      "metadata_url": "https://crates.io/crates/jsonschema-value/0.62.0"
     },
     {
       "ecosystem": "crates.io",
@@ -2047,30 +2054,30 @@
     {
       "ecosystem": "crates.io",
       "name": "referencing",
-      "version": "0.61.2",
+      "version": "0.62.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/referencing/0.61.2"
+      "metadata_url": "https://crates.io/crates/referencing/0.62.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "regex",
-      "version": "1.13.1",
+      "version": "1.13.2",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/regex/1.13.1"
+      "metadata_url": "https://crates.io/crates/regex/1.13.2"
     },
     {
       "ecosystem": "crates.io",
       "name": "regex-automata",
-      "version": "0.4.18",
+      "version": "0.4.19",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/regex-automata/0.4.18"
+      "metadata_url": "https://crates.io/crates/regex-automata/0.4.19"
     },
     {
       "ecosystem": "crates.io",
       "name": "regex-syntax",
-      "version": "0.8.11",
+      "version": "0.8.12",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/regex-syntax/0.8.11"
+      "metadata_url": "https://crates.io/crates/regex-syntax/0.8.12"
     },
     {
       "ecosystem": "crates.io",
@@ -2880,9 +2887,9 @@
     {
       "ecosystem": "crates.io",
       "name": "url",
-      "version": "2.5.8",
+      "version": "2.5.9",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/url/2.5.8"
+      "metadata_url": "https://crates.io/crates/url/2.5.9"
     },
     {
       "ecosystem": "crates.io",
@@ -3482,9 +3489,9 @@
     {
       "ecosystem": "npm",
       "name": "@playwright/test",
-      "version": "1.64.0",
+      "version": "1.65.1",
       "license": "Apache-2.0",
-      "metadata_url": "https://registry.npmjs.org/%40playwright%2Ftest/1.64.0"
+      "metadata_url": "https://registry.npmjs.org/%40playwright%2Ftest/1.65.1"
     },
     {
       "ecosystem": "npm",
@@ -4035,16 +4042,16 @@
     {
       "ecosystem": "npm",
       "name": "playwright",
-      "version": "1.64.0",
+      "version": "1.65.1",
       "license": "Apache-2.0",
-      "metadata_url": "https://registry.npmjs.org/playwright/1.64.0"
+      "metadata_url": "https://registry.npmjs.org/playwright/1.65.1"
     },
     {
       "ecosystem": "npm",
       "name": "playwright-core",
-      "version": "1.64.0",
+      "version": "1.65.1",
       "license": "Apache-2.0",
-      "metadata_url": "https://registry.npmjs.org/playwright-core/1.64.0"
+      "metadata_url": "https://registry.npmjs.org/playwright-core/1.65.1"
     },
     {
       "ecosystem": "npm",

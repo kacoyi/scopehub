@@ -1,20 +1,19 @@
 """Check retained field observations, release artifacts and measurement samples."""
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import json
 from math import ceil
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import stat
-import re
 from statistics import median
 
 if __package__:
-    from .project import ProjectError, file_digest, load_project, local_path, read_json, source_identity
+    from .project import ProjectError, digest, file_digest, json_bytes, load_project, local_path, read_json, source_identity, validate_model
 else:
-    from project import ProjectError, file_digest, load_project, local_path, read_json, source_identity
+    from project import ProjectError, digest, file_digest, json_bytes, load_project, local_path, read_json, source_identity, validate_model
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSION_CHECKS = {
@@ -22,6 +21,14 @@ SESSION_CHECKS = {
     'configured-voice-session': ('configured_models', 'voice'),
     'configured-market-source': ('real_market_data', 'market'),
 }
+EXTERNAL_CLIENT_CHECK = 'configured-external-ai-clients'
+RUN_OBSERVATION_CHECKS = SESSION_CHECKS.keys() | {EXTERNAL_CLIENT_CHECK}
+EXTERNAL_CLIENT_MAX_BYTES = 8192
+WORKBENCH_OBSERVATION_VERSION = 2
+MANUAL_CLOCK_ALLOWANCE = timedelta(minutes=5)
+UBUNTU_SURFACE = 'native-ubuntu-tauri-webkitgtk'
+WORKBENCH_EDIT = {'workbench-edit', 'workbench-recover', 'workbench-reopen'}
+OWNER_WORKBENCH_ACTIONS = {'workbench-from-blank', 'workbench-edit', 'workbench-refresh', 'workbench-reopen'}
 FIELD_ACTIONS = {
     'physical-windows-workspace': {
         'unconfigured-entry',
@@ -32,8 +39,8 @@ FIELD_ACTIONS = {
         'resize',
         'crosshair',
         'data-inspection',
-        'exit',
-    },
+        'exit', 'workbench-selection', 'workbench-display-scaling',
+    } | WORKBENCH_EDIT,
     'ubuntu-workspace-observation': {
         'history',
         'live',
@@ -45,17 +52,20 @@ FIELD_ACTIONS = {
         'mock-ai',
         'evidence-selection',
         'decision-review',
-        'local-bridge',
-    },
+        'local-bridge', 'workbench-from-blank', 'workbench-ai-reshape', 'workbench-manual-detail',
+        'workbench-refresh', 'workbench-source-selection', 'workbench-undo',
+    } | WORKBENCH_EDIT,
 }
 WINDOWS_HOST_FIELDS = {'family', 'product_type', 'build', 'arch', 'webview2'}
+UBUNTU_HOST_FIELDS = {'os', 'ubuntu_version', 'webkitgtk_version', 'process_name', 'process_id',
+                      'window_id', 'window_process_id'}
 SOURCE_FIELDS = {'commit', 'inputs_sha256'}
 SAMPLE_COUNTS = {'cold_first_frame_ms': 20, 'warm_first_frame_ms': 20,
                  'update_to_present_ms': 72000, 'private_bytes_per_minute': 120}
 
 
 class LocalFieldObservation(ProjectError):
-    """The observation has no attestation that its screenshots are synthetic."""
+    """The producer kept some part of the field observation local."""
 
 
 def hosted_artifact_path(root, relative, *, directory=False):
@@ -110,7 +120,7 @@ def nonempty(record, key):
     return value
 
 
-def observed_time(record):
+def observed_time(record, *, completed=False):
     timestamp = nonempty(record, 'observed_at')
     try:
         moment = datetime.fromisoformat(timestamp)
@@ -118,6 +128,8 @@ def observed_time(record):
         raise ProjectError('Expected a timezone-aware observation time') from error
     if moment.tzinfo is None:
         raise ProjectError('Expected a timezone-aware observation time')
+    if completed and moment > datetime.now(timezone.utc) + MANUAL_CLOCK_ALLOWANCE:
+        raise ProjectError('Completed evidence cannot have a future observation time.')
     return timestamp
 
 
@@ -157,22 +169,73 @@ def windows_client(host):
     return family
 
 
-def hosted_field_record(obs):
-    if isinstance(obs, dict) and obs.get('screenshot_scope') != 'synthetic':
-        raise LocalFieldObservation('Hosted field observations require synthetic screenshots.')
-    field_metadata = ({'host', 'ubuntu_reviewed_commit'} if isinstance(obs, dict)
-                      and obs.get('kind') == 'physical-windows-workspace' else {'external_sessions'})
-    redacted_fields(obs, SOURCE_FIELDS | field_metadata | {'kind', 'operator', 'observed_at', 'surface', 'actions',
-                                                          'screenshots', 'screenshot_scope'})
-    actions = obs.get('actions')
+def current_workbench_observation(record):
+    version = record.get('observation_version')
+    if type(version) is not int or version != WORKBENCH_OBSERVATION_VERSION:
+        raise ProjectError('Current workbench acceptance requires observation_version 2.')
+
+
+def native_ubuntu(host):
+    if not isinstance(host, dict) or host.get('os') != 'Ubuntu':
+        raise ProjectError('Expected the native Ubuntu host.')
+    for field in ('ubuntu_version', 'webkitgtk_version'):
+        if not re.fullmatch(r'[0-9]+\.[0-9]+(?:\.[0-9]+)*', nonempty(host, field)):
+            raise ProjectError(f'Expected the observed numerical {field}.')
+    pid = host.get('process_id')
+    if (host.get('process_name') != 'scopehub-desktop' or type(pid) is not int or pid <= 0
+            or type(host.get('window_process_id')) is not int or host['window_process_id'] != pid
+            or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,95}', nonempty(host, 'window_id'))):
+        raise ProjectError('Expected the ScopeHub process and its own observed native window.')
+
+
+def observed_actions(record, required, *, complete, redacted=False):
+    actions = record.get('actions')
     if not isinstance(actions, dict):
-        raise ProjectError('Expected redacted field actions.')
-    for action in actions.values():
-        redacted_fields(action, {'status', 'observed'})
-        if action.get('status') != 'passed' or not nonempty(action, 'observed').isprintable():
-            raise ProjectError('Expected a redacted field outcome.')
+        raise ProjectError('Expected interactive workbench actions.')
+    if redacted and actions.keys() - required:
+        raise ProjectError('Hosted workbench observation has an unrecognized action.')
+    if complete and (missing := required - actions.keys()):
+        raise ProjectError(f'Field observation lacks required actions: {", ".join(sorted(missing))}')
+    for name in actions:
+        if name not in required:
+            continue
+        result = actions[name]
+        if redacted:
+            redacted_fields(result, {'status', 'observed'})
+        if not isinstance(result, dict) or result.get('status') not in ('passed', 'failed', 'blocked', 'not_run'):
+            raise ProjectError(f'Invalid field action outcome: {name}')
+        if complete and result['status'] != 'passed':
+            raise ProjectError(f'Field action did not pass: {name}')
+        if result['status'] != 'not_run' or 'observed' in result:
+            outcome = nonempty(result, 'observed')
+            if (redacted and not outcome.isprintable()) or outcome.strip().casefold() in ('passed', 'failed', 'blocked', 'not_run'):
+                raise ProjectError(f'Expected the observed outcome of {name}.')
+
+
+def field_host(record):
+    if record['kind'] == 'physical-windows-workspace':
+        if record.get('surface') != 'physical-dual-boot-native-webview2':
+            raise ProjectError('Expected the physical native WebView2 observation.')
+        windows_client(record.get('host'))
+    else:
+        if record.get('surface') != UBUNTU_SURFACE:
+            raise ProjectError('Expected the native Ubuntu Tauri/WebKitGTK workspace.')
+        native_ubuntu(record.get('host'))
+
+
+def hosted_field_record(obs):
+    if isinstance(obs, dict) and (obs.get('screenshot_scope') != 'synthetic' or obs.get('sharing_scope') != 'redacted'):
+        raise LocalFieldObservation('Hosted field observations require synthetic screenshots and an explicitly redacted summary.')
+    windows = isinstance(obs, dict) and obs.get('kind') == 'physical-windows-workspace'
+    field_metadata = {'host', 'observation_version', 'ubuntu_reviewed_commit' if windows else 'external_sessions'}
+    redacted_fields(obs, SOURCE_FIELDS | field_metadata | {'kind', 'operator', 'observed_at', 'surface', 'actions',
+                                                          'screenshots', 'screenshot_scope', 'sharing_scope'})
+    current_workbench_observation(obs)
+    observed_time(obs, completed=True)
+    observed_actions(obs, FIELD_ACTIONS[obs['kind']], complete=True, redacted=True)
     if 'host' in obs:
-        redacted_fields(obs['host'], WINDOWS_HOST_FIELDS)
+        redacted_fields(obs['host'], WINDOWS_HOST_FIELDS if windows else UBUNTU_HOST_FIELDS)
+    field_host(obs)
     if 'external_sessions' in obs:
         redacted_fields(obs['external_sessions'], {'text', 'voice', 'cli', 'desktop'})
     images = obs.get('screenshots')
@@ -193,24 +256,20 @@ def field_observation(root, key, reports_root=None, *, hosted=False):
     else:
         directory = local_path(reports_root, relative)
         record_path = local_path(directory, 'observation.json')
-    obs = evidence_json(record_path.read_bytes()) if hosted else read_json(record_path)
+    obs = evidence_json(record_path.read_bytes())
     if not isinstance(obs, dict) or obs.get('kind') != key:
         raise ProjectError('Expected a typed interactive field observation')
+    current_workbench_observation(obs)
     images = hosted_field_record(obs) if hosted else obs.get('screenshots')
     source = source_identity(root)
     if source['working_tree_dirty']:
         raise ProjectError('Field observation requires recoverable clean source')
     bound_source(obs, source)
     nonempty(obs, 'operator')
-    observed_time(obs)
-    actions = obs.get('actions')
-    if not isinstance(actions, dict) or not FIELD_ACTIONS[key].issubset(actions):
-        raise ProjectError('Field observation lacks required actions')
-    for action in FIELD_ACTIONS[key]:
-        result = actions[action]
-        if not isinstance(result, dict) or result.get('status') != 'passed':
-            raise ProjectError(f'Field action did not pass: {action}')
-        nonempty(result, 'observed')
+    observed_time(obs, completed=True)
+    if not hosted:
+        field_host(obs)
+        observed_actions(obs, FIELD_ACTIONS[key], complete=True)
     if not isinstance(images, list) or not images:
         raise ProjectError('Field observation requires retained screenshots')
     for ref in images:
@@ -221,7 +280,6 @@ def field_observation(root, key, reports_root=None, *, hosted=False):
             if stream.read(8) != b'\x89PNG\r\n\x1a\n':
                 raise ProjectError('Expected a PNG screenshot')
     if key == 'physical-windows-workspace':
-        windows_client(obs.get('host'))
         reviewed = nonempty(obs, 'ubuntu_reviewed_commit')
         ubuntu = load_project(root)['tasks'].get('M1-012')
         if not ubuntu or ubuntu['status'] != 'done':
@@ -230,15 +288,13 @@ def field_observation(root, key, reports_root=None, *, hosted=False):
         if not any(
             receipt['source']['sha256'] == source['sha256']
             and receipt['source']['git_head'] == reviewed
-            and 'ubuntu-workspace-observation' in receipt.get('field_observations', {})
+            and (field := receipt.get('field_observations', {}).get('ubuntu-workspace-observation', {}))
+            and field.get('observation_version') == WORKBENCH_OBSERVATION_VERSION
+            and field.get('surface') == UBUNTU_SURFACE and field.get('commit') == reviewed
             for receipt in receipts
         ):
             raise ProjectError('No matching Ubuntu observation for this execution snapshot')
-        if obs.get('surface') != 'physical-dual-boot-native-webview2':
-            raise ProjectError('Expected the physical native WebView2 observation')
     else:
-        if obs.get('surface') != 'ubuntu-graphical-workspace':
-            raise ProjectError('Expected the graphical Ubuntu workspace observation')
         statuses = obs.get('external_sessions', {})
         if not isinstance(statuses, dict) or any(
             statuses.get(name) not in {'observed-separately', 'pending'}
@@ -247,6 +303,7 @@ def field_observation(root, key, reports_root=None, *, hosted=False):
             raise ProjectError('Record the independent external-session disposition')
     result = {
         'kind': key,
+        'observation_version': WORKBENCH_OBSERVATION_VERSION,
         'commit': obs['commit'],
         'surface': obs['surface'],
         'observation_sha256': file_digest(record_path),
@@ -256,10 +313,8 @@ def field_observation(root, key, reports_root=None, *, hosted=False):
     return result
 
 
-def collect_session(run_dir, key, source):
-    """A real-session check writes a redacted, result-specific observation in its own run."""
-    record_path = local_path(run_dir, key + '.observation.json')
-    obs = evidence_json(record_path.read_bytes())
+def session_observation(contents, key, source):
+    obs = evidence_json(contents)
     if not isinstance(obs, dict) or obs.get('check') != key or obs.get('modality') != SESSION_CHECKS[key][1]:
         raise ProjectError(f'Missing valid {key} observation')
     bound_source(obs, source)
@@ -290,7 +345,7 @@ def collect_session(run_dir, key, source):
             from .session_qualification import validate_qualification
         else:
             from session_qualification import validate_qualification
-        case = read_json(ROOT / 'engineering-contract-v1.json')['ai']['qualified_session_acceptance']['reference_case']
+        case = read_json(ROOT / 'tests/fixtures/financial-session-v2.json')
         try:
             result['qualification_case'] = validate_qualification(obs, case)
         except ValueError as error:
@@ -299,9 +354,83 @@ def collect_session(run_dir, key, source):
         modality=obs['modality'],
         commit=obs['commit'],
         inputs_sha256=obs['inputs_sha256'],
-        evidence_sha256=file_digest(record_path),
+        evidence_sha256=digest(contents),
     )
     return result
+
+
+def collect_session(run_dir, key, source):
+    """A real-session check writes a redacted, result-specific observation in its own run."""
+    path = local_path(run_dir, key + '.observation.json')
+    return session_observation(path.read_bytes(), key, source)
+
+
+def redacted_check_log(exit_code):
+    return (json.dumps({'exit_code': exit_code}) + '\n').encode('ascii')
+
+
+def external_client_observation(root, contents, source):
+    if len(contents) > EXTERNAL_CLIENT_MAX_BYTES:
+        raise ProjectError('External-client observation exceeds the redacted size limit.')
+    try:
+        record = evidence_json(contents)
+        validate_model(root, 'ExternalClientObservation', record)
+    except (ValueError, RecursionError):
+        raise ProjectError('Invalid redacted external-client observation.') from None
+    if source.get('working_tree_dirty') is not False:
+        raise ProjectError('An external-client observation requires clean committed inputs.')
+    bound_source(record, source)
+    clients = {leg['kind']: leg for leg in record['clients']}
+    if set(clients) != {'cli', 'desktop'}:
+        raise ProjectError('Expected one CLI and one desktop observation.')
+    cli, desktop = clients['cli'], clients['desktop']
+    if cli['family'] != 'codex-cli' or desktop['family'] == cli['family']:
+        raise ProjectError('Expected Codex CLI and a separately identified desktop client.')
+    for key in ('workspace_sha256', 'revision_sha256', 'selection_sha256'):
+        if cli[key] != desktop[key] or cli[key] == '0' * 64:
+            raise ProjectError('External clients must observe the same identified synthetic workspace and selection.')
+    consent = {leg['consent_observation_sha256'] for leg in clients.values()}
+    if len(consent) != 2 or '0' * 64 in consent:
+        raise ProjectError('External clients require independent publication consent observations.')
+    for leg in clients.values():
+        observed_time(leg, completed=True)
+    return {'evidence_sha256': digest(contents), 'observation': record}
+
+
+def capture_run_observation(root, path, key, source):
+    """Return the exact bytes and the observation validated from those bytes."""
+    if key == EXTERNAL_CLIENT_CHECK:
+        with path.open('rb') as stream:
+            contents = stream.read(EXTERNAL_CLIENT_MAX_BYTES + 1)
+        return contents, external_client_observation(root, contents, source)
+    contents = path.read_bytes()
+    return contents, session_observation(contents, key, source)
+
+
+def collect_run_observation(root, run_dir, key, source):
+    if key == EXTERNAL_CLIENT_CHECK:
+        path = hosted_artifact_path(run_dir, key + '.observation.json')
+        _, observation = capture_run_observation(root, path, key, source)
+        return observation
+    return collect_session(run_dir, key, source)
+
+
+def retain_external_client_record(root):
+    configured = os.environ.get('SCOPEHUB_EXTERNAL_CLIENT_OBSERVATION_FILE')
+    if not configured:
+        raise SystemExit(77)
+    try:
+        path = Path(configured)
+        runs = (root / '.reports/runs').resolve()
+        run_dir = Path(os.environ['SCOPEHUB_RUN_DIR']).resolve()
+        if not path.is_file() or run_dir.parent != runs or not run_dir.is_dir():
+            raise ProjectError('Expected a local summary and an isolated verification run.')
+        # The input is an explicitly approved summary. Private client files are never loaded.
+        _, observation = capture_run_observation(root, path, EXTERNAL_CLIENT_CHECK, source_identity(root))
+        with (run_dir / (EXTERNAL_CLIENT_CHECK + '.observation.json')).open('xb') as retained:
+            retained.write(json_bytes(observation['observation']))
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        raise SystemExit('External-client observation failed validation.') from None
 
 
 def integration_validation(results):
@@ -398,8 +527,14 @@ def validate_notice(contents):
         raise ProjectError('Expected a text license or notice.')
 
 
-def hosted_candidate_manifest(manifest, source):
-    redacted_fields(manifest, SOURCE_FIELDS | {'installer', 'windows_observations', 'performance',
+def owner_workbench_reference(manifest):
+    if 'owner_workbench' not in manifest:
+        raise ProjectError('Candidate lacks the owner workbench observation for this installer.')
+    return retained_reference(manifest['owner_workbench'])
+
+
+def hosted_candidate_manifest(manifest, source, *, require_owner=False):
+    redacted_fields(manifest, SOURCE_FIELDS | {'installer', 'windows_observations', 'performance', 'owner_workbench',
                                                'third_party_licenses', 'webview2'})
     bound_source(manifest, source)
     if 'webview2' in manifest and manifest['webview2'] not in ('downloadBootstrapper', 'embedBootstrapper'):
@@ -412,6 +547,8 @@ def hosted_candidate_manifest(manifest, source):
         raise ProjectError('Expected at most two Windows client observations.')
     refs = [('installer', installer)]
     refs.extend(('windows', retained_reference(ref)) for ref in observations)
+    if require_owner or 'owner_workbench' in manifest:
+        refs.append(('owner_workbench', owner_workbench_reference(manifest)))
     if 'performance' in manifest:
         refs.append(('performance', retained_reference(manifest['performance'])))
     refs.extend(('notice', ref) for ref in release_notices(manifest))
@@ -422,6 +559,9 @@ def hosted_candidate_manifest(manifest, source):
 
 
 def hosted_candidate_observation(record, kind, source, installer_sha256):
+    if kind == 'owner_workbench':
+        candidate_workbench(record, source, installer_sha256, complete=False, hosted=True)
+        return
     fields = SOURCE_FIELDS | {'host', 'installer_sha256', 'operator', 'observed_at', 'clean_install', 'upgrade'}
     host_fields = WINDOWS_HOST_FIELDS
     if kind == 'performance':
@@ -441,7 +581,7 @@ def hosted_candidate_observation(record, kind, source, installer_sha256):
         if not nonempty(record, 'operator').isprintable():
             raise ProjectError('Expected a redacted operator label.')
     if kind == 'windows' or 'observed_at' in record:
-        observed_time(record)
+        observed_time(record, completed=True)
     for key in ('clean_install', 'upgrade'):
         if (kind == 'windows' or key in record) and record.get(key) not in ('passed', 'failed', 'blocked', 'not_run'):
             raise ProjectError('Expected a typed Windows installation result.')
@@ -452,6 +592,35 @@ def hosted_candidate_observation(record, kind, source, installer_sha256):
             raise ProjectError('Expected a boolean final-frame observation.')
 
 
+def candidate_workbench(record, source, installer_sha256, *, complete, hosted):
+    if not isinstance(record, dict) or record.get('kind') != 'packaged-owner-workbench':
+        raise ProjectError('Expected a typed packaged owner workbench observation.')
+    current_workbench_observation(record)
+    bound_source(record, source)
+    if record.get('installer_sha256') != installer_sha256:
+        raise ProjectError('The owner workbench observation belongs to another installer.')
+    if hosted:
+        if record.get('sharing_scope') != 'redacted':
+            raise ProjectError('Hosted owner workbench evidence requires an explicitly redacted review.')
+        redacted_fields(record, SOURCE_FIELDS | {'kind', 'observation_version', 'installer_sha256', 'host', 'method',
+                        'operator', 'reviewer_role', 'observed_at', 'actions', 'feedback', 'sharing_scope'})
+        redacted_fields(record.get('host'), WINDOWS_HOST_FIELDS)
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,95}', nonempty(record, 'operator')):
+            raise ProjectError('Expected a redacted operator label.')
+    if record.get('reviewer_role') != 'product-owner' or record.get('method') != 'hands-on':
+        raise ProjectError('The packaged workbench requires a hands-on observation by the product owner.')
+    nonempty(record, 'operator')
+    observed_time(record, completed=True)
+    windows_client(record.get('host'))
+    if hosted and not nonempty(record['host'], 'webview2').isprintable():
+        raise ProjectError('Expected a redacted WebView2 version.')
+    if complete or 'feedback' in record:
+        feedback = nonempty(record, 'feedback')
+        if hosted and not feedback.isprintable():
+            raise ProjectError('Expected the observed owner feedback.')
+    observed_actions(record, OWNER_WORKBENCH_ACTIONS, complete=complete, redacted=hosted)
+
+
 def release_artifacts(run_dir, source, policy, *, expected=None, hosted=False):
     if hosted:
         manifest_path = hosted_artifact_path(run_dir, 'candidate/build-manifest.json')
@@ -459,13 +628,14 @@ def release_artifacts(run_dir, source, policy, *, expected=None, hosted=False):
     else:
         directory = local_path(run_dir, 'candidate')
         manifest_path = local_path(directory, 'build-manifest.json')
-    manifest = evidence_json(manifest_path.read_bytes()) if hosted else read_json(manifest_path)
+    manifest = evidence_json(manifest_path.read_bytes())
     if not isinstance(manifest, dict):
         raise ProjectError('Missing candidate build manifest')
+    bound_source(manifest, source)
+    owner_ref = owner_workbench_reference(manifest)
     if hosted:
         for _, ref in hosted_candidate_manifest(manifest, source):
             hosted_artifact_path(run_dir, 'candidate/' + ref['path'])
-    bound_source(manifest, source)
     installer = verified_file(directory, manifest.get('installer'))
     if installer.suffix.lower() != '.exe':
         raise ProjectError('Expected the tested NSIS installer')
@@ -490,15 +660,19 @@ def release_artifacts(run_dir, source, policy, *, expected=None, hosted=False):
                 'Windows observation lacks a passing installation and upgrade for this installer'
             )
         nonempty(obs, 'operator')
-        observed_time(obs)
+        observed_time(obs, completed=True)
     if families != {'Windows 10', 'Windows 11'}:
         raise ProjectError('Missing a supported Windows client family')
+    owner_path = verified_file(directory, owner_ref)
+    candidate_workbench(evidence_json(owner_path.read_bytes()), source, installer_hash, complete=True, hosted=hosted)
     metrics_path = verified_file(directory, manifest.get('performance'))
     metrics = evidence_json(metrics_path.read_bytes()) if hosted else read_json(metrics_path)
     if not isinstance(metrics, dict):
         raise ProjectError('Invalid performance observation')
     if hosted:
         hosted_candidate_observation(metrics, 'performance', source, installer_hash)
+    elif 'observed_at' in metrics:
+        observed_time(metrics, completed=True)
     bound_source(metrics, source)
     windows_client(metrics.get('host'))
     for key in ['cpu', 'ram', 'display_scale', 'refresh_rate']:
@@ -522,8 +696,11 @@ def release_artifacts(run_dir, source, policy, *, expected=None, hosted=False):
 
 def main(root=ROOT):
     parser = argparse.ArgumentParser()
-    parser.add_argument('kind', choices=FIELD_ACTIONS)
+    parser.add_argument('kind', choices=[*FIELD_ACTIONS, EXTERNAL_CLIENT_CHECK])
     kind = parser.parse_args().kind
+    if kind == EXTERNAL_CLIENT_CHECK:
+        retain_external_client_record(root)
+        return
     hosted = os.environ.get('GITHUB_ACTIONS') == 'true'
     if not (root / '.reports/observations' / kind / 'observation.json').is_file():
         print('The required interactive observation has not been supplied.')
@@ -531,7 +708,7 @@ def main(root=ROOT):
     try:
         print(json.dumps(field_observation(root, kind, hosted=hosted)))
     except LocalFieldObservation:
-        print('The field observation is local because its screenshots are not declared synthetic.')
+        print('The field observation is local. Hosted admission requires synthetic screenshots and an explicitly redacted summary.')
         raise SystemExit(77)
     except (OSError, ValueError, TypeError, KeyError) as error:
         if hosted:

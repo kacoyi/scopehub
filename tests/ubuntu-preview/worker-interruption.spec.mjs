@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -21,49 +22,108 @@ const confirmedBar = { ...frozenBar, close: 3501.2, volume: 120 };
 const finalBar = { ...frozenBar, close: 3501, volume: 130, is_closed: true };
 const barLegend = bar => `O ${bar.open}H ${bar.high}L ${bar.low}C ${bar.close}Volume ${bar.volume}Trading day ${bar.trading_day}${bar.is_closed ? 'Closed' : 'Partial'} bar`;
 let server;
+let witness;
 
 test.beforeAll(async ({}, info) => {
   info.setTimeout(300_000);
-  await promisify(execFile)('cargo', ['build', '--locked', '-p', 'scopehub-worker-host', '--example', 'history_bridge', '--target-dir', 'target'], { cwd: root });
+  const build = (...args) => promisify(execFile)('cargo', [
+    'build', '--locked', '-p', 'scopehub-worker-host', '--target-dir', 'target', ...args,
+  ], { cwd: root });
+  await build('--example', 'history_bridge');
+  await build('--example', 'history_bridge_interruption', '--features', 'preview-market-interruption');
+});
+test.beforeEach(async () => {
+  witness = randomUUID();
   const { createServer } = await import(pathToFileURL(entry).href);
   // Vite drops null inline overrides when it merges the project config.
   const previous = process.env.SCOPEHUB_TEST_PREVIEW;
+  const previousWitness = process.env.SCOPEHUB_TEST_MARKET_INTERRUPTION;
   try {
     process.env.SCOPEHUB_TEST_PREVIEW = '1';
+    process.env.SCOPEHUB_TEST_MARKET_INTERRUPTION = witness;
     server = await createServer({ root: ui, mode: 'ubuntu-preview', server: { port } });
   } finally {
     if (previous === undefined) delete process.env.SCOPEHUB_TEST_PREVIEW;
     else process.env.SCOPEHUB_TEST_PREVIEW = previous;
+    if (previousWitness === undefined) delete process.env.SCOPEHUB_TEST_MARKET_INTERRUPTION;
+    else process.env.SCOPEHUB_TEST_MARKET_INTERRUPTION = previousWitness;
   }
   expect(server.config.server).toMatchObject({ watch: null, hmr: false, ws: false });
   await server.listen();
 });
-test.afterAll(async () => { await server?.close(); });
+test.afterEach(async () => {
+  await server?.close();
+  server = undefined;
+});
 
-function observeRecovery() {
+function observeRecovery(groupRecovery) {
   const fetch = window.fetch;
   window.interruptionBodies = [];
   window.interruptionStates = [];
+  window.recoveryReads = [];
+  window.recoveryPaints = [];
+
+  function groupRecoveryRead(response) {
+    let partial = '';
+    let reconnecting = '';
+    const encoder = new TextEncoder();
+    const body = response.body.pipeThrough(new TextDecoderStream('utf-8', { fatal: true })).pipeThrough(new TransformStream({
+      transform(chunk, controller) {
+        const lines = (partial + chunk).split('\n');
+        partial = lines.pop();
+        for (const line of lines) {
+          if (JSON.parse(line).recovery?.status === 'reconnecting') {
+            reconnecting = line + '\n';
+            continue;
+          }
+          // The confirmed partial has already gone through the ordinary reader.
+          // Only the next read combines reconnecting with the following recovery frame.
+          const delivery = reconnecting + line + '\n';
+          if (reconnecting) window.recoveryReads.push(delivery);
+          reconnecting = '';
+          controller.enqueue(encoder.encode(delivery));
+        }
+      },
+      flush(controller) {
+        if (reconnecting || partial) controller.enqueue(encoder.encode(reconnecting + partial));
+      },
+    }));
+    return new Response(body, { status: response.status, headers: response.headers });
+  }
   window.fetch = async (...args) => {
     const response = await fetch(...args);
     if (new URL(response.url).pathname === '/__scopehub/market-stream' && response.status === 200) {
       window.interruptionBodies.push(response.clone().text());
+      if (groupRecovery) return groupRecoveryRead(response);
     }
     return response;
   };
   document.addEventListener('DOMContentLoaded', () => {
     let interrupted = false;
-    new MutationObserver(() => {
+    function readState() {
       const state = document.querySelector('.replay-status')?.textContent;
-      if (!state) return;
       const legend = document.querySelector('[aria-label="Selected bar"]')?.textContent;
       const term = [...document.querySelectorAll('dt')].find(node => node.textContent === 'Connection');
-      const connection = term?.nextElementSibling?.textContent;
-      const last = window.interruptionStates.at(-1);
-      if (last?.state !== state || last?.legend !== legend || last?.connection !== connection) {
-        window.interruptionStates.push({ state, legend, connection });
+      return { state, legend, connection: term?.nextElementSibling?.textContent };
+    }
+    function record(observations, observation) {
+      if (JSON.stringify(observation) !== JSON.stringify(observations.at(-1))) observations.push(observation);
+    }
+    if (groupRecovery) {
+      function sample() {
+        const observation = readState();
+        if (observation.state === 'Market worker reconnecting…' || observation.state === 'Market worker resumed') {
+          record(window.recoveryPaints, observation);
+        }
+        requestAnimationFrame(sample);
       }
-      if (!interrupted && /C 3501\.2Volume 120/.test(legend)) {
+      requestAnimationFrame(sample);
+    }
+    new MutationObserver(() => {
+      const observation = readState();
+      if (!observation.state) return;
+      record(window.interruptionStates, observation);
+      if (!interrupted && /C 3501\.2Volume 120/.test(observation.legend)) {
         interrupted = true;
         void window.interruptOwnedWorker();
       }
@@ -71,8 +131,8 @@ function observeRecovery() {
   });
 }
 
-test('resumes one real chart stream after its confirmed worker exits', async ({ page }) => {
-  const driver = spawn(python, ['-I', join(root, 'tests/ubuntu-preview/interrupt_owned_worker.py'), String(process.pid)], {
+async function interruptRealWorker(page, testInfo, groupRecovery) {
+  const driver = spawn(python, ['-I', join(root, 'tests/ubuntu-preview/interrupt_owned_worker.py'), String(process.pid), witness], {
     cwd: root, stdio: ['pipe', 'pipe', 'inherit'],
   });
   const finished = once(driver, 'exit');
@@ -81,7 +141,7 @@ test('resumes one real chart stream after its confirmed worker exits', async ({ 
     const [ready] = await Promise.race([once(reader, 'line'), finished]);
     expect(ready).toBe('ready');
     await page.exposeFunction('interruptOwnedWorker', () => { driver.stdin.end('interrupt\n'); });
-    await page.addInitScript(observeRecovery);
+    await page.addInitScript(observeRecovery, groupRecovery);
     const attempts = [];
     page.on('request', request => {
       if (new URL(request.url()).pathname === '/__scopehub/market-stream') attempts.push(request.postDataJSON());
@@ -94,16 +154,18 @@ test('resumes one real chart stream after its confirmed worker exits', async ({ 
     await waitForReplayRequest(page, () => control(page, 'Play sample updates').press('Enter'));
     await expect(page.locator('.replay-status')).toHaveText('Synthetic replay complete', replayStage);
     await expect(legend).toHaveText(barLegend(finalBar));
-    const states = await page.evaluate(() => window.interruptionStates);
-    for (const state of ['Market worker reconnecting…', 'Market worker resumed']) {
-      expect(states).toContainEqual({ state, legend: barLegend(confirmedBar), connection: 'Offline' });
-    }
-    const legends = states.map(observation => observation.legend);
-    expect(legends.filter((value, index) => value !== legends[index - 1])).toEqual([frozenBar, confirmedBar, finalBar].map(barLegend));
+    const observed = await page.evaluate(async () => ({
+      states: window.interruptionStates, bodies: await Promise.all(window.interruptionBodies),
+      recoveryReads: window.recoveryReads, recoveryPaints: window.recoveryPaints,
+    }));
+    await testInfo.attach('Real worker interruption stream and chart states', {
+      body: JSON.stringify({ ...observed, attempts }), contentType: 'application/json',
+    });
+    const { states, bodies } = observed;
     expect(attempts).toHaveLength(1);
-    const bodies = await page.evaluate(() => Promise.all(window.interruptionBodies));
     expect(bodies).toHaveLength(1);
-    const frames = bodies[0].trimEnd().split('\n').map(line => JSON.parse(line));
+    const lines = bodies[0].trimEnd().split('\n');
+    const frames = lines.map(line => JSON.parse(line));
     const after = attempts[0].payload.after;
     const confirmed = { ...after, sequence: 1 };
     expect(frames).toHaveLength(6);
@@ -119,9 +181,29 @@ test('resumes one real chart stream after its confirmed worker exits', async ({ 
       });
       expect(event.payload.bar).toEqual(bar);
     }
+    const recovery = ['Market worker reconnecting…', 'Market worker resumed'].map(state => ({
+      state, legend: barLegend(confirmedBar), connection: 'Offline',
+    }));
+    const actual = states.filter(observation => recovery.some(expected => observation.state === expected.state)
+      && observation.legend === barLegend(confirmedBar));
+    expect(actual).toEqual(recovery);
+    if (groupRecovery) {
+      expect(observed.recoveryReads).toEqual([lines.slice(2, 4).join('\n') + '\n']);
+      expect(observed.recoveryPaints.filter(observation => observation.legend === barLegend(confirmedBar))).toEqual(recovery);
+    }
+    const legends = states.map(observation => observation.legend);
+    expect(legends.filter((value, index) => value !== legends[index - 1])).toEqual([frozenBar, confirmedBar, finalBar].map(barLegend));
     await openPanel(page, 'Data window');
     const row = page.getByRole('table', { name: 'Historical bars' }).locator('tbody tr').last();
     await expect(row.getByRole('cell')).toHaveText(['2024-01-04T01:09:00.000Z', '2024-01-04', '3501.6', '3502', '3500.8', '3500.8', '110', 'Partial']);
+    const catalog = await page.evaluate(async () => {
+      const response = await fetch('/__scopehub/operation', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation: 'instrument.search', payload: { query: '', limit: 10 } }),
+      });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(catalog).toMatchObject({ status: 200, body: { ok: true } });
   } finally {
     reader.close();
     driver.stdin.end();
@@ -129,4 +211,12 @@ test('resumes one real chart stream after its confirmed worker exits', async ({ 
     const [exitCode] = await finished;
     expect(exitCode).toBe(0);
   }
+}
+
+test('resumes one real chart stream after its confirmed worker exits', async ({ page }, testInfo) => {
+  await interruptRealWorker(page, testInfo, false);
+});
+
+test('shows both real worker recovery states delivered in one browser read', async ({ page }, testInfo) => {
+  await interruptRealWorker(page, testInfo, true);
 });

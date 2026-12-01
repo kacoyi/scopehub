@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "dispositions": [
+    {
+      "head": "20a3541faad84359b3b54fa4d5fe285a5b99028e",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native WebView2 version-selector observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-accepted-focus-native-a221f6a"
+    },
+    {
+      "head": "e8714238603b824efb28632e9a0d5f9bc24b47df",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native WebView2 live-revocation observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-accepted-live-revocation-ef0a1e1"
+    },
+    {
+      "head": "5709472d144b6ccea41aa530f1c24872bdfeeec6",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native WebView2 revocation-measurement branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-accepted-live-revocation-fd39144"
+    },
+    {
+      "head": "8f323bee71a344a8be4fceb9bae98010491ffb41",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native CSV WebView2 observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-accepted-series-native-verification"
+    },
+    {
+      "head": "9a45993b28976df8a74b76f109e712fe0fdad685",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native WebView2 keyboard-focus observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-accepted-series-prepared-webview2"
+    },
+    {
+      "head": "319d19675210b92a6719054b7d15db7f1a666016",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-26 native catalog verification branch superseded by integrated main maintenance fixes and retained in durable recovery ref and bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-audit-timing-producer-inputs"
+    },
+    {
+      "head": "8cbfa36b81695a1b25d905709a81107d9eed653f",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native narrow-chart observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-chart-draft-native-5f9f32d"
+    },
+    {
+      "head": "f4fce4703f33a52233ba3348dcd1b5c52d2b3021",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 native candle-edge observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-chart-native-observation-602260e"
+    },
+    {
+      "head": "d1fa047e78071c75a66f349398b8a11844dfe207",
+      "disposition": "superseded",
+      "reason": "Superseded by integrated M0-200 Windows CI deadline repair on main; original M0-201 tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-hosted-deadline-coordination"
+    },
+    {
+      "head": "2ae3c2da3390435206544f0ab732d0c07ed9e789",
+      "disposition": "abandoned",
+      "reason": "One-off 2026-11-25 Windows runner policy-read timing probe retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-probe-m0-153-policy-9877c170"
+    },
+    {
+      "head": "2870c088758368581f9986d4ed40464c08fd1a98",
+      "disposition": "superseded",
+      "reason": "Superseded by integrated M0-172/M0-190/M0-200 timing work on main; original tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-timing-reader-publisher-reconciliation"
+    },
+    {
+      "head": "76203efa4a87cdb62b6e93a9b68970a9fcb79b34",
+      "disposition": "superseded",
+      "reason": "Superseded by integrated M0-200 Windows Python deadline fix on main; original tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-windows-main-python-deadline"
+    },
+    {
+      "head": "f76703541e78abc69826c19114d62b5adc43301d",
+      "disposition": "superseded",
+      "reason": "Superseded by merged PR 177 (M0-200) on main; original PR 175 branch tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-windows-python-suite-headroom"
+    },
+    {
+      "head": "31c123ea34c6e0ff515ee67cc37fe330ce7aa6d5",
+      "disposition": "superseded",
+      "reason": "Superseded by integrated M0-200 Windows Python performance and lane rebalancing on main; original tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-windows-warm-pr-python"
+    },
+    {
+      "head": "3491ace813f3a0b79dacd9e7454a8ff11b69757e",
+      "disposition": "superseded",
+      "reason": "Superseded by integrated M0-139/M0-141/M0-200 Windows timing baseline work on main; original tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-windows-warm-push-recurrence"
+    },
+    {
+      "head": "09651f36ed5fc0e8c7f77a2d2b0ba5ecfd4af9db",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 renderer-selection observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-workbench-renderer-evidence"
+    },
+    {
+      "head": "cea053aa543ce887a4f26378d7a1290bf4903fe3",
+      "disposition": "superseded",
+      "reason": "Historical 2026-11-23 synthetic pennant WebView2 observation branch retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-workbench-webview2-observation"
+    },
+    {
+      "head": "0d885961bb5088d2cd71e14c2017c65cc931beb9",
+      "disposition": "superseded",
+      "reason": "Superseded by integrated M0-183/M0-195/M0-193 verification fixes on main; original tip retained in durable recovery ref and verified archive bundle.",
+      "recoverable_ref": "refs/scopehub/recovery/remote-unique-20261130/codex-workspace-evidence-preparation"
+    }
+  ]
+}

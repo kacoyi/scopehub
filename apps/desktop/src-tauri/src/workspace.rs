@@ -10,16 +10,16 @@ use scopehub_application::{
     AI_TEXT_CONNECTION, Actor, ApprovedPython, DECISION_NOTE_OPERATIONS,
     DECISION_NOTE_PREVIEW_RESTORE, FolderManifestAnchor, FolderRefreshBase, FrozenLocalSourceRow,
     LIST_LOCAL_FOLDER_REVISIONS, LIST_LOCAL_IMPORT_REVISIONS, LOAD_LOCAL_IMPORT_MAPPING,
-    LOCAL_WORKSPACE_OPERATIONS, LocalDatasetPublication, MappingCommitGuard, OperationRegistry,
-    PREPARE_LOCAL_FOLDER_PUBLICATION, PREVIEW_LOCAL_FOLDER_REFRESH, PRIVATE_RECORD_CHANGE,
-    PUBLISH_LOCAL_FOLDER_REFRESH, PUBLISH_LOCAL_IMPORT, READ_LOCAL_FOLDER_REVISION,
-    READ_LOCAL_FOLDER_SOURCE_ROW, READ_LOCAL_IMPORT_REVISION, READ_LOCAL_IMPORT_SOURCE_ROW,
-    REVOKE_LOCAL_FOLDER_REVISION, REVOKE_LOCAL_IMPORT_REVISION, ReviewedImportMapping,
-    SAVE_LOCAL_IMPORT_MAPPING, TextModelWork, WorkspaceAccess, WorkspaceBinding,
-    evidence_operation_name, failure, list_local_folder_revisions_input,
-    list_local_import_revisions_input, local_mapping_fingerprint, read_local_folder_revision_input,
-    read_local_import_revision_input, revoke_local_folder_revision_input,
-    revoke_local_import_revision_input,
+    LOCAL_API_CONNECTION, LOCAL_WORKSPACE_OPERATIONS, LocalApiAdmission, LocalDatasetPublication,
+    MappingCommitGuard, OperationRegistry, PREPARE_LOCAL_FOLDER_PUBLICATION,
+    PREVIEW_LOCAL_FOLDER_REFRESH, PRIVATE_RECORD_CHANGE, PUBLISH_LOCAL_FOLDER_REFRESH,
+    PUBLISH_LOCAL_IMPORT, READ_LOCAL_FOLDER_REVISION, READ_LOCAL_FOLDER_SOURCE_ROW,
+    READ_LOCAL_IMPORT_REVISION, READ_LOCAL_IMPORT_SOURCE_ROW, REVOKE_LOCAL_FOLDER_REVISION,
+    REVOKE_LOCAL_IMPORT_REVISION, ReviewedImportMapping, SAVE_LOCAL_IMPORT_MAPPING, TextModelWork,
+    WorkspaceAccess, WorkspaceBinding, evidence_operation_name, failure,
+    list_local_folder_revisions_input, list_local_import_revisions_input,
+    local_mapping_fingerprint, read_local_folder_revision_input, read_local_import_revision_input,
+    revoke_local_folder_revision_input, revoke_local_import_revision_input,
 };
 use scopehub_domain::protocol::{
     CsvMappingV1, Error, ErrorCode, ReadLocalFolderSourceRowInput, ReadLocalImportSourceRowInput,
@@ -148,18 +148,59 @@ impl WorkspaceBridge {
         .map_err(|_| failure(ErrorCode::INTERNALERROR))?
     }
 
+    pub(super) async fn local_api_connection(
+        &self,
+        payload: Value,
+    ) -> Result<LocalApiAdmission, Error> {
+        if payload.to_string().len() >= MAX_REQUEST_BYTES {
+            return Err(failure(ErrorCode::RESOURCELIMIT));
+        }
+        Self::with_bound(self.admit()?, true, move |bound| {
+            let access = WorkspaceAccess {
+                operations: &[LOCAL_API_CONNECTION],
+                ..local_import_access(&bound.profile_id)
+            };
+            bound.registry.local_api_connection(&access, &payload)
+        })
+        .await?
+        .ok_or_else(|| failure(ErrorCode::INTERNALERROR))
+    }
+
+    pub(super) async fn complete_local_api_trial(
+        &self,
+        trial: scopehub_application::LocalApiTrial,
+        sample: Value,
+    ) -> Result<Value, Error> {
+        Self::with_bound(self.admit()?, false, move |bound| {
+            bound.registry.complete_local_api_trial(trial, sample)
+        })
+        .await?
+        .ok_or_else(|| failure(ErrorCode::INTERNALERROR))
+    }
+
     pub(super) async fn dispatch(
         &self,
         operation: Option<&str>,
         payload: Value,
     ) -> Result<Value, Error> {
+        let snapshot = operation.is_none() && payload == json!({"type": "snapshot"});
         let chart_status = operation.is_none() && payload["type"] == "frozen_chart_status";
+        let indicator_status = operation.is_none() && payload["type"] == "indicator_preview_status";
         if !self.workspace_enabled && !chart_status {
             return Err(failure(ErrorCode::PERMISSIONDENIED));
         }
-        let lane = self.admit()?;
+        let lane = self.admit().map_err(|mut error| {
+            // A BUSY from the registry or SQLite after the lock was acquired
+            // must not carry this transport-only admission detail.
+            if (snapshot || indicator_status) && error.code == ErrorCode::BUSY {
+                error
+                    .details
+                    .insert("workspace_admission".into(), json!("refused"));
+            }
+            error
+        })?;
         let request = match operation {
-            None if payload == json!({"type": "snapshot"}) => Request::Snapshot,
+            None if snapshot => Request::Snapshot,
             None if payload["type"] == "workspace_source"
                 && payload.to_string().len() <= MAX_REQUEST_BYTES =>
             {
@@ -189,7 +230,7 @@ impl WorkspaceBridge {
             {
                 Request::IndicatorAcceptedRead(payload)
             }
-            None if payload["type"] == "indicator_preview_status" => {
+            None if indicator_status => {
                 let task_id = payload["task_id"]
                     .as_str()
                     .filter(|id| {
@@ -779,8 +820,46 @@ pub(super) fn credential_failure(error: CredentialError) -> Error {
     fault
 }
 
+#[cfg(test)]
+pub(crate) static NATIVE_TEST_PROFILE_SLOT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(test)]
+std::thread_local! {
+    pub(crate) static PROFILE_PREPARATION_ATTEMPT: std::cell::RefCell<Option<std::sync::mpsc::Sender<usize>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+pub(crate) fn lock_test_profile_preparation(
+    slot: &std::sync::Mutex<()>,
+) -> std::sync::MutexGuard<'_, ()> {
+    if let Some(observer) = PROFILE_PREPARATION_ATTEMPT.with_borrow_mut(Option::take) {
+        let _ = observer.send(std::ptr::from_ref(slot).addr());
+    }
+    slot.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+#[cfg(test)]
+pub(crate) fn lock_native_test_profile_preparation() -> Option<std::sync::MutexGuard<'static, ()>> {
+    #[cfg(windows)]
+    scopehub_persistence::use_workspace_acl_test_host("bridge::tests::workspace_acl_worker");
+
+    // Windows test paths share the helper budget before starting either ACL call.
+    // The integrated regression also exercises this admission path on other hosts.
+    (cfg!(windows) || PROFILE_PREPARATION_ATTEMPT.with_borrow(Option::is_some))
+        .then(|| lock_test_profile_preparation(&NATIVE_TEST_PROFILE_SLOT))
+}
+
+#[cfg(test)]
+pub(crate) fn open_bound_workspace_for_test(path: &Path) -> Result<(), Error> {
+    BoundWorkspace::open(path).map(drop)
+}
+
 impl BoundWorkspace {
     fn open(app_local_data: &Path) -> Result<Self, Error> {
+        #[cfg(test)]
+        let _preparation = lock_native_test_profile_preparation();
         let directory = app_local_data.join(WORKSPACE_DIRECTORY);
         SqliteWorkspace::prepare_profile_root(&directory)
             .map_err(|_| failure(ErrorCode::INTERNALERROR))?;
@@ -829,13 +908,10 @@ impl BoundWorkspace {
             Request::FrozenChart(revision_id) => self
                 .registry
                 .open_evidence_chart(&local_import_access(&self.profile_id), &revision_id),
-            Request::FrozenChartStatus(revision_id) => {
-                let available = self.registry.evidence_chart_display_allowed(
-                    &local_import_access(&self.profile_id),
-                    &revision_id,
-                )?;
-                Ok(json!({"available": available}))
-            }
+            Request::FrozenChartStatus(revision_id) => self.registry.evidence_chart_display_status(
+                &local_import_access(&self.profile_id),
+                &revision_id,
+            ),
             Request::IndicatorPreviewStatus(task_id) => {
                 self.registry.indicator_preview_status(&access, &task_id)
             }
@@ -976,6 +1052,51 @@ mod tests {
         assert!(work.is_none());
         bridge.shutdown().await;
         std::fs::remove_dir_all(profile).unwrap();
+    }
+
+    #[tokio::test]
+    async fn native_snapshot_and_indicator_status_identify_writer_admission_refusal() {
+        let profile = std::env::temp_dir().join(format!("scopehub-indicator-{}", Uuid::new_v4()));
+        let bridge = WorkspaceBridge::local(Some(&profile), true);
+        let status = json!({
+            "type": "indicator_preview_status",
+            "request_id": Uuid::new_v4().to_string(),
+            "task_id": Uuid::new_v4().to_string(),
+        });
+        let snapshot = json!({"type": "snapshot"});
+        let malformed_snapshot = json!({"type": "snapshot", "profile_root": "/caller"});
+
+        let holder = bridge.admit().unwrap();
+        let status_refusal = bridge.dispatch(None, status.clone()).await.unwrap_err();
+        let snapshot_refusal = bridge.dispatch(None, snapshot.clone()).await.unwrap_err();
+        let malformed_snapshot_contention = bridge
+            .dispatch(None, malformed_snapshot.clone())
+            .await
+            .unwrap_err();
+        drop(holder);
+
+        let restored = bridge.dispatch(None, snapshot).await.unwrap();
+        let invalid_snapshot = bridge.dispatch(None, malformed_snapshot).await.unwrap_err();
+        let missing = bridge.dispatch(None, status.clone()).await.unwrap_err();
+        let mut malformed_status = status;
+        malformed_status.as_object_mut().unwrap().remove("task_id");
+        let invalid_status = bridge.dispatch(None, malformed_status).await.unwrap_err();
+        bridge.shutdown().await;
+        std::fs::remove_dir_all(profile).unwrap();
+
+        let mut expected = failure(ErrorCode::BUSY);
+        assert_eq!(malformed_snapshot_contention, expected);
+        expected
+            .details
+            .insert("workspace_admission".into(), json!("refused"));
+        assert_eq!(snapshot_refusal, expected);
+        assert_eq!(status_refusal, expected);
+        assert_eq!(restored["workspace"]["id"], WORKSPACE_ID);
+        assert_eq!(restored["workspace"]["revision"], 0);
+        assert_eq!(restored["selection_revision"], 0);
+        assert_eq!(invalid_snapshot, failure(ErrorCode::INVALIDARGUMENT));
+        assert_eq!(missing, failure(ErrorCode::STALECONTEXT));
+        assert_eq!(invalid_status, failure(ErrorCode::INVALIDARGUMENT));
     }
 
     #[tokio::test]

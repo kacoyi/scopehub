@@ -14,17 +14,18 @@
     "start": [
       "Read project:status and project:context; inspect existing changes before editing.",
       "Choose one observable slice; state the outcome, relevant hypotheses, failure risks, verification and recovery before activating it.",
-      "Use project:doctor and check:fast to expose environment and contract defects before expensive work.",
+      "Start with the smallest test or runnable example that answers the current uncertainty. Use project:doctor for environment faults, project:impact for the affected scope and check:fast when broader early feedback is useful.",
       "Inspect project/dependencies.json maintenance.next_review_by and advisory expiry when starting active development. If due, add a bounded maintenance task; fresh known-advisory checks run at every integration. No unattended background repair or automatic merge is implied."
     ],
     "during": [
       "Validate the most consequential unknown first with a fixture, experiment or failing regression.",
-      "Inspect actual behavior against the intended outcome; passing builds do not establish usability.",
+      "Make the first working product interaction available for inspection as soon as it runs. Record the revision and time of an observed demonstration and continue independent work during hosted verification. Owner feedback and engineering verification have separate records.",
       "When new evidence contradicts a plan, record feedback and adjust unfinished work or add a successor task.",
       "Repeat checks after relevant changes, failures or new evidence; avoid retries without a changed hypothesis."
     ],
     "finish": [
-      "Run local fast and affected checks; archive all required task evidence from local or matching hosted verification before marking work done. Do not duplicate expensive hosted checks locally without a debugging need.",
+      "Cover the affected behavior and every required task check on the final execution inputs. Use check:changed, check --task <id> or matching hosted evidence according to coverage. Run an overlapping profile when it adds coverage or helps diagnose a failure. Archive accepted task evidence before completion.",
+      "Match verification depth to the failure consequences. Financial calculations need independently expected values, authorization and native isolation need boundary and failure cases, and persistent changes need migration and recovery. Verify protocol compatibility and changes to the verification machinery through their existing protected checks.",
       "Review changed files and accepted history; retain a concrete next action and current focus.",
       "Report tested behavior, unresolved blockers and the difference between mock, native-runtime and release evidence.",
       "Run release-cadence checks at the actual release boundary or through an affected task; normal changes retain a short deterministic feedback loop.",
@@ -36,7 +37,7 @@
       "Ordinary implementation, local experiments, tests and refactoring within accepted boundaries need no additional owner approval.",
       "Keep investment judgments, runtime permissions and engineering correctness separate.",
       "The development AI records consequential technical changes in ADRs; consult the owner on product experience, data, permission, cost or publication consequences according to project/development.json.",
-      "Use Herdr as the development host. Assign scoped parallel work when useful, verify the resulting code at one coordinated revision and continue ready product work within available capacity. Ask the co-developer for a specific missing input or actual product acceptance when their participation is needed.",
+      "Within the active Herdr session described in project/development.json#/collaboration, assign scoped parallel work when useful, verify the resulting code at one coordinated revision and continue authorized work. Ask the owner for a specific missing input, product decision, acceptance or reserved authorization when needed.",
       "Use skills only for demonstrated repeatable procedures; keep repository facts in canonical records and executable commands.",
       "Split future milestone tasks into observable slices when work approaches; remove speculative work through explicit cancellation and preserve history."
     ]
@@ -83,6 +84,15 @@
       "checks": [
         "market-fixtures",
         "market-recovery"
+      ]
+    },
+    {
+      "id": "workbench-runtime",
+      "triggers": [
+        "Canvas SDK, renderer, host shell, data and intent bridge, authoring style pipeline, isolation policy or bundled rendering dependencies"
+      ],
+      "checks": [
+        "workbench-runtime-smoke"
       ]
     },
     {
@@ -178,10 +188,11 @@
     {
       "id": "stream-slice",
       "triggers": [
-        "One bounded rendered market stream, including a late update and the final closed bar."
+        "One bounded rendered market stream, including a late update, the final closed bar, and visible interruption and recovery states during replay."
       ],
       "checks": [
         "market-live-stream",
+        "market-worker-interruption",
         "ui-build"
       ]
     },
@@ -453,7 +464,8 @@
       "id": "workspace-layout-edit",
       "task_ids": [
         "M2-002",
-        "M4-001"
+        "M4-001",
+        "M2-012"
       ],
       "user_goal": "Arrange a workspace manually or by asking the AI, then revisit the same arrangement.",
       "given": "One main chart, a watchlist, an inspection panel and a known workspace revision.",
@@ -461,21 +473,75 @@
       "then": [
         "The same settings drive direct, declarative and AI edits. Selecting an instrument updates the linked table while preserving the pinned selection.",
         "The user can undo the change or restore the default. Source, AI activity and confirmation controls stay reachable.",
-        "Hover and temporary navigation preserve the committed selection token and unsaved layout. Explicitly selecting another row or document passage advances the selection token independently of the durable workspace revision. Returning from temporary evidence restores the original viewport and independent pinned panels."
+        "Hover and temporary navigation preserve the committed selection token and unsaved layout. Explicitly selecting another row or document passage advances the selection token independently of the durable workspace revision. Returning from temporary evidence restores the original viewport and independent pinned panels.",
+        "The user can add or remove an inspection table and switch the chart and table between compatible authorized bar sources. Both views identify the selected source. Reopening the named layout restores its arrangement and checks each data binding against current access."
       ],
       "failure_cases": [
         "Unknown panel or interaction binding",
         "Invalid layout version or stale AI edit",
         "Interrupted save",
-        "A queued annotation targets yesterday’s selected row after explicit reselection"
+        "A queued annotation targets yesterday\u2019s selected row after explicit reselection",
+        "A saved widget binding points to an incompatible, disconnected or revoked source"
       ],
       "checks": [
         "workspace-layout",
         "operations-workflow",
         "state-migrations",
-        "ai-workflow"
+        "ai-workflow",
+        "workspace-widget-bindings"
       ],
-      "evidence_boundary": "A single main chart with built-in panels and allowlisted interactions. Executable custom panels have separate later scope."
+      "evidence_boundary": "This scenario exercises the built-in chart layout and allowlisted interactions. The original chart-free workbench has its own V1 acceptance."
+    },
+    {
+      "id": "compose-a-workbench-from-blank",
+      "task_ids": [
+        "M2-013"
+      ],
+      "user_goal": "Decide which information is visible, when it belongs on screen, how it looks and what selecting it opens.",
+      "given": "A blank workbench, a selected synthetic research note and an authorized local set of disclosures with known issuers, publication times and evidence identifiers.",
+      "when": "Compose a view that pairs matching disclosures with the note. Change its structure with the embedded AI and then adjust one element manually. Refresh the source, inspect a match, undo, save and reopen. Preview a draft that cannot be rendered.",
+      "then": [
+        "The user can remove all default regions, build a presentation without a dedicated product widget and change its content rule or visual arrangement without rebuilding the application.",
+        "Only entitled matching items appear after refresh. A healthy empty result is distinguishable from unavailable coverage. The selected original and the saved note retain their identities.",
+        "After a failed draft the trusted host restores the accepted workbench. A reopened composition retains its rules and rechecks current permissions."
+      ],
+      "failure_cases": [
+        "Source disconnected or access revoked",
+        "Interrupted draft or failed renderer",
+        "Previously saved chart layout opened after upgrade"
+      ],
+      "checks": [
+        "chart-free-workbench"
+      ],
+      "evidence_boundary": "Verify the interaction in the desktop application and on the exact packaged Windows candidate at release. A screenshot, a standalone renderer probe or a preset dashboard cannot establish this result."
+    },
+    {
+      "id": "qualify-a-user-authored-workbench",
+      "task_ids": [
+        "M2-003",
+        "M2-013",
+        "M4-005",
+        "M5-001"
+      ],
+      "user_goal": "Invent a visual presentation or interaction, revise it during research and continue using the same data and discussion.",
+      "given": "Use tests/fixtures/workbench-qualification-v2.json and its local synthetic inputs. Identify the fixed desktop package, data revisions and existing grants before authoring.",
+      "when": "Use the ordinary workbench and embedded AI for all eight cases and a reviewer-selected challenge disclosed after the package freeze.",
+      "then": [
+        "The same package expresses each requested view and interaction, preserves the research state and exposes the source of each financial value.",
+        "The host terminates an isolated stalled instance and restores the accepted revision. Visible graphics, financial values, styles and authorized actions meet their recorded expectations.",
+        "The desktop, embedded AI and separately granted client use the same revision-checked evidence target. Cold restart restores frozen bindings and honors current rights before displaying data."
+      ],
+      "failure_cases": [
+        "A dedicated product change is needed",
+        "A reference, selection or grant is lost or silently replaced",
+        "A gate fails or a required observation is missing"
+      ],
+      "checks": [
+        "workbench-runtime-smoke",
+        "configured-external-ai-clients",
+        "workbench-qualification"
+      ],
+      "evidence_boundary": "M2-003 owns the short automated gate and native candidate trials. M2-013 verifies the chart-free journey. M4-005 qualifies actual external clients. M5-001 verifies the eight cases, five gates, full stability workload and unseen challenge on one identified Windows package."
     },
     {
       "id": "voice-evidence-discussion",
@@ -563,7 +629,7 @@
         "The user changes selection before the write",
         "User denies a required confirmation in ScopeHub",
         "An external client or cloud connector requests fields licensed for display only",
-        "A revoked client attempts to replay another session’s receipt"
+        "A revoked client attempts to replay another session\u2019s receipt"
       ],
       "checks": [
         "external-ai-bridge",
@@ -674,9 +740,9 @@
       ],
       "user_goal": "Use files the user downloaded and an API they obtained directly from its provider.",
       "given": "A fresh profile has no ScopeHub account, first-party data plan or model. A controlled read-only provider accepts a synthetic test credential.",
-      "when": "Open Settings > Data sources > My data sources, select the user’s local directory, enter the supplied API connection details, test a bounded read and reopen the saved connection.",
+      "when": "Open Settings > Data sources > My data sources, select the user\u2019s local directory, enter the supplied API connection details, test a bounded read and reopen the saved connection.",
       "then": [
-        "The local files, personally entered records and external API retain their independent provenance and rights. The external form displays the required inputs for its provider. Secrets stay in the selected connector’s credential store.",
+        "The local files, personally entered records and external API retain their independent provenance and rights. The external form displays the required inputs for its provider. Secrets stay in the selected connector\u2019s credential store.",
         "Complete setup and refresh on the fresh local profile. Removing one source leaves the others usable."
       ],
       "failure_cases": [
@@ -709,7 +775,9 @@
       "dependency-review",
       "configured-model-session",
       "configured-voice-session",
-      "configured-external-ai-clients"
+      "configured-external-ai-clients",
+      "chart-free-workbench",
+      "workbench-qualification"
     ],
     "artifact_requirements": [
       "Committed source revision and execution-input digest",
@@ -721,6 +789,7 @@
       "The report binds runs/<run-id>/candidate/build-manifest.json to its SHA-256. Within candidate/, retain the same hashed NSIS installer and separately hashed clean-install and upgrade observations on Windows 10 and Windows 11 x64 client builds."
     ],
     "product_review": [
+      "Have the owner reshape a workbench from blank on the candidate and inspect its behavior after a source refresh and reopen.",
       "Demonstrate the end-to-end workflow to the owner and record observed usability issues as feedback.",
       "Compare the delivered outcome with the research question, visible source quality and actual operation results.",
       "Use release-artifacts acceptance to verify retained artifacts and the recorded owner review; a checklist alone is not acceptance."
@@ -749,9 +818,9 @@
   },
   "source_control": {
     "checkpoint": [
-      "Start a short-lived branch from a reviewed, current main for an independently verifiable outcome or a concurrent writer. Continue on the same branch and pull request for related fixes and acceptance. Name the dependency and integration order when a stacked branch is genuinely required.",
+      "Deliver one observable outcome per short-lived branch and pull request. Keep its contract, implementation, regression and related fixes together in reviewable commits. Start from reviewed current main and name the dependency and integration order for a stacked delivery.",
       "Make a coherent local commit after a meaningful validated outcome, before a risky experiment, and at handoff. Inspect the diff and include only intended project files.",
-      "Use a task branch such as codex/<outcome>. Run check:fast and affected checks before committing; a clearly described recovery checkpoint may retain unresolved failures but cannot count as completed work.",
+      "Use a task branch such as codex/<outcome>. For a recognized narrow change, run its selected checks locally. For a change requiring full CI, run the affected tests locally and use the protected jobs for the complete cross-platform suite. Complete the task's required checks with local or matching hosted evidence before marking it done. Retain unresolved failures explicitly in recovery checkpoints.",
       "Use project:checkpoint to inspect the commit, dirty files, locally known upstream distance, current fast checks and slowest checks. It does not fetch or prove remote synchronization.",
       "A local commit preserves recoverable source; an archived task receipt preserves observed acceptance. Keep both and distinguish them from push, integration and release."
     ],
@@ -762,15 +831,22 @@
       "Run project:ci after pushing, creating a pull request or observing a CI completion. Continue independent work while it runs; recheck the current commit before using the result."
     ],
     "verification": [
-      "Keep fast and affected checks local for early feedback. Run the full change harness on hosted Linux and native Windows for pull requests and main.",
-      "Run release-cadence checks on an identified release candidate through the manual release profile or explicitly through an affected task. Do not run multi-hour stability checks after every edit.",
+      "Select verification from the complete difference between the reviewed base and the checked candidate for each pull request and main push. Run the selected profile in both protected jobs, with accepted-history validation and a fresh dependency review. The report records every omitted check. Use project:impact to preview the decision locally.",
+      "Use the full change suite for shared, sensitive, unknown or ambiguous changes, for the weekly main regression and for a manual full run. Run release-cadence checks on an identified release candidate or through an affected task when the change calls for them.",
+      "Group implementation, corrections and ordinary evidence edits by an independently usable outcome. During editing, exercise the shortest real entry that can distinguish the expected result from a failure. Run the relevant native task checks together on the independently reviewed candidate. Preserve matching results with their original source, platform and scope.",
+      "Before submitting a manual task, use pnpm project:ci dispatch-task <task-id> --base <reviewed-main-sha> --reviewed <reviewed-source-sha> --ref <published-branch> from the clean candidate checkout. The default comparison is offline and uses the locally tracked protected tip. For a stack, record the reviewed integration order and supply --dependency <task-id> <exact-base-sha> using the task that owns the change. The base must contribute changes in that task's recorded scope and carry its distinct committed definition or satisfy a declared dependency that was unfinished on the protected base.",
+      "A dependency already completed on the protected base requires a supplementary passing receipt attached to that immutable task record in the proposed base. The receipt must identify clean source newer than protected main in the proposed base's history, and its execution-input digest and file count must match that commit under its historical snapshot rules. The proposed base may add task and evidence records after the recorded source. Reject cancelled dependencies before remote access. If another task owns the changes, use that task's ID in the reviewed integration order.",
+      "Add --submit to read the authenticated protected and target refs, then send a single request containing the expected head, base and dispatch ID. GitHub accepts a branch or tag for workflow_dispatch and resolves it independently of those reads. A changed ref can create a workflow run. The guarded workflow rejects an event head mismatch or a stale protected base in a lightweight admission job before scheduling either verification runner. The base check is a point-in-time read. Accepted jobs check out and report the expected head. Use a published candidate with the guarded workflow and confirm the actual GitHub run head before archiving evidence.",
+      "Guarded dispatches use a separate concurrency group per run. If the response is lost, reconcile the submission_unknown result by finding the exact run title in the workflow's manual runs before considering another submission. The matching run can have a different head if the branch moved. A returned run ID identifies the run directly. Ordinary manual dispatch without the guard inputs retains its existing behavior.",
+      "Before repeating an optional task or native check, identify the changed product behavior, test, data, dependencies, host or evidence gap it will exercise. A receipt-only edit or integration of an unrelated change can reuse the existing observation for its original scope. The protected checks still run on each exact integration head and on main. When outcomes share a moving base, choose their integration order before opening their protected runs. The coordinator dispatches independent ready implementation while those jobs run.",
+      "At intake and handoff, use hc ls and pnpm project:worktree list to identify active assignments and, when capacity permits, assign ready independent product slices alongside maintenance and CI, naming each observable user path and its implementer.",
       "Require the latest matching workflow run for the exact source commit to succeed; missing, queued, cancelled, timed-out and failed runs are not passes. A successful workflow still does not complete unimplemented task or release gates.",
       "Record both the pull-request head and the actual checked-out merge commit. Archive only evidence with matching execution inputs, task and decision definitions, origin, commit identity and unchanged log digests.",
       "Download artifacts using the authenticated official gh CLI into .reports/ci/<run-id>/<platform>; pass that directory with project:record --artifact-root. Preserve the original report and never replace local latest reports with downloaded files.",
       "CI metadata and hashes provide traceability and stale-evidence detection, not cryptographic attestation against a malicious contributor. Retrieve evidence from the observed repository run and review changes to the checks themselves.",
       "Accepted completed tasks may append supplementary validated receipts while preserving every non-evidence field and the original ordered evidence references. Added receipts must match that accepted task definition and pass all its checks. Cancelled tasks and accepted ADRs remain immutable. Compare both the PR base and the previous pushed checkpoint when available.",
       "Supply a verified Windows release report with project:readiness --candidate <main-sha> --report .reports/ci/<run-id>/windows/test-report.json --artifact-root .reports/ci/<run-id>/windows. The report binds the candidate manifest, installer, client OS observations and logs. Keep the local latest report intact.",
-      "Before integration, bind the required verification workflow to the pull request number, head and base revisions. Examine newer task-specific failures for the delivered behavior and retain a regression for a reproduced defect."
+      "Before integration, bind both successful harness steps to the required scope, pull request number, head and base revisions. Examine newer task-specific failures for the delivered behavior and retain a regression for a reproduced defect."
     ],
     "integration": [
       "Integrate through a reviewed pull request with successful required checks for its current revision. Recheck after base changes, conflicts or consequential new evidence.",
@@ -779,12 +855,33 @@
       "Retain release artifacts, checksums and acceptance evidence outside ephemeral CI retention when releases are implemented. The current workflow retains diagnostic artifacts for 30 days; task receipts keep digests, not full logs.",
       "Run pnpm project:protection before integration and after workflow job-name or repository-setting changes. It compares live main protection with project/branch-protection.json using the owner-pinned official gh account; missing access and drift fail. This local owner check is deliberately outside unprivileged build CI and does not grant merge permission.",
       "The integration unit is a coherent completed task or a tightly related group with archived acceptance, a reviewable diff and a recovery direction. Split unfinished behavior into a later task/PR or keep it unreachable; future planned milestones alone do not block integration. Open a fresh task branch from current main after integration.",
+      "The named Windows main-push budget finding can stay open across a verified repair only when the current protected PR has proven recovery, the repair has archived regression evidence, and an independent ready task owns the first ordinary full main-push measurement. A failed or over-budget push keeps the finding open and calls for corrective action.",
+      "The main-push timing rule binds the named M0-087 findings and M0-091 when first introduced. The protected base retains that rule for later integrations, and all governed records must resolve.",
+      "The separately adopted recurring warm Windows binding can hand off its named open finding after a completed repair with a matching regression receipt, verified original main-push controls, and successful full native PR evidence on the exact reviewed inputs. Keep both downloaded PR reports under .reports/ci/<run-id>/<platform> and require the authenticated Windows PR wall clock within 900 seconds. The planned follow-up owns the later ordinary main-push observation. A candidate cannot adopt and use the binding in the same change.",
+      "Close that finding through ordinary verification after the follow-up receipt and comparable successful timing identify the same protected main push containing the repair. A record-only closure uses its ordinary selected checks.",
       "Run project:integration --pr <number> after task closure, after CI completion when a delivery is complete, at handoff, and immediately before an authorized merge. It reads live PR head/base, latest workflow jobs, server protection, current local source, completed scope and relevant feedback; unavailable or changing observations remain blocked. A draft can be ready to present for review while still ineligible to merge.",
       "Present a merge proposal naming the PR, head/base revisions, delivered tasks, verification, material limits and recovery plan. Review the actual diff and unresolved conversations. Owner review may be recorded in the conversation for this single-owner repository; an empty GitHub reviewDecision or zero required external approvals never proves that review occurred.",
       "Keep technical assessment, observed review and operation authorization separate. Reuse already granted applicable merge scope; otherwise obtain explicit merge authorization for the concrete proposal. A new head/base requires renewed assessment and review of its delta. Do not infer merge or release permission from repair, push, draft-PR or CI authorization.",
       "For an authorized merge, check the PR head again and use an expected-head guard such as gh pr merge --match-head-commit <sha>; preserve strict server checks and never use an admin bypass. Record the actual main merge commit and inspect its push workflow. A merged PR with failed main CI is an integration incident, not release-ready source.",
       "After verifying the main push, confirm retirement of the integrated head. Before merging a branch that another open pull request uses as its base, integrate or retarget the dependent work and reverify it. If another integration already contains a whole pull request head, verify its exact ancestry and record the containing main change before closing that pull request."
     ],
+    "recurring_main_push_budget": {
+      "main_push_feedback_id": "verification-windows-warm-main-browser-lane-budget",
+      "repair_task_id": "M0-139",
+      "follow_up_task_id": "M0-141",
+      "next_action": "After the repair merges, retain the first comparable ordinary full warm Windows main-push report and timing. Keep the finding open until the result includes the repair, preserves coverage, and succeeds within 900 seconds.",
+      "repair_commit": "903ce1a0e34525b7c09f7a36ee98405c37545a6d",
+      "finding_sha256": "c961b5adc90324c02e886e9d39518e35e5e3fdedba445e1a6ad1a655dee71693",
+      "control_reports_sha256": "3e8071c21205fab815992cdb148e3e801ac642be852013009ba945ee5847a99d",
+      "selected_check_count": 35
+    },
+    "post_merge_main_push_budget": {
+      "pull_request_feedback_id": "verification-overrun-without-timely-remediation",
+      "main_push_feedback_id": "verification-main-push-feedback-budget-overrun",
+      "repair_task_id": "M0-087",
+      "follow_up_task_id": "M0-091",
+      "next_action": "After the repair merges, retain its ordinary full Windows main-push timing and evaluate it with pnpm project:timing. Keep the finding open if the observation is missing, failed, incomparable, or over budget, and record the next corrective action."
+    },
     "failure_recovery": [
       "Keep the failed run and inspect its first actionable error. Record consequential escapes or false assumptions as feedback with a corrective task and regression evidence.",
       "Reproduce with the smallest relevant local or native check; fix on the branch, commit and rerun the affected checks plus required integration gates.",
@@ -796,7 +893,12 @@
       "Use a five-minute fast-feedback objective and a fifteen-minute change-CI objective to trigger investigation. The change job timeout is 30 minutes on Linux and 60 minutes on Windows. The release job timeout is 180 minutes. Keep required checks in place while reviewing slow runs.",
       "Use recorded check durations and job queue time to find the bottleneck. Cache pnpm, uv and Cargo dependencies and build outputs by platform, toolchain and lockfiles; caches never count as test evidence.",
       "Use project:checkpoint for the current checkout and project:timing for retained timing observations. Use project:timing --run <id> or --recent for explicit Actions inspection with pinned official gh and fetch only compact timing artifacts. Save observations under .reports/timing or in the development archive for offline review. Queue spans run creation to job start on the first attempt. Setup, harness step and tail partition the completed job when timestamps are present. Workflow elapsed ends at the last verification job; runner work sums job spans. Summed check durations can overlap and never substitute for elapsed time.",
+      "At session intake and handoff, the coordinator owns action on the existing verification-timing budget. Two overruns in the last three comparable runs, or the defined sustained deterioration, require a linked open maintenance finding and an active or ready corrective task with the observed bottleneck and next action. Reuse an existing assignment. Confirm improvement from comparable elapsed time and unchanged intended coverage before closing it. A future review date does not defer a confirmed overrun.",
+      "Record the corrective commit for a hosted budget finding. Handoff reports elapsed recovery only with a matching ordinary observation that includes the correction, succeeds and meets the objective with comparable coverage and cache. An improved over-budget observation remains actionable. PR recovery and main push recovery require their own event observations. Missing timing or history stays visible independently of the historical finding disposition.",
+      "For a linked timing finding, retain its original compact captures in the shared Git timing directory. Ordinary status resolves their exact identities in addition to bounded recent history. Run pnpm project:timing --index-retained once to migrate existing shared captures offline. New ordinary captures create their own lookup entries.",
+      "For a sustained deterioration within budget, link the original three baseline reports in verification_budget.growth_baseline and the degraded window in diagnostic_reports. Confirm recovery with a new comparable three-run window whose median is no longer materially above the original baseline. Start recurrence windows after the demonstrated recovery and keep any still-active corrective owner. A complete failed capture preserves its diagnostic timings and failure outcome independently of the job capture lock.",
       "For a new or materially slower required check, record representative before and after elapsed time and runner work, assign the existing implementation or corrective task, and choose scope and cadence against the accepted risk. Preserve required coverage or review its replacement with equivalent evidence. Use normal runs and targeted measurements without duplicating full CI for routine changes.",
+      "Use the generated-contracts comparison in project:timing to observe repeated PR and main work when both successful jobs have matching merge inputs, scope, platform, command and tools. Missing observations stay unknown. Both jobs execute and supply their own results.",
       "When repeated runs exceed the objective, split independent checks into jobs, isolate long stability work, and add measured task-specific selection. Preserve a required aggregate result and explicit coverage of omitted checks.",
       "Keep generated-contract, architecture, task-state and relevant regressions early. Add scheduled validation or paid/self-hosted runners only when an observed need justifies the recurring resource use.",
       "Capability discovery for ci.run returned UNAVAILABLE on 2026-10-14. Use the existing repository GitHub Actions workflow as the explicit fallback; retry discovery if shared CI requirements change."
@@ -810,10 +912,27 @@
       "For the 2026-10-29 development-foundation iteration, the owner selected local-only delivery: contracts/reviews/2026-10-29-local-only.json. Keep its commits local; do not push, write its PR updates or trigger hosted CI until the owner changes that direction. Independent local work can continue.",
       "On 2026-11-18 the owner requested GitHub Actions for the task branch containing these commits. The updated scope and the subsequent Ubuntu and Windows experience sequence are recorded in contracts/reviews/2026-11-18-hosted-ux.json.",
       "On 2026-11-19 the owner authorized continuing integration into main after code review, acceptance of the scoped work and all required checks. Verify the reviewed head immediately before merge and the resulting main CI after it. Formal release remains subject to separate owner acceptance and authorization. See contracts/reviews/2026-11-19-main-integration-authorization.json.",
-      "On 2026-11-21 the owner delegated routine GitHub decisions for kacoyi/scopehub to the development AI, including branching, commits, pushes, opening or closing pull requests, verified merges and retirement of recoverable task and backup refs. Keep main protected and require the previously accepted pre-merge review and post-merge checks. Product release, paid services, and changes to user data or permissions retain their own authorization."
+      "On 2026-11-21 the owner delegated routine GitHub decisions for kacoyi/scopehub to the development AI, including branching, commits, pushes, opening or closing pull requests, verified merges and retirement of recoverable task and backup refs. Keep main protected and require the previously accepted pre-merge review and post-merge checks. Product release, paid services, and changes to user data or permissions retain their own authorization.",
+      "On 2026-11-22 the owner clarified that the standing GitHub delegation covers project work carried out by AI agents from an owner-started local session. This includes internal task branches, protected pull requests, CI repairs and retirement of related recoverable refs. GitHub can run configured checks and the dependency updater can propose changes under project/dependencies.json independently of the local session.",
+      "The owner currently accepts only internal contributions into the upstream project. Unsolicited external Issues and pull requests are outside the agents' remit for triage, replies, closure and merge. The owner can select a specific item for assessment. That direction covers the requested assessment only. Accepting third-party code requires a separate owner decision and the normal protected review and checks."
     ]
   },
   "scaffold_maintenance": {
+    "engagement": {
+      "authority": {
+        "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+        "pointer": "",
+        "sha256": "43eba699f0a2d78614dd689c11630e116a9bb6dbbe38fff4b4d1c3ce1fcd29ae"
+      },
+      "workstreams": {
+        "repository-cleanup": {
+          "next_action": "All queued November 29 defect and architecture PRs (#166, #157, #165, #177, #154, #178/M0-203 fixing the Windows MSVC LNK1104 parallel local_import_bridge race, #173 combining #171 and #172, #162, #159 with M0-202, #174, and #179/M0-204) are integrated through protected main c1cb27ad0b741f85a6b96b124a3afc64b2130d3c, superseded draft PR #161 is retired with remote and local tips preserved in verified recovery bundles, and stale local worktrees were retired from 184 checkouts to the single primary checkout (~183 GB freed with archived runs and verified recovery bundles). Remaining open in-scope items before recording accepted closure are reproduced Windows defects M2-045 and M2-046, plus tracked backlog items M4-014, M0-119, M5-001, M0-196, M0-194, M0-206 (four 2026-11-30 hosted verification_budget findings), deferred M0-144, shared-recovery investigation M2-044, separate physical Windows/release gates, and the 21 open PRs outside this cleanup (#36, #61-#66, #68, #70, #71, #93, #95, #107, #110, #137, #138, #146, #147, #150, #164, #170)."
+        },
+        "ongoing-maintenance": {
+          "next_action": "All November 29 maintenance tooling deliveries (M0-195, M0-197, M0-198, M0-199, M0-200, M0-203, M0-204) and the four protected 2026-11-30 periodic review records (weekly-regression-continuity, verification-timing with 51.121s local_fast on 4f304037 and M0-206 budget assignments, branches-and-pull-requests with 18 exact-head dispositions tracked in contracts/reviews/2026-11-30-remote-branch-dispositions.json, and worktrees-and-evidence) are attached in project/delivery.json with zero unassigned findings. Under ordinary maintenance, resolve M2-045 and M2-046, observe M0-194 on the first qualifying real tooling review, supply --dispositions against protected main in the next branches-and-pull-requests observation, and reassess recurrence and comparable product-delivery timing (from ledger focus M2-003) on a later comparable change before recording engagement closure; later post-closure feature or milestone implementation requires fresh owner instruction per contracts/reviews/2026-11-26-maintenance-workstreams.json."
+        }
+      }
+    },
     "triggers": [
       "A check, build, task command or evidence import fails, including failure before a harness report exists.",
       "Observed product or scaffold behavior contradicts an accepted requirement even when all existing checks pass.",
@@ -821,13 +940,14 @@
       "The same workaround or failure recurs, or measured feedback times repeatedly exceed source_control.scaling objectives."
     ],
     "workflow": [
-      "During authorized development the active development AI owns diagnosis, repair, regression evidence and resumption for both scaffold and product defects. CI reports failures. Repair runs in an active development session and resumes from the ledger and retained evidence. Check for problems at task start, on failures and before completion.",
+      "Resolve a due periodic review through its existing observation command. Use project:status --overview for intake and uv run python scripts/project.py observe-maintenance <review> --report <observation> to bind a new date to a compact tracked record. The coordinator assesses the next comparable observation. The development AI follows assigned findings. A changed finding occurrence or an unsuccessful new measurement requires fresh evidence. A date edit alone cannot clear the obligation. The scheduled Linux verification publishes the same overview in its run summary; open the scheduled run shown by project:ci. The summary requests follow-through at the next development session and does not assert that follow-through ran. For external producer observations, use verify-maintenance with the retained originals to independently rederive the exact printed record. First retain only the approved minimized record through protected integration. A proposed record's local hash checks its consistency. Subsequent offline review uses the exact bytes previously accepted on the tracked protected history. Then attach that path and its UTC date. Append each superseded admitted path to review_history in order while keeping its original bytes. A later same-day capture can add an original-bound adverse finding or discharge a pending scope. Keep previous records. A future cadence change can retain the existing observation and date. To retire a lane, retain the row with retired_reason. Resolve its open obligations or record a scoped unfinished follow_through_task that keeps them visible under the original review identity. Retain the successor after a matching accepted observation discharges the final obligation.",
+      "During authorized development the active development AI owns diagnosis, repair, regression evidence and resumption for both scaffold and product defects. CI reports failures. Repair runs in an active development session and resumes from the ledger and retained evidence. Check for problems at task start, on failures and before completion. At startup and handoff, inspect the retained failure signals in project:status and the integration and weekly observations in project:ci. If a retained-run scan is incomplete, inspect the reported unavailable originals and any older run directories starting with first_omitted_run_id. Match serious untriaged failures to their corrective feedback before reporting a clean handoff. Keep missing originals visible when recovery cannot establish the outcome. A missing weekly observation or one more than eight days old needs review. The interval allows one day beyond the weekly schedule. The active development AI follows up without an owner reminder. Keep the original run and platform when classifying an environment issue or opening corrective work. Continue independent work while waiting for field evidence.",
       "Retain the failed run, original control files and interrupted task id using project:recover --task <id> --save. The diagnostic is read-only apart from its isolated snapshot and does not validate acceptance.",
       "Reproduce the smallest failing behavior and classify the cause as product defect, scaffold defect, environment issue, incorrect expectation or concrete capability gap. A missing executable is not evidence that source code is wrong; a passing suite is not evidence against an observed defect.",
       "Keep a routine repair within the active task. For consequential new scope, create a corrective task with a plan, record feedback, preserve the interrupted task and next action, and switch focus. Do not rewrite completed task definitions or accepted decisions.",
-      "Use a failing regression, contract vector, minimal fixture or bounded experiment to capture the intended behavior before fixing it. Reuse, extend, replace or remove a component according to the concrete need and lifetime cost; register new implemented checks and their scenario or change-type bindings.",
-      "Make the smallest demonstrable repair, run fast and affected checks, and revise the hypothesis when evidence contradicts it. Two attempts with the same failure and unchanged evidence trigger a smaller reproduction or comparison with a reviewed checkpoint, not another identical retry.",
-      "Restore normal project validation and required integration checks, archive matching task evidence, close consequential feedback with cause/correction/prevention, then restore focus and resume the interrupted task when unblocked. Preserve unresolved blockers and continue independent work."
+      "Use a failing regression, contract vector, minimal fixture or bounded experiment to capture the intended behavior before fixing it. For each material failure in the active plan, use the earliest entry point that can distinguish valid from invalid input. Exercise the rejection before a write, external call or acceptance decision when the information is available there. Verify that the last accepted state survives. For evidence that only a native or external interaction can supply, reject missing evidence on admission and keep the dependent claim blocked. Reuse, extend, replace or remove a component according to the concrete need and lifetime cost; register new implemented checks and their scenario or change-type bindings.",
+      "Make the smallest demonstrable repair and run the regression through the affected entry point. Use the broader checks appropriate to its scope and revise the hypothesis when evidence contradicts it. Two failures with the same evidence trigger a smaller reproduction or comparison with a reviewed checkpoint.",
+      "Restore normal project validation and required integration checks, archive matching task evidence, close consequential feedback with cause/correction/prevention, then restore focus and resume the interrupted task when unblocked. Preserve unresolved blockers and continue independent work. At intake, each regression check needs a linked task that owns it. When a linked task becomes active, include the assigned serious regressions in its risk plan and exercise the first normal entry that should reject each invalid case. Register the observation before running its regression. The local project check and harness compare feedback with HEAD and the unique common ancestor of the locally tracked protected branch before executing checks. Explicit local review and checkpoint revisions allow the protected job to compare both histories. Preserve accepted incoming records at their original scope when they match the independently reviewed base. For a new major or critical resolution, protected history verifies that the linked receipts cover the stated checks with that observation present. When a review spans the protected introduction of observation-bound receipts, verify the Git ancestry and compare the exact dispositions accepted by its first parent. A source path may move to the canonical archive for the same recorded diagnostic. Keep each newer checkpoint independent. Exercise this transition and rejected candidate histories in python-contracts-workers. Before the last unfinished owner of an open major or critical finding retires, transfer it to unfinished work, verify its resolution or record an explicit deferral. A newly discovered defect can still be registered against historical work. Startup identifies such findings for corrective assignment. Keep the original feedback ID for traceability. When a resolved finding recurs, increment its occurrence (initially 1) and obtain regression evidence for the reopened occurrence."
     ],
     "guardrails": [
       "The development AI chooses and repairs tooling, implementation, language and process boundaries under ADR 0007. Record consequential technical changes and verify affected callers, data and protocols. Consult the owner when a change introduces an unresolved product tradeoff, user-data consequence, cost, external transmission, authority or publication decision. Reuse existing authorization.",
@@ -846,36 +966,51 @@
     ],
     "periodic_reviews": [
       {
+        "id": "weekly-regression-continuity",
+        "interval_days": 7,
+        "reviewed_on": "2026-11-30",
+        "actions": [
+          "Inspect the last completed scheduled verification on main using project:ci. Review any failed, missing, undated or overdue result. Inspect the workflow state and original event. Record the observation, outcome and corrective work before advancing the review date.",
+          "If a scheduled result is missing, locate a retained full run on current main with both required jobs or run the existing full manual workflow within the internal delegation. When a known repair is already in flight, validate the fixed main revision. Preserve the scheduled gap separately and review recurring absences.",
+          "On November 23 the enabled schedule was present before its first Monday 03:31 UTC window. The GitHub API returned zero scheduled runs at 10:11 UTC. Main push run 45133726159 had executed the full workload after that window. A later dependency update triggered M0-081. The next scheduled review is due November 30."
+        ],
+        "review_record": "contracts/reviews/2026-11-30-weekly-regression-continuity.json"
+      },
+      {
         "id": "verification-timing",
         "interval_days": 7,
-        "reviewed_on": "2026-11-21",
+        "reviewed_on": "2026-11-30",
         "actions": [
-          "Use the weekly Review verification timing workflow or pnpm project:timing when due. The read-only hosted job examines up to twelve completed ordinary runs per event and publishes a summary and compact archive. Review passing local fast and completed successful first-attempt full PR and main workflows separately by platform, runner, Cargo cache observation and exact selected check outcomes. Warm means exact archive restoration, partial means a matched prefix restored, not_restored means an attempted restore reported no matched archive, not_requested means the reviewed task skipped restoration, and unknown means unavailable observations. A missing match can also follow a service or extraction error. Reserve cold for an independently observed empty build target. Build reuse depends on the restored contents and current inputs.",
+          "Use the weekly Review verification timing workflow or pnpm project:timing when due. The read-only hosted job examines up to twelve completed ordinary runs per event and publishes a summary and compact archive. Review passing local fast and completed successful first-attempt PR and main workflows separately by selected profile, platform, runner, Cargo cache observation and exact selected check outcomes. Warm means exact archive restoration, partial means a matched prefix restored, not_restored means an attempted restore reported no matched archive, not_requested means the reviewed task skipped restoration, and unknown means unavailable observations. A missing match can also follow a service or extraction error. Reserve cold for an independently observed empty build target. Build reuse depends on the restored contents and current inputs.",
           "Investigate two objective breaches among the latest three comparable runs, or a median increase of at least 60 seconds and 15 percent between consecutive sets of three comparable runs, even under budget. Compare individual stages and slow checks, record the source and coverage, and assign a corrective task for persistent regressions. Investigate a single outlier and collect more observations without a timing gate. Record missing or changed coverage and start a comparable baseline before making a speed claim.",
+          "For comparable product slices, compare median time from work start to the first observed usable interaction and from PR creation to verified main. Record missing observations explicitly. Local fast samples in the timing producer and a second --report containing scoped product timing observations are separate evidence from hosted samples. A product timing original declares kind scopehub-product-delivery-timing-v1, a canonical scenario and distinct slices with task_id, work_started_at, usable_at, pr_created_at, verified_main_at, usable_receipt and verified_main_receipt. Use matching task receipts and independently verify the original clocks at intake. Review first-attempt failures, retries and defects found after merge alongside elapsed time before changing coverage or cadence.",
           "Apply the elapsed objective across coverage changes within the same feedback scope. Review added and removed checks and compare the latest median to a stable faster three-run window when recent scope expansion follows an improvement. Record missing compact history, keep incomplete and release or task runs available as diagnostics, and advance the review date after recording findings and follow-up.",
           "The 2026-11-21 baseline review found repeated Windows overruns and substantial setup and harness costs across three retained PR and main pairs. M0-046 owns the first repair and its comparable follow-up. Continue retaining the paired platform observations and review again by 2026-11-28."
-        ]
+        ],
+        "review_record": "contracts/reviews/2026-11-30-verification-timing.json"
       },
       {
         "id": "branches-and-pull-requests",
         "interval_days": 7,
-        "reviewed_on": "2026-11-21",
+        "reviewed_on": "2026-11-30",
         "actions": [
-          "Run pnpm project:branches at the next active session when due and after an integration. Fetch missing history from the reviewed origin and repeat the observation. Run pnpm project:protection to compare effective main settings against policy and confirm automatic head deletion in the branch inventory.",
-          "Trace each retained remote head to its active task, dependent pull request, or independent recovery copy. Resolve an integrated head, failing dependency proposal or abandoned stack and record the result."
-        ]
+          "Run pnpm project:branches at the next active session when due and after an integration. Fetch missing history from the reviewed origin and repeat the observation. Supply the branch inventory and pnpm project:protection observations together using two --report arguments. The protected source must match. A branch inventory alone leaves effective policy unverified. A later same-day protection observation can supplement the identical accepted inventory while retaining the predecessor.",
+          "Trace each retained remote head to its active task, dependent pull request, or independent recovery copy. Use --dispositions with the existing committed exact-head recovery dispositions when an independent recovery copy supplies the trace. Unaccounted tips remain pending across inventories. Resolve an integrated head, failing dependency proposal or abandoned stack and record the result."
+        ],
+        "review_record": "contracts/reviews/2026-11-30-branches-and-pull-requests.json"
       },
       {
         "id": "worktrees-and-evidence",
         "interval_days": 7,
-        "reviewed_on": "2026-11-21",
+        "reviewed_on": "2026-11-30",
         "actions": [
           "Run pnpm project:worktree retirement with the development archive root and pnpm project:storage. Inspect active processes, private refs, dirty files and original evidence on held checkouts.",
           "Retire a clean idle checkout after its source and evidence have a verified recovery path. Record the disposition of unique work. Regenerate the observation immediately before each removal.",
           "Before releasing a temporary review directory, find feedback records that use its outputs. Copy original observations to a durable location, verify their file digests and record the logical source and manifest digest.",
           "Keep task-owned staging that outlives its creating process under the task report directory when feasible. For an external clone, build target or review fixture, record its owner, location and retirement condition in the private task handoff.",
-          "Review known project-owned staging outside registered worktrees, including temporary roots used by completed tasks. Check live processes, linked checkouts and evidence references. Retain needed originals in a verified archive with a restoration index, then release the identified idle paths and record the outcome."
-        ]
+          "Review named project-owned staging outside registered worktrees, including temporary roots used by completed tasks. With observe-maintenance worktrees-and-evidence use --staging and --staging-digest to verify the explicitly indexed private archive for one completed task. Other external scopes remain pending. Check live processes, linked checkouts and evidence references. Retain needed originals in a verified archive with a restoration index, then release the identified idle paths and record the outcome."
+        ],
+        "review_record": "contracts/reviews/2026-11-30-worktrees-and-evidence.json"
       },
       {
         "id": "compatibility-and-recovery",
@@ -883,9 +1018,128 @@
         "reviewed_on": "2026-11-21",
         "actions": [
           "For a compatibility path touched since the previous review, identify the supported consumer, contract version, data migration or original evidence reader and exercise the relevant regression. Track temporary aliases or bridges with a removal condition and responsible task.",
-          "Remove a duplicate or expired path after confirming its callers, retained data and rollback story. Keep the shared implementation and an independent expected behavior test. Review dependencies on the separate schedule in project/dependencies.json."
+          "Remove a duplicate or expired path after confirming its callers, retained data and rollback story. Keep the shared implementation and an independent expected behavior test. Review dependencies on the separate schedule in project/dependencies.json.",
+          "Run uv run python scripts/project.py observe-maintenance compatibility-and-recovery to compare the accepted source and see changed boundaries and relevant checks. Use --report with each scoped existing task receipt. Reconcile changed consumer paths and any unclassified boundary before considering the review complete. Use the existing module owners and relevant checks. Use the original producer or task checks to establish a separate post-repair result. An unchanged comparison needs no task check. Missing history and unobserved boundaries remain explicit."
         ]
       }
     ]
-  }
+  },
+  "milestone_outcomes": [
+    {
+      "id": "M0",
+      "goal": "Scaffolding and protocol",
+      "deliver": [
+        "Repository",
+        "ADR",
+        "Executable schemas",
+        "Type generation",
+        "An empty Windows Tauri application",
+        "worker handshake"
+      ],
+      "gate": [
+        "protocol tests",
+        "Windows build"
+      ]
+    },
+    {
+      "id": "M1",
+      "goal": "End-to-end simulated market data and independently configured user sources",
+      "deliver": [
+        "mock provider",
+        "Instrument search",
+        "Historical chart",
+        "Live bar updates",
+        "Status and reconnection",
+        "Session-scoped native CSV folder import and reviewed refresh",
+        "Profile-bound saved local sources with reviewed append-only rules (M1-028)",
+        "Typed Parquet alongside CSV with inspectable market semantics (M1-029)",
+        "First-class settings and forms for user folders and direct API connections with controlled-connector tests (M1-030)",
+        "Ubuntu Tauri desktop development entry sharing the Windows frontend and Rust operation registry (M1-031)"
+      ],
+      "gate": [
+        "fixture correctness",
+        "worker failure recovery",
+        "Saved-source authorization, idempotent restart reconciliation and targeted correction review",
+        "Typed CSV and Parquet evidence with reproducible historical calculations",
+        "Fresh-install access without a ScopeHub account or plan and independent API connection lifecycle with a controlled connector",
+        "Native Ubuntu workspace observation before the physical Windows desktop trial"
+      ]
+    },
+    {
+      "id": "M2",
+      "goal": "Operations and persistence",
+      "deliver": [
+        "Operation registry",
+        "Permissions",
+        "Confirmations",
+        "revision",
+        "SQLite",
+        "undo",
+        "Versioned panel layouts with preview and restore",
+        "A user-composed workbench with an optional chart and a renderer selected from native prototype evidence"
+      ],
+      "gate": [
+        "permission tests",
+        "restart restore",
+        "idempotency tests",
+        "A non-preset chart-free composition can be edited, refreshed, undone and reopened"
+      ]
+    },
+    {
+      "id": "M3",
+      "goal": "End-to-end indicators",
+      "deliver": [
+        "AST engine",
+        "output validation",
+        "preview",
+        "accept version",
+        "trusted Python opt-in"
+      ],
+      "gate": [
+        "determinism",
+        "timeout",
+        "preview failure isolation",
+        "trust gating"
+      ]
+    },
+    {
+      "id": "M4",
+      "goal": "End-to-end AI collaboration",
+      "deliver": [
+        "mock AI",
+        "tools",
+        "context",
+        "task cancellation",
+        "operation provenance",
+        "Visible evidence selection across panels",
+        "Opt-in voice and text continuity",
+        "Deliberation and opt-in decision review",
+        "Model-specific capability settings",
+        "Local MCP access to the same authorized workspace",
+        "Reusable natural-language analysis methods (M4-014)"
+      ],
+      "gate": [
+        "AI cannot bypass authorization",
+        "end-to-end scenario",
+        "A buy discussion preserves human judgment and operation scope",
+        "Observe a configured model, Codex CLI and a compatible desktop AI client through their respective entries",
+        "Run an attributed analysis method using dated evidence and existing grants"
+      ]
+    },
+    {
+      "id": "M5",
+      "goal": "Installation and stability",
+      "deliver": [
+        "NSIS",
+        "sidecar bundle",
+        "clean-machine test",
+        "license notices"
+      ],
+      "gate": [
+        "clean Windows install",
+        "shutdown process cleanup",
+        "soak test"
+      ]
+    }
+  ]
 }

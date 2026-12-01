@@ -1,4 +1,4 @@
-// Generated from contracts/schemas/protocol.schema.json; sha256=b3c912e00eecfbc651c92c3b6750679f8bd66dd6160830b6d8bd2d0713f19dc0. Do not edit.
+// Generated from contracts/schemas/protocol.schema.json; sha256=55c1f64e062d166285d140b25e336e7978e687a79e1a1c54b19127a83420e154. Do not edit.
 // Structural types and literal discriminators: validate schema refinements before deserializing.
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -157,6 +157,8 @@ pub enum OperationName {
     MarketPreviewLocalImport,
     #[serde(rename = "market.saveLocalImportMapping")]
     MarketSaveLocalImportMapping,
+    #[serde(rename = "market.localApiConnection")]
+    MarketLocalApiConnection,
     #[serde(rename = "market.loadLocalImportMapping")]
     MarketLoadLocalImportMapping,
     #[serde(rename = "market.listLocalImportRevisions")]
@@ -235,6 +237,7 @@ impl OperationName {
             Self::MarketSubscribe => "market.subscribe",
             Self::MarketPreviewLocalImport => "market.previewLocalImport",
             Self::MarketSaveLocalImportMapping => "market.saveLocalImportMapping",
+            Self::MarketLocalApiConnection => "market.localApiConnection",
             Self::MarketLoadLocalImportMapping => "market.loadLocalImportMapping",
             Self::MarketListLocalImportRevisions => "market.listLocalImportRevisions",
             Self::MarketReadLocalImportRevision => "market.readLocalImportRevision",
@@ -2446,6 +2449,65 @@ pub enum Message {
     CancelTaskError11(Box<CancelTaskError11>),
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalImportSourceRowReviewRequest {
+    pub protocol_version: ReadLocalImportSourceRowReviewRequestProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: ReadLocalImportSourceRowReviewRequestType,
+    pub request_id: Uuid,
+    pub task_id: Option<Uuid>,
+    pub operation: ReadLocalImportSourceRowReviewRequestOperation,
+    pub payload: ReadLocalImportSourceRowReviewInput,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalImportSourceRowReviewResponse {
+    pub protocol_version: ReadLocalImportSourceRowReviewResponseProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: ReadLocalImportSourceRowReviewResponseType,
+    pub request_id: Uuid,
+    pub operation: ReadLocalImportSourceRowReviewResponseOperation,
+    pub ok: ConstBool<true>,
+    pub result: ReadLocalImportSourceRowReviewOutput,
+    pub error: (),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalFolderSourceRowReviewRequest {
+    pub protocol_version: ReadLocalFolderSourceRowReviewRequestProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: ReadLocalFolderSourceRowReviewRequestType,
+    pub request_id: Uuid,
+    pub task_id: Option<Uuid>,
+    pub operation: ReadLocalFolderSourceRowReviewRequestOperation,
+    pub payload: ReadLocalFolderSourceRowReviewInput,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalFolderSourceRowReviewResponse {
+    pub protocol_version: ReadLocalFolderSourceRowReviewResponseProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: ReadLocalFolderSourceRowReviewResponseType,
+    pub request_id: Uuid,
+    pub operation: ReadLocalFolderSourceRowReviewResponseOperation,
+    pub ok: ConstBool<true>,
+    pub result: ReadLocalFolderSourceRowReviewOutput,
+    pub error: (),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ExtendedMessage {
+    Message(Box<Message>),
+    ReadLocalImportSourceRowReviewRequest(Box<ReadLocalImportSourceRowReviewRequest>),
+    ReadLocalImportSourceRowReviewResponse(Box<ReadLocalImportSourceRowReviewResponse>),
+    ReadLocalFolderSourceRowReviewRequest(Box<ReadLocalFolderSourceRowReviewRequest>),
+    ReadLocalFolderSourceRowReviewResponse(Box<ReadLocalFolderSourceRowReviewResponse>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ProtocolVersion11 {
     #[serde(rename = "1.1")]
     Value,
@@ -3782,6 +3844,132 @@ pub struct SaveLocalImportMappingOutput {
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct SavedLocalApiConnection {
+    pub id: Uuid,
+    pub name: String,
+    pub origin: String,
+    pub rule_version: u64,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiSample {
+    pub instrument: String,
+    pub observed_at_ms: u64,
+    pub value: String,
+    pub unit: String,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionStatusInput {
+    pub action: LocalApiConnectionStatusInputAction,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionSaveInput {
+    pub action: LocalApiConnectionSaveInputAction,
+    pub expected_id: Option<Uuid>,
+    pub name: String,
+    pub origin: String,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionTrialInput {
+    pub action: LocalApiConnectionTrialInputAction,
+    pub id: Uuid,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionDisconnectInput {
+    pub action: LocalApiConnectionDisconnectInputAction,
+    pub id: Uuid,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum LocalApiConnectionInput {
+    LocalApiConnectionStatusInput(Box<LocalApiConnectionStatusInput>),
+    LocalApiConnectionSaveInput(Box<LocalApiConnectionSaveInput>),
+    LocalApiConnectionTrialInput(Box<LocalApiConnectionTrialInput>),
+    LocalApiConnectionDisconnectInput(Box<LocalApiConnectionDisconnectInput>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionStatusOutput {
+    pub action: LocalApiConnectionStatusOutputAction,
+    pub connection: Option<SavedLocalApiConnection>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionSaveOutput {
+    pub action: LocalApiConnectionSaveOutputAction,
+    pub connection: SavedLocalApiConnection,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionTrialOutput {
+    pub action: LocalApiConnectionTrialOutputAction,
+    pub connection: SavedLocalApiConnection,
+    pub sample: LocalApiSample,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionDisconnectOutput {
+    pub action: LocalApiConnectionDisconnectOutputAction,
+    pub id: Uuid,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum LocalApiConnectionOutput {
+    LocalApiConnectionStatusOutput(Box<LocalApiConnectionStatusOutput>),
+    LocalApiConnectionSaveOutput(Box<LocalApiConnectionSaveOutput>),
+    LocalApiConnectionTrialOutput(Box<LocalApiConnectionTrialOutput>),
+    LocalApiConnectionDisconnectOutput(Box<LocalApiConnectionDisconnectOutput>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionRequest {
+    pub protocol_version: LocalApiConnectionRequestProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: LocalApiConnectionRequestType,
+    pub request_id: Uuid,
+    pub task_id: Option<Uuid>,
+    pub operation: LocalApiConnectionRequestOperation,
+    pub payload: LocalApiConnectionInput,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionResponse {
+    pub protocol_version: LocalApiConnectionResponseProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: LocalApiConnectionResponseType,
+    pub request_id: Uuid,
+    pub operation: LocalApiConnectionResponseOperation,
+    pub ok: ConstBool<true>,
+    pub result: LocalApiConnectionOutput,
+    pub error: (),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocalApiConnectionError {
+    pub protocol_version: LocalApiConnectionErrorProtocolVersion,
+    pub message_id: Uuid,
+    pub timestamp_ms: Timestamp,
+    pub r#type: LocalApiConnectionErrorType,
+    pub request_id: Uuid,
+    pub operation: LocalApiConnectionErrorOperation,
+    pub ok: ConstBool<false>,
+    pub result: LocalApiConnectionOutput,
+    pub error: MarketPageFault,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum LocalApiConnectionReply11 {
+    LocalApiConnectionResponse(Box<LocalApiConnectionResponse>),
+    LocalApiConnectionError(Box<LocalApiConnectionError>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LoadLocalImportMappingInput {
     pub version: u64,
     pub folder_id: Uuid,
@@ -4679,6 +4867,13 @@ pub enum ReadLocalImportRevisionReply11 {
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct CsvDeclarationConflict {
+    pub column_index: u64,
+    pub field: CsvDeclarationConflictField,
+    pub reviewed_value: Option<String>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ReadLocalImportSourceRowInput {
     pub version: u64,
     pub revision_id: Uuid,
@@ -4693,6 +4888,50 @@ pub struct ReadLocalImportSourceRowOutput {
     pub locator: LocalImportRowLocator,
     pub header: Vec<String>,
     pub raw_fields: Vec<String>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalImportSourceRowReviewInput {
+    pub version: u64,
+    pub revision_id: Uuid,
+    pub locator: LocalImportRowLocator,
+    pub review_declarations: bool,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalImportSourceRowReviewOutput {
+    pub version: u64,
+    pub revision_id: Uuid,
+    pub source_sha256: Hash,
+    pub locator: LocalImportRowLocator,
+    pub header: Vec<String>,
+    pub raw_fields: Vec<String>,
+    pub declaration_conflicts: Option<Vec<CsvDeclarationConflict>>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalImportSourceRowPayload {
+    ReadLocalImportSourceRowInput(Box<ReadLocalImportSourceRowInput>),
+    ReadLocalImportSourceRowReviewInput(Box<ReadLocalImportSourceRowReviewInput>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalImportSourceRowResult {
+    ReadLocalImportSourceRowOutput(Box<ReadLocalImportSourceRowOutput>),
+    ReadLocalImportSourceRowReviewOutput(Box<ReadLocalImportSourceRowReviewOutput>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalImportSourceRowWireRequest {
+    ReadLocalImportSourceRowRequest(Box<ReadLocalImportSourceRowRequest>),
+    ReadLocalImportSourceRowReviewRequest(Box<ReadLocalImportSourceRowReviewRequest>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalImportSourceRowWireReply11 {
+    ReadLocalImportSourceRowResponse(Box<ReadLocalImportSourceRowResponse>),
+    ReadLocalImportSourceRowReviewResponse(Box<ReadLocalImportSourceRowReviewResponse>),
+    ReadLocalImportSourceRowError(Box<ReadLocalImportSourceRowError>),
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
@@ -4923,6 +5162,49 @@ pub struct ReadLocalFolderSourceRowOutput {
     pub source: FolderRefreshSource,
     pub header: Vec<String>,
     pub raw_fields: Vec<String>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalFolderSourceRowReviewInput {
+    pub version: u64,
+    pub revision_id: Uuid,
+    pub source: FolderRefreshSource,
+    pub review_declarations: bool,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadLocalFolderSourceRowReviewOutput {
+    pub version: u64,
+    pub revision_id: Uuid,
+    pub source: FolderRefreshSource,
+    pub header: Vec<String>,
+    pub raw_fields: Vec<String>,
+    pub declaration_conflicts: Option<Vec<CsvDeclarationConflict>>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalFolderSourceRowPayload {
+    ReadLocalFolderSourceRowInput(Box<ReadLocalFolderSourceRowInput>),
+    ReadLocalFolderSourceRowReviewInput(Box<ReadLocalFolderSourceRowReviewInput>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalFolderSourceRowResult {
+    ReadLocalFolderSourceRowOutput(Box<ReadLocalFolderSourceRowOutput>),
+    ReadLocalFolderSourceRowReviewOutput(Box<ReadLocalFolderSourceRowReviewOutput>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalFolderSourceRowWireRequest {
+    ReadLocalFolderSourceRowRequest(Box<ReadLocalFolderSourceRowRequest>),
+    ReadLocalFolderSourceRowReviewRequest(Box<ReadLocalFolderSourceRowReviewRequest>),
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum ReadLocalFolderSourceRowWireReply11 {
+    ReadLocalFolderSourceRowResponse(Box<ReadLocalFolderSourceRowResponse>),
+    ReadLocalFolderSourceRowReviewResponse(Box<ReadLocalFolderSourceRowReviewResponse>),
+    ReadLocalFolderSourceRowError(Box<ReadLocalFolderSourceRowError>),
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
@@ -8815,6 +9097,150 @@ impl CancelTaskError11Operation {
     }
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalImportSourceRowReviewRequestProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl ReadLocalImportSourceRowReviewRequestProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalImportSourceRowReviewRequestType {
+    #[serde(rename = "request")]
+    Value,
+}
+impl ReadLocalImportSourceRowReviewRequestType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "request",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalImportSourceRowReviewRequestOperation {
+    #[serde(rename = "market.readLocalImportSourceRow")]
+    Value,
+}
+impl ReadLocalImportSourceRowReviewRequestOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.readLocalImportSourceRow",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalImportSourceRowReviewResponseProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl ReadLocalImportSourceRowReviewResponseProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalImportSourceRowReviewResponseType {
+    #[serde(rename = "response")]
+    Value,
+}
+impl ReadLocalImportSourceRowReviewResponseType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "response",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalImportSourceRowReviewResponseOperation {
+    #[serde(rename = "market.readLocalImportSourceRow")]
+    Value,
+}
+impl ReadLocalImportSourceRowReviewResponseOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.readLocalImportSourceRow",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalFolderSourceRowReviewRequestProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl ReadLocalFolderSourceRowReviewRequestProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalFolderSourceRowReviewRequestType {
+    #[serde(rename = "request")]
+    Value,
+}
+impl ReadLocalFolderSourceRowReviewRequestType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "request",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalFolderSourceRowReviewRequestOperation {
+    #[serde(rename = "market.readLocalFolderSourceRow")]
+    Value,
+}
+impl ReadLocalFolderSourceRowReviewRequestOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.readLocalFolderSourceRow",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalFolderSourceRowReviewResponseProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl ReadLocalFolderSourceRowReviewResponseProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalFolderSourceRowReviewResponseType {
+    #[serde(rename = "response")]
+    Value,
+}
+impl ReadLocalFolderSourceRowReviewResponseType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "response",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum ReadLocalFolderSourceRowReviewResponseOperation {
+    #[serde(rename = "market.readLocalFolderSourceRow")]
+    Value,
+}
+impl ReadLocalFolderSourceRowReviewResponseOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.readLocalFolderSourceRow",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum WorkspaceObject11Kind {
     #[serde(rename = "chart")]
     Chart,
@@ -9973,6 +10399,210 @@ impl WorkspaceUndoReply11Type {
     }
 }
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionStatusInputAction {
+    #[serde(rename = "status")]
+    Value,
+}
+impl LocalApiConnectionStatusInputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "status",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionSaveInputAction {
+    #[serde(rename = "save")]
+    Value,
+}
+impl LocalApiConnectionSaveInputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "save",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionTrialInputAction {
+    #[serde(rename = "trial")]
+    Value,
+}
+impl LocalApiConnectionTrialInputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "trial",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionDisconnectInputAction {
+    #[serde(rename = "disconnect")]
+    Value,
+}
+impl LocalApiConnectionDisconnectInputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "disconnect",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionStatusOutputAction {
+    #[serde(rename = "status")]
+    Value,
+}
+impl LocalApiConnectionStatusOutputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "status",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionSaveOutputAction {
+    #[serde(rename = "save")]
+    Value,
+}
+impl LocalApiConnectionSaveOutputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "save",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionTrialOutputAction {
+    #[serde(rename = "trial")]
+    Value,
+}
+impl LocalApiConnectionTrialOutputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "trial",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionDisconnectOutputAction {
+    #[serde(rename = "disconnect")]
+    Value,
+}
+impl LocalApiConnectionDisconnectOutputAction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "disconnect",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionRequestProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl LocalApiConnectionRequestProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionRequestType {
+    #[serde(rename = "request")]
+    Value,
+}
+impl LocalApiConnectionRequestType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "request",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionRequestOperation {
+    #[serde(rename = "market.localApiConnection")]
+    Value,
+}
+impl LocalApiConnectionRequestOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.localApiConnection",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionResponseProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl LocalApiConnectionResponseProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionResponseType {
+    #[serde(rename = "response")]
+    Value,
+}
+impl LocalApiConnectionResponseType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "response",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionResponseOperation {
+    #[serde(rename = "market.localApiConnection")]
+    Value,
+}
+impl LocalApiConnectionResponseOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.localApiConnection",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionErrorProtocolVersion {
+    #[serde(rename = "1.1")]
+    Value,
+}
+impl LocalApiConnectionErrorProtocolVersion {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "1.1",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionErrorType {
+    #[serde(rename = "response")]
+    Value,
+}
+impl LocalApiConnectionErrorType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "response",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum LocalApiConnectionErrorOperation {
+    #[serde(rename = "market.localApiConnection")]
+    Value,
+}
+impl LocalApiConnectionErrorOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Value => "market.localApiConnection",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum LoadLocalImportMappingOutputStatus {
     #[serde(rename = "saved")]
     Saved,
@@ -10863,6 +11493,60 @@ impl DecisionNoteRestoreBackupReply11Type {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Value => "response",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum CsvDeclarationConflictField {
+    #[serde(rename = "instrument_kind")]
+    InstrumentKind,
+    #[serde(rename = "venue")]
+    Venue,
+    #[serde(rename = "timeframe")]
+    Timeframe,
+    #[serde(rename = "calendar_id")]
+    CalendarId,
+    #[serde(rename = "session_scope")]
+    SessionScope,
+    #[serde(rename = "timezone")]
+    Timezone,
+    #[serde(rename = "quantity_unit")]
+    QuantityUnit,
+    #[serde(rename = "price_adjustment")]
+    PriceAdjustment,
+    #[serde(rename = "roll_method")]
+    RollMethod,
+    #[serde(rename = "record_kind")]
+    RecordKind,
+    #[serde(rename = "volume_semantics")]
+    VolumeSemantics,
+    #[serde(rename = "timestamp_convention")]
+    TimestampConvention,
+    #[serde(rename = "timestamp_format")]
+    TimestampFormat,
+    #[serde(rename = "trading_day_format")]
+    TradingDayFormat,
+    #[serde(rename = "daily_start_time")]
+    DailyStartTime,
+}
+impl CsvDeclarationConflictField {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::InstrumentKind => "instrument_kind",
+            Self::Venue => "venue",
+            Self::Timeframe => "timeframe",
+            Self::CalendarId => "calendar_id",
+            Self::SessionScope => "session_scope",
+            Self::Timezone => "timezone",
+            Self::QuantityUnit => "quantity_unit",
+            Self::PriceAdjustment => "price_adjustment",
+            Self::RollMethod => "roll_method",
+            Self::RecordKind => "record_kind",
+            Self::VolumeSemantics => "volume_semantics",
+            Self::TimestampConvention => "timestamp_convention",
+            Self::TimestampFormat => "timestamp_format",
+            Self::TradingDayFormat => "trading_day_format",
+            Self::DailyStartTime => "daily_start_time",
         }
     }
 }

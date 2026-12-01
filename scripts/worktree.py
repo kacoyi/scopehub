@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass
 import errno
 import json
@@ -17,6 +17,8 @@ import sys
 
 ROOT_CONFIG = 'scopehub.worktreeRoot'
 CREATION_LOCK = 'scopehub-worktree-create.lock'
+DEFAULT_RETIREMENT_ENTRY_LIMIT = 20_000
+MAX_RETIREMENT_ENTRY_LIMIT = 200_000
 PORTABLE_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
 RESERVED_NAMES = {'AUX', 'CON', 'NUL', 'PRN', *(f'{prefix}{n}' for prefix in ('COM', 'LPT') for n in range(10))}
 
@@ -34,9 +36,13 @@ class Registration:
     head: str | None = None
 
 
-def git(cwd, *args, allowed=(0,), lock_fd=None, input=None):
+def git_environment():
     # In particular, ignore an inherited alternate worktree, index or config.
-    env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+    return {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+
+
+def git(cwd, *args, allowed=(0,), lock_fd=None, input=None):
+    env = git_environment()
     command = ['git', *args]
     options = dict(cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if lock_fd is None:
@@ -66,6 +72,16 @@ def git(cwd, *args, allowed=(0,), lock_fd=None, input=None):
 def git_path(cwd, option):
     output = git(cwd, 'rev-parse', '--path-format=absolute', option).stdout
     return Path(os.fsdecode(output).removesuffix('\n')).resolve(strict=True)
+
+
+def checkout_paths(cwd):
+    options = ('--show-toplevel', '--git-dir', '--git-common-dir')
+    output = git(cwd, 'rev-parse', '--path-format=absolute', *options).stdout
+    paths = os.fsdecode(output).removesuffix('\n').split('\n')
+    if len(paths) != len(options):
+        # POSIX allows newlines in paths. A single result has an unambiguous boundary.
+        return tuple(git_path(cwd, option) for option in options)
+    return tuple(Path(path).resolve(strict=True) for path in paths)
 
 
 def registrations(cwd):
@@ -157,9 +173,8 @@ def verify_checkout(common, entry):
     marker = path / '.git'
     if entry.flags & {'bare', 'prunable'} or path.resolve() != path or not regular_file(marker):
         raise WorktreeError(f'Git worktree is unavailable at {entry.path}. Inspect git worktree list --porcelain.')
-    git_dir = git_path(path, '--git-dir')
-    if (git_path(path, '--show-toplevel') != path or git_path(path, '--git-common-dir') != common
-            or git_dir.parent != common / 'worktrees'):
+    top, git_dir, common_dir = checkout_paths(path)
+    if top != path or common_dir != common or git_dir.parent != common / 'worktrees':
         raise WorktreeError(f'Git worktree at {path} does not have a linked Git directory in {common}.')
     backlink = git_dir / 'gitdir'
     if not regular_file(backlink):
@@ -171,9 +186,10 @@ def verify_checkout(common, entry):
     branch = os.fsdecode(head.stdout).removesuffix('\n') if head.returncode == 0 else None
     if branch != entry.branch:
         raise WorktreeError(f'Git branch changed at {path}. Inspect git worktree list --porcelain and retry.')
+    return git_dir
 
 
-def open_windows_lock(path):
+def open_windows_lock(path, *, read_only=False):
     import ctypes
     from ctypes import wintypes
     import msvcrt
@@ -187,15 +203,18 @@ def open_windows_lock(path):
     create_file.restype = wintypes.HANDLE
     kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
     kernel.CloseHandle.restype = wintypes.BOOL
-    # GENERIC_READ | GENERIC_WRITE, exclusive sharing, OPEN_ALWAYS, OPEN_REPARSE_POINT.
-    handle = create_file(str(path), 0xC0000000, 0, None, 4, 0x00200000, None)
+    # GENERIC_READ / OPEN_EXISTING or GENERIC_READ | GENERIC_WRITE / OPEN_ALWAYS.
+    # Both use exclusive sharing and OPEN_REPARSE_POINT.
+    access, disposition = (0x80000000, 3) if read_only else (0xC0000000, 4)
+    handle = create_file(str(path), access, 0, None, disposition, 0x00200000, None)
     if handle == ctypes.c_void_p(-1).value:
         error = ctypes.WinError(ctypes.get_last_error())
         if error.winerror == 32:  # ERROR_SHARING_VIOLATION
             raise BlockingIOError(errno.EAGAIN, 'exclusive file is open', path) from error
         raise error
     try:
-        return msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY | os.O_NOINHERIT)
+        mode = os.O_RDONLY if read_only else os.O_RDWR
+        return msvcrt.open_osfhandle(handle, mode | os.O_BINARY | os.O_NOINHERIT)
     except BaseException:
         kernel.CloseHandle(handle)
         raise
@@ -219,43 +238,58 @@ def inherit_lock(fd):
 def check_lock_file(path, info):
     if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
             or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise WorktreeError(f'Unsafe worktree creation lock at {path}. Expected a single-link regular file.')
+        raise WorktreeError(f'Unsafe local lock at {path}. Expected a single-link regular file.')
 
 
 @contextmanager
-def creation_lock(common):
-    # All creates share one inode. Closing its last handle releases the OS lock.
-    path = common / CREATION_LOCK
+def exclusive_git_lock(path, *, read_only=False):
+    # Closing the last handle releases the OS lock, including after an interrupted process.
     fd = None
     try:
-        try:
-            if os.name == 'nt':
-                fd = open_windows_lock(path)
-                check_lock_file(path, os.fstat(fd))
-            else:
-                import fcntl
+        if read_only:
+            initial = path.lstat()
+            check_lock_file(path, initial)
+        if os.name == 'nt':
+            fd = open_windows_lock(path, read_only=read_only)
+        else:
+            import fcntl
 
+            if not read_only:
                 try:
                     check_lock_file(path, path.lstat())
                 except FileNotFoundError:
                     pass
-                flags = os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | getattr(os, 'O_NOFOLLOW', 0)
-                fd = os.open(path, flags, 0o600)
-                opened = os.fstat(fd)
-                check_lock_file(path, opened)
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                current = path.lstat()
-                check_lock_file(path, current)
-                if not os.path.samestat(opened, current):
-                    raise WorktreeError(f'Worktree creation lock changed at {path}. Inspect the path and retry.')
+            mode = os.O_RDONLY if read_only else os.O_RDWR | os.O_CREAT
+            flags = mode | os.O_NONBLOCK | getattr(os, 'O_NOFOLLOW', 0)
+            fd = os.open(path, flags, 0o600)
+        opened = os.fstat(fd)
+        check_lock_file(path, opened)
+        if read_only and not os.path.samestat(initial, opened):
+            raise WorktreeError(f'Local lock changed at {path}. Inspect the path and retry.')
+        if os.name != 'nt':
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if read_only or os.name != 'nt':
+            current = path.lstat()
+            check_lock_file(path, current)
+            if not os.path.samestat(opened, current):
+                raise WorktreeError(f'Local lock changed at {path}. Inspect the path and retry.')
+        yield fd
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+@contextmanager
+def creation_lock(common):
+    path = common / CREATION_LOCK
+    with ExitStack() as stack:
+        try:
+            fd = stack.enter_context(exclusive_git_lock(path))
         except BlockingIOError as error:
             raise WorktreeError(
                 f'Worktree creation is already running. Retry when it finishes. Lock file: {path}'
             ) from error
         yield fd
-    finally:
-        if fd is not None:
-            os.close(fd)
 
 
 def add_worktree(cwd, lock_fd, path, branch, base):
@@ -312,6 +346,11 @@ def create(cwd, common, root, registered, path, args, lock_fd):
     return 'Created'
 
 
+def validate_retirement_entry_limit(limit):
+    if type(limit) is not int or not 1 <= limit <= MAX_RETIREMENT_ENTRY_LIMIT:
+        raise ValueError(f'--entry-limit must be an integer from 1 through {MAX_RETIREMENT_ENTRY_LIMIT}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     actions = parser.add_subparsers(dest='action', required=True)
@@ -328,9 +367,17 @@ def main():
                                     allow_abbrev=False)
     retirement.add_argument('--archive-root', type=Path, help='Absolute path to a host archive outside the checkouts.')
     retirement.add_argument('--dispositions', metavar='COMMIT:PATH', help='Committed disposition records for exact heads.')
+    retirement.add_argument('--entry-limit', type=int, metavar='COUNT', default=DEFAULT_RETIREMENT_ENTRY_LIMIT,
+                            help=f'Entries per checkout for each ignored-path inventory and the Python consumer inventory '
+                                 f'(1 through {MAX_RETIREMENT_ENTRY_LIMIT}, default: %(default)s).')
     args = parser.parse_args()
     if args.action == 'create' and (args.new_branch is None) != (args.base is None):
         create_parser.error('--new-branch and --base must be supplied together.')
+    if args.action == 'retirement':
+        try:
+            validate_retirement_entry_limit(args.entry_limit)
+        except ValueError as error:
+            retirement.error(str(error))
     try:
         cwd = git_path(Path.cwd(), '--show-toplevel')
         common = git_path(cwd, '--git-common-dir')
@@ -345,7 +392,8 @@ def main():
                     sys.path.append(str(Path(__file__).resolve().parent))
                     from worktree_retirement import retirement_report
                 print(json.dumps(retirement_report(cwd, common, registered, archive_root=args.archive_root,
-                                                   dispositions=args.dispositions), indent=2))
+                                                   dispositions=args.dispositions, entry_limit=args.entry_limit),
+                                 indent=2))
                 return
             root = managed_root(cwd, common, registered)
             if args.action == 'list':

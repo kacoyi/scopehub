@@ -2,19 +2,22 @@
   "schema_version": "1.0",
   "collaboration": {
     "owner": [
-      "Co-create ScopeHub with the development AI, contribute requirements or implementation when desired, make product and experience tradeoffs and evaluate demonstrated outcomes. The owner can also use the product."
+      "The owner starts development by opening Codex CLI in a local Herdr window, sets product needs and priorities, decides product experience tradeoffs and evaluates demonstrated results. The owner decides matters reserved for their authorization. The owner is building ScopeHub for their own long-term use, whether or not others adopt it."
     ],
     "development_ai": [
-      "Own requirement synthesis, technical planning, implementation, code quality, verification, maintenance and an evidence-backed handoff.",
+      "In this owner's current workflow, AI agents fill every engineering role, including requirement synthesis, technical planning, implementation, independent review, coordination, verification, maintenance and handoff of verified results.",
       "Choose algorithms, libraries, internal boundaries and technical architecture autonomously within authorized product, resource and safety constraints; record consequential decisions and inspect existing code.",
       "Convert nearby requirements into observable slices; investigate consequential uncertainty early and keep independent work moving while questions are pending.",
-      "Own the work through implementation, debugging, review, verification and the next ready product slice while capacity is available. Choose windows, agents, work partition and model roles proactively. At a genuine dependency or acceptance boundary, explain the exact input or action the owner can supply."
+      "During an owner-started session, carry authorized work through implementation, verification and handoff. Continue with the next ready slice while capacity is available. Choose windows, assignments and model roles as needed. Incoming GitHub events do not start a development session. Bring concrete missing inputs or reserved product decisions to the owner."
     ],
     "ask_owner_when": [
       "User-visible behavior, product scope or a meaningful experience tradeoff is unresolved and cannot be inferred from accepted requirements.",
       "A change affects user-data retention or irreversible handling, external transmission, costs, runtime authority or an existing explicit permission boundary.",
+      "Recommend a paid API, product or service when it would materially improve a concrete development task, even if a workaround exists. Explain the expected benefit, estimated cost and how it is billed. Identify material uncertainties and a viable existing or lower-cost option when available. The owner decides on spending, subscriptions or broader access beyond existing grants.",
       "Publication, merge, release or shared-resource use needs authorization not already granted; preserve existing applicable authorization.",
-      "Apply the current task-branch and hosted verification authority in contracts/reviews/2026-11-18-hosted-ux.json. Record the owner's subjective product feedback when they actually exercise the program."
+      "Apply the current source-control authorization in project/delivery.json#/source_control/authorization. Record the owner's subjective product feedback when they actually exercise the program.",
+      "During an owner-started session, point out a concrete limitation in personal use, development or maintenance that affects a current task or is likely to impede an upcoming one. One example from the owner's own work can be enough. When others start using ScopeHub, look for specific difficulties such as a setup step that only the owner knows how to complete.",
+      "Explain which part of the product or working practice causes the difficulty. Suggest the smallest practical adjustment, preferably one the owner can try and reverse. Explain the tradeoff and how to tell whether it helps. The owner can keep the current practice, try a change or defer it. Record consequential decisions in the existing task or feedback record and revisit deferred advice when new evidence warrants it."
     ],
     "question_protocol": [
       "Ask concrete questions about observable behavior and consequences; include a recommended option and the impact of alternatives when useful.",
@@ -43,27 +46,36 @@
     ],
     "verification": [
       "Protect domain rules with independent examples, module collaboration with contract tests and critical user journeys with actual integrated behavior.",
+      "Report the results of the affected checks as soon as they are available. Track protected integration in the background and distinguish its outcome from the demonstrated change and from release acceptance.",
       "Test boundary, failure, cancellation and recovery behavior proportional to risk. Builds and schema validation establish only their own scope.",
       "Keep expected values independent of implementation; do not refresh golden outputs merely to pass. Changed requirements need explicit rationale and revised relevant assertions.",
       "Architecture checks enforce declared imports and dependencies, not complete design quality; inspect the actual diff and behavior.",
       "Use current-contract task dependencies to schedule work. Complete physical Windows experience after integrated Ubuntu Tauri desktop acceptance in M1-012. External-session and packaged-release gates require independent evidence."
     ],
     "evolution": [
+      "When first choosing a consequential design, compare how well viable options serve the user's workflow now. For a plausible future change, identify which callers and saved user work would need to move and how to verify the result. Count the present cost of extra interfaces or parallel implementations too. A direct implementation can be the best choice even when replacing it later will take work.",
       "For a refactor, replacement, migration or requirement reset, identify preserved and intentionally changed behavior, affected callers, data handling and cleanup before activation.",
-      "Refactor small changes directly. For a replacement that cannot safely ship in one step, use the existing task dependencies to separate independently testable stages. Record the next working state, affected callers, exit check and recovery point in each stage's acceptance and plan.",
+      "Make a small reversible change in its owning module and exercise the affected behavior in the current task. For a consequential rewrite, compare adapting the current implementation with replacing it or retiring it if the agreed workflow no longer needs it. Include the work for callers, verification, data conversion, coexistence and retirement. Use a representative example to resolve an assumption that could change the choice.",
+      "A direct replacement can retire the old path in the same change when all supported callers can move together and affected state is absent, disposable synthetic data or demonstrably compatible. Check for saved user work even before launch. When a change needs stages, use existing task dependencies and record a working state, affected callers, an exit check and a recovery point for each stage.",
       "Before switching a caller, capture its required behavior at the public entry, including failure cases and old inputs. Compare both implementations on representative read-only fixtures when useful. Keep one authoritative writer while moving mutations and exercise recovery on a copy of existing data.",
       "Move callers in bounded groups and verify each through its normal entry. Keep the previous path only while recovery or a supported consumer needs it. Assign remaining cutover or removal work to a successor task with a concrete trigger. After the last caller and supported data version move, remove the obsolete path, transition switch and redundant checks while retaining coverage of current commitments.",
       "Version persistent formats and test migrations against representative old data before use. Retain failed evidence and verify backup/restore or forward repair; an application rollback does not prove data downgrade safety.",
-      "Requirement changes supersede current decisions and create successor tasks; never rewrite completed task definitions or accepted ADR rationale."
+      "When the agreed outcome changes, update the working requirement, its behavior checks and any unfinished plan. For previously completed work, link a successor task. For a consequential change to an accepted decision, record a superseding ADR so the original rationale remains available."
     ],
     "review": [
+      "For a UI task changing the default layout, a primary action entry, the theme system or a protected confirmation dialog, set plan.independent_review to true. Name the affected workbench region, action and applicable states in the plan. Give the independent reviewer the baseline and candidate screenshots under matching conditions and the action walkthrough for that candidate. Review both the rendering and the interaction against the workbench contract.",
       "Before completion inspect responsibility cohesion, dependency direction, public surface, business/data ownership, failure cleanup, protected behavior and transition removal.",
       "Review tests for independent expectations and real failure detection. Explain remaining limits and actual owner feedback without inventing product acceptance.",
-      "Address concrete debt in the current slice or attach a bounded successor task with a trigger; avoid unrelated cleanup and speculative frameworks."
+      "Permission and model-connection changes enter independent review from their existing plan change types. Use plan.evolution.data_effect to distinguish destructive user data changes from preserved data or isolated additions. Unclassified persistence changes enter review. Set plan.independent_review for other consequential work using its evolution and risks. Confirmed major and critical corrections enter review through feedback. Open a scoped re-review with project:review --request before dispatch. An explicit request may replace an earlier source without carrying its decision forward. Retain the final exact-source decision and complete observed prose sentence before accepting the work. Start the final independent response with the disposition, task ID and full reviewed SHA. Give one standalone factual English observation in a plain paragraph, put citations below it and continue the owner explanation in Chinese. Put the exact observed sentence in a UTF-8 file for project:review --observation-file.",
+      "Address concrete debt in the current slice or attach a bounded successor task with a trigger; avoid unrelated cleanup and speculative frameworks.",
+      "Size development-tool work by the consequences of a wrong result. Use original measurements when they answer the question. Preserve required checks for financial behavior, user data, permissions, release and destructive operations. Use an ADR for a lasting architectural or compatibility decision.",
+      "Reviewers may request simplification and identify how the smaller option protects the required behavior. If the same tool proposal materially expands or is returned for substantive changes in two consecutive review rounds, the development AI coordinator reassesses it before another patch. Ten commits are an advisory signal. In the existing task or finding, record the product or maintenance need, the simplest sufficient option, the stopping condition and the decision to continue, simplify, replace or park the proposal. The development AI owns architecture and implementation. Consult the owner for experience feedback, necessary inputs or decisions reserved under collaboration.ask_owner_when. Keep the original evidence, owner, required checks and reopening condition for any unresolved defect."
     ],
     "feedback_loop": [
       "Read status and focused context; inspect implementation; define one observable result and expose the highest-impact uncertainty.",
-      "Implement, run fast and affected checks, inspect behavior, correct consequential failures and archive matching evidence.",
+      "Treat feedback as evidence for a decision. Separate the observed difficulty and intended outcome from the suggested solution. Experiment when useful, using synthetic data to reproduce the observation and checking proposed changes against the intended outcome. Weigh the evidence and the product priorities. Adopt a change within authorized scope, keep the present design, decline the suggestion or defer the decision. Record consequential findings and the reason for the decision or what would reopen it in the existing task or feedback record.",
+      "When verification confirms a violation of an existing requirement, follow the applicable engineering repair policy in project/delivery.json.",
+      "Inspect the working interaction and exercise its affected checks. Select additional checks for the coverage they add, correct consequential failures and archive the evidence required by the task.",
       "Separate engineering verification, ready-for-owner-review, observed owner acceptance, integration and release. Report each honestly.",
       "Keep focus, next action and meaningful feedback current. Turn recurring failures into proportionate regressions; remove obsolete rules through reviewed decisions."
     ]
@@ -203,7 +215,8 @@
       ],
       "invariants": [
         "No provider SDK or database access",
-        "Late responses cannot replace newer selections"
+        "Late responses cannot replace newer selections",
+        "Apply engineering-contract-v1.json#/ui/design_reference to every desktop screen, panel and application dialog."
       ],
       "checks": [
         "chart-history",
@@ -220,7 +233,9 @@
       ],
       "responsibility": "Hide chart SDK and canvas lifecycle behind chart operations.",
       "public_entries": [
-        "apps/desktop/ui/src/chart-adapter/history.ts"
+        "apps/desktop/ui/src/chart-adapter/history.ts",
+        "apps/desktop/ui/src/chart-adapter/price-format.ts",
+        "apps/desktop/ui/src/chart-adapter/candle-annotations.ts"
       ],
       "dependencies": [
         "domain"
@@ -306,7 +321,8 @@
       ],
       "dependencies": [
         "domain",
-        "application"
+        "application",
+        "platform"
       ],
       "owns": [
         "Physical storage and migrations",
@@ -329,10 +345,11 @@
       "paths": [
         "crates/platform"
       ],
-      "responsibility": "Native resources, including read-only access to explicitly selected directories and profile-owned OpenAI credentials.",
+      "responsibility": "Native resources, including Windows workspace ACL admission, read-only access to explicitly selected directories, and profile-owned OpenAI credentials.",
       "public_entries": [
         "crates/platform/src/local_folder.rs",
-        "crates/platform/src/model_credentials.rs"
+        "crates/platform/src/model_credentials.rs",
+        "crates/platform/src/workspace_acl.rs"
       ],
       "dependencies": [
         "domain",
@@ -340,6 +357,7 @@
       ],
       "owns": [
         "OS-specific resources",
+        "Native policy and worker containment for Windows workspace storage",
         "Windows current-user credential lifecycle and process-local credential storage for portable sessions"
       ],
       "invariants": [
@@ -378,11 +396,11 @@
     },
     {
       "id": "indicators",
-      "status": "planned",
+      "status": "implemented",
       "paths": [
         "python/indicators"
       ],
-      "responsibility": "Declarative computation and explicitly authorized trusted Python.",
+      "responsibility": "Evaluate explicitly authorized trusted Python indicator source for the indicator worker.",
       "public_entries": [
         "python/indicators/trusted.py"
       ],
@@ -390,10 +408,10 @@
         "domain"
       ],
       "owns": [
-        "Calculation state and output semantics"
+        "Trusted Python source evaluation and invocation of compute(bars, params)"
       ],
       "invariants": [
-        "Failed preview cannot overwrite accepted results"
+        "The caller supplies source already admitted and confirmed by the native application."
       ],
       "checks": [
         "indicator-workflow"
@@ -562,10 +580,23 @@
       },
       "task_ids": [
         "M2-002",
-        "M4-001"
+        "M4-001",
+        "M2-012"
       ],
       "delivery": "current-contract",
-      "boundary": "The built-in workspace chart, watchlist and inspection panel share a typed, editable definition and profile-local layout store. Registered human and scoped AI edits use the same preview, apply, undo and revision checks. Independent comparison uses the selected simulated catalog. Source restoration uses current profile access. Native Windows and owner review remain separate."
+      "boundary": "The built-in workspace chart, watchlist and inspection panel share a typed, editable definition and profile-local layout store. Registered human and scoped AI edits use the same preview, apply, undo and revision checks. Independent comparison uses the selected simulated catalog. Source restoration uses current profile access. Native Windows and owner review remain separate. Adding or removing widgets and rebinding compatible local or API data across views is planned in M2-012."
+    },
+    {
+      "id": "user-defined-workbench",
+      "source": {
+        "path": "engineering-contract-v1.json",
+        "pointer": "/ui/customization/design_goal"
+      },
+      "task_ids": [
+        "M2-013"
+      ],
+      "delivery": "current-contract",
+      "boundary": "V1 requires an original chart-free workbench that users can build, revise, refresh and reopen. M2-013 owns the product journey and the release check. Built-in layout receipts cover the chart default."
     },
     {
       "id": "realtime-voice",
@@ -580,7 +611,7 @@
       "boundary": "Opt-in duplex speech shares text context and core permissions. A real session must be observed separately from mock evaluation."
     },
     {
-      "id": "custom-panel-code",
+      "id": "workbench-renderer-selection",
       "source": {
         "path": "engineering-contract-v1.json",
         "pointer": "/ui/customization/extensibility"
@@ -588,8 +619,8 @@
       "task_ids": [
         "M2-003"
       ],
-      "delivery": "later",
-      "boundary": "Evaluate a separately isolated renderer only when declarative layouts cannot express a concrete panel. Runtime execution needs a future scoped decision."
+      "delivery": "current-contract",
+      "boundary": "M2-003 selects a renderer using native evidence about expressiveness, editing, resource use, authority and recovery. Running user-authored code in an isolated renderer is a candidate subject to that decision."
     },
     {
       "id": "model-provider-choice",
@@ -658,7 +689,8 @@
   ],
   "improvement_metrics": [
     "Measure context characters and relevant source lookups for representative tasks before and after changes.",
-    "Track consequential clarification, rework and escaped-defect observations; do not infer accuracy gains from smaller prompts alone."
+    "Track consequential clarification, rework and escaped-defect observations; do not infer accuracy gains from smaller prompts alone.",
+    "If similar changes repeatedly touch unrelated callers or require users to fix saved work by hand, record one concrete example in the existing task or feedback. After changing the boundary, use the next comparable change to see whether the extra caller edits or user steps were eliminated."
   ],
   "data_ownership": [
     {
@@ -757,14 +789,26 @@
     "host": "Herdr",
     "profiles": {
       "implement": {
-        "model": "gpt-6.2-sol",
-        "reasoning_effort": "ultra"
+        "family": "sol"
       },
       "supervise": {
-        "model": "gpt-6.2-astra",
-        "reasoning_effort": "xhigh"
+        "family": "astra"
       }
     },
+    "reasoning_efforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ],
+    "model_selection": [
+      "Use the implementation profile for code changes and the supervision profile for independent review and coordination. Start each assignment at the first configured reasoning effort.",
+      "At launch, resolve the newest stable numeric generation in the selected family that the installed Codex catalog lists with the requested effort. A dry run uses the local catalog snapshot. If no model qualifies, report the requested family and effort so the coordinator can resolve the missing capability.",
+      "Choose effort for the correctness risk. Start at high or above when a change touches data migrations, concurrent updates, financial precision or permission boundaries and the risk warrants deeper reasoning. Escalate during follow-up work when a failing regression or a review finding leaves the cause uncertain.",
+      "Use --effort for a single assignment. Use --escalate-model when an implementation needs the supervision family to resolve a difficult design or correctness question. State the concrete reason in the assignment. Each new assignment starts from its role default.",
+      "Prefer code quality when speed or cost conflicts with correctness. Verify the result with the affected checks and independent review in proportion to risk, including after an escalation."
+    ],
     "parallel": [
       "Choose a single terminal for a small change. For independent bounded work, open local Herdr tabs and assign each a task, scope, public boundary and the expected check. Choose the supervision profile for coordination or independent review when warranted.",
       "Use separate Git worktrees for overlapping writers or independent test runs. Writers sharing a checkout own disjoint paths. One integrating developer owns shared task state, schema generation, evidence recording and source publication. Verify and reconcile actual diffs at one revision.",
@@ -772,8 +816,121 @@
       "Start each assignment in the checkout that owns its paths. Implementation and coordination use Codex automatic approval review with workspace-write. Independent review is read-only and returns a blocked operation directly. Report a denial with the requested action and reason to the coordinator, and continue other permitted work. Changes in authorization, paid access and product acceptance stay with the owner."
     ],
     "tooling": [
-      "Acquire and install software, MCP servers, skills and plugins needed for an authorized task, using the existing trusted distribution and pinned project setup where applicable. Test the capability before relying on it.",
-      "Keep development tools scoped to project code and synthetic fixtures. Use the product user’s chosen grants and data policy independently. Escalate an actual missing credential, entitlement, device, input, product tradeoff or required acceptance with the concrete action needed."
+      "For authorized work on this repository, the development AI may independently select, install and configure development tools within existing access and spending grants. These include build and test tools, command-line utilities, skills, MCP servers and plugins. Use trusted distributions and the pinned project setup where applicable. Test the capability before relying on it.",
+      "Keep development tools scoped to project code and synthetic fixtures. Use the product user’s chosen grants and data policy independently. Escalate an actual missing credential, entitlement, device, input, product tradeoff or required acceptance with the concrete action needed.",
+      "A visible implementation or source-bound review launched by a matching local Herdr parent on supported Linux registers automatically. Use --parent to specify an exact local parent, or --standalone for a deliberately interactive session. Previously started or unregistered tabs are not adopted.",
+      "From the local coordinator, use pnpm project:herdr <task> implement --assignment \"<scope>\" --space <space>. Use review with --source <full-clean-commit> for independent review. Select --effort ultra --tier priority for a specific Sol Ultra Fast assignment and --tier default for Astra Standard.",
+      "Use the public dry run to inspect launch arguments. When the launcher inherits the parent and automatically manages the assignment, managed_argv shows the registered launch and argv remains the legacy standalone plan. For managed dispatch, call the same project:herdr entry without --dry-run and consume its JSON assignment and terminal IDs. Running a planned hc argv directly does not create an owned lifecycle record.",
+      "Inspect with pnpm project:herdr collect --parent <terminal> --dry-run. Recover with pnpm project:herdr collect --parent <terminal> [--assignment-id <id>]. Resume with pnpm project:herdr collect --parent <terminal> --assignment-id <id> --watch.",
+      "Use one registered initial CLI turn. For reusable sessions a detached, per-assignment watcher observes completion for up to 24 hours even when no new launch follows. Reusable sessions stay open after archival. A later top-level turn, missing or ambiguous proof, an unrelated foreground program or active dependent terminals may hold that lane. Add --one-shot for a visible owned implementation that runs one noninteractive Codex turn and exits after persisting its verified return. A one-shot runner with a verified terminal and a failed or ambiguous return stays open for inspection.",
+      "Use the managed launch assignment ID with collect --assignment-id to recover the private original, completion event and receipt after archival. State lives under XDG_STATE_HOME or ~/.local/state, or the launch --state-dir override. The original Codex rollout remains in its sessions directory. Older archives contain the completion digest in the receipt. Use project:review separately to accept a source-bound review.",
+      "Managed collection targets a local Linux Herdr Core Unix socket with readable procfs descriptors and supported Codex CLI rollouts. The baseline is Core 0.1.22, App 0.1.18 and Codex CLI 0.172.0. Collection never sends native kill, removal or desktop close operations. A completed one-shot can exit after its own or an independent collection verifies the original and completion for that exact execution. The desktop may then remove its tab. Collect reports one_shot_tab_closed only after observing a normal exit of the exact registered program and the disappearance of its exact tab, pane and terminal address from a complete desktop snapshot containing the original local space. An explicitly empty original space counts as an observation. Incomplete snapshots leave desktop closure unresolved. The finished Core row may remain as evidence. macOS, Windows, remote cores, and legacy Herdr TUI are outside managed collection."
+    ]
+  },
+  "repository_layout": {
+    "paths": {
+      "apps/desktop/ui": "React UI and chart adapter",
+      "apps/desktop/src-tauri": "Tauri entry point and allowlisted bridge",
+      "crates/domain": "Domain types without dependencies on the UI, SQLite, or provider SDKs",
+      "crates/application": "Use cases, permissions, tasks, and workspace operations",
+      "crates/persistence": "SQLite and migrations",
+      "crates/worker-host": "Worker lifecycle and protocol",
+      "crates/platform": "Windows credentials, paths, and process resource limits",
+      "python/worker_runtime": "Protocol input/output and task loop",
+      "python/providers": "Simulated market data and future provider adapters",
+      "python/ai": "Mock AI and model provider interfaces",
+      "python/indicators": "Trusted Python indicator support. The declarative AST evaluator lives in crates/domain and runs through the Rust application.",
+      "contracts/schemas": "JSON Schema, the single source of truth for cross-language message specifications",
+      "contracts/generated": "Generated TS/Rust/Python types; manual edits are prohibited",
+      "tests/fixtures": "Deterministic market data and expected outputs",
+      "tests/contracts": "Cross-language protocol consistency",
+      "tests/integration": "End-to-end process and application integration",
+      "scripts": "Build, generation, test, and packaging entry points",
+      "contracts/decisions": "Machine-readable architecture decision records",
+      "project": "Task continuity, executable check bindings and selected verification evidence"
+    },
+    "required_files": [
+      "Cargo.lock",
+      "pnpm-lock.yaml",
+      "uv.lock",
+      "contracts/decisions/0001-architecture.json",
+      "contracts/decisions/0002-python-trust.json",
+      "contracts/decisions/0004-project-continuity.json",
+      "contracts/contract.json",
+      "contracts/schemas/project.schema.json",
+      "project/tasks.json",
+      "project/checks.json",
+      "contracts/worker-runtime-v1.json",
+      "contracts/storage-v1.json",
+      "tests/fixtures/financial-session-v2.json"
+    ],
+    "owner_decision_inputs": [
+      {
+        "path": "contracts/reviews/2026-11-22-ubuntu-desktop.json",
+        "pointer": "/owner_direction"
+      },
+      {
+        "path": "contracts/reviews/2026-11-22-source-settings-and-development-inputs.json",
+        "pointer": "/owner_direction"
+      },
+      {
+        "path": "contracts/reviews/2026-11-19-development-and-local-data.json",
+        "pointer": "/owner_direction"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-hosted-ux.json",
+        "pointer": "/authority"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-hosted-ux.json",
+        "pointer": "/owner_steering"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-hosted-ux.json",
+        "pointer": "/publication_scope"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-hosted-ux.json",
+        "pointer": "/separate_decisions"
+      },
+      {
+        "path": "contracts/reviews/2026-11-22-tradingview-desktop-reference.json",
+        "pointer": "/owner_direction"
+      },
+      {
+        "path": "contracts/reviews/2026-11-22-desktop-design-reference.json",
+        "pointer": "/owner_direction"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-chart-workspace.json",
+        "pointer": "/owner_direction"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-chart-workspace.json",
+        "pointer": "/startup"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-chart-workspace.json",
+        "pointer": "/presentation"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-chart-workspace.json",
+        "pointer": "/platform_sequence"
+      },
+      {
+        "path": "contracts/reviews/2026-11-18-contract-closure.json",
+        "pointer": "/owner_direction"
+      }
+    ],
+    "implementation_instructions": [
+      "Start with the M0 foundation. Implement work in task dependency order. Milestones group acceptance and do not require closing a whole earlier group before starting an eligible task. Follow the owner-approved Ubuntu and physical Windows experience sequence.",
+      "Edit canonical wire schemas in contracts/schemas/protocol.schema.json; generate language types and operation schema projections with pnpm generate. This engineering file defines product and engineering requirements, not generated schemas.",
+      "All dynamic operations must pass through the Rust registry first; do not add generic execute/shell/sql tools",
+      "Keep mock implementations until a provider is confirmed; do not temporarily scrape market data from the internet to pretend that integration exists",
+      "Implement the native Ubuntu development host and the Windows v1 release. Reserve other host integrations for a separately approved platform scope.",
+      "Use engineering-contract-v1.json#/implementation_policy/first_test to choose the first check and exercise the affected boundary.",
+      "Do not implement live trading types, buttons, or tools as hidden placeholders",
+      "State explicitly in the final report whether real data and cloud models are configured; do not exaggerate the completed scope"
     ]
   }
 }

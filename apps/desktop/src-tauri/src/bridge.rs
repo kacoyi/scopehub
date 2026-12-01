@@ -1,21 +1,25 @@
+#[cfg(any(scopehub_desktop_host, test))]
+use std::sync::Mutex as SyncMutex;
 use std::{
     future::Future,
     path::{Path, PathBuf},
-    sync::{Mutex as SyncMutex, atomic::Ordering},
+    sync::atomic::Ordering,
     time::Duration,
 };
 
 use scopehub_application::{
     AI_TEXT_CONNECTION, Actor, INDICATOR_CONFIRMATION, LIST_LOCAL_FOLDER_REVISIONS,
-    LIST_LOCAL_IMPORT_REVISIONS, LOAD_LOCAL_IMPORT_MAPPING, LOCAL_WORKSPACE_OPERATIONS,
-    MarketLifecycle, MarketPort, MarketRegistry, PREPARE_LOCAL_FOLDER_PUBLICATION,
-    PREVIEW_LOCAL_FOLDER_REFRESH, PREVIEW_LOCAL_IMPORT, PUBLISH_LOCAL_FOLDER_REFRESH,
-    PUBLISH_LOCAL_IMPORT, READ_LOCAL_FOLDER_REVISION, READ_LOCAL_FOLDER_SOURCE_ROW,
-    READ_LOCAL_IMPORT_REVISION, READ_LOCAL_IMPORT_SOURCE_ROW, REVOKE_LOCAL_FOLDER_REVISION,
-    REVOKE_LOCAL_IMPORT_REVISION, RUN_INDICATOR_PREVIEW, SAVE_LOCAL_IMPORT_MAPPING,
-    SELECT_EVIDENCE, TextModelProvider, TextModelWork, failure, is_sample_evidence_selection,
-    is_sample_indicator_preview,
+    LIST_LOCAL_IMPORT_REVISIONS, LOAD_LOCAL_IMPORT_MAPPING, LOCAL_API_CONNECTION,
+    LOCAL_WORKSPACE_OPERATIONS, LocalApiAdmission, MarketRegistry,
+    PREPARE_LOCAL_FOLDER_PUBLICATION, PREVIEW_LOCAL_FOLDER_REFRESH, PREVIEW_LOCAL_IMPORT,
+    PUBLISH_LOCAL_FOLDER_REFRESH, PUBLISH_LOCAL_IMPORT, READ_LOCAL_FOLDER_REVISION,
+    READ_LOCAL_FOLDER_SOURCE_ROW, READ_LOCAL_IMPORT_REVISION, READ_LOCAL_IMPORT_SOURCE_ROW,
+    REVOKE_LOCAL_FOLDER_REVISION, REVOKE_LOCAL_IMPORT_REVISION, RUN_INDICATOR_PREVIEW,
+    SAVE_LOCAL_IMPORT_MAPPING, SELECT_EVIDENCE, TextModelProvider, TextModelWork, failure,
+    is_sample_evidence_selection, is_sample_indicator_preview,
 };
+#[cfg(any(scopehub_desktop_host, test))]
+use scopehub_application::{MarketLifecycle, MarketPort};
 use scopehub_domain::{
     protocol::{Error, ErrorCode},
     wire::indicator_timeout,
@@ -27,7 +31,9 @@ use scopehub_worker_host::text_model;
 use serde_json::Value;
 #[cfg(scopehub_desktop_host)]
 use tauri::ipc::Channel;
-use tokio::sync::{Mutex, MutexGuard, oneshot};
+use tokio::sync::Mutex;
+#[cfg(any(scopehub_desktop_host, test))]
+use tokio::sync::{MutexGuard, oneshot};
 #[cfg(scopehub_desktop_host)]
 use {scopehub_worker_host::market::run_subscription, serde_json::json};
 
@@ -40,28 +46,35 @@ pub struct State {
     reads: Mutex<MarketRegistry<MarketWorker>>,
     local_import: LocalImport,
     workspace: WorkspaceBridge,
+    local_api_trial: Mutex<()>,
     trusted_jobs: Mutex<tokio::task::JoinSet<()>>,
+    #[cfg(any(scopehub_desktop_host, test))]
     replay: Mutex<()>,
+    #[cfg(any(scopehub_desktop_host, test))]
     cancellation: SyncMutex<Cancellation>,
 }
 
+#[cfg(any(scopehub_desktop_host, test))]
 #[derive(Default)]
 struct Cancellation {
     closing: bool,
     active: Option<(ReplayTask, oneshot::Sender<()>)>,
 }
 
+#[cfg(any(scopehub_desktop_host, test))]
 #[derive(PartialEq, Eq)]
 enum ReplayTask {
     Preparation(String),
     Subscription(String),
 }
 
+#[cfg(any(scopehub_desktop_host, test))]
 struct ReplaySlot<'a> {
     _lock: MutexGuard<'a, ()>,
     cancellation: &'a SyncMutex<Cancellation>,
 }
 
+#[cfg(any(scopehub_desktop_host, test))]
 impl Drop for ReplaySlot<'_> {
     fn drop(&mut self) {
         // Clear the sender before releasing admission for the next request.
@@ -119,8 +132,11 @@ fn state_with_profile(app_local_data: Option<&Path>, enable_workspace: bool) -> 
             app_local_data,
             enable_workspace && cfg!(debug_assertions),
         ),
+        local_api_trial: Mutex::new(()),
         trusted_jobs: Mutex::new(tokio::task::JoinSet::new()),
+        #[cfg(any(scopehub_desktop_host, test))]
         replay: Mutex::new(()),
+        #[cfg(any(scopehub_desktop_host, test))]
         cancellation: SyncMutex::default(),
     }
 }
@@ -146,6 +162,18 @@ impl State {
         authorize_window(window_label)?;
         match operation {
             None => self.workspace.dispatch(operation, payload).await,
+            Some(LOCAL_API_CONNECTION) => match self.workspace.local_api_connection(payload).await?
+            {
+                LocalApiAdmission::Complete(result) => Ok(result),
+                LocalApiAdmission::Trial(trial) => {
+                    let _permit = self
+                        .local_api_trial
+                        .try_lock()
+                        .map_err(|_| failure(ErrorCode::BUSY))?;
+                    let sample = scopehub_worker_host::read_local_api_sample(&trial).await?;
+                    self.workspace.complete_local_api_trial(trial, sample).await
+                }
+            },
             Some(AI_TEXT_CONNECTION) => {
                 // Serialize job registration with shutdown. The worker never
                 // holds the SQLite admission slot while awaiting the network.
@@ -350,6 +378,7 @@ impl State {
         registry.execute(Actor::LocalUser, operation, payload).await
     }
 
+    #[cfg(any(scopehub_desktop_host, test))]
     fn begin_replay(
         &self,
         task: ReplayTask,
@@ -379,6 +408,7 @@ impl State {
         ))
     }
 
+    #[cfg(any(scopehub_desktop_host, test))]
     fn cancel_replay(&self, task: ReplayTask) {
         let mut cancellation = self.cancellation.lock().expect("cancellation state");
         if let Some((_, send)) = cancellation.active.take_if(|(active, _)| *active == task) {
@@ -386,6 +416,7 @@ impl State {
         }
     }
 
+    #[cfg(any(scopehub_desktop_host, test))]
     async fn prepare<P: MarketPort + MarketLifecycle>(
         &self,
         id: String,
@@ -415,6 +446,7 @@ impl State {
 
     pub async fn shutdown(&self) {
         self.local_import.shutdown().await;
+        #[cfg(any(scopehub_desktop_host, test))]
         {
             let mut cancellation = self.cancellation.lock().expect("cancellation state");
             cancellation.closing = true;
@@ -424,6 +456,7 @@ impl State {
         }
         self.workspace.shutdown().await;
         while self.trusted_jobs.lock().await.join_next().await.is_some() {}
+        #[cfg(any(scopehub_desktop_host, test))]
         let _replay = self.replay.lock().await;
         let _ = self.reads.lock().await.shutdown().await;
     }
@@ -519,12 +552,21 @@ pub fn cancel_local_import_preview(
 pub async fn choose_local_csv_folder(
     window: tauri::WebviewWindow,
     state: tauri::State<'_, State>,
+    locale: Option<String>,
 ) -> Result<Option<Value>, Error> {
     authorize_window(window.label())?;
+    let languages: Vec<Value> =
+        serde_json::from_str(include_str!("../../ui/src/i18n/languages.json"))
+            .expect("embedded desktop languages");
+    let title = languages
+        .iter()
+        .find(|language| language["tag"].as_str() == Some(locale.as_deref().unwrap_or("en")))
+        .and_then(|language| language["folderPickerTitle"].as_str())
+        .unwrap_or("Choose local CSV folder");
     state
         .choose_local_csv_folder(|| async {
             rfd::AsyncFileDialog::new()
-                .set_title("Choose local CSV folder")
+                .set_title(title)
                 .set_parent(&window)
                 .pick_folder()
                 .await

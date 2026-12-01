@@ -22,6 +22,10 @@ PyPI: librt 0.16.0
 Declared license: MIT
 Upstream metadata: https://pypi.org/pypi/librt/0.16.0/json
 
+PyPI: marko 2.2.5
+Declared license: MIT
+Upstream metadata: https://pypi.org/pypi/marko/2.2.5/json
+
 PyPI: mypy 1.20.2
 Declared license: MIT
 Upstream metadata: https://pypi.org/pypi/mypy/1.20.2/json
@@ -254,9 +258,9 @@ crates.io: const-oid 0.10.3
 Declared license: Apache-2.0 OR MIT
 Upstream metadata: https://crates.io/crates/const-oid/0.10.3
 
-crates.io: cookie 0.18.2
+crates.io: cookie 0.18.3
 Declared license: MIT OR Apache-2.0
-Upstream metadata: https://crates.io/crates/cookie/0.18.2
+Upstream metadata: https://crates.io/crates/cookie/0.18.3
 
 crates.io: core-foundation 0.10.1
 Declared license: MIT OR Apache-2.0
@@ -490,9 +494,9 @@ crates.io: foreign-types-shared 0.3.1
 Declared license: MIT/Apache-2.0
 Upstream metadata: https://crates.io/crates/foreign-types-shared/0.3.1
 
-crates.io: form_urlencoded 1.2.2
+crates.io: form_urlencoded 1.2.3
 Declared license: MIT OR Apache-2.0
-Upstream metadata: https://crates.io/crates/form_urlencoded/1.2.2
+Upstream metadata: https://crates.io/crates/form_urlencoded/1.2.3
 
 crates.io: fraction 0.17.0
 Declared license: MIT OR Apache-2.0
@@ -802,17 +806,17 @@ crates.io: jsonptr 0.7.1
 Declared license: MIT OR Apache-2.0
 Upstream metadata: https://crates.io/crates/jsonptr/0.7.1
 
-crates.io: jsonschema 0.61.2
+crates.io: jsonschema 0.62.0
 Declared license: MIT
-Upstream metadata: https://crates.io/crates/jsonschema/0.61.2
+Upstream metadata: https://crates.io/crates/jsonschema/0.62.0
 
-crates.io: jsonschema-regex 0.61.2
+crates.io: jsonschema-regex 0.62.0
 Declared license: MIT
-Upstream metadata: https://crates.io/crates/jsonschema-regex/0.61.2
+Upstream metadata: https://crates.io/crates/jsonschema-regex/0.62.0
 
-crates.io: jsonschema-value 0.61.2
+crates.io: jsonschema-value 0.62.0
 Declared license: MIT
-Upstream metadata: https://crates.io/crates/jsonschema-value/0.61.2
+Upstream metadata: https://crates.io/crates/jsonschema-value/0.62.0
 
 crates.io: keyboard-types 0.8.3
 Declared license: MIT OR Apache-2.0
@@ -1170,21 +1174,21 @@ crates.io: ref-cast-impl 1.0.27
 Declared license: MIT OR Apache-2.0
 Upstream metadata: https://crates.io/crates/ref-cast-impl/1.0.27
 
-crates.io: referencing 0.61.2
+crates.io: referencing 0.62.0
 Declared license: MIT
-Upstream metadata: https://crates.io/crates/referencing/0.61.2
+Upstream metadata: https://crates.io/crates/referencing/0.62.0
 
-crates.io: regex 1.13.1
+crates.io: regex 1.13.2
 Declared license: MIT OR Apache-2.0
-Upstream metadata: https://crates.io/crates/regex/1.13.1
+Upstream metadata: https://crates.io/crates/regex/1.13.2
 
-crates.io: regex-automata 0.4.18
+crates.io: regex-automata 0.4.19
 Declared license: MIT OR Apache-2.0
-Upstream metadata: https://crates.io/crates/regex-automata/0.4.18
+Upstream metadata: https://crates.io/crates/regex-automata/0.4.19
 
-crates.io: regex-syntax 0.8.11
+crates.io: regex-syntax 0.8.12
 Declared license: MIT OR Apache-2.0
-Upstream metadata: https://crates.io/crates/regex-syntax/0.8.11
+Upstream metadata: https://crates.io/crates/regex-syntax/0.8.12
 
 crates.io: reqwest 0.13.5
 Declared license: MIT OR Apache-2.0
@@ -1646,9 +1650,9 @@ crates.io: untrusted 0.9.0
 Declared license: ISC
 Upstream metadata: https://crates.io/crates/untrusted/0.9.0
 
-crates.io: url 2.5.8
+crates.io: url 2.5.9
 Declared license: MIT OR Apache-2.0
-Upstream metadata: https://crates.io/crates/url/2.5.8
+Upstream metadata: https://crates.io/crates/url/2.5.9
 
 crates.io: urlpattern 0.6.0
 Declared license: MIT
@@ -1990,9 +1994,9 @@ npm: @oxc-project/types 0.153.0
 Declared license: MIT
 Upstream metadata: https://registry.npmjs.org/%40oxc-project%2Ftypes/0.153.0
 
-npm: @playwright/test 1.64.0
+npm: @playwright/test 1.65.1
 Declared license: Apache-2.0
-Upstream metadata: https://registry.npmjs.org/%40playwright%2Ftest/1.64.0
+Upstream metadata: https://registry.npmjs.org/%40playwright%2Ftest/1.65.1
 
 npm: @rolldown/binding-android-arm-eabi 1.2.13
 Declared license: MIT
@@ -2306,13 +2310,13 @@ npm: picomatch 4.0.7
 Declared license: MIT
 Upstream metadata: https://registry.npmjs.org/picomatch/4.0.7
 
-npm: playwright 1.64.0
+npm: playwright 1.65.1
 Declared license: Apache-2.0
-Upstream metadata: https://registry.npmjs.org/playwright/1.64.0
+Upstream metadata: https://registry.npmjs.org/playwright/1.65.1
 
-npm: playwright-core 1.64.0
+npm: playwright-core 1.65.1
 Declared license: Apache-2.0
-Upstream metadata: https://registry.npmjs.org/playwright-core/1.64.0
+Upstream metadata: https://registry.npmjs.org/playwright-core/1.65.1
 
 npm: postcss 8.5.29
 Declared license: MIT

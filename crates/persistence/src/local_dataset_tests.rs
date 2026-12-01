@@ -219,22 +219,41 @@ fn prepared_source_row_requires_current_local_display() {
             .unwrap();
         assert_eq!(error.code, ErrorCode::PERMISSIONDENIED);
     }
-    let prepared = registry
-        .prepare_frozen_local_source_row(&access, input)
-        .unwrap();
+    let prepare = || {
+        registry
+            .prepare_frozen_local_source_row(&access, input.clone())
+            .unwrap()
+            .with_declaration_review(true)
+    };
+    let prepared = prepare();
     assert_eq!(prepared.mapping, mapping);
     assert_eq!(prepared.original, FIRST_CSV);
+    let raw_row = json!({
+        "source_sha256": FIRST_DIGEST, "locator": locator, "header": frozen["header"],
+        "raw_fields": ["2026-01-02", "000001", "4", "6", "3", "5", "retained"],
+    });
+    let mut wrong_column = raw_row.clone();
+    wrong_column["declaration_conflicts"] = json!([
+        {"column_index": 7, "field": "timezone", "reviewed_value": "UTC"},
+    ]);
+    for invalid in [raw_row.clone(), wrong_column] {
+        let error = registry
+            .finish_frozen_local_source_row(&access, prepare(), invalid)
+            .unwrap_err();
+        assert_eq!(error.code, ErrorCode::OUTPUTINVALID);
+    }
+    let mut reviewed_row = raw_row;
+    reviewed_row["declaration_conflicts"] = json!([]);
+    assert_eq!(
+        registry
+            .finish_frozen_local_source_row(&access, prepare(), reviewed_row.clone())
+            .unwrap()["declaration_conflicts"],
+        json!([])
+    );
 
     let mut peer = profile.open().unwrap();
     assert!(peer.revoke_local_dataset(&id).unwrap());
-    let result = registry.finish_frozen_local_source_row(
-        &access,
-        prepared,
-        json!({
-            "source_sha256": FIRST_DIGEST, "locator": locator, "header": frozen["header"],
-            "raw_fields": ["2026-01-02", "000001", "4", "6", "3", "5", "retained"],
-        }),
-    );
+    let result = registry.finish_frozen_local_source_row(&access, prepared, reviewed_row);
     assert_eq!(result.unwrap_err().code, ErrorCode::PERMISSIONDENIED);
     assert!(peer.read_local_dataset_original(&id).unwrap().is_none());
     assert_eq!(dataset_counts(&peer.connection), (1, 1));
@@ -693,6 +712,24 @@ fn chart_evidence_migrates_populated_v5_and_rechecks_scope_grants_and_frozen_tar
             .evidence_chart_display_allowed(&local_import, &revoked)
             .unwrap()
     );
+    for (revision, expected) in [
+        (id.as_str(), json!({"available": true})),
+        (
+            revoked.as_str(),
+            json!({"available": false, "revoked": true}),
+        ),
+        (
+            "00000000-0000-4000-8000-000000000000",
+            json!({"available": false}),
+        ),
+    ] {
+        assert_eq!(
+            first
+                .evidence_chart_display_status(&local_import, revision)
+                .unwrap(),
+            expected
+        );
+    }
     let chart = first.open_evidence_chart(&local_import, &id).unwrap();
     assert_eq!(chart["snapshot"]["dataset_id"], id);
     assert_eq!(chart["bars"][1]["bar"]["close"], 8);

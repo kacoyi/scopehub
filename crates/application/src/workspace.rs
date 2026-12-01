@@ -19,6 +19,8 @@ use crate::{
     Actor, Operation, OperationRegistry, authorized_operation, failure, operation, validator,
 };
 
+mod local_api;
+pub use local_api::{LOCAL_API_CONNECTION, LocalApiAdmission, LocalApiConnection, LocalApiTrial};
 mod backup;
 mod evidence;
 mod indicators;
@@ -230,6 +232,15 @@ pub struct WorkspaceChange<'a> {
 
 /// A transaction over the single workspace owned by this store.
 pub trait WorkspaceTransaction {
+    fn local_api_connection(&self) -> Result<Option<LocalApiConnection>, Error> {
+        Err(failure(ErrorCode::UNSUPPORTEDCAPABILITY))
+    }
+    fn save_local_api_connection(&mut self, _connection: &LocalApiConnection) -> Result<(), Error> {
+        Err(failure(ErrorCode::UNSUPPORTEDCAPABILITY))
+    }
+    fn disconnect_local_api_connection(&mut self, _id: &str) -> Result<bool, Error> {
+        Err(failure(ErrorCode::UNSUPPORTEDCAPABILITY))
+    }
     fn state(&self) -> Result<WorkspaceState, Error>;
     fn set_source_preference(&mut self, source: &WorkspaceSourcePreference) -> Result<(), Error>;
     fn layouts(&self) -> Result<WorkspaceLayoutState, Error>;
@@ -269,7 +280,16 @@ pub trait WorkspaceTransaction {
         &self,
         revision_id: &str,
     ) -> Result<Option<crate::StoredLocalDataset>, Error>;
-    fn local_evidence_display_allowed(&self, revision_id: &str) -> Result<bool, Error>;
+    fn local_evidence_display_status(
+        &self,
+        revision_id: &str,
+    ) -> Result<FrozenWorkspaceSourceStatus, Error>;
+    fn local_evidence_display_allowed(&self, revision_id: &str) -> Result<bool, Error> {
+        Ok(matches!(
+            self.local_evidence_display_status(revision_id)?,
+            FrozenWorkspaceSourceStatus::Available
+        ))
+    }
     fn indicator_trusted_python_allowed(&self, _instrument_id: &str) -> Result<bool, Error> {
         Ok(false)
     }

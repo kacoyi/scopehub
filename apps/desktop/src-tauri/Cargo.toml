@@ -40,7 +40,7 @@ rfd = { version = "=0.17.2", optional = true, default-features = false, features
 tauri = { version = "2.12.3", optional = true, default-features = false, features = ["wry", "compression"] }
 
 [target.'cfg(target_os = "linux")'.build-dependencies]
-tauri-build = { version = "2.7.2", optional = true , features = [] }
+tauri-build = { version = "2.7.2", optional = true, features = [] }
 
 [lints]
 workspace = true

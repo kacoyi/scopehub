@@ -2,6 +2,66 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://scopehub.local/schemas/project.schema.json",
   "$defs": {
+    "TaskReviewDecisions": {
+      "type": "object",
+      "required": ["version", "task_id", "events"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"const": 3},
+        "task_id": {"type": "string", "pattern": "^M[0-9]+-[0-9]{3}$"},
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"oneOf": [{"$ref": "#/$defs/TaskReviewDecision"}, {"$ref": "#/$defs/TaskReviewRequest"}]}
+        }
+      }
+    },
+    "TaskReviewDecision": {
+      "type": "object",
+      "required": ["kind", "source_commit", "verdict", "decision", "scope", "observation", "reviewer",
+                   "original_sha256", "response_id", "response_sha256", "observation_body_sha256",
+                   "event", "supersedes", "evidence_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "decision"},
+        "source_commit": {"type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"},
+        "verdict": {"enum": ["approved", "changes_requested"]},
+        "decision": {"type": "string", "minLength": 12, "maxLength": 512},
+        "scope": {"type": "string", "minLength": 6, "maxLength": 512},
+        "observation": {"type": "string", "minLength": 1, "maxLength": 640},
+        "reviewer": {"type": "string", "minLength": 1, "maxLength": 120},
+        "original_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "response_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "response_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "legacy_response_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "observation_body_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "supersedes": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "evidence_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "event": {
+          "type": ["object", "null"],
+          "required": ["id", "timestamp"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^msg_[A-Za-z0-9_-]{1,128}$"},
+            "timestamp": {"type": "string", "format": "date-time"}
+          }
+        }
+      }
+    },
+    "TaskReviewRequest": {
+      "type": "object",
+      "required": ["kind", "source_commit", "scope", "requested_at", "request_id", "supersedes", "evidence_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "request"},
+        "source_commit": {"type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"},
+        "scope": {"type": "string", "minLength": 1, "maxLength": 640},
+        "requested_at": {"type": "string", "format": "date-time"},
+        "request_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "supersedes": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "evidence_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
     "EvidenceRef": {
       "type": "object",
       "properties": {
@@ -233,6 +293,9 @@
           "minimum": 1,
           "maximum": 86400
         },
+        "windows_timeout_seconds": {
+          "$ref": "#/$defs/Check/properties/timeout_seconds"
+        },
         "cadence": {
           "enum": [
             "change",
@@ -251,12 +314,27 @@
       ],
       "additionalProperties": false
     },
+    "DesktopPerformance": {
+      "type": "object",
+      "properties": {
+        "profile": {"type": "string", "minLength": 1},
+        "initial_bars_to_chart_p95_ms": {"type": "integer", "minimum": 1},
+        "chart_update_p95_ms": {"type": "integer", "minimum": 1},
+        "continuous_run_minutes": {"type": "integer", "minimum": 1},
+        "memory_policy": {"type": "string", "minLength": 1},
+        "measurement": {"type": "string", "minLength": 1},
+        "updates": {"type": "string", "minLength": 1}
+      },
+      "required": ["initial_bars_to_chart_p95_ms", "chart_update_p95_ms"],
+      "additionalProperties": false
+    },
     "CheckCatalog": {
       "type": "object",
       "properties": {
         "schema_version": {
           "const": "1.0"
         },
+        "desktop_performance": {"$ref": "#/$defs/DesktopPerformance"},
         "checks": {
           "type": "array",
           "minItems": 1,
@@ -297,6 +375,7 @@
           "items": {
             "type": "object",
             "properties": {
+              "id": {"$ref": "#/$defs/Check/properties/id"},
               "requirement": {
                 "type": "string",
                 "minLength": 1
@@ -312,6 +391,7 @@
               }
             },
             "required": [
+              "id",
               "requirement",
               "checks"
             ],
@@ -375,10 +455,73 @@
             ],
             "additionalProperties": false
           }
+        },
+        "observation_evidence": {
+          "type": "object",
+          "properties": {
+            "field_input": {
+              "type": "string",
+              "minLength": 1
+            },
+            "session_input": {
+              "type": "string",
+              "minLength": 1
+            },
+            "candidate_input": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_input",
+            "session_input",
+            "candidate_input"
+          ],
+          "additionalProperties": false
+        },
+        "model_qualification": {
+          "type": "object",
+          "properties": {
+            "material_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "oracle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pass": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reference_case": {
+              "type": "object",
+              "properties": {
+                "$source": {
+                  "$ref": "#/$defs/SourceReference"
+                }
+              },
+              "required": [
+                "$source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "material_fields",
+            "oracle",
+            "pass",
+            "reference_case"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
         "schema_version",
+        "desktop_performance",
         "checks",
         "milestones",
         "acceptance",
@@ -537,9 +680,77 @@
       ],
       "additionalProperties": false
     },
+    "ObservedFeedback": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+      "uniqueItems": true
+    },
+    "ExternalClientLeg": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["cli", "desktop"]},
+        "family": {"type": "string", "pattern": "^[a-z][a-z-]{1,31}(?![\\s\\S])"},
+        "version": {"type": "string", "pattern": "^[0-9]{1,6}(\\.[0-9]{1,6}){0,3}(-(alpha|beta|rc)\\.[0-9]{1,6})?(?![\\s\\S])"},
+        "host": {
+          "type": "object",
+          "properties": {
+            "os": {"enum": ["linux", "macos", "windows"]},
+            "version": {"type": "string", "pattern": "^[0-9]{1,6}(\\.[0-9]{1,6}){0,3}(?![\\s\\S])"},
+            "arch": {"enum": ["x64", "arm64"]}
+          },
+          "required": ["os", "version", "arch"],
+          "additionalProperties": false
+        },
+        "workspace_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "revision_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "selection_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "consent_observation_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "publication_consent": {"const": true},
+        "observed_at": {"type": "string", "format": "date-time", "maxLength": 40},
+        "outcome": {
+          "type": "object",
+          "properties": {
+            "read": {"const": "matched"},
+            "read_only_mutation": {"const": "denied"},
+            "write_consent": {"const": "granted"},
+            "annotation": {"const": "visible-and-attributed"},
+            "undo": {"const": "removed"},
+            "disclosure": {"const": "approved-only"}
+          },
+          "required": ["read", "read_only_mutation", "write_consent", "annotation", "undo", "disclosure"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind", "family", "version", "host", "workspace_sha256", "revision_sha256", "selection_sha256",
+        "consent_observation_sha256", "publication_consent", "observed_at", "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "ExternalClientObservation": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"const": 1},
+        "check": {"const": "configured-external-ai-clients"},
+        "method": {"const": "hands-on"},
+        "sharing_scope": {"const": "redacted"},
+        "dataset": {"const": "synthetic"},
+        "commit": {"type": "string", "pattern": "^[a-f0-9]{40}(?![\\s\\S])"},
+        "inputs_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "clients": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ExternalClientLeg"},
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": ["schema_version", "check", "method", "sharing_scope", "dataset", "commit", "inputs_sha256", "clients"],
+      "additionalProperties": false
+    },
     "Evidence": {
       "type": "object",
       "properties": {
+        "observed_feedback": {"$ref": "#/$defs/ObservedFeedback"},
         "schema_version": {
           "const": "1.0"
         },
@@ -618,6 +829,15 @@
         "ci": {
           "$ref": "#/$defs/CIProvenance"
         },
+        "external_client_observation": {
+          "type": "object",
+          "properties": {
+            "evidence_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "observation": {"$ref": "#/$defs/ExternalClientObservation"}
+          },
+          "required": ["evidence_sha256", "observation"],
+          "additionalProperties": false
+        },
         "field_observations": {
           "type": "object",
           "additionalProperties": {
@@ -629,6 +849,7 @@
               "observation_sha256"
             ],
             "properties": {
+              "observation_version": { "const": 2 },
               "kind": {
                 "enum": [
                   "ubuntu-workspace-observation",
@@ -684,6 +905,7 @@
     "TaskPlan": {
       "type": "object",
       "properties": {
+        "independent_review": {"type": "boolean"},
         "outcome": {
           "type": "string",
           "minLength": 1
@@ -1032,6 +1254,43 @@
         },
         "scaffold_maintenance": {
           "$ref": "#/$defs/ScaffoldMaintenance"
+        },
+        "milestone_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goal": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deliver": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "gate": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "id",
+              "goal",
+              "deliver",
+              "gate"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -1068,6 +1327,20 @@
               "observation": {
                 "type": "string",
                 "minLength": 1
+              },
+              "occurrence": {"type": "integer", "minimum": 1},
+              "verification_budget": {
+                "type": "object",
+                "properties": {
+                  "repository": {"type": ["string", "null"], "minLength": 1},
+                  "event": {"enum": ["local", "pull_request", "push"]},
+                  "profile": {"type": "string", "minLength": 1},
+                  "platform": {"type": "string", "minLength": 1},
+                  "repair_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+                  "growth_baseline": {"$ref": "#/$defs/DiagnosticReports", "minItems": 3, "maxItems": 3}
+                },
+                "required": ["repository", "event", "profile", "platform"],
+                "additionalProperties": false
               },
               "diagnostic_reports": {
                 "$ref": "#/$defs/DiagnosticReports"
@@ -1152,6 +1425,7 @@
               "resolution",
               "deferral_reason"
             ],
+            "dependentRequired": {"verification_budget": ["diagnostic_reports"]},
             "additionalProperties": false
           },
           "minItems": 0
@@ -1166,6 +1440,7 @@
     "HarnessReport": {
       "type": "object",
       "properties": {
+        "observed_feedback": {"$ref": "#/$defs/ObservedFeedback"},
         "report_version": {
           "const": "2.0"
         },
@@ -1449,6 +1724,34 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "recurring_main_push_budget": {
+          "type": "object",
+          "properties": {
+            "main_push_feedback_id": {"type": "string", "minLength": 1},
+            "repair_task_id": {"type": "string", "pattern": "^M[0-9]+-[0-9]{3}$"},
+            "follow_up_task_id": {"type": "string", "pattern": "^M[0-9]+-[0-9]{3}$"},
+            "next_action": {"type": "string", "minLength": 1},
+            "repair_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+            "finding_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "control_reports_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "selected_check_count": {"type": "integer", "minimum": 1}
+          },
+          "required": ["main_push_feedback_id", "repair_task_id", "follow_up_task_id", "next_action",
+                       "repair_commit", "finding_sha256", "control_reports_sha256", "selected_check_count"],
+          "additionalProperties": false
+        },
+        "post_merge_main_push_budget": {
+          "type": "object",
+          "properties": {
+            "pull_request_feedback_id": {"type": "string", "minLength": 1},
+            "main_push_feedback_id": {"type": "string", "minLength": 1},
+            "repair_task_id": {"type": "string", "pattern": "^M[0-9]+-[0-9]{3}$"},
+            "follow_up_task_id": {"type": "string", "pattern": "^M[0-9]+-[0-9]{3}$"},
+            "next_action": {"type": "string", "minLength": 1}
+          },
+          "required": ["pull_request_feedback_id", "main_push_feedback_id", "repair_task_id", "follow_up_task_id", "next_action"],
+          "additionalProperties": false
+        },
         "failure_recovery": {
           "type": "array",
           "items": {
@@ -1510,7 +1813,8 @@
           "enum": [
             "push",
             "pull_request",
-            "workflow_dispatch"
+            "workflow_dispatch",
+            "schedule"
           ]
         },
         "head_sha": {
@@ -1541,6 +1845,9 @@
     "ScaffoldMaintenance": {
       "type": "object",
       "properties": {
+        "engagement": {
+          "$ref": "#/$defs/MaintenanceEngagement"
+        },
         "triggers": {
           "type": "array",
           "items": {
@@ -1596,6 +1903,31 @@
                 "type": "string",
                 "format": "date"
               },
+              "retired_reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "follow_through_task": {
+                "type": "string",
+                "pattern": "^M[0-9]+-[0-9]{3}$"
+              },
+              "retired_due_on": {
+                "type": "string",
+                "format": "date"
+              },
+              "review_history": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^contracts/reviews/[a-zA-Z0-9._-]+\\.json$"
+                }
+              },
+              "review_record": {
+                "type": "string",
+                "pattern": "^contracts/reviews/[a-zA-Z0-9._-]+\\.json$"
+              },
               "actions": {
                 "type": "array",
                 "minItems": 1,
@@ -1623,6 +1955,58 @@
         "bootstrap",
         "periodic_reviews"
       ],
+      "additionalProperties": false
+    },
+    "MaintenanceEngagement": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/DigestBoundSource"
+        },
+        "workstreams": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "next_action": {
+                "oneOf": [
+                  { "type": "string", "minLength": 1 },
+                  { "type": "null" }
+                ]
+              },
+              "closure": {
+                "$ref": "#/$defs/DigestBoundSource"
+              }
+            },
+            "required": ["next_action"],
+            "additionalProperties": false,
+            "if": { "required": ["closure"] },
+            "then": { "properties": { "next_action": { "type": "null" } } },
+            "else": { "properties": { "next_action": { "type": "string" } } }
+          }
+        }
+      },
+      "required": ["authority", "workstreams"],
+      "additionalProperties": false
+    },
+    "DigestBoundSource": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": ["path", "pointer", "sha256"],
       "additionalProperties": false
     },
     "SourceReference": {
@@ -1700,6 +2084,7 @@
     "EvolutionPlan": {
       "type": "object",
       "properties": {
+        "data_effect": {"enum": ["preserved", "additive", "destructive"]},
         "kind": {
           "enum": [
             "additive",
@@ -2059,6 +2444,33 @@
               ],
               "additionalProperties": false
             },
+            "reasoning_efforts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "prefixItems": [
+                {
+                  "const": "medium"
+                }
+              ],
+              "items": {
+                "enum": [
+                  "high",
+                  "xhigh",
+                  "max",
+                  "ultra"
+                ]
+              }
+            },
+            "model_selection": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
             "parallel": {
               "type": "array",
               "items": {
@@ -2081,8 +2493,49 @@
           "required": [
             "host",
             "profiles",
+            "reasoning_efforts",
+            "model_selection",
             "parallel",
             "tooling"
+          ],
+          "additionalProperties": false
+        },
+        "repository_layout": {
+          "type": "object",
+          "properties": {
+            "paths": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required_files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "owner_decision_inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              }
+            },
+            "implementation_instructions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "paths",
+            "required_files",
+            "owner_decision_inputs",
+            "implementation_instructions"
           ],
           "additionalProperties": false
         }
@@ -2101,23 +2554,15 @@
     "HerdrProfile": {
       "type": "object",
       "required": [
-        "model",
-        "reasoning_effort"
+        "family"
       ],
       "properties": {
-        "model": {
+        "family": {
           "type": "string",
-          "minLength": 1
-        },
-        "reasoning_effort": {
-          "enum": [
-            "low",
-            "medium",
-            "high",
-            "xhigh",
-            "max",
-            "ultra"
-          ]
+          "pattern": "^[a-z]",
+          "not": {
+            "pattern": "[^a-z0-9-]"
+          }
         }
       },
       "additionalProperties": false

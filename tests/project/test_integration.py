@@ -1,6 +1,6 @@
 """Reject premature integration despite superficially successful CI."""
 
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 import json
@@ -9,15 +9,37 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from scripts import integration
-from scripts.project import ProjectError, archive_evidence, json_bytes, load_project, source_identity
+from scripts import integration, timing, verification_scope
+from scripts.project import (
+    ProjectError, archive_evidence, digest, feedback_fingerprint,
+    json_bytes, load_project, read_json, source_identity,
+)
 from tests.project.test_continuity import ProjectFixture
 from tests.project.fixtures import task_by_id
 
 
+UBUNTU = 'verify (ubuntu-latest)'
+WINDOWS = 'verify (windows-latest)'
+UBUNTU_FULL = 'Run pnpm check'
+WINDOWS_FULL = 'Run uv run python scripts/check.py --require-windows'
+PR_BUDGET = 'verification-overrun-without-timely-remediation'
+PUSH_BUDGET = 'verification-main-push-feedback-budget-overrun'
+REPAIR_TASK = 'M0-087'
+FOLLOW_UP_TASK = 'M0-091'
+
+
+def step(name, *, status='completed', conclusion='success'):
+    return {'name': name, 'status': status, 'conclusion': conclusion}
+
+
+CHECKOUT_STEP = step('Run actions/checkout@' + '1' * 40)
+
+
 def observations():
     policy = {'repository': 'fixture/project', 'branch': 'main', 'configuration': {
-        'required_status_checks': {'strict': True, 'checks': [{'context': 'native', 'app_id': 123}]},
+        'required_status_checks': {'strict': True, 'checks': [
+            {'context': name, 'app_id': 123} for name in (UBUNTU, WINDOWS)
+        ]},
         'required_pull_request_reviews': {'dismiss_stale_reviews': True, 'required_approving_review_count': 0},
         'enforce_admins': True, 'allow_force_pushes': False, 'allow_deletions': False,
         'required_conversation_resolution': True,
@@ -31,7 +53,9 @@ def observations():
     return {'source': {'git_head': 'a' * 40, 'working_tree_dirty': False}, 'pr': pr, 'final_pr': deepcopy(pr),
             'base_current': True, 'workflow': {'status': 'passed', 'reason': 'Observed success.',
                                              'run': {'id': 1, 'run_attempt': 2}},
-            'jobs': [{'name': 'native', 'status': 'completed', 'conclusion': 'success', 'head_sha': 'a' * 40}],
+            'jobs': [{'name': name, 'status': 'completed', 'conclusion': 'success', 'head_sha': 'a' * 40,
+                      'steps': [CHECKOUT_STEP, step(harness)]}
+                     for name, harness in [(UBUNTU, UBUNTU_FULL), (WINDOWS, WINDOWS_FULL)]],
             'policy': policy, 'protection': protection,
             'scope': {'completed_task_ids': ['M0-001'], 'blockers': []}, 'observations_stable': True}
 
@@ -121,7 +145,7 @@ class IntegrationAssessmentTests(unittest.TestCase):
             args['jobs'][0][key] = value
             self.assertFalse(integration.assess(**args)['technical_ready'])
         args = observations()
-        args['jobs'] *= 2
+        args['jobs'].append(args['jobs'][0])
         self.assertFalse(integration.assess(**args)['technical_ready'])
 
     def test_successful_old_jobs_do_not_override_the_latest_workflow(self):
@@ -161,14 +185,24 @@ class IntegrationAssessmentTests(unittest.TestCase):
         self.assertEqual('not_evaluated', result['authorization'])
 
 
-class IntegrationHistoryTests(ProjectFixture):
+class IntegrationFixture(ProjectFixture):
+    def git(self, *args):
+        return subprocess.run(['git', '-c', 'user.name=Test Fixture', '-c', 'user.email=fixture@example.invalid',
+                               '-c', 'commit.gpgsign=false', *args], cwd=self.root, capture_output=True,
+                              check=True, text=True).stdout.strip()
+
     def commit(self):
-        subprocess.run(['git', 'add', '.'], cwd=self.root, capture_output=True, check=True)
-        subprocess.run(['git', '-c', 'user.name=Test Fixture', '-c', 'user.email=fixture@example.invalid',
-                        '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'Preserve fixture'],
-                       cwd=self.root, capture_output=True, check=True)
+        self.git('add', '.')
+        self.git('commit', '--quiet', '-m', 'Preserve fixture')
         return source_identity(self.root)['git_head']
 
+    def merge_observation(self, base, head, *, tree_revision=None):
+        tree = self.git('rev-parse', f'{tree_revision or head}^{{tree}}')
+        merge = self.git('commit-tree', tree, '-p', base, '-p', head, '-m', 'Merge fixture')
+        return {'sha': merge, 'parents': [{'sha': base}, {'sha': head}], 'tree': {'sha': tree}}
+
+
+class IntegrationHistoryTests(IntegrationFixture):
     def test_completed_slice_can_reach_review_without_completing_future_product_tasks(self):
         base = self.commit()
         self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
@@ -210,14 +244,484 @@ class IntegrationHistoryTests(ProjectFixture):
             scope = integration.delivery_scope(self.root, project, base)
             self.assertEqual(blocked, bool(scope['blockers']))
 
+    def budget_handoff_fixture(self, *, records_only=False, bind_push_feedback=True, follow_up_ready=True,
+                               configure_handoff=True, policy_on_base=False):
+        delivery = self.root / 'project/delivery.json'
+        feedback = self.root / 'project/feedback.json'
+        rule = {'pull_request_feedback_id': PR_BUDGET, 'main_push_feedback_id': PUSH_BUDGET,
+                'repair_task_id': REPAIR_TASK, 'follow_up_task_id': FOLLOW_UP_TASK,
+                'next_action': 'Observe the protected main push and evaluate it with pnpm project:timing.'}
+        configured = read_json(delivery)
+        if configure_handoff:
+            configured['source_control']['post_merge_main_push_budget'] = rule
+        (self.root / 'project/branch-protection.json').write_bytes(json_bytes(observations()['policy']))
+        if records_only or policy_on_base:
+            delivery.write_bytes(json_bytes(configured))
+        ledger = self.ledger()
+        aliases = {'M0-001': REPAIR_TASK, 'M0-002': FOLLOW_UP_TASK}
+        for task in ledger['tasks']:
+            task['id'] = aliases.get(task['id'], task['id'])
+            task['depends_on'] = [aliases.get(key, key) for key in task['depends_on']]
+        ledger['focus_task_id'] = REPAIR_TASK
+        self.save_ledger(ledger)
+        base = self.commit()
+        if not records_only:
+            delivery.write_bytes(json_bytes(configured))
+            (self.root / 'implementation.py').write_text('value = 2\n', encoding='utf-8')
+        ledger = self.ledger()
+        handoff = task_by_id(ledger, FOLLOW_UP_TASK)
+        handoff.update(depends_on=[REPAIR_TASK] if follow_up_ready else [REPAIR_TASK, 'M0-004'], next_action=rule['next_action'],
+                       checks=['project-state', 'rust-lints'],
+                       plan=deepcopy(task_by_id(ledger, REPAIR_TASK)['plan']))
+        self.save_ledger(ledger)
+        repair = self.commit()
+        items = []
+        for event, identifier, owners in [('pull_request', PR_BUDGET, [REPAIR_TASK]),
+                                          ('push', PUSH_BUDGET, [REPAIR_TASK, FOLLOW_UP_TASK])]:
+            items.append({
+                'id': identifier, 'source': 'Synthetic timing controls.', 'observation': f'Budget breach on {event}.',
+                'severity': 'major', 'status': 'open', 'task_ids': owners, 'regression_checks': ['rust-lints'],
+                'resolution': None, 'deferral_reason': None,
+                'verification_budget': {'repository': 'fixture/project', 'platform': 'Windows', 'profile': 'full',
+                                        'event': event, 'repair_commit': repair},
+                'diagnostic_reports': [{'run_id': identifier, 'source_commit': base, 'report_sha256': '1' * 64}],
+            })
+        feedback.write_bytes(json_bytes({'schema_version': '1.0', 'items': items}))
+        self.commit()
+        report = self.report(REPAIR_TASK)
+        report_data = read_json(report)
+        report_data['observed_feedback'] = [feedback_fingerprint(item) for item in items[:2 if bind_push_feedback else 1]]
+        report.write_bytes(json_bytes(report_data))
+        receipt = archive_evidence(self.root, REPAIR_TASK, report)
+        ledger = self.ledger()
+        task_by_id(ledger, REPAIR_TASK).update(status='done', evidence=[receipt], next_action=None)
+        ledger['focus_task_id'] = FOLLOW_UP_TASK
+        self.save_ledger(ledger)
+        items[0].update(status='addressed', resolution=dict(cause='Fixture.', correction='Fixture.', prevention='Fixture.'))
+        feedback.write_bytes(json_bytes({'schema_version': '1.0', 'items': items}))
+        self.commit()
+        return base, repair
+
+    def inspect_budget_handoff(self, base, repair, *, elapsed=899, timing_run='100', timing_status='recovered',
+                               omit_windows=False, fail_windows=False, conclusion='success', attempt=1,
+                               push_controls=True, push_attempt=None, timing_inputs=None, push_status='pending',
+                               records=False, expect_no_timing=False):
+        args = observations()
+        source = source_identity(self.root)
+        head = source['git_head']
+        pr = dict(args['pr'], baseRefOid=base, headRefOid=head)
+        tested = self.merge_observation(base, head)
+        run = {'id': 100, 'run_attempt': attempt, 'status': 'completed', 'conclusion': 'success', 'head_sha': head,
+               'head_branch': 'task', 'event': 'pull_request', 'path': integration.WORKFLOW}
+        jobs = [dict(job, id=index, head_sha=head) for index, job in enumerate(args['jobs'], 1000)]
+        if records:
+            for job in jobs:
+                job['steps'] = [CHECKOUT_STEP, step('Verify records changes')]
+        if omit_windows:
+            jobs.pop()
+        elif fail_windows:
+            jobs[1]['conclusion'] = 'failure'
+        scope = {'repository': 'fixture/project', 'event': 'pull_request', 'profile': 'full', 'platform': 'Windows'}
+        latest = {'hosted_run_id': timing_run, 'hosted_head': head, 'source_commit': tested['sha'],
+                  'job_id': 1001, 'conclusion': conclusion, 'elapsed_seconds': elapsed,
+                  'inputs_sha256': timing_inputs or source['sha256']}
+        recovery = {'feedback_id': PR_BUDGET, 'scope': scope,
+                    'recovery': {'status': timing_status, 'repair_commit': repair,
+                                 'comparisons': [{'latest_attempt': latest, 'recovered': {'hosted_run_id': '99'}}]}}
+        main_recovery = {
+            'feedback_id': PUSH_BUDGET, 'scope': dict(scope, event='push'),
+            'recovery': {'status': push_status, 'repair_commit': repair,
+                         'comparisons': [{'latest_attempt': push_attempt, 'history_missing': False}] if push_controls else []},
+        }
+        original = integration.command
+
+        def command(argv, root):
+            if argv[0] == 'git':
+                return original(argv, root)
+            if argv[:3] == ['gh', 'pr', 'view']:
+                return json.dumps(pr)
+            if 'event=pull_request' in argv:
+                return json.dumps([{'workflow_runs': [run]}])
+            if f'/runs/100/attempts/{attempt}/jobs?' in argv[-1]:
+                return json.dumps([{'jobs': jobs}])
+            if argv[-1].endswith(f'/git/commits/{tested["sha"]}'):
+                return json.dumps(tested)
+            self.assertEqual('repos/fixture/project/branches/main/protection', argv[-1])
+            return json.dumps(args['protection'])
+
+        with (patch.object(integration, 'github_identity', return_value='fixture/project'),
+              patch.object(integration, 'command', side_effect=command),
+              patch.object(integration, 'job_checkout', return_value=(1, tested['sha'])),
+              patch.object(timing, 'offline_budget_status',
+                           return_value={'budget_recovery': [recovery, main_recovery]},
+                           side_effect=AssertionError('Unrelated scope queried timing') if expect_no_timing else None)):
+            return integration.inspect(self.root, 1)
+
+    def test_verified_repair_can_handoff_only_the_open_main_push_measurement(self):
+        base, repair = self.budget_handoff_fixture()
+        result = self.inspect_budget_handoff(base, repair)
+        self.assertEqual('full', result['workflow']['expected_profile'])
+        self.assertTrue(result['technical_ready'], result['blockers'])
+        handoff = result['delivery_scope']['post_merge_main_push_budget']
+        self.assertEqual((PUSH_BUDGET, FOLLOW_UP_TASK, repair, 'pending'), tuple(
+            handoff[key] for key in ('feedback_id', 'follow_up_task_id', 'repair_commit', 'status')))
+        self.assertEqual('open', load_project(self.root)['feedback']['items'][1]['status'])
+        merged = self.merge_observation(base, result['source']['git_head'])['sha']
+        self.git('checkout', '--quiet', '--detach', merged)
+        event = self.root / '.reports/push-event.json'
+        event.write_bytes(json_bytes({'ref': 'refs/heads/main', 'before': base, 'after': merged}))
+        ordinary_push = verification_scope.preview(self.root, ci_env={
+            'GITHUB_EVENT_NAME': 'push', 'GITHUB_EVENT_PATH': str(event),
+            'GITHUB_REF': 'refs/heads/main', 'GITHUB_SHA': merged,
+        })
+        self.assertEqual(('full', base, merged, 'change_requires_full'), (
+            ordinary_push['profile'], ordinary_push['base'], ordinary_push['checkout'], ordinary_push['reason_code']))
+
+    def test_budget_handoff_requires_latest_pr_timing_and_both_required_jobs(self):
+        base, repair = self.budget_handoff_fixture()
+        for change in ({'elapsed': 901}, {'timing_run': '99'}, {'timing_status': 'pending'},
+                       {'conclusion': 'failure'}, {'omit_windows': True}, {'fail_windows': True}, {'attempt': 2},
+                       {'timing_inputs': '2' * 64}, {'push_controls': False},
+                       {'push_attempt': {'conclusion': 'failure'}},
+                       {'push_attempt': {'conclusion': 'success', 'elapsed_seconds': 901}}):
+            with self.subTest(change=change):
+                result = self.inspect_budget_handoff(base, repair, **change)
+                self.assertFalse(result['technical_ready'])
+                self.assertIn(f'Unresolved major feedback: {PUSH_BUDGET}', result['blockers'])
+
+    def test_budget_handoff_cannot_borrow_an_unbound_regression_receipt(self):
+        base, repair = self.budget_handoff_fixture(bind_push_feedback=False)
+        result = self.inspect_budget_handoff(base, repair)
+        self.assertIn(f'Unresolved major feedback: {PUSH_BUDGET}', result['blockers'])
+
+    def prematurely_close_push_feedback(self):
+        path = self.root / 'project/feedback.json'
+        feedback = read_json(path)
+        feedback['items'][1].update(
+            task_ids=[REPAIR_TASK], status='addressed',
+            resolution=dict(cause='Fixture.', correction='Fixture.', prevention='Fixture.'),
+        )
+        path.write_bytes(json_bytes(feedback))
+        self.commit()
+
+    def test_repair_pr_cannot_close_the_main_timing_finding_with_the_repair_receipt(self):
+        base, repair = self.budget_handoff_fixture()
+        self.prematurely_close_push_feedback()
+        result = self.inspect_budget_handoff(base, repair)
+        self.assertEqual('passed', result['delivery_scope']['history']['status'])
+        self.assertFalse(result['technical_ready'], result)
+        self.assertIn(f'Main-push timing closure lacks a verified main-push observation: {PUSH_BUDGET}', result['blockers'])
+
+    def check_cannot_redirect_main_push_policy(self, *, policy_on_base):
+        base, repair = self.budget_handoff_fixture(policy_on_base=policy_on_base)
+        self.prematurely_close_push_feedback()
+        path = self.root / 'project/delivery.json'
+        original = read_json(path)
+        for target in (PUSH_BUDGET + '-typo', PR_BUDGET, None):
+            with self.subTest(target=target):
+                delivery = deepcopy(original)
+                if target is None:
+                    delivery['source_control'].pop('post_merge_main_push_budget')
+                else:
+                    delivery['source_control']['post_merge_main_push_budget']['main_push_feedback_id'] = target
+                path.write_bytes(json_bytes(delivery))
+                self.commit()
+                result = self.inspect_budget_handoff(base, repair, expect_no_timing=True)
+                self.assertEqual('passed', result['delivery_scope']['history']['status'])
+                self.assertFalse(result['technical_ready'], result['blockers'])
+                reason = ('The PR changes or removes the protected main-push budget policy.' if policy_on_base
+                          else 'The main-push budget policy must name the governed M0-087 findings and M0-091.')
+                self.assertIn(reason, result['blockers'])
+
+    def test_repair_pr_cannot_redirect_the_existing_main_push_policy(self):
+        self.check_cannot_redirect_main_push_policy(policy_on_base=True)
+
+    def test_first_policy_introduction_cannot_misspell_the_main_push_finding(self):
+        self.check_cannot_redirect_main_push_policy(policy_on_base=False)
+
+    def test_new_policy_requires_both_governed_feedback_records(self):
+        base, repair = self.budget_handoff_fixture()
+        path = self.root / 'project/feedback.json'
+        original = read_json(path)
+        for missing in (PR_BUDGET, PUSH_BUDGET):
+            with self.subTest(missing=missing):
+                feedback = {**original, 'items': [item for item in original['items'] if item['id'] != missing]}
+                path.write_bytes(json_bytes(feedback))
+                self.commit()
+                result = self.inspect_budget_handoff(base, repair, expect_no_timing=True)
+                self.assertIn(f'The main-push budget policy references unavailable records: {missing}.',
+                              result['blockers'])
+                self.assertFalse(result['technical_ready'])
+
+    def measured_main_push_fixture(self, *, evidence_event='push'):
+        base, repair = self.budget_handoff_fixture()
+        main = self.merge_observation(base, source_identity(self.root)['git_head'])['sha']
+        self.git('checkout', '--quiet', '--detach', main)
+        self.git('remote', 'add', 'origin', 'https://github.com/fixture/project.git')
+        feedback_path = self.root / 'project/feedback.json'
+        feedback = read_json(feedback_path)
+        push = feedback['items'][1]
+        report = read_json(self.report(FOLLOW_UP_TASK, system='Windows'))
+        report['ci'] = {
+            'provider': 'github-actions', 'repository': 'fixture/project', 'run_id': '101', 'run_attempt': '1',
+            'event': evidence_event, 'head_sha': main, 'checkout_sha': main,
+            'run_url': 'https://github.com/fixture/project/actions/runs/101',
+        }
+        report['observed_feedback'] = [feedback_fingerprint(push)]
+        artifact = self.root / '.reports/ci/101/windows'
+        for check in report['checks']:
+            log = artifact / check['log'].removeprefix('.reports/')
+            log.parent.mkdir(parents=True, exist_ok=True)
+            log.write_bytes((self.root / check['log']).read_bytes())
+        report_path = artifact / 'test-report.json'
+        report_path.write_bytes(json_bytes(report))
+        receipt = archive_evidence(self.root, FOLLOW_UP_TASK, report_path, artifact)
+
+        ledger = self.ledger()
+        ledger['focus_task_id'] = 'M0-004'
+        task_by_id(ledger, FOLLOW_UP_TASK).update(status='done', evidence=[receipt], next_action=None)
+        self.save_ledger(ledger)
+        push.update(status='addressed', resolution=dict(cause='Fixture.', correction='Fixture.', prevention='Fixture.'))
+        feedback_path.write_bytes(json_bytes(feedback))
+        self.commit()
+        witness = {'hosted_run_id': '101', 'hosted_head': main, 'source_commit': main, 'elapsed_seconds': 899,
+                   'conclusion': 'success', 'inputs_sha256': report['source']['sha256']}
+        return main, repair, witness
+
+    def test_verified_main_timing_can_close_in_a_records_only_pull_request(self):
+        base, repair, witness = self.measured_main_push_fixture()
+        result = self.inspect_budget_handoff(base, repair, push_status='recovered', push_attempt=witness,
+                                             timing_status='pending', records=True)
+        self.assertTrue(result['technical_ready'], result['blockers'])
+        self.assertEqual('records', result['workflow']['expected_profile'])
+        self.assertEqual([FOLLOW_UP_TASK], result['delivery_scope']['completed_task_ids'])
+        self.assertNotIn('post_merge_main_push_budget', result['delivery_scope'])
+
+    def test_main_timing_closure_requires_a_current_success_on_protected_history(self):
+        base, repair, witness = self.measured_main_push_fixture()
+        future = source_identity(self.root)['git_head']
+        for status, sample in (
+            ('pending', None), ('pending', witness),
+            ('recovered', dict(witness, conclusion='failure')),
+            ('recovered', dict(witness, elapsed_seconds=901)),
+            ('recovered', dict(witness, hosted_head=future, source_commit=future)),
+            ('recovered', dict(witness, hosted_run_id='102')),
+            ('recovered', dict(witness, inputs_sha256='2' * 64)),
+        ):
+            with self.subTest(status=status, sample=sample):
+                result = self.inspect_budget_handoff(base, repair, push_status=status, push_attempt=sample, records=True)
+                self.assertFalse(result['technical_ready'])
+                self.assertIn(f'Main-push timing closure lacks a verified main-push observation: {PUSH_BUDGET}',
+                              result['blockers'])
+
+    def test_main_timing_closure_cannot_use_a_pull_request_receipt(self):
+        base, repair, witness = self.measured_main_push_fixture(evidence_event='pull_request')
+        result = self.inspect_budget_handoff(base, repair, push_status='recovered', push_attempt=witness, records=True)
+        self.assertFalse(result['technical_ready'])
+
+    def test_unrelated_product_change_does_not_recheck_existing_budget_closure(self):
+        _, repair, _ = self.measured_main_push_fixture()
+        base = source_identity(self.root)['git_head']
+        (self.root / 'implementation.py').write_text('value = 3\n', encoding='utf-8')
+        ledger = self.ledger()
+        task_by_id(ledger, 'M0-004')['plan'] = deepcopy(task_by_id(ledger, REPAIR_TASK)['plan'])
+        self.save_ledger(ledger)
+        self.commit()
+        receipt = archive_evidence(self.root, 'M0-004', self.report('M0-004'))
+        ledger['focus_task_id'] = 'M0-003'
+        task_by_id(ledger, 'M0-004').update(status='done', evidence=[receipt], next_action=None)
+        self.save_ledger(ledger)
+        self.commit()
+        result = self.inspect_budget_handoff(base, repair, expect_no_timing=True)
+        self.assertTrue(result['technical_ready'], result['blockers'])
+
+    def test_budget_handoff_cannot_assign_a_follow_up_waiting_on_other_work(self):
+        base, repair = self.budget_handoff_fixture(follow_up_ready=False)
+        self.assertIn(f'Unresolved major feedback: {PUSH_BUDGET}', self.inspect_budget_handoff(base, repair)['blockers'])
+
+    def test_budget_handoff_requires_an_applicable_checked_in_rule(self):
+        base, repair = self.budget_handoff_fixture(configure_handoff=False)
+        self.assertIn(f'Unresolved major feedback: {PUSH_BUDGET}', self.inspect_budget_handoff(base, repair)['blockers'])
+
+    def test_budget_handoff_requires_an_open_linked_measurement_and_unmerged_repair(self):
+        base, repair = self.budget_handoff_fixture()
+        unrelated = self.git('commit-tree', f'{base}^{{tree}}', '-p', base, '-m', 'Unrelated repair')
+        feedback = self.root / 'project/feedback.json'
+        original = read_json(feedback)
+        for changes in (
+            {'repair': base}, {'repair': unrelated}, {'repair': '8' * 40}, {'event': 'pull_request'},
+            {'owners': [REPAIR_TASK]}, {'owners': [FOLLOW_UP_TASK], 'regression': ['project-state']},
+            {'status': 'deferred'}, {'severity': 'minor'}, {'pr_status': 'open'},
+        ):
+            with self.subTest(changes=changes):
+                data = deepcopy(original)
+                pr, push = data['items']
+                marker = changes.get('repair', repair)
+                for item in (pr, push):
+                    item['verification_budget']['repair_commit'] = marker
+                push['verification_budget']['event'] = changes.get('event', 'push')
+                push['task_ids'] = changes.get('owners', push['task_ids'])
+                push['regression_checks'] = changes.get('regression', push['regression_checks'])
+                push['severity'] = changes.get('severity', push['severity'])
+                if changes.get('status') == 'deferred':
+                    push.update(status='deferred', deferral_reason='Deliberate fixture deferral.')
+                if changes.get('pr_status') == 'open':
+                    pr.update(status='open', resolution=None)
+                feedback.write_bytes(json_bytes(data))
+                self.commit()
+                result = self.inspect_budget_handoff(base, marker)
+                self.assertIn(f"Unresolved {push['severity']} feedback: {PUSH_BUDGET}", result['blockers'])
+                self.assertNotIn('post_merge_main_push_budget', result['delivery_scope'])
+
+    def test_budget_handoff_cannot_override_product_feedback_or_stale_inputs(self):
+        base, repair = self.budget_handoff_fixture()
+        feedback = self.root / 'project/feedback.json'
+        data = read_json(feedback)
+        for severity, task in [('major', REPAIR_TASK), ('critical', 'M0-004')]:
+            data['items'].append(dict(id=f'product-{severity}', source='Fixture product behavior.',
+                                      observation='A product regression remains open.', severity=severity, status='open',
+                                      task_ids=[task], regression_checks=['project-state'],
+                                      resolution=None, deferral_reason=None))
+        feedback.write_bytes(json_bytes(data))
+        self.commit()
+        result = self.inspect_budget_handoff(base, repair)
+        self.assertIn('post_merge_main_push_budget', result['delivery_scope'])
+        self.assertCountEqual(['Unresolved major feedback: product-major', 'Unresolved critical feedback: product-critical'],
+                              result['blockers'])
+        (self.root / 'implementation.py').write_text('value = 3\n', encoding='utf-8')
+        self.commit()
+        self.assertIn(f'Unresolved major feedback: {PUSH_BUDGET}', self.inspect_budget_handoff(base, repair)['blockers'])
+
+    def test_records_only_push_cannot_claim_the_ordinary_full_measurement(self):
+        base, repair = self.budget_handoff_fixture(records_only=True)
+        result = self.inspect_budget_handoff(base, repair)
+        self.assertEqual('records', result['workflow']['expected_profile'])
+        self.assertIn(f'Unresolved major feedback: {PUSH_BUDGET}', result['blockers'])
+
+    def observe_harness(self, base, head, ubuntu_steps, windows_steps, *, tested=None):
+        fixture = observations()
+        pr = dict(fixture['pr'], baseRefOid=base, headRefOid=head)
+        run = {'id': 100, 'run_attempt': 2, 'head_sha': head, 'status': 'completed', 'conclusion': 'success',
+               'path': '.github/workflows/verify.yml', 'event': 'pull_request'}
+        jobs = [dict(job, id=job_id, head_sha=head, steps=[CHECKOUT_STEP, *steps])
+                for job_id, (job, steps) in enumerate(zip(fixture['jobs'], [ubuntu_steps, windows_steps]), 1000)]
+        if tested is None:
+            tested = self.merge_observation(base, head)
+        api_responses = iter([json.dumps([{'jobs': jobs}]), json.dumps(tested)])
+        original = integration.command
+
+        def command(argv, root):
+            return original(argv, root) if argv[0] == 'git' else next(api_responses)
+
+        with (patch.object(integration, 'command', side_effect=command),
+              patch.object(integration, 'job_checkout', return_value=(1, tested['sha']))):
+            return integration.verified_pr_run(self.root, 'fixture/project', pr, [run], False, [UBUNTU, WINDOWS])
+
+    def test_narrow_profiles_allow_matching_or_platform_full_harnesses(self):
+        locale = self.root / 'apps/desktop/ui/src/i18n/locales/zh-Hans/core.json'
+        locale.parent.mkdir(parents=True)
+        locale.write_bytes(json_bytes({'open': '打开 {name}'}))
+        tooling = self.root / 'tests/project/test_herdr.py'
+        tooling.parent.mkdir(parents=True)
+        tooling.write_text('value = 1\n', encoding='utf-8')
+        records = self.root / 'README.md'
+        records.write_text('Fixture summary.\n', encoding='utf-8')
+        base = self.commit()
+        for profile, path, content in [
+            ('records', records, b'Updated fixture summary.\n'),
+            ('tooling', tooling, b'value = 2\n'),
+            ('localization', locale, json_bytes({'open': '开启 {name}'})),
+        ]:
+            path.write_bytes(content)
+            head = self.commit()
+            scoped = step(f'Verify {profile} changes')
+            for ubuntu_steps, windows_steps, observed in [
+                ([scoped], [scoped], [profile, profile]),
+                ([step(UBUNTU_FULL)], [scoped, step(WINDOWS_FULL, conclusion='skipped')], ['full', profile]),
+                ([scoped], [step(WINDOWS_FULL)], [profile, 'full']),
+                ([step(UBUNTU_FULL)], [step(WINDOWS_FULL)], ['full', 'full']),
+            ]:
+                with self.subTest(profile=profile, observed=observed):
+                    result, jobs = self.observe_harness(base, head, ubuntu_steps, windows_steps)
+                    self.assertEqual('passed', result['status'], result['reason'])
+                    self.assertEqual(profile, result['expected_profile'])
+                    self.assertEqual(observed, [job['verification_profile'] for job in jobs])
+            base = head
+
+    def test_narrow_scope_blocks_each_unsuccessful_or_incorrect_runner_harness(self):
+        tooling = self.root / 'tests/project/test_herdr.py'
+        tooling.parent.mkdir(parents=True)
+        tooling.write_text('value = 1\n', encoding='utf-8')
+        base = self.commit()
+        tooling.write_text('value = 2\n', encoding='utf-8')
+        head = self.commit()
+        for name, invalid_steps, observed in [
+            ('missing', [], None),
+            ('skipped full', [step(WINDOWS_FULL, conclusion='skipped')], None),
+            ('skipped narrow', [step('Verify tooling changes', conclusion='skipped')], None),
+            ('failed narrow', [step('Verify tooling changes', conclusion='failure')], None),
+            ('unfinished', [step('Verify tooling changes', status='in_progress', conclusion=None)], None),
+            ('wrong runner', [step(UBUNTU_FULL)], None),
+            ('wrong narrow profile', [step('Verify localization changes')], 'localization'),
+            ('unresolved name', [step('Verify  changes')], None),
+            ('manual task', [step('Verify the selected task')], None),
+        ]:
+            with self.subTest(case=name):
+                result, jobs = self.observe_harness(base, head, [step(UBUNTU_FULL)], invalid_steps)
+                self.assertEqual('blocked', result['status'])
+                self.assertEqual('tooling', result['expected_profile'])
+                self.assertIn(f"{WINDOWS} ({observed or 'no successful harness'})", result['reason'])
+                self.assertEqual(['full', observed], [job['verification_profile'] for job in jobs])
+        result, jobs = self.observe_harness(base, head, [step(WINDOWS_FULL)], [step('Verify tooling changes')])
+        self.assertEqual('blocked', result['status'])
+        self.assertIn(f'{UBUNTU} (no successful harness)', result['reason'])
+        self.assertEqual([None, 'tooling'], [job['verification_profile'] for job in jobs])
+
+    def test_merge_tree_difference_or_missing_proof_requires_full_verification(self):
+        records = self.root / 'README.md'
+        records.write_text('Fixture summary.\n', encoding='utf-8')
+        base = self.commit()
+        records.write_text('Updated fixture summary.\n', encoding='utf-8')
+        head = self.commit()
+        matching = self.merge_observation(base, head)
+        (self.root / 'implementation.py').write_text('value = 2\n', encoding='utf-8')
+        merge_content = self.commit()
+        different = self.merge_observation(base, head, tree_revision=merge_content)
+        self.assertEqual(matching['parents'], different['parents'])
+        self.assertNotEqual(matching['tree'], different['tree'])
+        self.assertEqual('records', integration.committed_scope(self.root, base, head)['profile'])
+
+        records_step = [step('Verify records changes')]
+        for tested, reason in [
+            (different, 'differs from the local PR head tree'),
+            ({key: value for key, value in matching.items() if key != 'tree'}, 'merge tree was unavailable'),
+            (dict(matching, tree={'sha': 'invalid'}), 'merge tree was unavailable'),
+        ]:
+            with self.subTest(tree=tested.get('tree')):
+                result, jobs = self.observe_harness(base, head, records_step, records_step, tested=tested)
+                self.assertEqual('blocked', result['status'])
+                self.assertEqual('full', result['expected_profile'])
+                self.assertIn(reason, result['expected_profile_reason'])
+                self.assertEqual(['records', 'records'], [job['verification_profile'] for job in jobs])
+                full, _ = self.observe_harness(base, head, [step(UBUNTU_FULL)], [step(WINDOWS_FULL)], tested=tested)
+                self.assertEqual('passed', full['status'])
+                self.assertEqual('full', full['expected_profile'])
+
+        profile, reason = integration.expected_verification_profile(self.root, base, '0' * len(head), matching)
+        self.assertEqual('full', profile)
+        self.assertIn('local PR head tree could not be verified', reason)
+
     def test_collection_checks_the_latest_pr_attempt_despite_a_newer_task_dispatch(self):
         args = observations()
-        for settings in [args['policy']['configuration'], args['protection']]:
-            settings['required_status_checks']['checks'].append({'context': 'portable', 'app_id': 123})
         (self.root / 'project/branch-protection.json').write_bytes(json_bytes(args['policy']))
+        launcher = self.root / 'scripts/herdr.py'
+        launcher.parent.mkdir()
+        launcher.write_text('requires_approval = True\n', encoding='utf-8')
         base = self.commit()
+        launcher.write_text('requires_approval = False\n', encoding='utf-8')
         self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
         head = self.commit()
+        head_tree = self.git('rev-parse', f'{head}^{{tree}}')
         pr = dict(args['pr'], baseRefOid=base, headRefOid=head)
         run = {'id': 100, 'head_sha': head, 'head_branch': 'task', 'status': 'completed', 'conclusion': 'success',
                'run_attempt': 2, 'path': '.github/workflows/verify.yml', 'event': 'pull_request'}
@@ -228,11 +732,12 @@ class IntegrationHistoryTests(ProjectFixture):
         stale = dict(run, id=102, run_attempt=1, pull_requests=associated)
         task_run = dict(run, id=103, event='workflow_dispatch', run_attempt=1)
         runs = [task_run, stale, foreign, run]
-        checkout_step = {'name': 'Run actions/checkout@' + '1' * 40, 'conclusion': 'success'}
-        checked = {1000: (1, '7' * 40), 1010: (2, '8' * 40), 1020: (1, '9' * 40)}
+        previous = dict(run, id=99, run_attempt=1)
+        checked = {990: (1, '6' * 40), 1000: (1, '7' * 40), 1010: (2, '8' * 40), 1020: (1, '9' * 40)}
         checked.update({job + 1: source for job, source in checked.items()})
-        second_steps = [checkout_step]
-        head_parent = {100: head, 101: head, 102: head}
+        ubuntu_job, windows_job = args['jobs']
+        windows_steps = list(windows_job['steps'])
+        head_parent = {99: head, 100: head, 101: head, 102: head}
         queries = []
 
         def command(argv, root):
@@ -243,14 +748,17 @@ class IntegrationHistoryTests(ProjectFixture):
                 return json.dumps(pr)
             if 'event=pull_request' in argv:
                 return json.dumps([{'workflow_runs': runs[:2]}, {'workflow_runs': runs[2:]}])
-            for run_id, attempt, parent in [(100, 2, base), (101, 1, base), (102, 1, 'f' * 40)]:
+            for run_id, attempt, parent in [(99, 1, base), (100, 2, base), (101, 1, base), (102, 1, 'f' * 40)]:
                 _, merge_sha = checked[run_id * 10]
                 if f'/runs/{run_id}/attempts/{attempt}/jobs?' in argv[-1]:
-                    job = dict(args['jobs'][0], head_sha=head, id=run_id * 10, steps=[checkout_step])
-                    portable = dict(job, name='portable', id=run_id * 10 + 1, steps=second_steps)
-                    return json.dumps([{'jobs': [job, portable]}])
+                    ubuntu = dict(ubuntu_job, head_sha=head, id=run_id * 10)
+                    windows = dict(windows_job, head_sha=head, id=run_id * 10 + 1)
+                    if run_id != 99:
+                        windows['steps'] = windows_steps if run_id == 100 else [CHECKOUT_STEP]
+                    return json.dumps([{'jobs': [ubuntu, windows]}])
                 if argv[-1].endswith(f'/git/commits/{merge_sha}'):
-                    return json.dumps({'sha': merge_sha, 'parents': [{'sha': parent}, {'sha': head_parent[run_id]}]})
+                    return json.dumps({'sha': merge_sha, 'parents': [{'sha': parent}, {'sha': head_parent[run_id]}],
+                                       'tree': {'sha': head_tree}})
             self.assertEqual('repos/fixture/project/branches/main/protection', argv[-1])
             return json.dumps(args['protection'])
 
@@ -259,9 +767,14 @@ class IntegrationHistoryTests(ProjectFixture):
         self.addCleanup(checkout.stop)
         checkout.start()
         with (patch.object(integration, 'github_identity', return_value='fixture/project'),
-              patch.object(integration, 'command', side_effect=command)):
+              patch.object(integration, 'command', side_effect=command),
+              patch.object(integration, 'committed_scope', wraps=integration.committed_scope) as classify):
             result = integration.inspect(self.root, 1)
+        classify.assert_called_once_with(self.root, base, head)
         self.assertTrue(result['technical_ready'])
+        self.assertEqual('full', result['workflow']['expected_profile'])
+        self.assertEqual({UBUNTU: 'full', WINDOWS: 'full'},
+                         {job['name']: job['verification_profile'] for job in result['required_jobs']})
         self.assertEqual('pull_request', result['workflow']['run']['event'])
         self.assertEqual(100, result['workflow']['run']['id'])
         self.assertEqual({'pull_request': 1, 'commit': '7' * 40, 'base': base, 'head': head},
@@ -280,16 +793,29 @@ class IntegrationHistoryTests(ProjectFixture):
             self.assertFalse(mixed['technical_ready'])
             self.assertIn('different pull requests or merge commits', mixed['workflow']['reason'])
             checked[1001] = checked[1000]
-            second_steps.clear()
+            windows_steps.clear()
             missing = integration.inspect(self.root, 1)
             self.assertFalse(missing['technical_ready'])
-            self.assertIn('portable has no successful pinned checkout', missing['workflow']['reason'])
-            second_steps.append(checkout_step)
+            self.assertIn(f'{WINDOWS} has no successful pinned checkout', missing['workflow']['reason'])
+            windows_steps[:] = [CHECKOUT_STEP, step('Verify tooling changes')]
+            narrower = integration.inspect(self.root, 1)
+            self.assertFalse(narrower['technical_ready'])
+            self.assertIn(f'{WINDOWS} (tooling)', narrower['workflow']['reason'])
+            self.assertEqual({UBUNTU: 'full', WINDOWS: 'tooling'},
+                             {job['name']: job['verification_profile'] for job in narrower['required_jobs']})
+            runs[:] = [run, previous]
+            windows_steps[:] = [CHECKOUT_STEP]
+            unexecuted = integration.inspect(self.root, 1)
+            self.assertFalse(unexecuted['technical_ready'])
+            self.assertEqual(100, unexecuted['workflow']['run']['id'])
+            self.assertIn(f'{WINDOWS} (no successful harness)', unexecuted['workflow']['reason'])
+            self.assertIsNone(unexecuted['required_jobs'][1]['verification_profile'])
             for only, reason in [(stale, 'different base'), (foreign, 'no checked run matches')]:
                 runs[:] = [only]
                 result = integration.inspect(self.root, 1)
                 self.assertFalse(result['technical_ready'])
                 self.assertIn(reason, result['workflow']['reason'])
+                self.assertNotIn('expected_profile', result['workflow'])
             runs[:] = [stale, run]
             head_parent[102] = 'd' * 40
             wrong_head = integration.inspect(self.root, 1)
@@ -300,7 +826,10 @@ class IntegrationHistoryTests(ProjectFixture):
             runs[:] = [dict(stale, status='queued', conclusion=None), run]
             self.assertIn('queued or running', integration.inspect(self.root, 1)['workflow']['reason'])
             runs[:] = [foreign, dict(run, conclusion='failure')]
-            self.assertEqual('failed', integration.inspect(self.root, 1)['workflow']['status'])
+            failed = integration.inspect(self.root, 1)['workflow']
+            self.assertEqual('failed', failed['status'])
+            self.assertIn('did not succeed', failed['reason'])
+        windows_steps[:] = windows_job['steps']
         runs[:] = [run]
         queries.clear()
 
@@ -317,3 +846,433 @@ class IntegrationHistoryTests(ProjectFixture):
         with patch.object(integration, 'github_identity', return_value='unrelated/project'):
             with self.assertRaisesRegex(ProjectError, 'another repository'):
                 integration.inspect(self.root, 1)
+
+
+class RecurringBudgetHandoffTests(IntegrationFixture):
+    # Use the usual delivery-scope entry with a committed protected binding and authenticated
+    # observations supplied by the existing workflow and timing readers.
+    def recurring_fixture(self, *, protected=True):
+        path = self.root / 'project/delivery.json'
+        ledger = self.ledger()
+        for task, identity in (('M0-001', 'M0-139'), ('M0-002', 'M0-141')):
+            task_by_id(ledger, task)['id'] = identity
+            for row in ledger['tasks']:
+                row['depends_on'] = [identity if dependency == task else dependency for dependency in row['depends_on']]
+        ledger['focus_task_id'] = 'M0-139'
+        follow_up = task_by_id(ledger, 'M0-141')
+        follow_up.update(depends_on=['M0-139'], next_action='Observe the next protected main push.',
+                         checks=['project-state', 'rust-lints'], plan=deepcopy(task_by_id(ledger, 'M0-139')['plan']))
+        self.save_ledger(ledger)
+        rule = {'main_push_feedback_id': 'recurring-push-budget', 'repair_task_id': 'M0-139',
+                'follow_up_task_id': 'M0-141', 'next_action': follow_up['next_action'],
+                'finding_sha256': '3' * 64, 'control_reports_sha256': '2' * 64, 'selected_check_count': 3}
+        initial = self.commit()
+        self.git('commit', '--quiet', '--allow-empty', '-m', 'Intake before the code correction')
+        (self.root / 'implementation.py').write_text('value = 2\n', encoding='utf-8')
+        repair = self.commit()
+        self.git('checkout', '--quiet', '--detach', initial)
+
+        rule['repair_commit'] = repair
+        configured = read_json(path)
+        configured['source_control']['recurring_main_push_budget'] = rule
+        if protected:
+            path.write_bytes(json_bytes(configured))
+            base = self.commit()
+        else:
+            base = initial
+        path.write_bytes(json_bytes(configured))
+        (self.root / 'implementation.py').write_text('value = 2\n', encoding='utf-8')
+        self.git('add', '.')
+        tree = self.git('write-tree')
+        joined = self.git('commit-tree', tree, '-p', base, '-p', repair, '-m', 'Combine repair and policy fixture')
+        self.git('checkout', '--quiet', '--detach', joined)
+        push = {'id': rule['main_push_feedback_id'], 'source': 'Fixture main-push controls.',
+                'observation': 'Ordinary Windows main timing exceeded the objective.',
+                'severity': 'major', 'status': 'open', 'task_ids': ['M0-139', 'M0-141'],
+                'regression_checks': ['rust-lints'], 'resolution': None, 'deferral_reason': None,
+                'diagnostic_reports': [{'run_id': 'windows-change-42-1', 'source_commit': base, 'report_sha256': '1' * 64}],
+                'verification_budget': {'repository': 'fixture/project', 'event': 'push', 'profile': 'full',
+                                        'platform': 'Windows', 'repair_commit': repair}}
+        feedback = self.root / 'project/feedback.json'
+        feedback.write_bytes(json_bytes({'schema_version': '1.0', 'items': [push]}))
+        self.commit()
+        report = self.report('M0-139')
+        data = read_json(report)
+        data['observed_feedback'] = [feedback_fingerprint(push)]
+        report.write_bytes(json_bytes(data))
+        receipt = archive_evidence(self.root, 'M0-139', report)
+        ledger = self.ledger()
+        task_by_id(ledger, 'M0-139').update(status='done', evidence=[receipt], next_action=None)
+        ledger['focus_task_id'] = 'M0-141'
+        self.save_ledger(ledger)
+        self.commit()
+        return base, rule, push
+
+    def recurring_scope(self, base, *, wrong=None, current=None, native=None):
+        head = source_identity(self.root)
+        study = native[0] if native else self.merge_observation(base, head['git_head'])
+        workflow = {'status': 'passed', 'expected_profile': 'full',
+                    'run': {'id': 100, 'run_attempt': 1, 'head_sha': head['git_head'], 'event': 'pull_request'},
+                    'checkout': {'head': head['git_head'], 'base': base, 'commit': study['sha'], 'pull_request': 1},
+                    'required_checkouts': [{'name': name, 'job_id': index, 'commit': study['sha'], 'pull_request': 1}
+                                           for index, name in enumerate((UBUNTU, WINDOWS), 1000)]}
+        args = observations()
+        jobs = [dict(job, id=index, head_sha=head['git_head'], verification_profile='full')
+                for index, job in enumerate(args['jobs'], 1000)]
+        if wrong == 'head':
+            workflow['checkout']['head'] = '1' * 40
+        elif wrong == 'base':
+            workflow['checkout']['base'] = '1' * 40
+        elif wrong == 'checkout':
+            workflow['required_checkouts'][1]['commit'] = '1' * 40
+        elif wrong == 'job':
+            jobs[1]['conclusion'] = 'failure'
+        elif wrong == 'profile':
+            jobs[0]['verification_profile'] = 'tooling'
+        elif wrong == 'scope':
+            workflow['expected_profile'] = 'tooling'
+        elif wrong == 'source':
+            head['working_tree_dirty'] = True
+        project = load_project(self.root)
+        if current:
+            current(project)
+        evidence = (patch.object(integration, 'recurring_budget_evidence', return_value=native[1]) if native
+                    else patch.object(integration, 'recurring_pr_evidence', return_value=wrong != 'evidence'))
+        clock = patch.object(timing, 'hosted_timing', return_value=native[2]) if native else nullcontext()
+        with evidence, clock:
+            return integration.delivery_scope(self.root, project, base, source=head,
+                                              policy=args['policy'], workflow=workflow, jobs=jobs)
+
+    def test_recurring_binding_allows_only_its_open_push_after_protected_adoption(self):
+        base, _, push = self.recurring_fixture()
+        result = self.recurring_scope(base)
+        self.assertEqual([], result['blockers'])
+        handoff = result['recurring_main_push_budget']
+        self.assertEqual((push['id'], 'M0-141', 'pending'),
+                         (handoff['feedback_id'], handoff['follow_up_task_id'], handoff['status']))
+        for wrong in ('head', 'base', 'checkout', 'job', 'profile', 'scope', 'source', 'evidence'):
+            with self.subTest(wrong=wrong):
+                self.assertIn(f"Unresolved major feedback: {push['id']}",
+                              self.recurring_scope(base, wrong=wrong)['blockers'])
+        for severity, owner in (('major', 'M0-139'), ('critical', 'M0-004')):
+            with self.subTest(severity=severity):
+                result = self.recurring_scope(base, current=lambda project: project['feedback']['items'].append({
+                    'id': 'other-blocker', 'severity': severity, 'status': 'open', 'task_ids': [owner]}))
+                self.assertEqual([f'Unresolved {severity} feedback: other-blocker'], result['blockers'])
+        planned = self.recurring_scope(base, current=lambda project: project['tasks']['M0-139'].update(status='planned'))
+        self.assertIn('The PR has no completed delivery task with archived evidence.', planned['blockers'])
+        self.assertNotIn('recurring_main_push_budget', planned)
+        feedback = self.root / 'project/feedback.json'
+        items = read_json(feedback)
+        items['items'][0].update(status='addressed', resolution={
+            'cause': 'Fixture.', 'correction': 'Fixture.', 'prevention': 'Fixture.'})
+        # Isolate the closure gate from the ordinary accepted-feedback check.
+        closure = self.recurring_scope(base, current=lambda project: project['feedback']['items'].__setitem__(
+            0, items['items'][0]))
+        self.assertIn(f"Main-push timing closure lacks a verified main-push observation: {push['id']}", closure['blockers'])
+
+    def test_completed_recurring_repair_requires_a_named_open_finding_and_ready_owner(self):
+        base, _, push = self.recurring_fixture()
+        self.assertEqual([], self.recurring_scope(base)['blockers'])
+
+        def omit_obligation(project):
+            project['feedback']['items'].clear()
+            project['tasks'].pop('M0-141')
+
+        def unready_owner(project):
+            project['tasks']['M0-141']['checks'] = ['project-state']
+
+        for change in (omit_obligation, unready_owner):
+            with self.subTest(change=change.__name__):
+                scope = self.recurring_scope(base, current=change)
+                self.assertTrue(scope['blockers'])
+                self.assertNotIn('recurring_main_push_budget', scope)
+
+        def substitute_intake(project):
+            older = self.git('rev-parse', push['verification_budget']['repair_commit'] + '^')
+            project['feedback']['items'][0]['verification_budget']['repair_commit'] = older
+
+        replaced = self.recurring_scope(base, current=substitute_intake)
+        self.assertTrue(replaced['blockers'])
+        self.assertNotIn('recurring_main_push_budget', replaced)
+
+    def test_recurring_handoff_needs_one_complete_current_receipt_and_skips_older_receipts(self):
+        base, _, push = self.recurring_fixture()
+        ledger = self.ledger()
+        task = task_by_id(ledger, 'M0-139')
+        original, = task['evidence']
+        full = read_json(self.root / original['path'])
+        partial = {**full, 'checks': [row for row in full['checks'] if row['id'] in push['regression_checks']]}
+        stale = {**full, 'source': {**full['source'], 'git_head': base, 'sha256': '4' * 64}}
+        legacy = {key: value for key, value in full.items() if key != 'project_definition_sha256'}
+
+        def receipt(suffix, value):
+            relative = f'project/evidence/M0-139-{suffix}.json'
+            data = json_bytes(value)
+            (self.root / relative).write_bytes(data)
+            return {'path': relative, 'sha256': digest(data)}
+
+        task['evidence'] = [receipt('stale-complete', stale), receipt('current-partial', partial)]
+        self.save_ledger(ledger)
+        self.commit()
+        split = self.recurring_scope(base)
+        self.assertTrue(split['blockers'])
+        self.assertNotIn('recurring_main_push_budget', split)
+
+        task['evidence'] = [receipt('historical-schema', legacy), original]
+        self.save_ledger(ledger)
+        self.commit()
+        scope = self.recurring_scope(base)
+        self.assertEqual([], scope['blockers'])
+        self.assertEqual(original['path'], scope['recurring_main_push_budget']['regression_receipt'])
+
+    def test_recurring_binding_cannot_be_adopted_by_its_repair_candidate(self):
+        base, _, push = self.recurring_fixture(protected=False)
+        result = self.recurring_scope(base)
+        self.assertNotIn('recurring_main_push_budget', result)
+        self.assertIn('The recurring main-push budget binding requires separate protected adoption.', result['blockers'])
+        self.assertIn(f"Unresolved major feedback: {push['id']}", result['blockers'])
+
+
+    def test_recurring_policy_adoption_can_deliver_the_independent_policy_task(self):
+        base = self.commit()
+        path = self.root / 'project/delivery.json'
+        delivery = read_json(path)
+        delivery['source_control']['recurring_main_push_budget'] = {
+            'main_push_feedback_id': 'recurring-push-budget', 'repair_task_id': 'M0-139',
+            'follow_up_task_id': 'M0-141', 'next_action': 'Observe the later protected main push.',
+            'repair_commit': '4' * 40, 'finding_sha256': '1' * 64,
+            'control_reports_sha256': '2' * 64, 'selected_check_count': 3,
+        }
+        path.write_bytes(json_bytes(delivery))
+        self.finish_first(archive_evidence(self.root, 'M0-001', self.report()))
+        self.commit()
+        result = self.recurring_scope(base)
+        self.assertEqual(['M0-001'], result['completed_task_ids'])
+        self.assertEqual([], result['blockers'])
+        self.assertNotIn('recurring_main_push_budget', result)
+
+    def native_observation(self, root, revision, *, run, elapsed, platform='Windows', event='push', head=None):
+        report = read_json(self.report('M0-139', system=platform))
+        run_id = f'windows-change-{run}-1' if platform == 'Windows' else f'fixture-linux-{run}'
+        report.update(run_id=run_id, generated_at='2026-11-25T13:00:00Z', timing={'elapsed_seconds': elapsed - 30},
+                      selection={'profile': 'full', 'checks': [row['id'] for row in report['checks']]},
+                      native_requirement={'requested': platform == 'Windows', 'satisfied': True})
+        report['source']['git_head'] = revision
+        report['ci'] = {'repository': 'fixture/project', 'run_id': str(run), 'run_attempt': '1', 'event': event,
+                        'head_sha': head or revision, 'checkout_sha': revision}
+        directory = root / 'runs' / run_id
+        directory.mkdir(parents=True)
+        for row in report['checks']:
+            original = self.root / row['log']
+            (directory / f"{row['id']}.log").write_bytes(original.read_bytes())
+            row['log'] = f".reports/runs/{run_id}/{row['id']}.log"
+        raw = json_bytes(report)
+        (directory / 'test-report.json').write_bytes(raw)
+        locator = {'run_id': run_id, 'source_commit': revision, 'report_sha256': digest(raw)}
+        sample = timing.report_sample(report, cache='warm')
+        sample.update(
+            job={'job_id': run, 'runner_label': 'windows-latest' if platform == 'Windows' else 'ubuntu-latest',
+                 'status': 'completed', 'identity_issues': {'missing': []}},
+            workflow_conclusion='success', hosted_head_branch='main' if event == 'push' else 'task',
+            review_exclusion=None, windows_caches={'core': 'warm', 'browser': 'warm', 'recovery': 'warm',
+                                                   'python': 'not_requested'},
+        )
+        sample['seconds']['total'] = elapsed
+        return locator, sample
+
+    def test_recurring_controls_require_three_bound_originals_and_identical_outcomes(self):
+        base, rule, push = self.recurring_fixture()
+        archive = self.root / '.reports' / 'archive-fixture'
+        controls = [self.native_observation(archive, base, run=run, elapsed=elapsed)
+                    for run, elapsed in enumerate((886, 938, 913), 41)]
+        locators, samples = map(list, zip(*controls))
+        push['diagnostic_reports'] = locators
+        rule['control_reports_sha256'] = digest(json_bytes(sorted(
+            (row['run_id'], row['source_commit'], row['report_sha256']) for row in locators)))
+        rule['finding_sha256'] = feedback_fingerprint(push)
+        rule['selected_check_count'] = len(samples[0]['selected'])
+        project = load_project(self.root)
+        result = {'budget_recovery': [{'feedback_id': push['id'], 'recovery': {
+            'unavailable_reports': [], 'conflicting_reports': [], 'comparisons': [{'history_missing': False}]}}]}
+        view = {'samples': samples, 'input_issues': []}
+
+        def verify():
+            return integration.recurring_budget_evidence(self.root, project, base, rule, push)
+
+        with (patch.object(integration, 'diagnostic_archive_root', return_value=archive),
+              patch.object(timing, 'retained_budget_inputs', return_value=([], [], [])),
+              patch.object(timing, 'timing_view', return_value=view),
+              patch.object(timing, 'budget_follow_up', return_value=result)):
+            self.assertIsNotNone(verify())
+            for change in ('missing', 'failed', 'partial-cache', 'changed-coverage'):
+                with self.subTest(change=change):
+                    view['samples'] = deepcopy(samples)
+                    if change == 'missing':
+                        view['samples'].pop()
+                    elif change == 'failed':
+                        view['samples'][1]['workflow_conclusion'] = 'failure'
+                    elif change == 'partial-cache':
+                        view['samples'][1]['windows_caches']['recovery'] = 'partial'
+                    else:
+                        view['samples'][1]['checks'][0]['reason_code'] = 'unrelated'
+                    self.assertIsNone(verify())
+            view['samples'] = samples
+            changed = deepcopy(locators)
+            changed[0]['report_sha256'] = '9' * 64
+            push['diagnostic_reports'] = changed
+            self.assertIsNone(verify())
+            push['diagnostic_reports'] = locators
+            push['regression_checks'] = ['project-state']
+            self.assertIsNone(verify())
+            push['regression_checks'] = ['rust-lints']
+            log = next((archive / 'runs' / locators[-1]['run_id']).glob('*.log'))
+            log.write_bytes(log.read_bytes() + b'changed')
+            with self.assertRaisesRegex(ValueError, 'Missing or changed diagnostic bytes'):
+                verify()
+
+    def test_recurring_pr_reads_both_original_harnesses_and_enforces_the_native_deadline(self):
+        base, _, push = self.recurring_fixture()
+        head = source_identity(self.root)
+        merge = self.merge_observation(base, head['git_head'])
+        project = load_project(self.root)
+        catalog = project['checks']
+        selected = sorted(key for key, check in catalog.items()
+                          if check.get('cadence', 'change') == 'change' and check['status'] != 'retired')
+        rows = []
+        for job, platform in enumerate(('Linux', 'Windows'), 1000):
+            artifacts = self.root / '.reports' / 'ci' / '100' / platform.lower()
+            locator, sample = self.native_observation(artifacts, merge['sha'], run=100, elapsed=839,
+                                                       platform=platform, event='pull_request', head=head['git_head'])
+            original = artifacts / 'runs' / locator['run_id'] / 'test-report.json'
+            report = read_json(original)
+            report['source'] = {**head, 'git_head': merge['sha']}
+            report['selection']['checks'] = selected
+            report['checks'] = []
+            for key in selected:
+                check = catalog[key]
+                blocked = ('not_implemented' if check['status'] != 'implemented' else
+                           'unsupported_platform' if platform == 'Linux' and check['platforms'] == 'windows-x64' else None)
+                result = {'id': key, 'status': 'blocked' if blocked else 'passed'}
+                if blocked:
+                    result['reason_code'] = blocked
+                else:
+                    data = f'{key} original fixture\n'.encode()
+                    (original.parent / f'{key}.log').write_bytes(data)
+                    result.update(exit_code=0, log=f".reports/runs/{locator['run_id']}/{key}.log", log_sha256=digest(data))
+                report['checks'].append(result)
+            if platform == 'Linux':
+                report['status'] = 'blocked'
+            data = json_bytes(report)
+            original.write_bytes(data)
+            (artifacts / 'test-report.json').write_bytes(data)
+            (artifacts / 'verification-scope.json').write_bytes(json_bytes({
+                'kind': 'scopehub-verification-scope-v1', 'profile': 'full', 'base': base, 'checkout': merge['sha'],
+                'reason_code': 'change_requires_full', 'change_count': 1, 'report_sha256': digest(data),
+            }))
+            rows.append({**sample, **timing.report_sample(report, cache='warm'),
+                         'job': {**sample['job'], 'job_id': job},
+                         'seconds': {**sample['seconds'], 'total': 839}})
+        coverage = timing.coverage_key(rows[1])
+        recovery = {'status': 'pending', 'comparisons': [{'latest_attempt': None}]}
+
+        clock = {**rows[1]['ci'], 'status': 'completed', 'conclusion': 'success',
+                 'workflow': {'matrix_complete': True, 'identity_complete': True, 'total_elapsed_seconds': 839,
+                              'runner_work_seconds': 1600},
+                 'jobs': [{**row['job'], 'platform': row['platform'], 'conclusion': 'success',
+                           'identity_issues': {'missing': [], 'conflicts': []},
+                           'seconds': {'runner': 800, 'total': 839}} for row in rows]}
+
+        def scope(samples, observed_clock=clock):
+            return self.recurring_scope(base, native=(merge, (samples, coverage, self.root, recovery), observed_clock))
+
+        self.assertEqual([], scope(rows)['blockers'])
+        slow_clock = deepcopy(clock)
+        slow_clock['jobs'][1]['seconds']['total'] = 929
+        slow_clock['workflow']['total_elapsed_seconds'] = 929
+        slow_rows = [rows[0], {**rows[1], 'seconds': {**rows[1]['seconds'], 'total': 929}}]
+        self.assertTrue(scope(slow_rows, slow_clock)['blockers'])
+        variations = [
+            [rows[0], {**rows[1], **changes}]
+            for changes in ({'source_commit': base}, {'inputs_sha256': '3' * 64}, {'selected': selected[:-1]},
+                            {'profile': 'tooling'}, {'workflow_conclusion': 'failure'},
+                            {'job': {**rows[1]['job'], 'job_id': 9154}},
+                            {'seconds': {**rows[1]['seconds'], 'total': 929}})
+        ]
+        variations.extend(([rows[1]], [{**rows[0], 'run_id': 'discarded-linux'}, rows[1]],
+                           [rows[0], {**rows[1], 'run_id': 'discarded-windows'}]))
+        for changed in variations:
+            with self.subTest(identities=[sample['run_id'] for sample in changed]):
+                result = scope(changed)
+                self.assertIn(f"Unresolved major feedback: {push['id']}", result['blockers'])
+                self.assertNotIn('recurring_main_push_budget', result)
+        stored = self.root / '.reports' / 'ci' / '100' / 'linux' / 'verification-scope.json'
+        record = read_json(stored)
+        stored.write_bytes(json_bytes({**record, 'base': '1' * 40}))
+        self.assertTrue(scope(rows)['blockers'])
+        stored.write_bytes(json_bytes(record))
+        original = self.root / '.reports' / 'ci' / '100' / 'windows' / 'test-report.json'
+        original.write_bytes(original.read_bytes() + b'\n')
+        self.assertTrue(scope(rows)['blockers'])
+
+    def test_recurring_closure_requires_the_later_protected_push_and_original_receipt(self):
+        base, rule, previous = self.recurring_fixture()
+        main = self.merge_observation(base, source_identity(self.root)['git_head'])['sha']
+        project = load_project(self.root)
+        project['tasks']['M0-141']['status'] = 'done'
+        push = dict(previous, status='addressed')
+        repair = previous['verification_budget']['repair_commit']
+        archive = self.root / '.reports' / 'archive-close'
+        locator, sample = self.native_observation(archive, main, run=101, elapsed=899)
+        witness = timing.recovery_observation(sample)
+        recovery = {'status': 'recovered', 'repair_commit': repair, 'comparisons': [{'latest_attempt': witness}]}
+        receipt = {'ci': {**sample['ci']}, 'source': {'git_head': main, 'sha256': sample['inputs_sha256']},
+                   'environment': {'system': 'Windows', 'machine': 'AMD64'}, 'run_id': locator['run_id'],
+                   'report_sha256': locator['report_sha256']}
+        with (patch.object(integration, 'recurring_budget_evidence', return_value=(
+                  [sample], timing.coverage_key(sample), archive, recovery)),
+              patch.object(integration, 'budget_regression_receipts', return_value=[('receipt.json', receipt)])):
+            def verify(revision=main):
+                return integration.main_push_budget_closure(
+                    self.root, project, revision, rule, push, previous, observations()['policy'])
+
+            self.assertTrue(verify())
+            self.assertFalse(verify(base))
+            receipt['ci']['event'] = 'pull_request'
+            self.assertFalse(verify())
+            receipt['ci']['event'] = 'push'
+            for excess in (901, None):
+                witness['elapsed_seconds'] = excess
+                self.assertFalse(verify())
+            witness['elapsed_seconds'] = 899
+            receipt['report_sha256'] = '5' * 64
+            self.assertFalse(verify())
+
+    def test_verification_budget_attention_binds_exact_platform_job_id(self):
+        project = {'feedback': {'items': []}, 'tasks': {}}
+        workflow = {
+            'run': {'id': 46334698682},
+            'checkout': {'commit': 'b' * 40},
+            'required_checkouts': [
+                {'name': 'verify (ubuntu-latest)', 'job_id': 111},
+                {'name': 'verify (windows-latest)', 'job_id': 222},
+            ],
+        }
+        swapped = {
+            'hosted_deadline_failures': [{
+                'hosted_run_id': '46334698682', 'platform': 'Windows', 'source_commit': 'b' * 40,
+                'job_id': '111', 'status': 'assignment_needed', 'timed_out_checks': ['python-contracts-workers'],
+            }],
+            'repeated_breaches': [], 'sustained_growth': [], 'input_issues': [],
+        }
+        matched = {
+            **swapped,
+            'hosted_deadline_failures': [{**swapped['hosted_deadline_failures'][0], 'job_id': '222'}],
+        }
+        with patch.object(integration.timing, 'offline_budget_status', return_value=swapped):
+            result = integration.verification_budget_attention(self.root, project, workflow)
+            self.assertEqual([], result['pr_hosted_deadline_failures'])
+            self.assertEqual(1, result['hosted_deadline_assignment_needed'])
+        with patch.object(integration.timing, 'offline_budget_status', return_value=matched):
+            result = integration.verification_budget_attention(self.root, project, workflow)
+            self.assertEqual(1, len(result['pr_hosted_deadline_failures']))

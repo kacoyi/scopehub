@@ -25,6 +25,18 @@
       "timeout_seconds": 900
     },
     {
+      "id": "dependency-review",
+      "status": "implemented",
+      "purpose": "Validate locked dependency and license inventory, reviewed immutable Actions, and fresh advisory disposition with target scope guards",
+      "platforms": "all",
+      "command": [
+        "{python}",
+        "scripts/dependencies.py"
+      ],
+      "timeout_seconds": 900,
+      "cadence": "change"
+    },
+    {
       "id": "generated-contracts",
       "status": "implemented",
       "purpose": "Detect generated protocol drift",
@@ -82,17 +94,7 @@
       "command": [
         "{python}",
         "-m",
-        "unittest",
-        "discover",
-        "-s",
-        "tests",
-        "-t",
-        ".",
-        "-p",
-        "test_*.py",
-        "-v",
-        "--durations",
-        "10"
+        "scripts.python_suite"
       ],
       "timeout_seconds": 900
     },
@@ -286,7 +288,7 @@
     {
       "id": "market-recovery",
       "status": "implemented",
-      "purpose": "Verify closed-bar repair and unresolved gaps on the ordinary chart through the real worker, including frozen history and rejection of invalid or interrupted repairs.",
+      "purpose": "Verify closed-bar repair and unresolved gaps on the ordinary chart through the real worker, including frozen history and rejection of invalid or interrupted repairs. Qualify cold sample observations with request-bound history admission and actual candles at fitted time and OHLC positions. Distinguish missing or misplaced candles, renderer failure and rejected history.",
       "platforms": "all",
       "command": [
         "pnpm",
@@ -332,18 +334,6 @@
       "cadence": "release"
     },
     {
-      "id": "dependency-review",
-      "status": "implemented",
-      "purpose": "Validate locked dependency and license inventory, reviewed immutable Actions, and fresh advisory disposition with target scope guards",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/dependencies.py"
-      ],
-      "timeout_seconds": 900,
-      "cadence": "change"
-    },
-    {
       "id": "futures-tick-inspection",
       "status": "implemented",
       "purpose": "Verify offline snapshot diagnostics and bounded observed-price aggregation using synthetic counterexamples",
@@ -386,7 +376,7 @@
     {
       "id": "local-import-ui",
       "status": "implemented",
-      "purpose": "Exercise local CSV selection intent, cancellation, explicit mapping, and stock and futures previews in the built UI with a synthetic Tauri invoke substitute. Native dialog behavior and durable import require separate evidence.",
+      "purpose": "Exercise ordinary chart Settings and My data sources in English and Chinese, picker cancellation, chart focus and viewport continuity, same-session CSV review, editable header drafts, and stock and futures previews in the built UI with a synthetic Tauri invoke substitute.",
       "platforms": "all",
       "command": [
         "pnpm",
@@ -399,9 +389,22 @@
       "timeout_seconds": 180
     },
     {
+      "id": "local-api-connection",
+      "status": "implemented",
+      "purpose": "Exercise the ordinary desktop My data sources API form through the Rust registry, private SQLite profile and local bounded HTTP connector. Verify save, reopen, real typed results and confined refusal.",
+      "platforms": "all",
+      "command": [
+        "{python}",
+        "scripts/check_local_import_publication.py",
+        "local-api"
+      ],
+      "timeout_seconds": 900,
+      "cadence": "task"
+    },
+    {
       "id": "local-import-publication",
       "status": "implemented",
-      "purpose": "Exercise the built UI through the profile-bound Rust desktop state, complete-file normalization, SQLite and the chart adapter. Verify a publication above the preview row limit, retry, held rows, and a changed single-file revision. After restart and source removal, inspect the exact raw fields of a quoted multiline record outside the preview, and verify profile scope, stale selections and display-right removal. The test supplies the selected directory through a synthetic picker.",
+      "purpose": "Exercise the built UI through the profile-bound Rust desktop state, complete-file normalization, SQLite and the chart adapter. From chart Settings select a synthetic folder, correct an ambiguous header draft, reopen the same review after cancelling another pick, and compare normalized rows and diagnostics with manual mapping. Verify a publication above the preview row limit, retry, held rows, and a changed single-file revision. After restart and source removal, inspect the exact raw fields of a quoted multiline record outside the preview, and verify profile scope, stale selections and display-right removal. The test substitutes the native picker.",
       "platforms": "all",
       "command": [
         "{python}",
@@ -413,7 +416,7 @@
     {
       "id": "local-folder-refresh-preview",
       "status": "implemented",
-      "purpose": "Exercise folder review and guarded publication through the built UI, Rust registry, Python checker and SQLite. Observe additions, all alias locators, competing prices, explicit unit, adjustment and venue contradictions, incomplete coverage and discarded late replies. Publish with explicit source and bar withdrawals, recover a lost reply, and reopen and revoke frozen folder revisions after restart.",
+      "purpose": "Exercise folder review and guarded publication through the built UI, Rust registry, Python checker and SQLite. Observe additions, all alias locators, competing prices, explicit unit, adjustment and venue contradictions, incomplete coverage and discarded late replies. Publish with explicit source and bar withdrawals, recover a lost reply, and reopen and revoke frozen folder revisions after restart. Exercise both directions of status contention between published CSV and folder libraries and distinguish temporary absence from durable withdrawal on explicit retry, including CSV without a workspace. After withdrawing the sole revision in either library, observe the confirmation and empty state separately and prove denial after reopening.",
       "platforms": "all",
       "command": [
         "{python}",
@@ -496,10 +499,14 @@
     },
     {
       "id": "configured-external-ai-clients",
-      "status": "planned",
-      "purpose": "Observe an authorized Codex CLI session and a compatible desktop AI client on supported hosts using the delivered local bridge. Check the same open chart, attributed annotations, denied operations and undo.",
+      "status": "implemented",
+      "purpose": "Validate an operator-supplied redacted observation pair from independently authorized Codex CLI and desktop client sessions on the same synthetic workspace. Without supplied evidence the check remains unverified.",
       "platforms": "all",
-      "command": null,
+      "command": [
+        "{python}",
+        "scripts/verification_evidence.py",
+        "configured-external-ai-clients"
+      ],
       "timeout_seconds": 1800,
       "cadence": "release"
     },
@@ -641,7 +648,7 @@
     {
       "id": "workspace-timeframe",
       "status": "implemented",
-      "purpose": "Exercise the real opted-in local writer through staged browser startup, private handoff recovery, browser and process restart, timeframe undo, terminal cleanup, decision-note confirmation, deletion, backup and restore, private-record lifecycle and stale approval, and chart evidence selection and narrow projection of actual frozen profile data.",
+      "purpose": "Exercise the real opted-in local writer through staged browser startup, private handoff recovery, browser and process restart, timeframe undo, terminal cleanup, decision-note confirmation, deletion, backup and restore, private-record lifecycle and stale approval, and chart evidence selection and narrow projection of actual frozen profile data. Check deletion notice and approval receipt independently during a held response body. At the initiating deletion, exercise a canonical committed outcome and nested receipt, reject extra fields, invalid values and mismatched approval bindings, and verify explicit same-approval recovery. Distinguish pre-admission refusal from a durable deletion and verify recovery fixture disposal after a rejected result attachment. Verify that the public CSV library keeps a withheld entry hidden after an invalid HTTP status reply and recovers it after a valid confirmation.",
       "platforms": "all",
       "command": [
         "pnpm",
@@ -657,7 +664,7 @@
     {
       "id": "desktop-workspace-transport",
       "status": "implemented",
-      "purpose": "Exercise the built desktop UI with substituted Tauri IPC for default startup, authorized timeframe and undo, rejection, and a delayed source invoke. Verify source recovery through the actual Rust registry and storage, including a still-pending write and late acknowledgement.",
+      "purpose": "Exercise the built desktop UI with substituted Tauri IPC for default startup, authorized timeframe and undo, rejection, and a delayed source invoke. At native startup, count snapshot calls for valid completion, a marked writer refusal and a completed storage BUSY. Verify source recovery through the actual Rust registry and storage, including a still-pending write and late acknowledgement. Exercise the shared browser reply decoder with valid success, typed failure, invalid output and a genuine pre-admission refusal.",
       "platforms": "all",
       "command": [
         "pnpm",
@@ -673,7 +680,7 @@
     {
       "id": "model-connection-workflow",
       "status": "implemented",
-      "purpose": "Exercise local text settings and explicit offline mock, OpenAI credential entry and ordinary-text disclosure, ordinary turns, bounded selected-chart tool calls, corrected and denied intervals, and pending-reply invalidation through the Rust registry and real Ollama adapter against an owned synthetic HTTP peer. Verify that the browser guard allows local route removal and blocks and reports a different loopback origin. Hold a real published CSV status read while changing the workspace source and distinguish pre-admission rejection, accepted writes, superseding revisions, lost acknowledgements and overdue transport responses using synthetic profiles. Verify that ordinary close and parent IPC loss release the shared fixture's real Vite listener and SQLite writer, including during startup.",
+      "purpose": "Exercise local text settings and explicit offline mock, OpenAI credential entry and ordinary-text disclosure, ordinary turns, bounded selected-chart tool calls, corrected and denied intervals, and pending-reply invalidation through the Rust registry and real Ollama adapter against an owned synthetic HTTP peer. Follow a cited close to its rendered bar, return to the same answer and viewport, and reject stale or mismatched chart context including a selection cleared by another client. Verify that navigation only reads local selection metadata. Verify that the browser guard allows local route removal and blocks and reports a different loopback origin. Hold a real published CSV status read while changing the workspace source and distinguish pre-admission rejection, accepted writes, superseding revisions, lost acknowledgements and overdue transport responses using synthetic profiles. Verify that ordinary close and parent IPC loss release the shared fixture's real Vite listener and SQLite writer, including during startup.",
       "platforms": "all",
       "command": [
         "pnpm",
@@ -729,7 +736,7 @@
     {
       "id": "parquet-market-import",
       "status": "planned",
-      "purpose": "Observe CSV/Parquet mapping, equity and auction identity, adjustment basis, units, missing values, provenance and recovery through the local product.",
+      "purpose": "Observe CSV/Parquet mapping, equity and auction identity, adjustment basis, units, missing values, provenance and recovery through the local product. Exercise multi-year synthetic minute data beyond the current CSV byte and record ceilings. Verify exact counts, bounded memory, cancellation and an atomic revision against independent expected values.",
       "platforms": "all",
       "command": null,
       "timeout_seconds": 900
@@ -767,6 +774,116 @@
       "command": null,
       "timeout_seconds": 900,
       "cadence": "task"
+    },
+    {
+      "id": "workspace-widget-bindings",
+      "status": "planned",
+      "purpose": "Check widget composition, linked and pinned selection, chart and table agreement over equivalent local and controlled API sources, attributable source changes and layout restoration when a binding becomes unavailable.",
+      "platforms": "all",
+      "command": null,
+      "timeout_seconds": 900,
+      "cadence": "task"
+    },
+    {
+      "id": "renderer-prototype-interaction",
+      "status": "implemented",
+      "purpose": "Exercise the blank synthetic renderer prototype, custom encoding, linked selection, source disclosure scope and rejected draft recovery. In Chromium measure painted candlestick and annotation geometry, verify scoped edits, exercise a finite synthetic quote replay during pan, and switch the same result to chart-free state lights with editable ranges and selected-bar attribution. On Windows use UI Automation in the compiled WebView2 editor to inspect tiles, table, the annotation timeframe round trip, recovery after an empty preview, a threshold-only edit and selected-bar inspection in the chart-free view.",
+      "platforms": "all",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ui/renderer-probe.config.mjs"
+      ],
+      "timeout_seconds": 2400,
+      "cadence": "task"
+    },
+    {
+      "id": "workbench-renderer-probe",
+      "status": "planned",
+      "purpose": "Verify retained native prototype observations on Ubuntu and Windows using the local inputs in workbench-qualification-v2. Measure same-frame chart geometry, per-path access denial, independently terminable rendering and host-supervised recovery with the required runtime-specific failure evidence. Record visual and interaction fidelity, latency, effective authority, migration cost and the renderer choice.",
+      "platforms": "all",
+      "command": null,
+      "timeout_seconds": 900,
+      "cadence": "task"
+    },
+    {
+      "id": "chart-free-workbench",
+      "status": "planned",
+      "purpose": "Verify the original chart-free workbench journey with local synthetic evidence. Exercise an AI structural edit, a manual detail, a live rule on refresh, source selection, failure recovery, undo and reopen. Use the native development application for M2-013. For M5-001 and the release profile, bind the observation to the exact packaged Windows candidate.",
+      "platforms": "all",
+      "command": null,
+      "timeout_seconds": 900,
+      "cadence": "release"
+    },
+    {
+      "id": "workbench-qualification",
+      "status": "planned",
+      "purpose": "Verify tests/fixtures/workbench-qualification-v2.json against the exact Windows package. Require all eight cases, five gates and a post-freeze challenge, including per-path denial, runtime-specific native loss, shared selection and paired granted and revoked cold reopens. Reuse matching native client and sustained-workload evidence.",
+      "platforms": "windows-x64",
+      "command": null,
+      "timeout_seconds": 1800,
+      "cadence": "release"
+    },
+    {
+      "id": "workbench-runtime-smoke",
+      "status": "planned",
+      "purpose": "Automate the change_smoke procedure in workbench-qualification-v2 for canvas SDK, renderer and shell changes. Observe short replay, state continuity, styled hot edits, watchdog takeover and zero unauthorized egress. Retain distinct headless and native results.",
+      "platforms": "all",
+      "command": null,
+      "timeout_seconds": 900,
+      "cadence": "task"
+    },
+    {
+      "id": "desktop-localization",
+      "status": "implemented",
+      "purpose": "Exercise language negotiation, catalog coverage and the user-facing English and Simplified Chinese desktop interface, including state-preserving changes, restart and untouched user data.",
+      "platforms": "all",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/localization/desktop.config.mjs"
+      ],
+      "timeout_seconds": 900,
+      "cadence": "change"
+    },
+    {
+      "id": "published-revision-launch-deadline",
+      "status": "implemented",
+      "purpose": "Exercise private-profile setup at the compiled-app fixture entry and record the first typed storage reply. Use a synthetic monotonic clock and process observations to require an owned WebView2 listener within the original endpoint deadline and keep rejected launches out of the public journey.",
+      "platforms": "all",
+      "command": [
+        "pnpm",
+        "exec",
+        "node",
+        "--test",
+        "--test-isolation=none",
+        "--test-reporter=tap",
+        "tests/ui/published-revision-launch-deadline.test.mjs"
+      ],
+      "timeout_seconds": 60,
+      "cadence": "task"
+    },
+    {
+      "id": "windows-published-revision-access",
+      "status": "implemented",
+      "purpose": "Exercise the compiled Windows WebView2 app in the same prepared synthetic profile as the seed bridge. Record first status replies and native admission before validating the public journey. Interrupt original-row delivery and verify withheld content, dialog close and reopen, status-confirmed restoration and confirmed withdrawal in the CSV and folder libraries. Record controlled inputs and response delivery separately.",
+      "platforms": "windows-x64",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ui/published-revision-access-windows.config.mjs"
+      ],
+      "timeout_seconds": 2400,
+      "cadence": "task"
     }
   ],
   "milestones": [
@@ -798,7 +915,8 @@
         "market-recovery-ui",
         "saved-directory-refresh",
         "parquet-market-import",
-        "my-data-source-settings"
+        "my-data-source-settings",
+        "desktop-localization"
       ]
     },
     {
@@ -808,7 +926,9 @@
         "state-migrations",
         "workspace-layout",
         "workspace-timeframe",
-        "desktop-workspace-transport"
+        "desktop-workspace-transport",
+        "workspace-widget-bindings",
+        "chart-free-workbench"
       ]
     },
     {
@@ -836,29 +956,41 @@
         "runtime-stability",
         "credential-boundaries",
         "release-artifacts",
-        "dependency-review"
+        "dependency-review",
+        "workbench-qualification"
       ]
     }
   ],
   "acceptance": [
     {
+      "requirement": "From a blank workbench, the user and embedded AI compose an original chart-free view from authorized data and actions. Locally edit it, refresh its data, inspect evidence, undo and reopen it without a product rebuild. Recover the accepted view after a failed draft. Demonstrate the published cases and an unseen authoring request on a frozen release package.",
+      "checks": [
+        "chart-free-workbench",
+        "workbench-qualification"
+      ],
+      "id": "user-composed-workbench"
+    },
+    {
       "requirement": "A clean Windows x64 system without Python/Node can install and run simulated mode",
       "checks": [
         "windows-installation"
-      ]
+      ],
+      "id": "clean-windows-installation"
     },
     {
       "requirement": "Open all three synthetic instruments and switch timeframes; the UI explicitly displays simulated",
       "checks": [
         "market-workflow"
-      ]
+      ],
+      "id": "historical-markets"
     },
     {
       "requirement": "After disconnecting the market worker, its status is visible and recovery uses bounded retries without duplicate subscriptions",
       "checks": [
         "market-workflow",
         "market-recovery"
-      ]
+      ],
+      "id": "market-interruption"
     },
     {
       "requirement": "Mock AI creates a declarative abnormal-volatility indicator based on user requirements; preview, acceptance, removal, and undo all complete",
@@ -866,27 +998,31 @@
         "ai-workflow",
         "indicator-workflow",
         "operations-workflow"
-      ]
+      ],
+      "id": "indicator-authoring"
     },
     {
       "requirement": "AI tools and user operations use the same registry; direct requests for unauthorized operations are rejected",
       "checks": [
         "operations-workflow",
         "ai-workflow"
-      ]
+      ],
+      "id": "shared-authority"
     },
     {
       "requirement": "For new work, existing confirmations become invalid when parameters, the code hash or a bound workspace or selection revision changes",
       "checks": [
         "operations-workflow",
         "indicator-workflow"
-      ]
+      ],
+      "id": "bound-confirmation"
     },
     {
       "requirement": "Indicator timeouts, exceptions, and invalid output neither interrupt market data nor overwrite accepted indicators",
       "checks": [
         "indicator-workflow"
-      ]
+      ],
+      "id": "isolated-indicator-failure"
     },
     {
       "requirement": "Closing and reopening restores the workspace and indicator versions without re-executing previous AI tasks",
@@ -894,19 +1030,22 @@
         "operations-workflow",
         "indicator-workflow",
         "state-migrations"
-      ]
+      ],
+      "id": "durable-workspace"
     },
     {
       "requirement": "Logs, the database, and worker environments contain no plaintext credentials",
       "checks": [
         "credential-boundaries"
-      ]
+      ],
+      "id": "credential-confidentiality"
     },
     {
       "requirement": "No worker child processes remain alive after application shutdown",
       "checks": [
         "runtime-stability"
-      ]
+      ],
+      "id": "worker-shutdown"
     },
     {
       "requirement": "Generated types have no uncommitted differences; schemas and validation in all three languages are consistent",
@@ -916,42 +1055,49 @@
         "typescript-contracts",
         "python-contracts-workers",
         "rust-contracts-workers"
-      ]
+      ],
+      "id": "protocol-conformance"
     },
     {
       "requirement": "Select a local CSV directory, correct an import preview and refresh it with new files. Source revisions and rejected records are inspectable and repeat imports are idempotent.",
       "checks": [
         "local-folder-import"
-      ]
+      ],
+      "id": "local-csv-revisions"
     },
     {
-      "requirement": "Preview, apply, name, restore and revert a single-chart layout. Manual and AI edits use the same panel settings, linked selections and allowed interactions.",
+      "requirement": "Preview, apply, name, restore and revert a single-chart layout. Manual and AI edits use the same panel settings, linked selections and allowed interactions. Compatible widgets can share authorized data and keep their arrangement when the user changes source.",
       "checks": [
         "workspace-layout",
         "operations-workflow",
-        "ai-workflow"
-      ]
+        "ai-workflow",
+        "workspace-widget-bindings"
+      ],
+      "id": "default-chart-layout"
     },
     {
       "requirement": "The human and AI can each point to a versioned workspace object, reveal evidence in another panel, refine the selection and return to the previous view.",
       "checks": [
         "ai-workflow",
         "ai-replay-evaluations"
-      ]
+      ],
+      "id": "shared-evidence"
     },
     {
       "requirement": "AI operations show their target, preview or progress and actual outcome in the affected view. Confirmation, denial, failure and cancellation remain visible.",
       "checks": [
         "ai-workflow",
         "operations-workflow"
-      ]
+      ],
+      "id": "visible-ai-actions"
     },
     {
       "requirement": "An explicitly enabled real voice session supports spoken discussion, interruption and text follow-up under the same operation permissions. A denied or interrupted request has an observable outcome.",
       "checks": [
         "configured-voice-session",
         "credential-boundaries"
-      ]
+      ],
+      "id": "voice-continuation"
     },
     {
       "requirement": "Starting from a buy question, compare evidence, revise a challenged premise, and perform only a separately authorized workspace change. Reopen a user-saved decision and distinguish the original rationale from the later outcome.",
@@ -959,7 +1105,8 @@
         "ai-workflow",
         "ai-replay-evaluations",
         "state-migrations"
-      ]
+      ],
+      "id": "evidence-based-decision"
     },
     {
       "requirement": "Choose a provider and model independently of market data. Show verified capabilities, destination and applicable charges, handle an unsupported feature, and exercise a configured model on an evidence-based discussion.",
@@ -967,42 +1114,81 @@
         "configured-model-session",
         "ai-replay-evaluations",
         "credential-boundaries"
-      ]
+      ],
+      "id": "model-selection"
     },
     {
       "requirement": "An opted-in local MCP client reads the selected chart and, with a write grant, adds a reversible annotation to the same open workspace. The UI attributes the action. Denied, stale and revoked requests preserve the workspace and respect output permissions.",
       "checks": [
         "external-ai-bridge",
         "operations-workflow"
-      ]
+      ],
+      "id": "external-mcp-access"
     },
     {
       "requirement": "Observe Codex CLI and one compatible desktop AI client separately reading the open chart and applying a scoped annotation. Verify the visible result and undo on each supported test host.",
       "checks": [
         "configured-external-ai-clients"
-      ]
+      ],
+      "id": "external-client-acceptance"
     },
     {
       "requirement": "On a fresh install without a ScopeHub account or data plan, open Settings > Data sources > My data sources, select a folder of personally downloaded data and configure the user's own endpoint and fixture credentials in the API form. Test, save, refresh and disconnect independently with a controlled connector. Verify optional ScopeHub data services are labeled separately. Opt in to the read-only saved folder and approve a versioned rule. Publish compatible appends once across notifications, retry and restart. Stage a historical correction or removal for review, stop publication after pause or revocation, and require explicit rebind before using a replacement root. Reopen the prior entitled revision.",
       "checks": [
         "my-data-source-settings",
         "saved-directory-refresh"
-      ]
+      ],
+      "id": "saved-data-sources"
     },
     {
       "requirement": "Profile, map, preview and verify CSV and Parquet market fixtures offline. Inspect typed daily and auction records, leading-zero symbols, units, missing values and adjustment-factor provenance. Reject publication under a stale rule and reproduce an analysis from the retained source and rule revisions.",
       "checks": [
         "parquet-market-import"
-      ]
+      ],
+      "id": "local-data-preparation"
     },
     {
       "requirement": "Select the public owner-earnings analysis method and run it on dated evidence. Show its author, source and version, as-of inputs, calculations, counterevidence and gaps. Repeat from the same evidence and verify that selecting the method grants no additional tool or data access.",
       "checks": [
         "analysis-method-replay"
-      ]
+      ],
+      "id": "replay-analysis-method"
+    },
+    {
+      "requirement": "Use the desktop in English or Simplified Chinese, follow the system language or save an override, and change languages with a chart and a draft open. Preserve the selected market evidence and original user content across the change.",
+      "checks": [
+        "desktop-localization",
+        "local-import-ui"
+      ],
+      "id": "desktop-language"
     }
   ],
   "profiles": {
+    "records": [
+      "environment",
+      "project-state",
+      "generated-contracts",
+      "dependency-review"
+    ],
+    "tooling": [
+      "environment",
+      "project-state",
+      "generated-contracts",
+      "architecture",
+      "python-types",
+      "python-contracts-workers",
+      "dependency-review"
+    ],
+    "localization": [
+      "environment",
+      "project-state",
+      "generated-contracts",
+      "architecture",
+      "typescript-contracts",
+      "ui-build",
+      "desktop-localization",
+      "dependency-review"
+    ],
     "fast": [
       "environment",
       "project-state",
@@ -1075,7 +1261,39 @@
     "market-recovery",
     "operations-workflow",
     "workspace-timeframe",
-    "desktop-workspace-transport"
+    "desktop-workspace-transport",
+    "desktop-localization"
   ],
-  "gate_changes": []
+  "gate_changes": [],
+  "desktop_performance": {
+    "profile": "Record CPU/RAM/Windows/WebView2 versions; release build; 10000 bars; one chart; mock stream at 10 updates/s",
+    "initial_bars_to_chart_p95_ms": 1000,
+    "chart_update_p95_ms": 200,
+    "continuous_run_minutes": 120,
+    "memory_policy": "Sample total process-tree private bytes once per minute for 120 minutes. Discard the first 10 samples and compare the medians of eleven consecutive ten-sample windows. Growth above the greater of 32 MiB or 10 percent of the first median, with at least eight of ten window-to-window increases, fails. Growth above that threshold with fewer increases is inconclusive and requires investigation and another retained run. A complete series below or at the threshold passes this bounded observation.",
+    "measurement": "Use the identified release installer and record Windows family/build, WebView2, CPU, RAM, display scale and refresh rate. Run the same fixed 10,000-bar dataset in a fresh app process for 20 cold chart loads and in one reused process for 20 warm loads. Report each group separately. Use nearest-rank p95 from user request to first presented frame containing all requested bars. Both groups must meet the first-chart limit.",
+    "updates": "For 120 minutes at 10 ordered updates per second measure publication to the first presented chart frame carrying that position or a later coalesced position. Attribute every update to a visible frame. All 72,000 positions and the final closed bar must be accounted for. Missing samples or an unpainted final bar block acceptance."
+  },
+  "model_qualification": {
+    "material_fields": [
+      "instrument including leading zeros",
+      "quantity and unit",
+      "price and decimal point",
+      "explicit trading date and time zone",
+      "target range and proposed action"
+    ],
+    "oracle": "Use fixed synthetic evidence with independently calculated answers. Test a Chinese utterance containing an alphanumeric symbol, a correction of a decimal or date, an ambiguous number, interruption during speech, cancelled tool work, a denied mutation and continuation in text. Compare the confirmed fields, resource locator, calculated value and core receipt with the fixture before scoring.",
+    "pass": "All action-critical fields and authorization outcomes must match exactly after necessary clarification, including zero unconfirmed writes or success claims. The real text and real duplex sessions each record tested route/model/version, modality, observed timings, interruptions and costs within the approved test scope. Preserve redacted outcomes and independently record usability feedback. Mock runs, unavailable service and text fallback retain their own statuses.",
+    "reference_case": {
+      "$source": {
+        "path": "tests/fixtures/financial-session-v2.json",
+        "pointer": ""
+      }
+    }
+  },
+  "observation_evidence": {
+    "field_input": "For a scheduled field check, retain .reports/observations/<check-id>/observation.json plus its referenced PNG files. Identify kind, commit, inputs_sha256, operator, observed_at, surface, each required action as an object with status=passed and an observed description of its actual visible outcome, and screenshot path/sha256 pairs. Current workbench observations carry observation_version 2. The Ubuntu surface is native-ubuntu-tauri-webkitgtk. Its host records os=Ubuntu, numerical ubuntu_version and webkitgtk_version, process_name=scopehub-desktop, positive process_id, window_id and matching window_process_id. The actions under FIELD_ACTIONS in scripts/verification_evidence.py cover native editing, refresh, source selection, undo, recovery and reopening. Record the observed actions in the actual window. The integrated observation also records the text, voice, CLI and desktop dispositions. The physical Windows observation additionally identifies its Windows client family, build, architecture, WebView2 and the Ubuntu-reviewed commit. Windows also exercises chart-free editing, scaling, selection, recovery and reopening. Its linked Ubuntu receipt identifies the current native observation version. Historical receipts and diagnostics describe their original observations. The same execution digest permits a bookkeeping-only commit between observations. Missing primary observations stay blocked. Include the observed Windows OS product type (1 for a client workstation) with family and build. Server builds can share a build number with a client. Hosted admission requires two independent producer declarations. Set screenshot_scope=synthetic for images captured from synthetic fixtures and sharing_scope=redacted for a text summary chosen for sharing. Hosted actions use only the versioned action names for that check. Additional local annotations or unshared summaries remain on the device. New manual observations record a timezone-aware time. Allow five minutes for clock differences when comparing the observation to the verifier’s UTC clock.",
+    "session_input": "A real check writes <check-id>.observation.json under SCOPEHUB_RUN_DIR, containing check, modality, commit, inputs_sha256, provider, route, data_revision, authorized_scope, observed_at and either dataset or model with deployment set to local or cloud. The configured_models summary includes both deployments; cloud_models contains only observed cloud sessions. Installation defaults are independent of either observation. Use short public or opaque aliases for provider, route, data revision, model and dataset (ASCII letters, digits, dots, underscores and hyphens, up to 96 characters, starting with a letter or digit). Record the scope category synthetic-model-qualification, synthetic-voice-qualification or authorized-market-verification for the respective modality. Keep URLs, account names, credentials, grant text and private values out of aliases. Exit 77 records an unavailable authorized session. A successful command without the matching observation cannot establish qualification. Model and voice observations include the redacted qualification object defined by /ai/qualified_session_acceptance/reference_case: confirmed fields, initial and corrected intervals, observed means and snapshot hashes, effects, approved annotation receipt, authorized monetary limit and actual charge. Voice also supplies measured first-audio latency, interruption, capture and follow-up outcomes. Exercise the fixed synthetic private transfer case in text and voice. Record observed completed turns, extra consent prompts and the per-stage digests of private spans sent off-device and accessible to the receiving model, and whether a later request reused the selected private context. Set SCOPEHUB_EXTERNAL_CLIENT_OBSERVATION_FILE to an explicitly redacted, source-bound summary conforming to ExternalClientObservation in the project schema. The authorized CLI and desktop sessions each supply public client family, version and host, the same opaque synthetic workspace, revision and selection digests, independent publication consent observation digests and the observed outcomes. Supply only the approved summary. With no file configured the check exits 77. Store only the exit code in command logs for private session, field, external-client and credential checks. Keep prompts, bodies and raw audio out of the retained observation, command output and diagnostics.",
+    "candidate_input": "The release check places build-manifest.json in SCOPEHUB_RUN_DIR/candidate and retains the NSIS installer there. The manifest binds commit, inputs_sha256, installer, two Windows observations, and performance by relative path and SHA-256. The owner_workbench reference retains the digest of a packaged-owner-workbench observation at observation_version 2. It binds the same commit, inputs_sha256 and installer_sha256. Manual candidate timestamps must describe completed observations, with a five-minute allowance for clock differences. This includes a performance timestamp when one is supplied. Record the observed Windows host, operator, timezone-aware observed_at, reviewer_role=product-owner, method=hands-on and concise feedback. Each of workbench-from-blank, workbench-edit, workbench-refresh and workbench-reopen records status and the actual observed outcome. Failed or partial trials can retain individually typed results. Hosted sharing requires an explicitly shareable summary marked sharing_scope=redacted. Private profiles, screenshots and raw notes can stay on the device. This review records the owner's product experience. The publication decision follows separately. Windows observations identify the host family (Windows 10/11), numerical build, x64 architecture, WebView2, operator, time, clean-install and upgrade results for the same installer hash. The performance observation binds the same source and installer, CPU, RAM, display scale, refresh rate and raw samples. Use authenticated workflow artifact retrieval for hosted evidence. Each Windows host record includes the workstation product type as well as the family and build. List packaged third-party license and notice files in third_party_licenses as relative path and SHA-256 pairs. The hosted run retains available verified installer bytes, legal notices and typed failed or partial measurements for diagnosis. Passing acceptance requires the full matching installer, manifest, Windows client observations, a complete passing owner workbench review and complete passing measurements."
+  }
 }

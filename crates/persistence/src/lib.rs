@@ -10,7 +10,7 @@ mod reviewed_import;
 mod storage;
 mod workspace_layout;
 
-use std::{fmt, path::Path, time::Duration};
+use std::{fmt, num::NonZeroU8, path::Path, time::Duration};
 
 use rusqlite::{
     Connection, OpenFlags, OptionalExtension, Row, TransactionBehavior, config::DbConfig, params,
@@ -18,12 +18,12 @@ use rusqlite::{
 use scopehub_application::{
     APPLY_LAYOUT, Actor, ChartEvidenceRef, ChartEvidenceStatus, DecisionNoteBackupData,
     DecisionNoteChange, DecisionNoteMutation, DecisionNoteReplay, DecisionNoteRestorePlan,
-    IndicatorLayerRef, IndicatorLayerUndo, IndicatorVersionRecord, PrivateRecordPlan,
-    SET_TIMEFRAME, StoredLocalDataset, StoredWorkspaceView, Timeframe, UNDO, WorkspaceBinding,
-    WorkspaceChange, WorkspaceLayoutChange, WorkspaceLayoutSnapshot, WorkspaceLayoutState,
-    WorkspaceReceipt, WorkspaceReplay, WorkspaceReplayKey, WorkspaceSourcePreference,
-    WorkspaceState, WorkspaceStore, WorkspaceTransaction, WorkspaceUndoAccess, WorkspaceUndoTarget,
-    failure,
+    IndicatorLayerRef, IndicatorLayerUndo, IndicatorVersionRecord, LocalApiConnection,
+    PrivateRecordPlan, SET_TIMEFRAME, StoredLocalDataset, StoredWorkspaceView, Timeframe, UNDO,
+    WorkspaceBinding, WorkspaceChange, WorkspaceLayoutChange, WorkspaceLayoutSnapshot,
+    WorkspaceLayoutState, WorkspaceReceipt, WorkspaceReplay, WorkspaceReplayKey,
+    WorkspaceSourcePreference, WorkspaceState, WorkspaceStore, WorkspaceTransaction,
+    WorkspaceUndoAccess, WorkspaceUndoTarget, failure,
 };
 use scopehub_domain::protocol::{
     DecisionNoteDate, DecisionNoteReadOutput, Error, ErrorCode, PrivateRecordArchiveEntry,
@@ -42,7 +42,8 @@ const FOLDER_MANIFEST_SCHEMA_VERSION: i64 = 7;
 const PRIVATE_RECORD_SCHEMA_VERSION: i64 = 8;
 const WORKSPACE_LAYOUT_SCHEMA_VERSION: i64 = 9;
 const INDICATOR_VERSIONS_SCHEMA_VERSION: i64 = 10;
-const SCHEMA_VERSION: i64 = INDICATOR_VERSIONS_SCHEMA_VERSION;
+const LOCAL_API_SCHEMA_VERSION: i64 = 11;
+const SCHEMA_VERSION: i64 = LOCAL_API_SCHEMA_VERSION;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum OpenWorkspaceError {
@@ -81,6 +82,24 @@ impl From<rusqlite::Error> for OpenWorkspaceError {
     }
 }
 
+/// Dispatch the early ACL worker entry in a Windows workspace host.
+#[cfg(windows)]
+pub fn run_workspace_acl_worker() -> Option<i32> {
+    storage::run_acl_worker()
+}
+
+#[cfg(windows)]
+#[doc(hidden)]
+pub fn use_workspace_acl_test_host(filter: &'static str) {
+    scopehub_platform::workspace_acl::use_test_host(filter);
+}
+
+#[cfg(windows)]
+#[doc(hidden)]
+pub fn run_workspace_acl_test_worker() {
+    storage::run_acl_test_worker();
+}
+
 /// An owned connection fixed to one profile and workspace until it is dropped.
 pub struct SqliteWorkspace {
     connection: Connection,
@@ -92,6 +111,12 @@ impl SqliteWorkspace {
     /// must already be private. New storage files must use private creation.
     pub fn prepare_profile_root(profile_root: &Path) -> Result<(), OpenWorkspaceError> {
         storage::prepare_profile_root(profile_root).map_err(|_| OpenWorkspaceError::Database)
+    }
+
+    /// Prepare disposable test profiles with the ordinary filesystem policy.
+    #[doc(hidden)]
+    pub fn prepare_profile_pool(parent: &Path, count: NonZeroU8) -> Result<(), OpenWorkspaceError> {
+        storage::prepare_profile_pool(parent, count).map_err(|_| OpenWorkspaceError::Database)
     }
 
     /// Open the database in the pre-provisioned profile directory. Both
@@ -272,6 +297,10 @@ fn migrate(connection: &Connection, binding: &WorkspaceBinding) -> Result<(), Op
     if version < INDICATOR_VERSIONS_SCHEMA_VERSION {
         connection.execute_batch(include_str!("indicator_versions.sql"))?;
         record_migration(connection, INDICATOR_VERSIONS_SCHEMA_VERSION)?;
+    }
+    if version < LOCAL_API_SCHEMA_VERSION {
+        connection.execute_batch(include_str!("local_api.sql"))?;
+        record_migration(connection, LOCAL_API_SCHEMA_VERSION)?;
     }
     Ok(())
 }
@@ -563,6 +592,42 @@ struct SqliteTransaction<'a> {
 }
 
 impl WorkspaceTransaction for SqliteTransaction<'_> {
+    fn local_api_connection(&self) -> Result<Option<LocalApiConnection>, Error> {
+        self.connection
+            .query_row(
+                "SELECT id, name, origin, rule_version FROM local_api_connection WHERE singleton = 1",
+                [],
+                |row| {
+                    Ok(LocalApiConnection {
+                        id: row.get(0)?,
+                        name: row.get(1)?,
+                        origin: row.get(2)?,
+                        rule_version: row.get(3)?,
+                    })
+                },
+            )
+            .optional()
+            .map_err(store_error)
+    }
+
+    fn save_local_api_connection(&mut self, connection: &LocalApiConnection) -> Result<(), Error> {
+        self.connection.execute(
+            "INSERT INTO local_api_connection (singleton, id, name, origin, rule_version) VALUES (1, ?1, ?2, ?3, ?4)
+             ON CONFLICT(singleton) DO UPDATE SET id = excluded.id, name = excluded.name, origin = excluded.origin, rule_version = excluded.rule_version",
+            params![connection.id, connection.name, connection.origin, connection.rule_version],
+        ).map_err(store_error)?;
+        Ok(())
+    }
+    fn disconnect_local_api_connection(&mut self, id: &str) -> Result<bool, Error> {
+        self.connection
+            .execute(
+                "DELETE FROM local_api_connection WHERE singleton = 1 AND id = ?1",
+                [id],
+            )
+            .map(|removed| removed == 1)
+            .map_err(store_error)
+    }
+
     fn state(&self) -> Result<WorkspaceState, Error> {
         state(self.connection, &self.binding.workspace_id)
     }
@@ -713,8 +778,11 @@ impl WorkspaceTransaction for SqliteTransaction<'_> {
         }
     }
 
-    fn local_evidence_display_allowed(&self, revision_id: &str) -> Result<bool, Error> {
-        local_dataset::display_allowed(self.connection, revision_id)
+    fn local_evidence_display_status(
+        &self,
+        revision_id: &str,
+    ) -> Result<scopehub_application::FrozenWorkspaceSourceStatus, Error> {
+        local_dataset::display_status(self.connection, revision_id)
     }
 
     fn indicator_trusted_python_allowed(&self, instrument_id: &str) -> Result<bool, Error> {

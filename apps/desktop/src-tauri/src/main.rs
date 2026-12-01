@@ -4,9 +4,15 @@
 compile_error!(
     "Use pnpm desktop:dev on Ubuntu or native Windows x64 to run the ScopeHub desktop host."
 );
+#[cfg(all(target_os = "linux", scopehub_desktop_host, not(debug_assertions)))]
+compile_error!("Use native Windows x64 for ScopeHub release builds.");
 
 #[cfg(scopehub_desktop_host)]
 fn main() {
+    #[cfg(windows)]
+    if let Some(exit) = scopehub_persistence::run_workspace_acl_worker() {
+        std::process::exit(exit);
+    }
     use scopehub_desktop::bridge;
     use std::ffi::OsStr;
     use tauri::Manager;

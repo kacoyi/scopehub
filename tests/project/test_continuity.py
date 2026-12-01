@@ -18,13 +18,14 @@ from scripts.project import (
     project_definition_hash, read_json, source_identity, task_definition_hash, workfront,
 )
 
-from tests.project.fixtures import records, task_by_id
+from tests.project.fixtures import isolated_git_environment, records, task_by_id
 
 REPO = Path(__file__).resolve().parents[2]
 
 
 class ProjectFixture(unittest.TestCase):
     def setUp(self):
+        self.enterContext(isolated_git_environment())
         # Synthetic repositories must not inherit provenance from the outer CI job.
         isolated_env = patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'})
         isolated_env.start()
@@ -237,6 +238,23 @@ class ContinuityTests(ProjectFixture):
         path.write_bytes(json_bytes(catalog))
         self.assertNotEqual(before, source_identity(self.root)['sha256'])
 
+    def test_source_identity_observes_unborn_detached_and_dirty_checkout(self):
+        unborn = source_identity(self.root)
+        self.assertIsNone(unborn['git_head'])
+        self.assertTrue(unborn['working_tree_dirty'])
+        subprocess.run(['git', 'add', '.'], cwd=self.root, capture_output=True, check=True)
+        subprocess.run(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                        'commit', '-qm', 'Preserve fixture'], cwd=self.root, capture_output=True, check=True)
+        head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=self.root).decode('ascii').strip()
+        subprocess.run(['git', 'switch', '-q', '--detach'], cwd=self.root, capture_output=True, check=True)
+        clean = source_identity(self.root)
+        self.assertEqual(head, clean['git_head'])
+        self.assertFalse(clean['working_tree_dirty'])
+        (self.root / 'implementation.py').write_text('value = 2\n', encoding='utf-8')
+        dirty = source_identity(self.root)
+        self.assertEqual(head, dirty['git_head'])
+        self.assertTrue(dirty['working_tree_dirty'])
+
     def test_acceptance_bindings_cannot_silently_drop_a_requirement(self):
         path = self.root / 'project/checks.json'
         catalog = read_json(path)
@@ -317,6 +335,13 @@ class ContinuityTests(ProjectFixture):
 
 
 class FixtureIsolationTests(unittest.TestCase):
+    def test_feedback_comparisons_use_only_the_fixture_history(self):
+        external = {'SCOPEHUB_REVIEW_BASE': 'outer-pr-base', 'SCOPEHUB_CHECKPOINT_BASE': 'outer-checkpoint'}
+        with patch.dict(os.environ, external):
+            with isolated_git_environment():
+                self.assertFalse(external.keys() & os.environ.keys())
+            self.assertEqual(external, {key: os.environ[key] for key in external})
+
     def test_setup_copies_only_the_canonical_schema(self):
         fixture = ProjectFixture()
         try:

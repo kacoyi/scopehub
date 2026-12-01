@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-204",
+  "task_definition_sha256": "75bde67df48bfb9f5435c31e1992b3628d09bc255181a8b4f71e2a95a72d5653",
+  "run_id": "20261130T111219.731040Z-b5aa18e4",
+  "recorded_at": "2026-11-30T11:14:28.002220+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "d1a6d1d81b5c7e945e592af42918c6d009e6fc3bdb9843d6a5891cc320b12139",
+    "file_count": 644,
+    "git_head": "78d5aa80ec369dc2c5470e757079884c504d5abc",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "ffdecfe3818099b2c15d551f0a5dc34f85816702d49fbc1dd05e49d3b57237ed",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/maintenance-intake-20261130/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/maintenance-intake-20261130/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "984df8b1ead67c35ac208383e144ad0355984d8fcdea8f55d10533e7988fa496"
+    },
+    {
+      "id": "architecture",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/maintenance-intake-20261130/.venv/bin/python",
+        "scripts/check_architecture.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "21394e146442aeb8b6a2927b16e5377ec5098398d42b0b7ad4f232b27003b445"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/maintenance-intake-20261130/.venv/bin/python",
+        "-m",
+        "scripts.python_suite"
+      ],
+      "exit_code": 0,
+      "log_sha256": "17c5a135b5d1ea667c3f5d0c3163707a9082ceb1b17f078a0d8b0efb06ccae75"
+    }
+  ],
+  "project_definition_sha256": "5009a6744c8dc057f86b89ff6cdc8c1de4af5934eebbd70a932af924c537d358",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee."
+}
