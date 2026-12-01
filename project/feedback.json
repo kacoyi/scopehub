@@ -10805,7 +10805,7 @@
       "id": "proposal-c-cold-session-dispatch",
       "source": "Protected main a9b8055b, ordinary project status and M0-209 implementation context, and project/delivery.json engagement repository-cleanup.",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "observation": "After M1-050 integrated, the overview still dispatches maintenance-engagement, context advertises a frozen managed Herdr launch and the cleanup workstream still directs the reader to begin M1-050.",
       "task_ids": [
         "M0-209"
@@ -10815,14 +10815,18 @@
         "python-contracts-workers"
       ],
       "diagnostic_reports": [],
-      "resolution": null,
+      "resolution": {
+        "cause": "Normal startup prioritized the maintenance engagement and advertised the frozen managed host instead of following the approved delivery phase.",
+        "correction": "Use the approved task order for ordinary overview and default context, keep the maintenance obligation visible, and replace the stale workstream instruction.",
+        "prevention": "Exercise approved baseline and post-import history, the native trial wait, and ordinary independent review navigation."
+      },
       "deferral_reason": null
     },
     {
       "id": "product-pr-consumer-and-python-selection",
       "source": "Protected main a9b8055b. Replay of 20 mixed product merges among its 65 most recent merges. Windows weekly 46437497982.",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "observation": "The hosted full profile includes the governance Python suite while excluding local-folder-import, workspace-layout, model-connection-workflow and native renderer interaction. The local import test can skip the required bridge when it is absent. An executable ledger edit alone is classified as ordinary records.",
       "task_ids": [
         "M0-209"
@@ -10832,7 +10836,11 @@
         "python-contracts-workers"
       ],
       "diagnostic_reports": [],
-      "resolution": null,
+      "resolution": {
+        "cause": "The full change profile ran governance discovery while task-specific desktop consumers were absent, and a selected native import could skip on a missing binary.",
+        "correction": "Use semantic ledger comparison, disjoint Python discovery and native aggregate checks. Run the four shared consumers for product changes and prepare the real import fixture at worker scope.",
+        "prevention": "Replay actual mixed product diffs, semantic ledger and unknown-input controls. Check the union of case identities, require real native consumers, and fail when the selected Rust bridge is unavailable."
+      },
       "deferral_reason": null
     },
     {
@@ -10870,7 +10878,7 @@
       "id": "product-profile-timing-accounting",
       "source": "Independent M0-209 review of 4875a4befdb3d67d9764c82c089beb5823664b1a, compared with protected main 433cf4445afb7937a387ad62b69d8fb360f6707c.",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "observation": "The Linux product harness passed all 31 applicable checks while its unsupported Windows native build excluded the successful timing sample. A native four-lane product fixture used only the core harness start and lost per-lane cache provenance, so its measured setup and harness intervals and warm cohort were incorrect. A second independent review replayed the compact and full originals from PR run 46649202509. Compact intake trusted a positive flag despite a failed or omitted consumer and a four-producer product sample could claim a historical workspace cache instead of recovery. An older negative Linux compact flag also disagreed with its matching full report.",
       "task_ids": [
         "M0-209"
@@ -10879,7 +10887,11 @@
         "python-contracts-workers"
       ],
       "diagnostic_reports": [],
-      "resolution": null,
+      "resolution": {
+        "cause": "The pilot used an incomplete Linux coverage classification and did not retain all four Windows lane starts and cache states. The compact reader accepted evidence the full reader would reject.",
+        "correction": "Publish and qualify the underlying check results, record all four producer observations, and withdraw automatic product budget comparison after the independent stop disposition. The original Actions jobs supply the delivery measurements.",
+        "prevention": "Strict native input and malformed compact controls protect the raw measurement. Original and truncated attempts stay out of automatic product cohorts. M0-206 owns product-timing-incomplete-windows-attempt-layout."
+      },
       "deferral_reason": null
     },
     {
