@@ -475,7 +475,8 @@ def main():
     stopped = False
     catalog = project['catalog']['checks']
     hosted_full = ci is not None and not (args.task or args.profile or args.fail_fast)
-    overlap = (hosted_full and not args.ci_windows_lane and
+    # The Windows Python suite needs the runner to itself even on unsplit weekly and manual runs.
+    overlap = (hosted_full and platform.system() != 'Windows' and
                not any(env.get(key) for key in ('CARGO_TARGET_DIR', 'CARGO_BUILD_TARGET_DIR', 'CARGO_BUILD_BUILD_DIR')))
     concurrent_results = {}
     if args.ci_windows_aggregate:

@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "task_id": "M0-207",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "2f13c5a3b8e796cf7cd95da6ccb94da7b15b576d",
+      "scope": "Review the bounded full Windows weekly producer correction against protected main. Inspect the implementation, distinguishing regression, unchanged discovery and the separate M0-206 obligations. The hosted control must be considered separately from code review.",
+      "supersedes": null,
+      "requested_at": "2026-12-01T05:09:59.204017+00:00",
+      "request_id": "443c3faad323623e062afef710fdc638ed89e442818e0eae33e08c31a33fb1a2",
+      "evidence_sha256": "2e3d5ed4bac192f08958010d4f643394f7c74431e8236a1f70d2a1bdb8a5046d"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "2f13c5a3b8e796cf7cd95da6ccb94da7b15b576d",
+      "verdict": "approved",
+      "decision": "APPROVE M0-207 2f13c5a3b8e796cf7cd95da6ccb94da7b15b576d",
+      "scope": "APPROVE M0-207 2f13c5a3b8e796cf7cd95da6ccb94da7b15b576d",
+      "observation": "The change makes Python finish before the Rust build starts.",
+      "reviewer": "Codex gpt-6.2-astra, read-only, high, session 01a23002-d7e4-7e53-a5ac-be92b46e0548",
+      "original_sha256": "c58f2f96ff25e9dd9a9d2bc2cc772974d77a22572db7c5e2cb504fc67d61b89c",
+      "response_id": "795ff3ff08bc6390b72cd83bf3e5e9538ebfca83eefd9e55f9fbe586aa857fc0",
+      "response_sha256": "ee7527a042fa5fe1971680b33fca6963bcb4c6fc11cf7a7f40e416a8bc2dcd1f",
+      "legacy_response_sha256": "1f6c7832f8355244c88814bc17f6961e6b7f57d460d1459f98ee1d21b1440261",
+      "observation_body_sha256": "3d013cb8462fbb355fb2df02566c1cbea2045b61444af37af20cc22c737019c6",
+      "event": {
+        "id": "msg_02d907d7ac843b8d016b0e56f6197087d0853ff6fefa046c12",
+        "timestamp": "2026-12-01T05:11:23.280Z"
+      },
+      "supersedes": "443c3faad323623e062afef710fdc638ed89e442818e0eae33e08c31a33fb1a2",
+      "evidence_sha256": "a28b1764d5ca219f546409e4790e8c0d776135f8787e1ac659bd26e689d82a08"
+    }
+  ]
+}
