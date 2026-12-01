@@ -10772,6 +10772,22 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "csv-chart-legend-and-shared-evidence-precision",
+      "source": "Independent Gemini 4 Neon High review on 3a15d13e87029d8aaac7596455c36787ec327650, separately reproduced in Chromium on the actual PriceChart and FrozenEvidenceControls components with a synthetic projected-row reply, in en and zh-Hans. The owner bounded M1-050 to the normalized preview and published source-row tables.",
+      "severity": "major",
+      "status": "open",
+      "observation": "For a CSV bar with stored close 1234567890123456.25 and volume 1000000000000000128, the selected-bar legend shows 1234567890123456.2 and 1000000000000000100. Inspect shared bar renders the same close as 1234567890123456.2. Compare a chart, its shared evidence and the corrected published table at the same revision and selected time before accepting the human-AI chart workflow. Ordinary decimals, declared price ticks, unknown volume and existing snapshot access are relevant controls.",
+      "task_ids": [
+        "M4-001"
+      ],
+      "regression_checks": [
+        "market-workflow",
+        "ai-workflow"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
