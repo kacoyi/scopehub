@@ -42,6 +42,19 @@ def run_suite(cwd, *extra_args, suite_dir=None, timeout=30):
 
 
 class PythonSuiteTests(unittest.TestCase):
+    def test_product_and_project_inventory_partition_full_discovery(self):
+        def identities(group):
+            loader = unittest.TestLoader()
+            suite = python_suite.discover_group(loader, group)
+            self.assertEqual([], loader.errors)
+            return [case.id() for case in python_suite.test_cases(suite)]
+
+        product, governance = identities('product'), identities('project')
+        self.assertTrue(product and governance)
+        self.assertFalse(set(product).intersection(governance))
+        self.assertTrue(all(name.startswith('tests.project.') for name in governance))
+        self.assertCountEqual(product + governance, identities('all'))
+
     def test_parallel_sharding_matches_serial_and_preserves_hooks(self):
         with tempfile.TemporaryDirectory() as temporary:
             workspace = Path(temporary)

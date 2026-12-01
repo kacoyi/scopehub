@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "id": "0031",
+  "title": "Separate product Python verification while preserving native consumer and ledger integrity",
+  "status": "accepted",
+  "recorded_at": "2026-12-01",
+  "context": "The original Windows weekly Python discovery contained 834 repository-control cases. The protected change catalog omitted the folder import, workspace, model connection and WebView2 consumers. Progress frequently travels with implementation in the same Git comparison.",
+  "decision": "Extend ADR 0026 using the verified PR merge or push range. Ordinary product source and product tests with existing administrative updates use product Python discovery, the established change gates and four shared desktop consumers. Native Windows runs the compiled WebView2 probe. A change to selection, policy, harness behavior or an unknown comparison runs full governance and consumer checks. The unscoped weekly and historical task routes keep the canonical Python identity and full discovery. Existing records-only and catalog wording profiles retain their measured boundaries.",
+  "authority": "Proposal C approved on November 30 and refined in the December 1 execution handoff under ADR 0007.",
+  "alternatives": [
+    {
+      "option": "Run governance based on the presence of any project ledger path.",
+      "reason": "Administrative progress accompanying an ordinary product change would restore the entire governance suite without a change to its behavior."
+    }
+  ],
+  "consequences": [
+    "Protected history and record validation still run on both ordinary required contexts. Results identify the executed profile, case inventory, selected checks and omissions.",
+    "The four consumers cover shared state and dispatch across the desktop. Their execution cost belongs to the comparison. M0-206 retains the wider latency budget."
+  ],
+  "supersedes": [],
+  "related_decisions": [
+    "0004",
+    "0007",
+    "0026"
+  ],
+  "revisit_when": [
+    "The measured cost of the conservative four-consumer group dominates product delivery or a missed dependency escapes its coverage."
+  ]
+}

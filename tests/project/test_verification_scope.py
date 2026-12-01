@@ -51,7 +51,8 @@ class VerificationScopeTest(unittest.TestCase):
         self.write('.gitignore', '*.ignored\n')
         self.write('AGENTS.md', '# Contributor guidance\n')
         self.write('README.md', '# Documentation\n')
-        self.write(LEDGER, {'tasks': []})
+        self.write(LEDGER, {'tasks': [{'id': 'M0-060', 'status': 'planned', 'checks': ['project-state']}]})
+        self.write('project/feedback.json', {'items': [{'id': 'finding', 'status': 'open'}]})
         self.write(CATALOG, {
             'checks': [
                 {'id': 'catalog-check', 'status': 'implemented'},
@@ -190,8 +191,8 @@ class VerificationScopeTest(unittest.TestCase):
         paths = {
             'README.md': '# Updated documentation\n',
             'contracts/references.json': {'references': []},
-            LEDGER: {'tasks': ['fixture']},
-            'project/feedback.json': {'feedback': []},
+            LEDGER: {'tasks': [{'id': 'M0-060', 'status': 'active', 'checks': ['project-state']}]},
+            'project/feedback.json': {'items': [{'id': 'finding', 'status': 'addressed'}]},
             'project/evidence/M0-060-0123456789abcdef.json': {'task_id': 'M0-060'},
             'contracts/reviews/task-decisions/M0-060.json': {'task_id': 'M0-060'},
         }
@@ -202,6 +203,19 @@ class VerificationScopeTest(unittest.TestCase):
         decision = self.ci(self.push(head), checkout=head)
         self.assertEqual((decision['profile'], decision['change_count']), ('records', len(paths)))
         self.assertEqual(decision, committed_scope(self.root, self.base, head))
+
+    def test_product_and_progress_use_the_product_checks_but_authority_requires_full(self):
+        source = 'python/providers/csv_bar_mapping.py'
+        self.write(source, 'def read_price(row): return row[0]\n')
+        self.edit(LEDGER, lambda doc: doc['tasks'][0].update(status='active', next_action='verify'))
+        self.write('project/evidence/M0-060-0123456789abcdef.json', {'task_id': 'M0-060'})
+        head = self.commit('product with progress and receipt')
+        self.assertEqual(self.ci(self.push(head), checkout=head)['profile'], 'product')
+        self.edit(LEDGER, lambda doc: doc['tasks'][0].update(checks=['environment']))
+        amended = self.commit('change executable selection')
+        self.assertEqual(self.ci(self.push(amended), checkout=amended)['profile'], 'full')
+        self.edit(LEDGER, lambda doc: doc['tasks'].append(doc['tasks'][0].copy()))
+        self.assert_local('full', 1, '--base', 'HEAD')
 
     def test_every_git_local_selector_requires_an_explicit_checkout_policy(self):
         local = set(self.git('rev-parse', '--local-env-vars').decode('ascii').splitlines())
@@ -267,7 +281,7 @@ class VerificationScopeTest(unittest.TestCase):
                 self.assertIn('ambiguous', decision['reason'])
 
     def test_tooling_and_localization_can_each_accompany_records(self):
-        self.edit(LEDGER, lambda doc: doc['tasks'].append('records'))
+        self.edit(LEDGER, lambda doc: doc['tasks'][0].update(status='active'))
         self.edit(DEVELOPMENT, lambda doc: doc['herdr']['reasoning_efforts'].append('xhigh'))
         self.write(HERDR_TEST, 'def test_fixture():\n    assert 2 + 2 == 4\n')
         self.assert_local('tooling', 3)
@@ -388,8 +402,8 @@ class VerificationScopeTest(unittest.TestCase):
         self.assert_local('full', 2)
 
     def test_intent_to_add_uses_worktree_content(self):
-        path = 'project/feedback.json'
-        self.write(path, {'feedback': []})
+        path = 'project/evidence/M0-060-0123456789abcdef.json'
+        self.write(path, {'task_id': 'M0-060'})
         self.git('add', '-N', '--', path)
         self.assert_local('records', 1)
         self.write(path, b'not JSON\n')
@@ -418,7 +432,8 @@ class VerificationScopeTest(unittest.TestCase):
 
     @unittest.skipIf(os.name == 'nt', 'Unprivileged symlinks are unavailable on some Windows hosts')
     def test_untracked_symlink_is_full(self):
-        (self.root / 'project/feedback.json').symlink_to('tasks.json')
+        (self.root / 'project/evidence/M0-060-0123456789abcdef.json').parent.mkdir(exist_ok=True)
+        (self.root / 'project/evidence/M0-060-0123456789abcdef.json').symlink_to('../tasks.json')
         decision, _ = self.cli()
         self.assertEqual(decision['profile'], 'full')
         self.assertIn('unsafe mode', decision['reason'])
@@ -719,12 +734,12 @@ class VerificationScopeTest(unittest.TestCase):
         self.write('unknown.py', 'fixture\n')
         decision, lines = self.cli('--run')
         self.assertEqual(decision['profile'], 'full')
-        self.assertEqual(list(map(json.loads, lines)), [history, ['check.py']])
+        self.assertEqual(list(map(json.loads, lines)), [history, ['check.py', '--change']])
         _, lines = self.cli('--run', env={**self.env, 'HISTORY_EXIT': '7'}, code=7)
         self.assertEqual(list(map(json.loads, lines)), [history])
         decision, lines = self.cli('--run', '--base', 'unavailable')
         self.assertEqual((decision['profile'], decision['base']), ('full', None))
-        self.assertEqual(list(map(json.loads, lines)), [['check.py']])
+        self.assertEqual(list(map(json.loads, lines)), [['check.py', '--change']])
 
         self.git('restore', '--', LOCALE)
         (self.root / 'unknown.py').unlink()
@@ -737,7 +752,7 @@ class VerificationScopeTest(unittest.TestCase):
         decision, lines = self.cli('--run', '--base', 'main')
         self.assertEqual((decision['profile'], decision['base']), ('full', divergent_base))
         self.assertIn('ancestor', decision['reason'])
-        self.assertEqual(list(map(json.loads, lines)), [history, ['check.py']])
+        self.assertEqual(list(map(json.loads, lines)), [history, ['check.py', '--change']])
         _, lines = self.cli('--run', '--base', 'main', env={**self.env, 'HISTORY_EXIT': '7'}, code=7)
         self.assertEqual(list(map(json.loads, lines)), [history])
 
@@ -747,7 +762,7 @@ class VerificationScopeTest(unittest.TestCase):
         decision, lines = self.cli('--run', '--base', base, cwd=shallow)
         self.assertEqual((decision['profile'], decision['base']), ('full', base))
         self.assertIn('Shallow', decision['reason'])
-        self.assertEqual(list(map(json.loads, lines)), [['project.py', 'history', '--base', base], ['check.py']])
+        self.assertEqual(list(map(json.loads, lines)), [['project.py', 'history', '--base', base], ['check.py', '--change']])
 
     def test_read_blobs_batches_existing_missing_and_rejects_invalid_paths(self):
         self.write('a.txt', 'alpha\nwith newline')

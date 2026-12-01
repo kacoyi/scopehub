@@ -22,6 +22,34 @@ from tests.project.test_continuity import ProjectFixture
 
 
 class ProductHistoryContextTests(unittest.TestCase):
+    def test_approved_cold_session_uses_phase_order_and_an_independent_source_view(self):
+        root = Path(__file__).resolve().parents[2]
+        project = load_project(root)
+        order = ('M1-050', 'M0-209', 'M1-031', 'M0-210')
+        project['ledger']['focus_task_id'] = 'M4-001'
+        project['tasks']['M0-208']['status'] = 'done'
+        for index in (0, 1, 3):
+            key = order[index]
+            with self.subTest(task=key), patch('scripts.project.load_project', return_value=project):
+                for pos, task_id in enumerate(order):
+                    project['tasks'][task_id]['status'] = 'done' if pos < index else 'planned'
+                state = workfront(root)
+                self.assertEqual(key, state['ready_task_ids'][0])
+                self.assertEqual(key, state['focus']['id'])
+                # Isolate phase dispatch from genuinely urgent incidents in the running checkout.
+                state.update(unresolved_feedback=[], feedback_needing_assignment=[], retained_failures={},
+                             periodic_reviews=[], verification_budget={})
+                overview = status_view(state, overview=True, read_only=True)
+                self.assertIn(f'context {key}', overview['next']['command'])
+                self.assertIn('engagement', overview['maintenance'])
+                for phase in ('implement', 'verify'):
+                    context = task_context(root, phase=phase, read_only=True)
+                    self.assertEqual(key, context['task']['id'])
+                    self.assertNotIn('launch', context['development_host'])
+                    if phase == 'verify':
+                        self.assertIn('--source', context['review_handoff']['launch'])
+                        self.assertNotIn('project:herdr', context['review_handoff']['launch'])
+
     def test_directory_scope_routes_history_through_implementation_entrypoints(self):
         root = Path(__file__).resolve().parents[2]
         context = task_context(root, 'M4-001', read_only=True)

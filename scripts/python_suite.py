@@ -327,18 +327,38 @@ def append_incomplete_suite(directory, output):
     output.write(details.getvalue().encode('utf-8', errors='backslashreplace'))
 
 
+def discover_group(loader, group):
+    if group == 'all':
+        return loader.discover(START_DIR, PATTERN, TOP_LEVEL_DIR)
+    if group == 'project':
+        return loader.discover('tests/project', PATTERN, TOP_LEVEL_DIR)
+    # The root is a package. Preserve any custom root discovery rather than omitting its cases.
+    if getattr(__import__(START_DIR), 'load_tests', None):
+        return loader.discover(START_DIR, PATTERN, TOP_LEVEL_DIR)
+    suites = []
+    for path in sorted(Path(START_DIR).iterdir()):
+        if path.name == 'project':
+            continue
+        if path.is_dir() and (path / '__init__.py').is_file():
+            suites.append(loader.discover(str(path), PATTERN, TOP_LEVEL_DIR))
+        elif path.is_file() and path.match(PATTERN):
+            suites.append(loader.loadTestsFromName(f'{START_DIR}.{path.stem}'))
+    return unittest.TestSuite(suites)
+
+
 def main():
     default = min(DEFAULT_JOBS, os.cpu_count() or 1)
     parser = argparse.ArgumentParser()
     parser.add_argument('--jobs', type=int, choices=range(1, DEFAULT_JOBS + 1), default=default)
     parser.add_argument('--shard-size', type=int, default=SHARD_SIZE)
+    parser.add_argument('--group', choices=('all', 'product', 'project'), default='all')
     parser.add_argument('--unit', help=argparse.SUPPRESS)
     args = parser.parse_args()
     journal = os.environ.get('SCOPEHUB_PYTHON_SUITE_DIR')
     if args.unit:
         return run_unit(args.unit, Path(journal))
     loader = unittest.TestLoader()
-    suite = loader.discover(START_DIR, PATTERN, TOP_LEVEL_DIR)
+    suite = discover_group(loader, args.group)
     units, modules = build_inventory(loader, suite, shard_size=args.shard_size) if args.jobs > 1 else ([], {})
     if units:
         try:

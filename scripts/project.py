@@ -1561,10 +1561,10 @@ def periodic_reviews(delivery, today=None):
 
 def workfront(root=ROOT, *, report_path=None, retained_detail=None):
     if __package__:
-        from .development import evidence_view, unassigned_feedback
+        from .development import evidence_view, proposal_c_focus, unassigned_feedback
         from .timing import offline_budget_status
     else:
-        from development import evidence_view, unassigned_feedback
+        from development import evidence_view, proposal_c_focus, unassigned_feedback
         from timing import offline_budget_status
     project = load_project(root)
     source = source_identity(root)
@@ -1592,13 +1592,16 @@ def workfront(root=ROOT, *, report_path=None, retained_detail=None):
     current = inputs_current and tasks_current and definitions_current and report_error is None
     unresolved = [item for item in project['feedback']['items'] if item['status'] != 'addressed']
     budget = offline_budget_status(root, project['feedback']['items'], tasks)
+    phase = proposal_c_focus(tasks)
     state = {
-        'status': 'passed', 'focus': tasks.get(project['ledger']['focus_task_id']),
+        'status': 'passed', 'focus': tasks.get(phase or project['ledger']['focus_task_id']),
+        'proposal_c_focus': phase,
         'status_scope': 'Project-record consistency only; inspect verification, evidence_overview and release readiness separately.',
         'independent_review': task_review_status(root, project, local=True),
         'active_task_ids': [task['id'] for task in tasks.values() if task['status'] == 'active'],
-        'ready_task_ids': [task['id'] for task in tasks.values() if task['status'] == 'planned'
-                           and all(tasks[key]['status'] == 'done' for key in task['depends_on'])],
+        'ready_task_ids': sorted((task['id'] for task in tasks.values() if task['status'] == 'planned'
+                                  and all(tasks[key]['status'] == 'done' for key in task['depends_on'])),
+                                 key=lambda key: key != phase),
         'blocked': [{'id': task['id'], 'reason': task['blocker']} for task in tasks.values() if task['status'] == 'blocked'],
         'completed_task_ids': [task['id'] for task in tasks.values() if task['status'] == 'done'],
         'proposed_decisions': [item['id'] for item in project['decisions'].values() if item['status'] == 'proposed'],
@@ -1692,15 +1695,15 @@ def task_context(root=ROOT, task_id=None, *, detail=False, phase='implement', re
     if __package__:
         from .development import (
             bound_review_navigation, causal_context, effective_decisions, feedback_for_task, focused_context,
-            project_navigation,
+            project_navigation, proposal_c_focus,
         )
     else:
         from development import (
             bound_review_navigation, causal_context, effective_decisions, feedback_for_task, focused_context,
-            project_navigation,
+            project_navigation, proposal_c_focus,
         )
     project = load_project(root)
-    key = task_id or project['ledger']['focus_task_id']
+    key = task_id or proposal_c_focus(project['tasks']) or project['ledger']['focus_task_id']
     if key not in project['tasks']:
         raise ProjectError(f'Unknown task: {key}')
     task = project['tasks'][key]

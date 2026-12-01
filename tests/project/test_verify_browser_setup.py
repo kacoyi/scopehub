@@ -81,7 +81,7 @@ class VerifyBrowserSetupTests(unittest.TestCase):
         self.assertEqual("${{ steps.scope.outputs.decision != '' && 'true' || 'false' }}",
                          self.prerequisite['env']['SCOPEHUB_SCOPE_HAS_DECISION'])
         self.assertEqual('Verify ${{ steps.build_setup.outputs.profile }} changes', self.narrow['name'])
-        self.assertEqual("steps.build_setup.outputs.profile != '' && !inputs.task_id && steps.lane.outputs.skip != 'true'", self.narrow['if'])
+        self.assertEqual("steps.build_setup.outputs.profile != '' && !inputs.task_id && steps.lane.outputs.skip != 'true' && steps.lane.outputs.split != 'true'", self.narrow['if'])
         self.assertEqual('${{ steps.build_setup.outputs.profile }}', self.narrow['env']['SCOPEHUB_SCOPE'])
         self.assertNotIn('continue-on-error', self.narrow)
         stage = next(step for step in self.steps if step.get('id') == 'artifacts')

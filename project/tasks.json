@@ -33867,13 +33867,14 @@
         "project/delivery.json",
         "scripts/review_acceptance.py",
         "scripts/ci_artifacts.py",
-        "tests/ui/local-import.playwright.config.mjs",
-        "contracts/decisions"
+        "contracts/decisions",
+        "tests/ui/local-import-bridge.mjs"
       ],
       "decision_refs": [
         "0004",
         "0007",
-        "0026"
+        "0026",
+        "0031"
       ],
       "acceptance": [
         "Build on PR #182. Retain the failed Windows weekly run and compare the recovered weekly case and consumer identities with the expected inventory, including omitted and timed-out work.",
