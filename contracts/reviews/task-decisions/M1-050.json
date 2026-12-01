@@ -39,6 +39,26 @@
       "requested_at": "2026-12-01T10:59:37.946544+00:00",
       "request_id": "a6017c49482018af1eaadd91318247199ab04de327ed0455c0f4bf79a6715288",
       "evidence_sha256": "aa533cc3ec959dae43f7ec5490e4d36fdc0463eaea1e3415505aecbde0e72c93"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "3a15d13e87029d8aaac7596455c36787ec327650",
+      "verdict": "approved",
+      "decision": "APPROVE M1-050 3a15d13e87029d8aaac7596455c36787ec327650",
+      "scope": "APPROVE M1-050 3a15d13e87029d8aaac7596455c36787ec327650",
+      "observation": "I reimported the displayed close of 1234567890123456.25 and volume of 1000000000000000128 exactly in both English and Simplified Chinese.",
+      "reviewer": "Independent Codex source and consumer reviewer",
+      "original_sha256": "cec3e06baa58ceedce7ab3541e35eaf4ad10afe24ca93fd61b47f720116b534d",
+      "response_id": "a3fb91a7be8efcd937a22786a85ff15da1061a3b046a69863bbc2b076f4a5de5",
+      "response_sha256": "b7335ab3d127841304c9cb84f2b4a936447b2b882b6024afe0ff7d22afe2adc4",
+      "legacy_response_sha256": "43bbd51352ce5331443c2f9c240d15677f206cca0c863a1fca6d30f4b8dfc6d4",
+      "observation_body_sha256": "dc6ac1439c1e889f6868c3edad43e5c2900f6a7a69e2d5698998367461254a1a",
+      "event": {
+        "id": "msg_08e859187571fbf6016b0eac10094487d0a141f71af973916a",
+        "timestamp": "2026-12-01T11:14:30.294Z"
+      },
+      "supersedes": "a6017c49482018af1eaadd91318247199ab04de327ed0455c0f4bf79a6715288",
+      "evidence_sha256": "c00e87799116060a8896d264c921e6979943e62fc21a9c36937b2105d7243c43"
     }
   ]
 }
