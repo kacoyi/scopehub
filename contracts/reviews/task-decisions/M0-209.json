@@ -97,6 +97,26 @@
       "requested_at": "2026-12-01T13:50:38.751079+00:00",
       "request_id": "f5c21a1ca628a9ceca605359d93f5a16c9ce8db448f3a62d2813072ead54e178",
       "evidence_sha256": "1edf29d9a8acccefe1f01ad72c62f7f339c1e64018c5f85be7a35a9b3ef35c2b"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "64bc3c31460513aab8f3a4d559a1d58fb5d94a80",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-209 64bc3c31460513aab8f3a4d559a1d58fb5d94a80",
+      "scope": "CHANGES_REQUESTED M0-209 64bc3c31460513aab8f3a4d559a1d58fb5d94a80",
+      "observation": "I verified that the public timing CLI admitted the unchanged Windows compact from run 46649202509 to the warm cohort when I supplied only the two protected jobs and omitted the four-producer marker step.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "f15f574a3d0c0292a772fae4bc5ff690c2053cfe01e29295ccdfea413f3c1fe5",
+      "response_id": "b3f3bc0cd10ebafb8e78f9b0eb25ef793d6c16e8d58e520f513f9cdf7ac443fc",
+      "response_sha256": "e5d602476e10b506bdaa0fa0155921ea8bc9c08c850154dbe85c46dab59580c2",
+      "legacy_response_sha256": "26411c000545044069271383a7696997c9af8448f0dd5b1127495053e76b4c11",
+      "observation_body_sha256": "3b6ac464aecc8ff590ae07580368dc4b3b1f8becc7dc5489b2d63a769df79855",
+      "event": {
+        "id": "msg_0c945e7dbf1bb68b016b0ed2478ce487d1aa4d0678d6f80df2",
+        "timestamp": "2026-12-01T13:57:42.538Z"
+      },
+      "supersedes": "f5c21a1ca628a9ceca605359d93f5a16c9ce8db448f3a62d2813072ead54e178",
+      "evidence_sha256": "b362a11c78b2f111a0cd29c1773e6e82b808fd878116abe71c3a72550836311b"
     }
   ]
 }
