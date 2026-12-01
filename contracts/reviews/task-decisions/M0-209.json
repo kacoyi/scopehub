@@ -117,6 +117,15 @@
       },
       "supersedes": "f5c21a1ca628a9ceca605359d93f5a16c9ce8db448f3a62d2813072ead54e178",
       "evidence_sha256": "b362a11c78b2f111a0cd29c1773e6e82b808fd878116abe71c3a72550836311b"
+    },
+    {
+      "kind": "request",
+      "source_commit": "b74c5c72603dd775bd3a4049e9cc3d36893ff15e",
+      "scope": "Review only the deliverable after product budget automation was withdrawn: consumer gates, selection, cold routing, raw hosted measures and exclusion of the parked profile. Preserve the separate source-bound regression evidence.",
+      "supersedes": "b3f3bc0cd10ebafb8e78f9b0eb25ef793d6c16e8d58e520f513f9cdf7ac443fc",
+      "requested_at": "2026-12-01T14:05:07.622024+00:00",
+      "request_id": "980c9afccdca3a24ac9bc50001c8d41187a8815fddd84df74c1bee8de6075cc6",
+      "evidence_sha256": "5d0461820b64f655e0c03d2233c7c06ac4e998b4995b013b79b223172670b3c6"
     }
   ]
 }
