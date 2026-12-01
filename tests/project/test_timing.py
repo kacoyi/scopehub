@@ -122,6 +122,8 @@ class ReportTimingTests(unittest.TestCase):
         current = dict(warm, windows_caches=states)
         self.assertTrue(timing.valid_sample(warm))
         self.assertTrue(timing.valid_sample(current))
+        self.assertTrue(timing.valid_sample(dict(current, profile='product')))
+        self.assertFalse(timing.valid_sample(dict(current, profile='records')))
         self.assertEqual(timing.coverage_key(warm), timing.coverage_key(current))
         unknown = dict(current, cache='unknown', windows_caches=dict(states, recovery='unknown'))
         self.assertTrue(timing.valid_sample(unknown))
@@ -176,6 +178,22 @@ class ReportTimingTests(unittest.TestCase):
                 self.assertFalse(timing.report_sample(report)['coverage_complete'])
         report['environment']['system'] = 'Windows'
         next(item for item in report['checks'] if item['id'] == 'windows-native-build')['reason_code'] = 'unsupported_platform'
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+
+    def test_product_timing_accepts_only_the_native_windows_omission_on_linux(self):
+        report = historical_report()
+        report.update(status='passed')
+        report['selection']['profile'] = 'product'
+        report['selection']['checks'].remove('future-check')
+        self.assertTrue(timing.report_sample(report)['coverage_complete'])
+        native = next(row for row in report['checks'] if row['id'] == 'windows-native-build')
+        native['reason_code'] = 'not_selected'
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+        native['reason_code'] = 'unsupported_platform'
+        report['checks'][1].update(status='failed', exit_code=1)
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+        report['checks'][1].update(status='passed', exit_code=0)
+        report['environment']['system'] = 'Windows'
         self.assertFalse(timing.report_sample(report)['coverage_complete'])
 
     def test_missing_result_or_failed_check_does_not_claim_complete_coverage(self):
@@ -338,6 +356,23 @@ class HostedTimingTests(unittest.TestCase):
                 self.assertEqual(cache, review['cache'])
                 self.assertEqual(765, observed['seconds']['total'])
                 self.assertIsNone(observed['review_exclusion'])
+
+    def test_product_uses_the_first_of_all_windows_producers(self):
+        jobs = list(self.split_windows_jobs())
+        recovery = hosted_job(36, 'windows', '00:25', '05:05', 'Verify the Windows recovery lane', '00:30', '05:00')
+        recovery['name'] = 'Windows change checks (recovery)'
+        jobs.append(recovery)
+        full = timing.hosted_timing(hosted_run(), jobs)
+        aggregate = jobs[-2]
+        step = next(step for step in aggregate['steps'] if step['name'].startswith('Run uv run'))
+        step['name'] = 'Verify product changes'
+        product = timing.hosted_timing(hosted_run(), jobs)
+        def windows(clock):
+            return next(job['seconds'] for job in clock['jobs'] if job['platform'] == 'Windows')
+
+        self.assertEqual(19, windows(full)['setup'])
+        self.assertEqual(windows(full), windows(product))
+        self.assertEqual(full['workflow']['runner_work_seconds'], product['workflow']['runner_work_seconds'])
 
     def test_scoped_windows_counts_launched_setup_siblings_and_uses_only_the_core_harness(self):
         run = dict(hosted_run(), event='push')

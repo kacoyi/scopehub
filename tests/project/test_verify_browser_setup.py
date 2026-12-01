@@ -223,6 +223,9 @@ class VerifyBrowserSetupTests(unittest.TestCase):
         self.assertEqual('windows-latest', aggregate['runs-on'])
         lanes = ['core', 'browser', 'python', 'recovery']
         self.assertEqual([f'windows_{lane}' for lane in lanes], aggregate['needs'])
+        staging = next(step for step in aggregate['steps'] if step.get('id') == 'artifacts')
+        self.assertEqual('${{ steps.full.outputs.windows_caches || steps.scoped.outputs.windows_caches }}',
+                         staging['env']['SCOPEHUB_TIMING_WINDOWS_CACHES'])
         for lane in lanes:
             producer = self.jobs[f'windows_{lane}']
             self.assertEqual('windows-latest', producer['runs-on'])

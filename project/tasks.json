@@ -33868,7 +33868,8 @@
         "scripts/review_acceptance.py",
         "scripts/ci_artifacts.py",
         "contracts/decisions",
-        "tests/ui/local-import-bridge.mjs"
+        "tests/ui/local-import-bridge.mjs",
+        "scripts/timing.py"
       ],
       "decision_refs": [
         "0004",
@@ -33918,6 +33919,12 @@
             "checks": [
               "project-state",
               "architecture",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A passing product profile could disappear from timing comparisons or lose measured Windows lane starts and cache provenance. Keep failed consumers ineligible and validate the four-lane clock and cache observation. Preserve the original protected Windows peer-delete observation and verify workspace-timeframe in the ordinary native jobs; M2-047 owns independent product attribution.",
+            "checks": [
               "python-contracts-workers"
             ]
           }

@@ -222,6 +222,11 @@ def report_sample(report, *, cache=None):
         and (item['reason_code'] != 'unsupported_platform' or platform != 'Windows')
         for item in omitted
     ))
+    if profile == 'product':
+        expected = platform == 'Linux' and all(
+            (row['id'], row['status'], row['reason_code']) == ('windows-native-build', 'blocked', 'unsupported_platform')
+            for row in omitted
+        )
     coverage_complete = (
         bool(selected) and len(set(selected)) == len(selection.get('checks', []))
         and set(selected) <= rows.keys() and len(rows) == len(checks)
@@ -386,7 +391,8 @@ def split_windows_seconds(aggregate, producers, requested, expected):
                    setup=None, harness_step=None, runner=None, browser_step=None)
     if producers.keys() != set(expected):
         return
-    scoped = any(step.get('name') in SCOPED_HARNESS_STEPS and step.get('conclusion') != 'skipped'
+    single_lane_steps = SCOPED_HARNESS_STEPS - {'Verify product changes'}
+    single_lane = any(step.get('name') in single_lane_steps and step.get('conclusion') != 'skipped'
                  and step.get('status') not in {'queued', 'pending', 'waiting'} for step in raw.get('steps', []))
     starts = [clocks[0] for _, clocks in producers.values()]
     ends = [clocks[1] for _, clocks in producers.values()]
@@ -394,7 +400,7 @@ def split_windows_seconds(aggregate, producers, requested, expected):
         seconds['initial_queue'] = elapsed(requested, min(starts))
     if all(ends):
         seconds['queue'] = elapsed(max(ends), start)
-    active = [producers['core']] if scoped else list(producers.values())
+    active = [producers['core']] if single_lane else list(producers.values())
     harness_starts = [clocks[2] for _, clocks in active]
     if all(harness_starts):
         first_harness = min(harness_starts)
@@ -559,7 +565,7 @@ def valid_sample(sample):
                                                   'head_sha', 'checkout_sha')))):
         return False
     if 'windows_caches' in sample and (
-            sample['platform'] != 'Windows' or sample['profile'] != 'full'
+            sample['platform'] != 'Windows' or sample['profile'] not in {'full', 'product'}
             or windows_aggregate_cache(sample['windows_caches'], allow_historical_workspace=True) != sample['cache']):
         return False
     return not sample['coverage_complete'] or (
@@ -767,7 +773,7 @@ def merge_samples(samples, hosted, issues):
         seconds.update({key: duration(job['seconds'].get(key)) if job else None for key in SPLIT_SECONDS})
         cache = sample['cache']
         if (run and run['workflow'].get('windows_recovery_producer') and sample['platform'] == 'Windows'
-                and sample['profile'] == 'full' and 'windows_caches' not in sample):
+                and sample['profile'] in {'full', 'product'} and 'windows_caches' not in sample):
             cache = 'unknown'
         yield {**sample, 'seconds': seconds, 'cache': cache,
                'job': {key: value for key, value in job.items() if key != 'seconds'} if job else None,
