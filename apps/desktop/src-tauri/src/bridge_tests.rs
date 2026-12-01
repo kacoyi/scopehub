@@ -6,6 +6,27 @@ use tokio::sync::oneshot::error::TryRecvError;
 
 use super::*;
 
+#[test]
+fn development_workspace_respects_the_host_default_and_explicit_setting() {
+    use std::ffi::OsStr;
+
+    assert_eq!(
+        development_workspace_enabled(None),
+        cfg!(all(
+            debug_assertions,
+            target_os = "linux",
+            feature = "ubuntu-desktop"
+        ))
+    );
+    assert_eq!(
+        development_workspace_enabled(Some(OsStr::new("1"))),
+        cfg!(debug_assertions)
+    );
+    for value in ["0", "", "unexpected"] {
+        assert!(!development_workspace_enabled(Some(OsStr::new(value))));
+    }
+}
+
 #[cfg(any(target_os = "linux", windows))]
 struct ImportFixture(PathBuf);
 

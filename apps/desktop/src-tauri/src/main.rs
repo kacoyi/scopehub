@@ -14,11 +14,11 @@ fn main() {
         std::process::exit(exit);
     }
     use scopehub_desktop::bridge;
-    use std::ffi::OsStr;
     use tauri::Manager;
 
-    let development_workspace = cfg!(debug_assertions)
-        && std::env::var_os("SCOPEHUB_DESKTOP_WORKSPACE_DEV").as_deref() == Some(OsStr::new("1"));
+    let development_workspace = bridge::development_workspace_enabled(
+        std::env::var_os("SCOPEHUB_DESKTOP_WORKSPACE_DEV").as_deref(),
+    );
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             bridge::execute_operation,

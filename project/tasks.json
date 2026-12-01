@@ -13297,7 +13297,7 @@
         "dependency-review"
       ],
       "evidence": [],
-      "next_action": "Exercise the native Ubuntu window on the protected-main port with an isolated fresh profile. Repeat the synthetic chart, native chooser cancel/select, source-bound CSV and clean reopen, including refusal of a previous session grant. Qualify GTK dependency findings before integration, then complete native host evidence and link the matching Windows observation.",
+      "next_action": "Repeat the native journey on the plain Ubuntu development launcher and verify explicit opt-out. The 7a421b84 candidate opened the offline chart, read both synthetic CSV rows and restored the same source after all observed child processes exited. Complete dependency disposition, native host evidence and Windows validation before mainline integration and owner trial.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -13351,6 +13351,14 @@
             "failure": "The unmaintained proc-macro-error build dependency is mistaken for a runtime dependency or silently waived.",
             "checks": [
               "dependency-review"
+            ]
+          },
+          {
+            "failure": "The ordinary Ubuntu development command may start a reduced workspace, or enabling its default may grant access to explicitly disabled sessions or shipped builds. Exercise the default and explicit overrides through the launcher and Rust controls.",
+            "checks": [
+              "rust-contracts-workers",
+              "ubuntu-desktop-host",
+              "windows-native-build"
             ]
           }
         ],

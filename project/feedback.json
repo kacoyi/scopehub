@@ -10768,6 +10768,22 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "ubuntu-native-development-entry-workspace-default",
+      "source": "Two isolated native Ubuntu Tauri sessions, one plain pnpm desktop:dev and one explicit development workspace, on candidate 7a421b84fa7d5290c7607329d9dacbb389d4328a (protected base 38066ed33bd343c072e31a574354f2e16b32a6c8).",
+      "observation": "Both launches showed the native offline sample entry. Decision notes, Private records and Edit layout appeared only with SCOPEHUB_DESKTOP_WORKSPACE_DEV=1. Running the ordinary Ubuntu development entry therefore hid the local workspace required for daily experience review. Exercise the plain entry and explicit opt-out, while preserving the Windows default and release boundary.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M1-031"
+      ],
+      "regression_checks": [
+        "rust-contracts-workers",
+        "ubuntu-desktop-host"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

@@ -110,6 +110,15 @@ fn development_indicator_and_market_use_their_own_deadlines() {
     assert_eq!(indicator.python, market.python);
 }
 
+/// Selects the local workspace for the source development launcher.
+pub fn development_workspace_enabled(setting: Option<&std::ffi::OsStr>) -> bool {
+    cfg!(debug_assertions)
+        && match setting {
+            Some(value) => value == std::ffi::OsStr::new("1"),
+            None => cfg!(all(target_os = "linux", feature = "ubuntu-desktop")),
+        }
+}
+
 pub fn state() -> State {
     state_with_local_profile(None)
 }
