@@ -10871,7 +10871,7 @@
       "source": "Independent M0-209 review of 4875a4befdb3d67d9764c82c089beb5823664b1a, compared with protected main 433cf4445afb7937a387ad62b69d8fb360f6707c.",
       "severity": "major",
       "status": "open",
-      "observation": "The Linux product harness passed all 31 applicable checks while its unsupported Windows native build excluded the successful timing sample. A native four-lane product fixture used only the core harness start and lost per-lane cache provenance, so its measured setup and harness intervals and warm cohort were incorrect.",
+      "observation": "The Linux product harness passed all 31 applicable checks while its unsupported Windows native build excluded the successful timing sample. A native four-lane product fixture used only the core harness start and lost per-lane cache provenance, so its measured setup and harness intervals and warm cohort were incorrect. A second independent review replayed the compact and full originals from PR run 46649202509. Compact intake trusted a positive flag despite a failed or omitted consumer and a four-producer product sample could claim a historical workspace cache instead of recovery. An older negative Linux compact flag also disagreed with its matching full report.",
       "task_ids": [
         "M0-209"
       ],
