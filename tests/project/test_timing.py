@@ -182,7 +182,7 @@ class ReportTimingTests(unittest.TestCase):
 
     def test_product_timing_accepts_only_the_native_windows_omission_on_linux(self):
         report = historical_report()
-        report.update(status='passed')
+        report.update(status='passed', native_requirement={'requested': False, 'satisfied': True})
         report['selection']['profile'] = 'product'
         report['selection']['checks'].remove('future-check')
         self.assertTrue(timing.report_sample(report)['coverage_complete'])
@@ -200,6 +200,7 @@ class ReportTimingTests(unittest.TestCase):
         report = fast_report(20, 100)
         report['selection']['profile'] = 'product'
         report['environment']['system'] = 'Windows'
+        report['native_requirement'] = {'requested': True, 'satisfied': True}
         sample = timing.report_sample(report, cache='warm')
         self.assertTrue(timing.valid_sample(sample))
         for status, code, reason in [('failed', 1, None), ('blocked', None, 'not_selected')]:
@@ -209,33 +210,25 @@ class ReportTimingTests(unittest.TestCase):
         historical = dict(core='warm', browser='warm', python='not_requested', recovery='not_requested', workspace='warm')
         self.assertFalse(timing.valid_sample(dict(sample, windows_caches=historical)))
 
-    def test_only_matching_linux_product_results_recover_the_legacy_cache_observation(self):
-        report = historical_report()
-        report['status'] = 'passed'
+    def test_product_requires_explicit_native_evidence_and_keeps_ineligible_compact_cache_separate(self):
+        report = fast_report(20, 100)
+        self.assertTrue(timing.report_sample(report)['coverage_complete'])
         report['selection']['profile'] = 'product'
-        report['selection']['checks'].remove('future-check')
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+        for guard in [None, [], {'requested': False}, {'satisfied': True}, {'requested': 0, 'satisfied': True},
+                      {'requested': False, 'satisfied': False}, {'requested': False, 'satisfied': 1},
+                      {'requested': False, 'satisfied': True, 'unknown': True}]:
+            with self.subTest(guard=guard):
+                self.assertFalse(timing.report_sample(dict(report, native_requirement=guard))['coverage_complete'])
+        report['native_requirement'] = {'requested': False, 'satisfied': True}
         report['ci'] = dict(repository='fixture/scopehub', run_id='11', run_attempt='1',
                             event='pull_request', head_sha='a' * 40, checkout_sha='a' * 40)
         original = timing.report_sample(report)
+        self.assertTrue(original['coverage_complete'])
         compact = dict(original, coverage_complete=False, cache='warm')
         for pair in [(original, compact), (compact, original)]:
-            self.assertEqual([[dict(original, cache='warm')]], timing.coalesce_samples(pair, []))
+            self.assertEqual([[original]], timing.coalesce_samples(pair, []))
         self.assertFalse(timing.sample_eligible(compact))
-        changed = dict(compact, seconds=dict(compact['seconds'], harness=999))
-        self.assertEqual([[original]], timing.coalesce_samples([original, changed], []))
-        with tempfile.TemporaryDirectory() as directory:
-            artifact = Path(directory) / timing.TIMING_FILE
-            artifact.write_text(json.dumps(compact))
-            full = artifact.with_name('test-report.json')
-            for source, expected in [(None, False), (dict(report, native_requirement={'satisfied': False}), False),
-                                     (dict(report, run_id='different-run'), False), (report, True)]:
-                if source is not None:
-                    full.write_text(json.dumps(source))
-                output = StringIO()
-                with patch.object(sys, 'argv', ['timing', '--report', str(artifact)]), redirect_stdout(output):
-                    timing.main()
-                sample, = json.loads(output.getvalue())['samples']
-                self.assertEqual((expected, 'warm'), (sample['coverage_complete'], sample['cache']))
 
     def test_missing_result_or_failed_check_does_not_claim_complete_coverage(self):
         report = historical_report()
@@ -821,6 +814,7 @@ class TimingRegressionTests(unittest.TestCase):
             report = fast_report(day, 190)
             report['source']['git_head'] = 'b' * 40
             report['selection']['profile'] = profile
+            report['native_requirement'] = {'requested': False, 'satisfied': True}
             report['ci'] = {'repository': 'fixture/scopehub', 'run_id': str(day), 'run_attempt': '1',
                             'event': 'pull_request', 'head_sha': 'a' * 40, 'checkout_sha': 'b' * 40}
             samples.append(timing.report_sample(report))

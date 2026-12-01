@@ -238,11 +238,16 @@ def report_sample(report, *, cache=None):
     profile = short_label(selection.get('profile'))
     status = short_label(report.get('status'))
     platform = short_label(environment.get('system'))
+    native = report.get('native_requirement')
+    if 'native_requirement' in report:
+        native_satisfied = (isinstance(native, dict) and native.keys() == {'requested', 'satisfied'}
+                            and type(native['requested']) is bool and native['satisfied'] is True)
+    else:
+        native_satisfied = profile in {'full', 'fast'}
     coverage_complete = (
-        len(selected) == len(selection.get('checks', []))
+        native_satisfied and len(selected) == len(selection.get('checks', []))
         and selected_results_complete(selected, checks, profile, platform, status)
         and report.get('source_unchanged') is not False and report.get('project_unchanged') is not False
-        and report.get('native_requirement', {}).get('satisfied') is not False
     )
     measured = [item['duration_seconds'] for item in checks if item['duration_seconds'] is not None]
     recorded_at = timestamp(report.get('generated_at'))
@@ -660,12 +665,6 @@ def sample_eligible(sample):
     return sample['coverage_complete'] and sample_identity_complete(sample)
 
 
-def matches_legacy_product(compact, qualified):
-    return (not compact['coverage_complete'] and compact['ci'] and compact['profile'] == 'product'
-            and compact['platform'] == 'Linux' and sample_eligible(qualified)
-            and sample_core(dict(compact, coverage_complete=True)) == sample_core(qualified))
-
-
 def attempt_clocks(hosted, issues):
     failures = defaultdict(dict)
     for run in hosted:
@@ -734,13 +733,6 @@ def coalesce_samples(samples, issues):
             continue
         previous = group[0]
         eligible, previous_eligible = sample_eligible(sample), sample_eligible(previous)
-        # Older Linux compact samples excluded the Windows-only build. The eligible peer binds every result.
-        if matches_legacy_product(previous, sample):
-            previous = dict(previous, coverage_complete=True)
-            previous_eligible = True
-        elif matches_legacy_product(sample, previous):
-            sample = dict(sample, coverage_complete=True)
-            eligible = True
         if not eligible or not previous_eligible:
             if eligible or (not previous_eligible and sample_identity_complete(sample)
                             and not sample_identity_complete(previous)):
@@ -2232,12 +2224,6 @@ def main():
                 elif data.get('kind') == SAMPLE_KIND:
                     if not valid_sample(data):
                         raise TimingError('Invalid timing sample.')
-                    original = path.with_name('test-report.json')
-                    if (path.name == TIMING_FILE and data['profile'] == 'product' and data['platform'] == 'Linux'
-                            and not data['coverage_complete'] and original.is_file()):
-                        full = report_sample(read_bounded_timing(original, manual_archive=manual, budget=read_budget))
-                        if matches_legacy_product(data, full):
-                            data = dict(data, coverage_complete=True)
                     samples.append(data)
                 elif 'kind' in data:
                     raise TimingError('Unexpected timing input kind.')
