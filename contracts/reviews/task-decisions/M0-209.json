@@ -30,6 +30,15 @@
       },
       "supersedes": "ba86cc354698da33e9d9cb1501bf8e4e934f354a150434a4485f5a48d78dbf30",
       "evidence_sha256": "c70a26e34b3f6bc5afdf18edf755c440d5ab3a55132d33b3dd4101ca1bd44142"
+    },
+    {
+      "kind": "request",
+      "source_commit": "d22f4f68b28f4a0451b91e778c03019bb84655fb",
+      "scope": "Independently recheck the returned Linux timing eligibility, Windows four-producer clock and cache path, negative controls and the retained protected-main browser incident. Check the combined consumer and dispatch boundaries at this source.",
+      "supersedes": "9924d78daa5bc575c9bb05c3bb97d8264ae56a9f542427236c4f22d4cb9df5c0",
+      "requested_at": "2026-12-01T13:09:30.064860+00:00",
+      "request_id": "2d5986aee96124ec41960928c94b69a696c8caf168a2604b88cded62daf80c84",
+      "evidence_sha256": "13555217482f8945b3fef1007d6197b310e2bf74b8c65fbd823e1c2c728c499c"
     }
   ]
 }
