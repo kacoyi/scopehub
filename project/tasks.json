@@ -33611,6 +33611,10 @@
         {
           "path": "project/evidence/M0-207-67cbb837691bc4e3.json",
           "sha256": "ff373f29084a9d5355835cbf490d7424b295e9ddce1e3195b9d8fdb60fd2141b"
+        },
+        {
+          "path": "project/evidence/M0-207-e01e85ff4a7503a2.json",
+          "sha256": "f1b8b6cdfcf0c071fb0793f83c55acf96b5a095368f80e5ad4b2269b3922a7a8"
         }
       ],
       "next_action": "Compare the native full manual run with the archived weekly failure and passing Windows push control, then record the scoped repair. M0-206 retains the separate warm PR and push budgets.",
