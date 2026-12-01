@@ -39,6 +39,26 @@
       "requested_at": "2026-12-01T13:09:30.064860+00:00",
       "request_id": "2d5986aee96124ec41960928c94b69a696c8caf168a2604b88cded62daf80c84",
       "evidence_sha256": "13555217482f8945b3fef1007d6197b310e2bf74b8c65fbd823e1c2c728c499c"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "d22f4f68b28f4a0451b91e778c03019bb84655fb",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-209 d22f4f68b28f4a0451b91e778c03019bb84655fb",
+      "scope": "CHANGES_REQUESTED M0-209 d22f4f68b28f4a0451b91e778c03019bb84655fb",
+      "observation": "I replayed both original Linux artifacts from product PR run 46649202509 and verified that the timing command excluded the compact artifact even though the full report qualified with 31 passing checks and the expected Windows-only omission.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "50d16ea0bd2c5900941713bd6d9b5b9177cd0a946e7b1c0c583ed1876db3f2a2",
+      "response_id": "8ea5ddff4d15d0da9371e9790db9fc071e7f8d421e6f7f042711a4d776e0cabe",
+      "response_sha256": "0cedb16417b55194e13cd3baf26bb66cd37d513aaee59d6a562d6dd2dda31d0f",
+      "legacy_response_sha256": "374d9c1eb953a5de0fa7ed9852ff9fba89e2ce306a2a88985ccd133743303a96",
+      "observation_body_sha256": "4c1f5e0f06a0a8bd858c2219237bd012ba5818fc7069ee02ecf8c48dd819f500",
+      "event": {
+        "id": "msg_0b748c2efa62d3dc016b0ec8d0ffcc87d0b39f5ad1640b048b",
+        "timestamp": "2026-12-01T13:17:22.001Z"
+      },
+      "supersedes": "2d5986aee96124ec41960928c94b69a696c8caf168a2604b88cded62daf80c84",
+      "evidence_sha256": "a3e1cbf60fa5f37a2d88c147dc34931f4bf9eb407c23bcc084d794b0778d01ed"
     }
   ]
 }
