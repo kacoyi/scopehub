@@ -10,6 +10,26 @@
       "requested_at": "2026-12-01T12:45:24.609073+00:00",
       "request_id": "ba86cc354698da33e9d9cb1501bf8e4e934f354a150434a4485f5a48d78dbf30",
       "evidence_sha256": "046cd1b888ab1ce3cc26b0d1a89c1fc7a66ac691b0734db1e19fb1cf3af36c52"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "4875a4befdb3d67d9764c82c089beb5823664b1a",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-209 4875a4befdb3d67d9764c82c089beb5823664b1a",
+      "scope": "CHANGES_REQUESTED M0-209 4875a4befdb3d67d9764c82c089beb5823664b1a",
+      "observation": "I reproduced a passing Linux product run that the timing reviewer excluded from comparison even though all 31 Linux-applicable checks passed.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "4d1c401be6efdeb4853ec9d1a297bc64ae409a336dbc919d83365eebd00da882",
+      "response_id": "9924d78daa5bc575c9bb05c3bb97d8264ae56a9f542427236c4f22d4cb9df5c0",
+      "response_sha256": "e2bb6e36a2c51343fa669e246965db024c75090026188d324f598f1f9136e814",
+      "legacy_response_sha256": "d0043eda5d41c30ccad38b3958cba3e218c37c423fc3f4543ebcc4226e4defc8",
+      "observation_body_sha256": "910c06c7cffb3b69c31284880fa9c48fff424e7f62f1706362cd5002662ada4e",
+      "event": {
+        "id": "msg_09af6f46f4a0d063016b0ec3cd768087d0afbfb3835a4548e6",
+        "timestamp": "2026-12-01T12:56:02.502Z"
+      },
+      "supersedes": "ba86cc354698da33e9d9cb1501bf8e4e934f354a150434a4485f5a48d78dbf30",
+      "evidence_sha256": "c70a26e34b3f6bc5afdf18edf755c440d5ab3a55132d33b3dd4101ca1bd44142"
     }
   ]
 }
