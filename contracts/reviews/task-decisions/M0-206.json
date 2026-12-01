@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "task_id": "M0-206",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "d98b7a791c3e0172bcf487abc077d836b52eb31b",
+      "scope": "Review the Windows weekly Python deadline recovery against the same-source passing producer. Check full workflow selection, unchanged checks and timeouts, Linux/split lane behavior, and whether the regression distinguishes the broken behavior.",
+      "supersedes": null,
+      "requested_at": "2026-12-01T05:05:17.141698+00:00",
+      "request_id": "a1229e84ca621567c46273824c38698d3cd0537189133a3e1f5c81a9883ff8dd",
+      "evidence_sha256": "c29d44b2aa111912f8b0dd1df96ec8718a9c0afced408980b2d864ba4734ee87"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "d98b7a791c3e0172bcf487abc077d836b52eb31b",
+      "verdict": "approved",
+      "decision": "APPROVE M0-206 d98b7a791c3e0172bcf487abc077d836b52eb31b",
+      "scope": "APPROVE M0-206 d98b7a791c3e0172bcf487abc077d836b52eb31b",
+      "observation": "Both reviewed revisions select the same 35 checks and give the Python suite the same 900-second deadline.",
+      "reviewer": "Codex gpt-6.2-astra, read-only, high, session 01a22ffe-67c7-7241-bc43-e6d757a91e36",
+      "original_sha256": "cf79048a26a11f24e9eec0090bdf6b765a6efdee9a0c821022554546b42c8a29",
+      "response_id": "513264950d4f4d7a108c089d6785327ed9d36db47c534884c0305f6fd23bbe55",
+      "response_sha256": "ebb0e60a9f70cad5ec7def62962eeb41bc98b23b4b006f63b8138806aeb886be",
+      "legacy_response_sha256": "02a2cf5ee06ad9f67d93677938332db75a755ebe8dd0b33ddf006eb2ed761179",
+      "observation_body_sha256": "b1df0410fb03834a6838715964fe920eeefcfbc5be60d72f40b4f691530c314d",
+      "event": {
+        "id": "msg_04be9a787e9081e0016b0e55c37ac087d0a2bb823cac72bc3d",
+        "timestamp": "2026-12-01T05:06:16.168Z"
+      },
+      "supersedes": "a1229e84ca621567c46273824c38698d3cd0537189133a3e1f5c81a9883ff8dd",
+      "evidence_sha256": "a5d858d1a94434af42d699fc9842dde35e95981f70b16f96b3294e90cc75c696"
+    }
+  ]
+}

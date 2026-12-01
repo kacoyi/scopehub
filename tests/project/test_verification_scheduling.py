@@ -397,25 +397,26 @@ class HostedSchedulingTests(ProjectFixture):
                     'exit_code': 1 if failed else 0,
                     'log': log.relative_to(self.root).as_posix(), 'log_sha256': harness.file_digest(log)}
 
-        for system, args, break_rust, expected_overlap, expected_reuse in [
-            ('Linux', [], False, True, ['1']),
-            ('Windows', ['--require-windows'], False, True, ['1']),
-            ('Linux', [], True, True, [None]),
-            ('Linux', ['--fail-fast'], False, False, [None]),
-            ('Linux', ['--profile', 'fast'], False, False, []),
-            ('Linux', ['--profile', 'release'], False, False, [None]),
-            ('Windows', ['--task', 'M0-002'], False, False, [None]),
+        for system, event, args, break_rust, expected_overlap, expected_reuse in [
+            ('Linux', 'schedule', [], False, True, ['1']),
+            ('Windows', 'schedule', ['--require-windows'], False, False, ['1']),
+            ('Windows', 'workflow_dispatch', ['--require-windows'], False, False, ['1']),
+            ('Linux', 'workflow_dispatch', [], True, True, [None]),
+            ('Linux', 'workflow_dispatch', ['--fail-fast'], False, False, [None]),
+            ('Linux', 'workflow_dispatch', ['--profile', 'fast'], False, False, []),
+            ('Linux', 'workflow_dispatch', ['--profile', 'release'], False, False, [None]),
+            ('Windows', 'workflow_dispatch', ['--task', 'M0-002'], False, False, [None]),
         ]:
             expected_timeouts = {check['id']: check['timeout_seconds'] for check in catalog['checks']}
             if system == 'Windows':
                 expected_timeouts['python-contracts-workers'] = 25
             build_finished = Event()
             reuse_modes = []
-            with (self.subTest(system=system, args=args, break_rust=break_rust),
+            with (self.subTest(system=system, event=event, args=args, break_rust=break_rust),
                   patch.object(harness.platform, 'system', return_value=system),
                   patch.object(harness, 'ROOT', self.root),
                   patch.object(harness, 'REPORTS', self.root / '.reports'),
-                  patch.object(harness, 'ci_provenance', return_value=provenance),
+                  patch.object(harness, 'ci_provenance', return_value={**provenance, 'event': event}),
                   patch.object(harness, 'tool_version', return_value='fixture'),
                   patch.object(harness, 'maintain_automatically'),
                   patch.object(harness, 'execute', side_effect=execute),
@@ -425,10 +426,14 @@ class HostedSchedulingTests(ProjectFixture):
                   patch.object(sys, 'argv', ['check.py', *args]), redirect_stdout(StringIO()),
                   self.assertRaises(SystemExit)):
                 harness.main()
-            self.assertEqual(expected_overlap, overlap.called)
+            self.assertEqual(expected_overlap, overlap.called, (system, event, args))
             self.assertEqual(expected_reuse, reuse_modes)
             report = read_json(self.root / '.reports/test-report.json')
             self.assertEqual([check['id'] for check in catalog['checks']], [result['id'] for result in report['checks']])
+            if args == ['--require-windows']:
+                outcomes = {row['id']: row['status'] for row in report['checks']}
+                self.assertEqual('passed', outcomes['python-contracts-workers'])
+                self.assertEqual('passed', outcomes['rust-contracts-workers'])
 
 
 class WindowsLaneTests(ProjectFixture):

@@ -10800,6 +10800,37 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "windows-weekly-full-python-deadline-20261130",
+      "source": "Windows full schedule run 46437497982 and full push run 46419093157 on protected main 38066ed33bd343c072e31a574354f2e16b32a6c8, both attempt 1. The protected archive retains both original reports and their check logs.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Both runs selected 35 checks and discovered 937 Python cases in 46 modules and 71 units with four workers. The scheduled single-runner check timed out at 900.094s with 282 recorded durations, four active units and 52 units waiting. The isolated push producer completed in 401.671s. The full scheduler allowed Python and builds to overlap on the weekly host. A native full run must test whether removing that contention restores coverage.",
+      "task_ids": [
+        "M0-207"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261130T142003.185086Z-dd96d2d0",
+          "source_commit": "38066ed33bd343c072e31a574354f2e16b32a6c8",
+          "report_sha256": "2fdef12eb7ccd06145b570f68fb163596a11ce08bcd915c48669a53ec31a89e6"
+        },
+        {
+          "run_id": "windows-change-46419093157-1",
+          "source_commit": "38066ed33bd343c072e31a574354f2e16b32a6c8",
+          "report_sha256": "44c7a5622ffdc527c9e64f227477e8f06a08b2e68f6d298e5bdf53658813b961"
+        }
+      ],
+      "resolution": {
+        "cause": "Overlapping the full Python pool with build work on the single Windows weekly runner exhausted its deadline.",
+        "correction": "Serialize Python and the build window on the standalone Windows full runner. Dispatch 46580478949 completed the unchanged 35-check selection and Python in 729.016s.",
+        "prevention": "The scheduler regression covers manual and scheduled Windows full entries and Linux overlap. All 937 control results matched, including 116 identical skip reasons and 655 cases absent from the failed weekly log."
+      },
+      "deferral_reason": null
     }
   ]
 }

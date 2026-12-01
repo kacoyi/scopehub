@@ -34300,6 +34300,115 @@
           "cleanup": "Return the focus to M1-050 at handoff."
         }
       }
+    },
+    {
+      "id": "M0-207",
+      "title": "Restore full Windows weekly Python discovery within its existing deadline",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-200"
+      ],
+      "scope": [
+        "scripts/check.py",
+        "tests/project/test_verification_scheduling.py",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence",
+        "contracts/reviews/task-decisions"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007"
+      ],
+      "acceptance": [
+        "Run the same 35-check Windows selection through the unscoped native full workflow used by the weekly schedule. Complete all 937 discovered Python cases at the existing 900-second deadline and compare individual results and skip reasons to the passing same-source Windows push control. Retain the original failure, control and recovery artifacts.",
+        "Keep the Linux full overlap, dedicated Windows PR lanes, narrower profiles, catalog order and deadlines. Exercise the Windows full scheduling entry for both scheduled and manual events and have an independent reviewer check the change."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-207-67cbb837691bc4e3.json",
+          "sha256": "ff373f29084a9d5355835cbf490d7424b295e9ddce1e3195b9d8fdb60fd2141b"
+        },
+        {
+          "path": "project/evidence/M0-207-e01e85ff4a7503a2.json",
+          "sha256": "f1b8b6cdfcf0c071fb0793f83c55acf96b5a095368f80e5ad4b2269b3922a7a8"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Windows full dispatch 46580478949 completed python-contracts-workers in 729.016s at the unchanged 900s deadline. All 937 individual results match push control 46419093157 (821 passed and 116 skipped with identical reasons). All 35 check IDs match schedule 46437497982, including the 7 planned checks blocked in each run. Original weekly Python timed out after 282 reported cases; recovery completed the other 655. Recovery report SHA-256 0c193d630a275488a1c87456205112df96e4c0ae9a92f31ec10b66fdb8c65cfe. M0-206 retains ordinary CI cost and duration.",
+      "plan": {
+        "outcome": "The scheduled Windows producer completes the canonical Python suite with equivalent per-case results at its current deadline.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/check.py",
+          ".github/workflows/verify.yml",
+          "tests/project/test_verification_scheduling.py",
+          "project/checks.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "On the weekly runner, simultaneous Rust builds contend with the four Python workers. Its dedicated push control completed in 401.671 seconds. Run each workload alone on the single Windows runner."
+        ],
+        "risks": [
+          {
+            "failure": "A faster run could omit cases, alter skips or exceed the whole-job limit after serializing the builds. Inspect case identities and reasons, the full selection and the Windows job outcome.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Changing shared scheduling could affect Linux overlap or split Windows lanes. Exercise the existing scheduling and order regression.",
+            "checks": [
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the scheduler and regression change together if verified coverage or total job completion regresses. Keep the original diagnostic reports.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/check.py",
+            "tests/project/test_verification_scheduling.py"
+          ],
+          "rules": [
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Optimizing PR and main-push wall clock, changing discovery, raising deadlines, or changing branch protection."
+          ],
+          "open_questions": [
+            "Will the whole Windows full job finish within its existing job limit after Python and builds run sequentially?"
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "preserve": [
+            "Catalog order, all full-profile check identities, per-check timeouts, the worker count and platform skips."
+          ],
+          "change": [
+            "Let the Python suite finish before builds start on the standalone Windows full runner."
+          ],
+          "data_plan": "The change affects the build harness only.",
+          "cleanup": "Retain the pre-repair and recovery artifacts. Continue tracking ordinary PR and push budgets under M0-206."
+        }
+      }
     }
   ]
 }
