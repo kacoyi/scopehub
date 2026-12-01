@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M1-050",
   "tasks": [
     {
       "id": "M0-001",
@@ -4750,7 +4750,7 @@
         "ui-build"
       ],
       "evidence": [],
-      "next_action": "Use the M2-014 and M2-029 native observations, the M2-031 synthetic quote replay and workbench-qualification-v2 with the M1-031 Ubuntu host. The archived 1\u00d7, 2\u00d7, drag, live scale and moving replay observations are in archives/observations/m0-091-closure-c4f07b3/focus-evidence.json (SHA-256 3f502744047e8aa5c67fb6bf9e7fffcbf78e3eb200c78216c0a9c7e99b6cd238). The moving replay linked 118 app buffers across 120 nominal software slots (archives/observations/m2-003-moving-presentation-427540b/observations.json, SHA-256 aff7db7f87c5de641c3612aa5d2ad7291f56e9a3b0751835df06f350874be61b). M2-032 owns the verified Linux and Windows ordinary reopen correction. Correlate quote updates, dynamic scale and viewport-edge panning with independently counted presentation across 120 physical fixed 60 Hz refresh opportunities per native host, including accelerated Linux and native Windows. Compare automatic native fault isolation and recovery before selecting a renderer.",
+      "next_action": "Proposal C Phase 3 Slice 1 (start after M1-031 owner physical trial, Phase 1 M0-210 subtraction, and Phase 2 M2-047 concurrency queue; requires mandatory pre-slice independent cross-model architecture review per contracts/reviews/2026-11-30-independent-architecture-review.json): qualify the V1 workbench renderer on native Ubuntu and Windows hosts before proceeding to M2-013.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
@@ -13287,7 +13287,7 @@
         "windows-native-build"
       ],
       "evidence": [],
-      "next_action": "Enable the Tauri development entry and required platform dependencies on Ubuntu. Prove the first synthetic chart and native picker in the actual window, then bind retained observations to that host.",
+      "next_action": "Proposal C Phase 0.3 (after M1-050 and M0-209): finish PR #36 (codex/ubuntu-native-workspace, local head 89b38de6) against main with M1-050 precision guard, verify unconfigured startup, synthetic chart, native folder picker cancel/accept, Rust frozen CSV read, worker cleanup, session grant expiry, and profile reopen, then merge to main and immediately invite the owner for a 10-15 minute physical Ubuntu desktop trial via pnpm desktop:dev.",
       "blocker": null,
       "closure_reason": null
     },
@@ -31461,7 +31461,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
+      "next_action": "Proposal C Phase 1 (coordinated with M0-210): observe the first qualifying real tooling reassessment once M0-210 upgrades the two-return advisory into a hard block in scripts/review_acceptance.py and project:status --overview.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "later"
@@ -32278,7 +32278,7 @@
         "workspace-timeframe"
       ],
       "evidence": [],
-      "next_action": "On the current protected composition, recheck the named case against PR 165 when available and reproduce the first observer detail refusal at the real writer before selecting a focused correction. Qualify the fallback-list controls and the original detail boundary separately on both native hosts.",
+      "next_action": "Proposal C Phase 2 (resolved under M2-047 after M1-031 owner trial and before M2-013): reproduce the observer detail BUSY refusal at the real writer and close via the per-workspace serial async command queue and event push with both native hosts.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -32370,7 +32370,7 @@
         "private-record-lifecycle"
       ],
       "evidence": [],
-      "next_action": "Observe the unchanged draft case on the protected composition with PR 159 when available. Use synthetic records and keep the earliest absent action, request or reply and revision visible before making a targeted repair decision.",
+      "next_action": "Proposal C Phase 2 (resolved under M2-047 after M1-031 owner trial and before M2-013): capture the earliest missing action, request/reply, and revision on Windows and verify resolution under the serial command queue and event-driven UI synchronization.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -32775,7 +32775,7 @@
         "workspace-timeframe"
       ],
       "evidence": [],
-      "next_action": "Start with the M2-041 and M0-188 private-record experiences and the M3-009, M3-010 and M3-011 indicator evidence. Compare product behavior separately from verification-fixture contention before choosing whether to extract code.",
+      "next_action": "Proposal C Phase 2 (subsumed into M2-047 before M2-013): compare contended vs uncontended recovery controls (cancellation, committed write with lost reply, revocation, reconnect, stale read) as the acceptance specification for M2-047.",
       "blocker": null,
       "closure_reason": null
     },
@@ -33395,7 +33395,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Profile verify (ubuntu-latest) and Windows warm lane setup/browser critical paths under a future owner-directed optimization slice and verify comparable <=900s recovery.",
+      "next_action": "Proposal C Phase 0.2 (coordinated with M0-209 and PR #182 M0-207): split python-contracts-workers so product PRs run only python-product-tests while scripts/project/contracts/weekly runs execute python-project-harness, and verify comparable <=900s recovery on Linux and Windows PR/push runs.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -33575,6 +33575,547 @@
           ],
           "data_plan": "Tracked JSON governance records and unit-test fixture wiring only; no user database, private profile records, or runtime persistence schemas change.",
           "cleanup": "Retire the temporary maintenance-closeout-20261130 worktree and local branch after PR #180 merges and main push CI is verified."
+        }
+      }
+    },
+    {
+      "id": "M0-208",
+      "title": "Record owner approval of Proposal C delivery direction, Herdr split-screen terminal downgrade, and Phase 0-3 execution handoff",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-205"
+      ],
+      "scope": [
+        "contracts/reviews",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Retain the November 30 discussion baseline (contracts/reviews/2026-11-30-sustainable-product-delivery.json) byte-for-byte, record the owner-approved Proposal C direction in contracts/reviews/2026-11-30-proposal-c-delivery-direction.json, and align contracts/reviews/2026-11-30-independent-architecture-review.json with mandatory cross-model triggers and Herdr downgrade to an optional personal split-screen terminal UI.",
+        "Update project/delivery.json authorization and maintenance-engagement handoff next actions plus project/tasks.json (M1-050, M0-209, M0-210, M2-047 and existing planned next actions) and project/feedback.json (csv-float64-volume-precision-loss) without rewriting completed tasks or implementing Phase 0-3 code."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-208-1733a77d58c625c0.json",
+          "sha256": "d2793cabe42f63a71e992db1bb7aa194254dba4bc729c10cb283de3a1900cbd0"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Recorded owner approval of Proposal C in contracts/reviews/2026-11-30-proposal-c-delivery-direction.json (SHA-256 88221b4d11f720696cdc86e7f5413ffdc3781e40eace22c23f100351e9468770), preserved contracts/reviews/2026-11-30-sustainable-product-delivery.json untouched, aligned contracts/reviews/2026-11-30-independent-architecture-review.json with mandatory cross-model triggers and Herdr split-screen terminal downgrade, updated project/delivery.json authorization and maintenance handoff, registered csv-float64-volume-precision-loss and Phase 0-3 backlog tasks (M1-050, M0-209, M0-210, M2-047), set focus_task_id to M1-050, and verified local M0-208 checks (project-state and python-contracts-workers) with archived receipt project/evidence/M0-208-1733a77d58c625c0.json.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Protected main carries the owner-approved Proposal C direction, fresh execution authorization, immediate Herdr freeze/downgrade, confirmed CSV precision finding, and structured Phase 0-3 task backlog so any incoming AI can execute immediately.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-11-30-sustainable-product-delivery.json",
+          "contracts/reviews/2026-11-30-independent-architecture-review.json",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "project/delivery.json",
+          "project/tasks.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "Landing Proposal C directly into protected main records and engagement handoff eliminates drift between Proposal A, Proposal B, and existing worktrees without modifying production code."
+        ],
+        "risks": [
+          {
+            "failure": "A schema mismatch, broken JSON pointer, or altered completed-task record could fail project-state or continuity checks.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the Proposal C record commit on codex/sustainable-delivery-review before merge.",
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+            "project/delivery.json",
+            "project/tasks.json",
+            "project/feedback.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0004-project-continuity.json",
+              "pointer": ""
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "Implementing Phase 0-3 code changes, altering completed tasks, or retiring scripts/herdr*.py in this handoff commit."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "data_effect": "preserved",
+          "preserve": [
+            "All completed task definitions, accepted ADRs, periodic review chains, and the exact SHA-256 of 2026-11-30-sustainable-product-delivery.json."
+          ],
+          "change": [
+            "Add Proposal C owner direction, align independent architecture review triggers, register csv-float64-volume-precision-loss, and update planned handoff backlog."
+          ],
+          "data_plan": "Repository governance JSON records only; zero user workspace data impact.",
+          "cleanup": "Subsequent phases M1-050, M0-209, M1-031, M0-210, and M2-047 execute and close the recorded backlog."
+        }
+      }
+    },
+    {
+      "id": "M1-050",
+      "title": "Reject unrepresentable float64 CSV bar quantities at the Python conversion boundary",
+      "milestone": "M1",
+      "status": "planned",
+      "depends_on": [
+        "M1-008"
+      ],
+      "scope": [
+        "python/providers/csv_bar_mapping.py",
+        "tests/contracts",
+        "tests/integration",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0013"
+      ],
+      "acceptance": [
+        "Tighten python/providers/csv_bar_mapping.py:302 precision validation (e.g. Decimal(str(rounded)) != number or (rounded.is_integer() and Decimal.from_float(rounded) != number)) so unrepresentable large integers/quantities that silently round in IEEE-754 float64 are rejected at preview and admission while valid decimal tick prices such as 10.10 and 0.1 continue to pass.",
+        "Add independent financial boundary vectors (1000000000000000100 rejected, 9007199254740992 accepted, 9007199254740993 rejected, 9007199254740992.5 rejected, 10.10 accepted), verify the prior accepted mapping/state survives rejection, and verify via negative mutation check that the old Decimal(str(rounded)) code fails the new test."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "market-fixtures",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Proposal C Phase 0.1 (first implementation task): fix python/providers/csv_bar_mapping.py:302, add independent boundary vectors, verify negative mutation control, close csv-float64-volume-precision-loss, and integrate to main.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Exact IEEE-754 float64 precision validation rejects silently rounded CSV bar prices and volumes at the Python conversion boundary while preserving exact values and last accepted state.",
+        "change_types": [
+          "market-fixtures"
+        ],
+        "context": [
+          "python/providers/csv_bar_mapping.py",
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "Combining Decimal(str(rounded)) != number with (rounded.is_integer() and Decimal.from_float(rounded) != number) catches all silent binary64 integer/large-value rounding (including >= 2^53) without breaking valid decimal tick prices."
+        ],
+        "risks": [
+          {
+            "failure": "Valid finite decimal prices such as 0.1 might differ from exact binary64 representation if Decimal.from_float is applied naively to fractional prices without checking the intended decimal-to-float contract.",
+            "checks": [
+              "market-fixtures",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert python/providers/csv_bar_mapping.py and keep csv-float64-volume-precision-loss open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "providers"
+          ],
+          "entrypoints": [
+            "python/providers/csv_bar_mapping.py"
+          ],
+          "rules": [
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/domain"
+            },
+            {
+              "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+              "pointer": "/execution_phases/0"
+            }
+          ],
+          "non_goals": [
+            "Changing the wire Bar float64 representation across the entire protocol unless required by the financial precision check."
+          ],
+          "open_questions": [
+            "Verify exact behavior for standard fractional prices (e.g. 10.25, 10.10, 0.1) vs large integers (>2^53) so valid decimal tick prices are handled accurately while silent integer/precision corruption like 1000000000000000100 -> 1000000000000000128 is always rejected or preserved exactly."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "data_effect": "preserved",
+          "preserve": [
+            "Valid representable CSV bar rows, existing preview issue schema, and last accepted state on rejection."
+          ],
+          "change": [
+            "Tighten numeric precision validation in csv_bar_mapping._number() to reject unrepresentable quantities."
+          ],
+          "data_plan": "Input validation boundary only; no persisted schema migration.",
+          "cleanup": "Close csv-float64-volume-precision-loss in project/feedback.json with verified regression receipt."
+        }
+      }
+    },
+    {
+      "id": "M0-209",
+      "title": "Decouple project harness Python tests from product PRs and reconnect core consumer regressions",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-205"
+      ],
+      "scope": [
+        ".github/workflows/verify.yml",
+        "project/checks.json",
+        "scripts/python_suite.py",
+        "scripts/check.py",
+        "scripts/verification_scope.py",
+        "tests/ui/local-import.spec.mjs",
+        "tests/ui/desktop-workspace.spec.mjs",
+        "tests/project",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0026"
+      ],
+      "acceptance": [
+        "Integrate or subsume PR #182 (M0-207 Windows single-runner Python isolation) so weekly Windows verification completes with equivalent coverage within deadline.",
+        "Split python-contracts-workers into python-product-tests (tests/contracts + tests/integration, run on every product PR) and python-project-harness (tests/project, run when scripts/, project/, contracts/, pyproject.toml, uv.lock, or .github/ change and on weekly schedule).",
+        "Reconnect omitted core consumer suites (local-folder-import, workspace-layout, model-connection-workflow, and at least one Windows WebView2 smoke check) to affected product PRs via path-based impact selection, fix desktop-workspace.spec.mjs bridge prebuild scoping, and fail instead of silently skipping real Rust bridge tests in tests/ui/local-import.spec.mjs when running in CI."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Proposal C Phase 0.2 (after M1-050): build on PR #182 (codex/windows-weekly-python) to deliver both Windows weekly recovery and the actual tests/project/ vs product PR CI split plus core consumer reattachment.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Product PRs run fast product Python suites plus affected real consumer regressions without burning 400-1186s on unrelated project-harness meta-tests, while weekly and tooling PRs preserve full harness coverage.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/python_suite.py",
+          "scripts/verification_scope.py",
+          "scripts/check.py",
+          "project/checks.json",
+          ".github/workflows/verify.yml",
+          "tests/ui/local-import.spec.mjs",
+          "tests/ui/desktop-workspace.spec.mjs",
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json"
+        ],
+        "hypotheses": [
+          "Separating tests/project/ (834 cases) from tests/contracts + tests/integration (~103 cases) cuts the largest non-product CI tax while freeing budget to run omitted core product consumer suites on affected PRs."
+        ],
+        "risks": [
+          {
+            "failure": "A change to scripts/ or contracts/ could miss python-project-harness, or branch protection check names could drift.",
+            "checks": [
+              "project-state",
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert workflow and scope selection changes while retaining the M0-207 Windows weekly overlap fix.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/python_suite.py",
+            "scripts/verification_scope.py",
+            "scripts/check.py",
+            "project/checks.json",
+            ".github/workflows/verify.yml"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0026-change-scoped-verification.json",
+              "pointer": ""
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            }
+          ],
+          "non_goals": [
+            "Renaming required protected status check contexts verify (ubuntu-latest) and verify (windows-latest) or dropping weekly full coverage."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "refactor",
+          "data_effect": "preserved",
+          "preserve": [
+            "Required status check names, weekly full regression equivalence, and fail-closed fallback to full verification."
+          ],
+          "change": [
+            "Split Python suite scopes, map affected product paths to core consumer suites, prebuild desktop bridge once, and disallow silent bridge skips in CI."
+          ],
+          "data_plan": "Verification harness and CI configuration only.",
+          "cleanup": "Advance M0-206 budget closure measurements after landing on main."
+        }
+      }
+    },
+    {
+      "id": "M0-210",
+      "title": "Enforce hard tooling stop conditions, switch to structured JSON reviews, retire repo Herdr integration, and slim hot ledgers",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-208",
+        "M0-209"
+      ],
+      "scope": [
+        "scripts",
+        "tests/project",
+        "contracts/schemas",
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "package.json",
+        "AGENTS.md",
+        "pyproject.toml"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Enforce reassessment_needed() as a hard block in scripts/review_acceptance.py and scripts/project.py after 2 consecutive tooling changes_requested decisions (requiring explicit minimal_fix | simplify | replace | park disposition), lock on a 3rd substantive return pending independent cross-model (Gemini/Claude) disposition, and expose reassessment blockers in project:status --overview.",
+        "Add contracts/schemas/review-decision.schema.json, trial read-only local codex exec --output-schema across 5 boundary replays plus 1 real review, and retire terminal scrollback capture and marko Markdown sentence parsing for new reviews while preserving read-only verification of historical receipts.",
+        "Complete the 3-step Herdr repository retirement (keeping Herdr strictly as an optional personal split-screen terminal UI): delete scripts/herdr.py, scripts/herdr_lifecycle.py, scripts/herdr_native.py, scripts/herdr_returns.py, and tests/project/test_herdr*.py (~4,089 LOC) once structured CLI review is verified, updating project/development.json and package.json.",
+        "Add scripts/ cycle detection to scripts/check_architecture.py, extend mypy to modified scripts, archive completed historical tasks and closed feedback to read-only project/archive/ so project:status --overview runs in <0.5s, compress AGENTS.md to <=5 KB, and disposition/close the 20 stale backlog PRs per contracts/reviews/2026-11-30-remote-branch-dispositions.json."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Proposal C Phase 1 (execute during the owner M1-031 trial wait, strictly timeboxed; do not add GitHub org transfer, Merge Queue, or unattended cron in this task): land hard stop conditions, structured JSON reviews, Herdr retirement, scripts/ static hygiene, hot ledger slimming, and stale PR dispositions.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Governance scripts achieve a net reduction of >4,000 lines, enforce hard stop conditions and cross-model review triggers automatically, eliminate terminal-capture review friction, and restore sub-500ms status overview latency.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+          "contracts/reviews/2026-11-30-independent-architecture-review.json",
+          "scripts/review_acceptance.py",
+          "scripts/review_observation.py",
+          "scripts/herdr.py",
+          "scripts/check_architecture.py",
+          "AGENTS.md"
+        ],
+        "hypotheses": [
+          "Replacing Herdr terminal scraping with codex exec --output-schema and hard-blocking 2-return tooling rework eliminates the primary source of Meta-Tooling Spiral overhead."
+        ],
+        "risks": [
+          {
+            "failure": "Retiring Markdown review parsing or archiving completed ledger rows could break verification of historical accepted receipts.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Split Phase 1 deliverables into small sequential PRs so any regression in review or ledger verification reverts cleanly.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/review_acceptance.py",
+            "scripts/project.py",
+            "scripts/check_architecture.py",
+            "project/delivery.json",
+            "AGENTS.md"
+          ],
+          "rules": [
+            {
+              "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+              "pointer": "/execution_phases/1"
+            },
+            {
+              "path": "contracts/reviews/2026-11-30-independent-architecture-review.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "GitHub organization transfer, Merge Queue enablement, unattended OS scheduling, GitHub Issues migration, or introducing dependency-cruiser/cargo-deny/cargo-nextest."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "replacement",
+          "data_effect": "preserved",
+          "preserve": [
+            "Read-only verification of all historical task decisions, accepted evidence digests, and ADR 0004 continuity invariants."
+          ],
+          "change": [
+            "Replace Herdr terminal capture with structured JSON review, enforce hard reassessment blocks, archive cold ledger records, and retire scripts/herdr*.py."
+          ],
+          "data_plan": "Repository tooling and ledger archive layout only; zero user workspace data impact.",
+          "cleanup": "Remove scripts/herdr*.py, tests/project/test_herdr*.py, and unused marko parsing paths for new reviews; close stale backlog PRs."
+        }
+      }
+    },
+    {
+      "id": "M2-047",
+      "title": "Replace single-slot workspace refusal and competing UI polls with a serial command queue and event notifications",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [
+        "M1-031",
+        "M0-210"
+      ],
+      "scope": [
+        "apps/desktop/src-tauri/src/workspace.rs",
+        "apps/desktop/src-tauri/src/bridge.rs",
+        "apps/desktop/ui/src",
+        "apps/desktop/ui/ubuntu-workspace.mjs",
+        "tests/ui",
+        "tests/ubuntu-preview",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0001",
+        "0007",
+        "0024",
+        "0027"
+      ],
+      "acceptance": [
+        "Replace single-slot try_lock_owned() immediate BUSY rejection in apps/desktop/src-tauri/src/workspace.rs with a bounded per-workspace serial async command queue supporting cooperative cancellation and emitting Tauri workspace_revision_changed events after committed mutations or revocations.",
+        "Remove competing component setInterval polls (decision-notes.tsx, private-records.tsx, published-revision-access.ts), duplicate focus/visibilitychange contention loops, and the unbounded BUSY retry loop in indicator-preview.tsx in favor of unified event subscription plus single coordinated refocus reconciliation.",
+        "Verify contended and uncontended controls (cancellation, committed write with lost reply, revocation, reconnect, stale read) on Linux and Windows, resolving M2-045, M2-046, and M2-044.",
+        "Freeze apps/desktop/ui/ubuntu-workspace.mjs (no new V1 features added to the Node HTTP bridge; preserve minimal ADR 0024 browser protocol tests) and align apps/desktop/src-tauri/src/bridge.rs release worker/workspace discovery boundaries with M5-001."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "ui-build",
+        "rust-contracts-workers",
+        "market-workflow",
+        "workspace-timeframe",
+        "desktop-workspace-transport"
+      ],
+      "evidence": [],
+      "next_action": "Proposal C Phase 2 (mandatory after M1-031 owner trial and before M2-013 blank multi-widget workbench; obtain pre-slice independent cross-model architecture review first): implement bounded serial workspace command queue, Tauri event push, UI polling cleanup, and dual-transport freeze.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Workspace commands serialize cleanly with cooperative cancellation and push-based UI synchronization, eliminating multi-timer BUSY contention before building the multi-widget blank workbench.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/src-tauri/src/workspace.rs",
+          "apps/desktop/src-tauri/src/bridge.rs",
+          "apps/desktop/ui/src/use-local-workspace.ts",
+          "apps/desktop/ui/src/decision-notes.tsx",
+          "apps/desktop/ui/src/private-records.tsx",
+          "apps/desktop/ui/src/published-revision-access.ts",
+          "apps/desktop/ui/src/indicator-preview.tsx",
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json"
+        ],
+        "hypotheses": [
+          "Serializing workspace operations in a bounded core queue with revision change events removes structural contention between user actions and background refresh timers."
+        ],
+        "risks": [
+          {
+            "failure": "A stalled command could block the workspace queue if deadlines or cooperative cancellation are missing, or browser protocol tests could break during transport consolidation.",
+            "checks": [
+              "rust-contracts-workers",
+              "workspace-timeframe",
+              "desktop-workspace-transport"
+            ]
+          }
+        ],
+        "rollback": "Revert the queue and event push branch while keeping M2-045, M2-046, and M2-044 open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "desktop",
+            "ui",
+            "application"
+          ],
+          "entrypoints": [
+            "apps/desktop/src-tauri/src/workspace.rs",
+            "apps/desktop/src-tauri/src/bridge.rs",
+            "apps/desktop/ui/src/use-local-workspace.ts"
+          ],
+          "rules": [
+            {
+              "path": "contracts/worker-runtime-v1.json",
+              "pointer": "/runtime/cancellation"
+            },
+            {
+              "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+              "pointer": "/execution_phases/2"
+            }
+          ],
+          "non_goals": [
+            "Big-bang rewrite of crates/domain or WorkspaceTransaction outside the concurrency and transport slice; those split incrementally when M1-029 and M2-013 touch them."
+          ],
+          "open_questions": [
+            "Confirm bounded queue capacity and per-command deadline behavior under sustained rapid user interaction."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "data_effect": "preserved",
+          "preserve": [
+            "Single-writer SQLite persistence invariants, protocol 1.1 operation envelopes, and ADR 0024 browser protocol test path."
+          ],
+          "change": [
+            "Introduce bounded serial workspace command queue and Tauri revision events; remove competing UI polling timers and BUSY spin loops; freeze ubuntu-workspace.mjs for V1 features."
+          ],
+          "data_plan": "No SQLite schema change; preserves existing profile database and accepted workspace state.",
+          "cleanup": "Remove obsolete polling timers and per-component BUSY retry loops; close M2-045, M2-046, and M2-044."
         }
       }
     }
