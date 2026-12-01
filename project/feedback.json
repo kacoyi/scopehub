@@ -10723,6 +10723,21 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "csv-float64-volume-precision-loss",
+      "source": "Direct source verification on 2026-11-30 against main 38066ed33bd343c072e31a574354f2e16b32a6c8 (contracts/reviews/2026-11-30-sustainable-product-delivery.json and contracts/reviews/2026-11-30-proposal-c-delivery-direction.json).",
+      "severity": "major",
+      "status": "open",
+      "observation": "python/providers/csv_bar_mapping.py:302 checks only Decimal(str(rounded)) != number. Because Python str(float) emits the shortest round-trip representation, synthetic integer volume 1000000000000000100 converts to IEEE-754 float64 1000000000000000128.0 while str(rounded) == '1.0000000000000001e+18' passes Decimal(str(rounded)) == number and silently alters the numeric quantity by 28 in preview and admission. Checking rounded.is_integer() and Decimal.from_float(rounded) != number catches unrepresentable float64 integers/large quantities without rejecting valid decimal tick prices such as 10.10.",
+      "task_ids": [
+        "M1-050"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
