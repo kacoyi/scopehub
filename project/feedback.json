@@ -10800,6 +10800,40 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "proposal-c-cold-session-dispatch",
+      "source": "Protected main a9b8055b, ordinary project status and M0-209 implementation context, and project/delivery.json engagement repository-cleanup.",
+      "severity": "major",
+      "status": "open",
+      "observation": "After M1-050 integrated, the overview still dispatches maintenance-engagement, context advertises a frozen managed Herdr launch and the cleanup workstream still directs the reader to begin M1-050.",
+      "task_ids": [
+        "M0-209"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "product-pr-consumer-and-python-selection",
+      "source": "Protected main a9b8055b. Replay of 20 mixed product merges among its 65 most recent merges. Windows weekly 46437497982.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The hosted full profile includes the governance Python suite while excluding local-folder-import, workspace-layout, model-connection-workflow and native renderer interaction. The local import test can skip the required bridge when it is absent. An executable ledger edit alone is classified as ordinary records.",
+      "task_ids": [
+        "M0-209"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
