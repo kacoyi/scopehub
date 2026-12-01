@@ -68,6 +68,26 @@
       "requested_at": "2026-12-01T13:31:39.297394+00:00",
       "request_id": "3ad7f9f05fd91aa45e23b39a4791a34854ddaf8b2374cade49229f318c7f1704",
       "evidence_sha256": "9e142a7843caacf77d8ddefa073519cf9580e712b1293a3698eeb87ef9bcda80"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "2f1438457d5a6c6b751c884b8c70e5ab68172768",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-209 2f1438457d5a6c6b751c884b8c70e5ab68172768",
+      "scope": "CHANGES_REQUESTED M0-209 2f1438457d5a6c6b751c884b8c70e5ab68172768",
+      "observation": "In both input orders, I observed the public timing CLI admit the Ubuntu compact artifact from run 46649202509 to the warm cohort when the full report’s `native_requirement.satisfied` was `true` or missing and exclude it when the field was explicitly `false`.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "5ee169bd45e706b41b3207be6cdeb0f74b7219e884a17930f8d37c837d8aaceb",
+      "response_id": "5b7c09883e7f821c04ae50f41e4458b7191277b25097d690c408cd5dd2baaab7",
+      "response_sha256": "eafcf3c86cb23c10cd90bad435c1fc68835904ef7dd03bfd6805803881a3dd1d",
+      "legacy_response_sha256": "b5661c902d6562b92e2fe6c1978f9d6b5021ebd0463685a8d0229513816e1e34",
+      "observation_body_sha256": "8c1f314c7eade2a825740449788d42077a6564fec4ae194738bf8eeb68b9a10d",
+      "event": {
+        "id": "msg_061294e4bb0f687d016b0ecf675f0c87d081b01c499367e22c",
+        "timestamp": "2026-12-01T13:45:12.791Z"
+      },
+      "supersedes": "3ad7f9f05fd91aa45e23b39a4791a34854ddaf8b2374cade49229f318c7f1704",
+      "evidence_sha256": "76033dba09ac0783ca1e6374891ed8d267628451431c2737ff81e9ffd8e73223"
     }
   ]
 }
