@@ -33685,7 +33685,7 @@
       "id": "M1-050",
       "title": "Reject unrepresentable float64 CSV bar quantities at the Python conversion boundary",
       "milestone": "M1",
-      "status": "planned",
+      "status": "active",
       "depends_on": [
         "M1-008"
       ],
@@ -33695,87 +33695,111 @@
         "tests/integration",
         "project/feedback.json",
         "project/tasks.json",
-        "project/evidence"
+        "project/evidence",
+        "tests/ui/local-import.spec.mjs"
       ],
       "decision_refs": [
         "0004",
         "0013"
       ],
       "acceptance": [
-        "Tighten python/providers/csv_bar_mapping.py:302 precision validation (e.g. Decimal(str(rounded)) != number or (rounded.is_integer() and Decimal.from_float(rounded) != number)) so unrepresentable large integers/quantities that silently round in IEEE-754 float64 are rejected at preview and admission while valid decimal tick prices such as 10.10 and 0.1 continue to pass.",
-        "Add independent financial boundary vectors (1000000000000000100 rejected, 9007199254740992 accepted, 9007199254740993 rejected, 9007199254740992.5 rejected, 10.10 accepted), verify the prior accepted mapping/state survives rejection, and verify via negative mutation check that the old Decimal(str(rounded)) code fails the new test."
+        "Exercise CSV preview and complete admission with independent decimal expectations. Admit 9007199254740992 and 1000000000000000128 exactly. Hold 9007199254740993, 9007199254740992.5 and volume 1000000000000000100. Preserve ordinary prices 10.10 and 0.1, the declared quantity unit and unknown volume.",
+        "Admit price 1234567890123456.25 exactly and hold its .2 and .3 neighbors. Define the supported decimal-to-binary64 mapping when CsvMappingV1 supplies no tick or scale. Retain the original spelling and locator for accepted and held rows. Test neighboring legal values, independent generated boundaries and the disproved OR predicate as a negative control.",
+        "At the same bar start, 1000000000000000.1 and 1000000000000000.125 must never coalesce. Equal .1 and .10 spellings coalesce with both source locators and can be inspected verbatim. Cover single-file publication and folder inspection.",
+        "Save and publish through normal Rust operations using a synthetic prior revision. Refuse an ambiguous candidate beyond the preview limit and reopen the original bars, raw rows, source and mapping hashes and replay identity after restart. Publish a correction under a distinct revision. Qualify past exposure using synthetic evidence."
       ],
       "checks": [
         "project-state",
         "architecture",
         "python-types",
         "market-fixtures",
-        "python-contracts-workers"
+        "python-contracts-workers",
+        "local-import-publication"
       ],
       "evidence": [],
-      "next_action": "Proposal C Phase 0.1 (first implementation task): fix python/providers/csv_bar_mapping.py:302, add independent boundary vectors, verify negative mutation control, close csv-float64-volume-precision-loss, and integrate to main.",
+      "next_action": "Coordinator: review the working-tree change and red/green controls, verify normal Rust publication and frozen replay on a trusted host, and retain matching task evidence before protected integration.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
       "plan": {
-        "outcome": "Exact IEEE-754 float64 precision validation rejects silently rounded CSV bar prices and volumes at the Python conversion boundary while preserving exact values and last accepted state.",
+        "outcome": "Local CSV imports preserve economic identity through preview, duplicate comparison, publication and frozen replay.",
         "change_types": [
           "market-fixtures"
         ],
         "context": [
           "python/providers/csv_bar_mapping.py",
-          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+          "python/providers/local_folder.py",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
           "project/feedback.json"
         ],
         "hypotheses": [
-          "Combining Decimal(str(rounded)) != number with (rounded.is_integer() and Decimal.from_float(rounded) != number) catches all silent binary64 integer/large-value rounding (including >= 2^53) without breaking valid decimal tick prices."
+          "The shortest decimal alone and the proposed integral OR guard both reject exact values. An unscaled wire projection needs one recoverable economic decimal for every admitted binary64 payload at every consumer, including across files.",
+          "For a fractional projection, its shortest decimal can be retained when both adjacent values on that decimal representation scale project elsewhere. When they collide, the exact binary64 decimal is recoverable. Integral projections always recover their exact integer."
         ],
         "risks": [
           {
-            "failure": "Valid finite decimal prices such as 0.1 might differ from exact binary64 representation if Decimal.from_float is applied naively to fractional prices without checking the intended decimal-to-float contract.",
+            "failure": "csv-float64-volume-precision-loss: silently altered large quantities or false rejection of exact neighbors. Check independent integer spacing, ordinary prices and unknown volume.",
             "checks": [
               "market-fixtures",
               "python-contracts-workers"
             ]
+          },
+          {
+            "failure": "csv-quote-grid-collision: exact .25 and colliding .2/.3, or distinct decimals with one projected bar and timestamp. Exercise both input orders, economic aliases and raw locators.",
+            "checks": [
+              "market-fixtures",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A rejected complete file changes a prior saved mapping, revision, frozen source bytes or replay identity. Verify the normal Rust publication and restart path.",
+            "checks": [
+              "local-import-publication"
+            ]
           }
         ],
-        "rollback": "Revert python/providers/csv_bar_mapping.py and keep csv-float64-volume-precision-loss open.",
+        "rollback": "Revert the new-admission change if the consumer controls fail. Preserve frozen revisions and original bytes; an attributable correction uses ordinary publication with a new revision identity.",
         "independent_review": true,
         "implementation": {
           "modules": [
             "providers"
           ],
           "entrypoints": [
+            "python/providers/local_folder.py",
             "python/providers/csv_bar_mapping.py"
           ],
           "rules": [
             {
-              "path": "engineering-contract-v1.json",
-              "pointer": "/domain"
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_0/M1-050"
             },
             {
-              "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
-              "pointer": "/execution_phases/0"
+              "path": "contracts/market-data-v1.json",
+              "pointer": "/onboarding"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/domain"
             }
           ],
           "non_goals": [
-            "Changing the wire Bar float64 representation across the entire protocol unless required by the financial precision check."
+            "Wire, UI, storage or hash format changes, inference of an instrument tick, scanning user profiles, and new dependencies."
           ],
           "open_questions": [
-            "Verify exact behavior for standard fractional prices (e.g. 10.25, 10.10, 0.1) vs large integers (>2^53) so valid decimal tick prices are handled accurately while silent integer/precision corruption like 1000000000000000100 -> 1000000000000000128 is always rejected or preserved exactly."
+            "CsvMappingV1 has no reviewed price tick or fractional quantity scale. A future richer representation would need independently versioned compatibility and replay decisions."
           ]
         },
         "evolution": {
           "kind": "refactor",
           "data_effect": "preserved",
           "preserve": [
-            "Valid representable CSV bar rows, existing preview issue schema, and last accepted state on rejection."
+            "Original CSV bytes and row locators, ordinary recoverable decimals, null volume, published revision identity and replay."
           ],
           "change": [
-            "Tighten numeric precision validation in csv_bar_mapping._number() to reject unrepresentable quantities."
+            "Hold ambiguous decimals for raw review before consumers compare projected bars; admit exact integer and fractional neighbors covered by the amended acceptance."
           ],
-          "data_plan": "Input validation boundary only; no persisted schema migration.",
-          "cleanup": "Close csv-float64-volume-precision-loss in project/feedback.json with verified regression receipt."
+          "data_plan": "Apply the admission rule to new reads for import. Frozen revisions retain their stored bars and hashes. Verify a synthetic exposed revision against its original row.",
+          "cleanup": "Keep both major findings open through independent review and matching archived verification."
         }
       }
     },

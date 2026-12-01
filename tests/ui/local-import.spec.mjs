@@ -2042,6 +2042,88 @@ for (const confirmBeforeFocus of [false, true]) {
   });
 }
 
+base('CSV numeric precision holds a late row and preserves frozen revisions across restart', {
+  tag: '@profile-local-csv',
+}, async () => {
+  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
+  const publicationCheck = process.env.SCOPEHUB_LOCAL_IMPORT_REPORT === 'local-import-publication';
+  base.skip(!binary && !publicationCheck, 'The publication check supplies the Rust bridge.');
+  expect(binary, 'The selected publication check requires SCOPEHUB_LOCAL_IMPORT_BRIDGE.').toBeTruthy();
+  const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-csv-precision-'));
+  const folder = join(root, 'source');
+  const profile = join(root, 'profile');
+  let bridge;
+  try {
+    await mkdir(folder, { mode: 0o700 });
+    await mkdir(profile, { mode: 0o700 });
+    const mapping = {
+      version: 1, revision: 'synthetic-precision', encoding: 'utf-8', delimiter: ',', record_kind: 'native_ohlcv',
+      timestamp_convention: 'bar_start', volume_semantics: 'per_bar', ...equity.settings, columns: equity.columns,
+    };
+    const writeSource = async (close, volume) => {
+      const csv = [equity.header.join(','), equity.rows[0].join(','),
+        ['000731', '2026-04-15', '10', '2000000000000000', '0', close, volume].join(','),
+      ].join('\n') + '\n';
+      await writeFile(join(folder, 'synthetic.csv'), csv);
+      return createHash('sha256').update(csv).digest('hex');
+    };
+    const firstHash = await writeSource('10.10', '');
+    bridge = startLocalImportBridge(binary, profile, folder);
+    const run = (op, payload, requestId = randomUUID()) => bridge.request('execute_operation', {
+      operation: 'market.' + op, requestId, payload: { version: 1, ...payload },
+    });
+    const { result: catalog } = await bridge.request('choose_local_csv_folder', {});
+    const file = { folder_id: catalog.folder_id, file_id: catalog.files[0].file_id };
+    const preview = { ...file, mapping, row_limit: 1, expected_sha256: firstHash };
+    expect((await run('previewLocalImport', preview)).result.preview.truncated).toBe(true);
+    const saved = (await run('saveLocalImportMapping', preview)).result.record;
+    const publication = { ...file, review_revision: saved.review_revision, expected_sha256: firstHash };
+    const requestId = randomUUID();
+    const first = await run('publishLocalImport', publication, requestId);
+    const original = first.result.revision;
+    const locator = { record_number: 2, line_start: 3, line_end: 3 };
+    const frozen = async revision_id => ({
+      bars: (await run('readLocalImportRevision', { revision_id })).result,
+      row: (await run('readLocalImportSourceRow', { revision_id, locator })).result,
+    });
+    const before = await frozen(original.revision_id);
+    expect(before.bars.bars[1].bar.volume).toBeNull();
+    expect(before.row.raw_fields.slice(-2)).toEqual(['10.10', '']);
+    expect(before.row.source_sha256).toBe(firstHash);
+
+    for (const [close, volume, field] of [
+      ['10.10', '1000000000000000100', 'volume'], ['1234567890123456.2', '7', 'close'],
+    ]) {
+      const hash = await writeSource(close, volume);
+      expect((await run('previewLocalImport', { ...preview, expected_sha256: hash })).result.preview.truncated).toBe(true);
+      const denied = await run('publishLocalImport', { ...publication, expected_sha256: hash });
+      expect(denied).toMatchObject({
+        error: { details: { reason: 'csv_review_required', issue_code: 'numeric_precision', field, locator } },
+      });
+    }
+    const library = (await run('listLocalImportRevisions', { after_revision_id: null, limit: 8 })).result;
+    expect(library.revisions.map(item => item.revision_id)).toEqual([original.revision_id]);
+    expect(await run('publishLocalImport', publication, requestId)).toEqual(first);
+
+    const hash = await writeSource('1234567890123456.25', '1000000000000000128');
+    await run('previewLocalImport', { ...preview, expected_sha256: hash });
+    const corrected = (await run('publishLocalImport', { ...publication, expected_sha256: hash })).result.revision;
+    expect(corrected.revision_id).not.toBe(original.revision_id);
+    expect(corrected.mapping_sha256).toBe(original.mapping_sha256);
+    await bridge.close();
+    bridge = startLocalImportBridge(binary, profile, folder);
+    expect(await frozen(original.revision_id)).toEqual(before);
+    const after = await frozen(corrected.revision_id);
+    expect(after.row.source_sha256).toBe(hash);
+    expect(after.row.raw_fields.slice(-2)).toEqual(['1234567890123456.25', '1000000000000000128']);
+    expect(after.bars.bars[1].bar.close - 1234567890123456).toBe(0.25);
+    expect(BigInt(after.bars.bars[1].bar.volume)).toBe(1000000000000000128n);
+  } finally {
+    await bridge?.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 base('rejects a late source declaration conflict before publishing a native CSV revision', {
   tag: '@profile-local-csv',
 }, async () => {
