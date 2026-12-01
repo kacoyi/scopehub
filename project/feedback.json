@@ -10738,6 +10738,22 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "csv-quote-grid-collision",
+      "source": "Observed on 87b8d9e795385748b16eba192a91863a0a723d05. Subsequent decision: contracts/reviews/2026-12-01-proposal-c-execution-handoff.json#/phase_0/M1-050.",
+      "severity": "major",
+      "status": "open",
+      "observation": "At CSV preview and full admission, 1234567890123456.25 as a price is exactly representable and rejected. The .2 and .3 quotes at that magnitude map to the same binary64 value as .25. Direct input of exact integer 1000000000000000128 is also rejected. The earlier M1-050 OR predicate retains false rejection. Apply the amended field-specific acceptance from the linked handoff when taking up M1-050. Existing user revision exposure remains unverified.",
+      "task_ids": [
+        "M1-050"
+      ],
+      "regression_checks": [
+        "market-fixtures",
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
