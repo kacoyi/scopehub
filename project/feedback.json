@@ -10825,7 +10825,11 @@
           "report_sha256": "44c7a5622ffdc527c9e64f227477e8f06a08b2e68f6d298e5bdf53658813b961"
         }
       ],
-      "resolution": "Windows full dispatch 46580478949 completed python-contracts-workers in 729.016s at the unchanged 900s deadline. All 937 individual results match push control 46419093157 (821 passed and 116 skipped with identical reasons). All 35 check IDs match schedule 46437497982, including the 7 planned checks blocked in each run. Original weekly Python timed out after 282 reported cases; recovery completed the other 655. Recovery report SHA-256 0c193d630a275488a1c87456205112df96e4c0ae9a92f31ec10b66fdb8c65cfe.",
+      "resolution": {
+        "cause": "Overlapping the full Python pool with build work on the single Windows weekly runner exhausted its deadline.",
+        "correction": "Serialize Python and the build window on the standalone Windows full runner. Dispatch 46580478949 completed the unchanged 35-check selection and Python in 729.016s.",
+        "prevention": "The scheduler regression covers manual and scheduled Windows full entries and Linux overlap. All 937 control results matched, including 116 identical skip reasons and 655 cases absent from the failed weekly log."
+      },
       "deferral_reason": null
     }
   ]
