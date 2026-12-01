@@ -10728,29 +10728,75 @@
       "id": "csv-float64-volume-precision-loss",
       "source": "Direct source verification on 2026-11-30 against main 38066ed33bd343c072e31a574354f2e16b32a6c8 (contracts/reviews/2026-11-30-sustainable-product-delivery.json and contracts/reviews/2026-11-30-proposal-c-delivery-direction.json).",
       "severity": "major",
-      "status": "open",
-      "observation": "python/providers/csv_bar_mapping.py:302 checks only Decimal(str(rounded)) != number. Because Python str(float) emits the shortest round-trip representation, synthetic integer volume 1000000000000000100 converts to IEEE-754 float64 1000000000000000128.0 while str(rounded) == '1.0000000000000001e+18' passes Decimal(str(rounded)) == number and silently alters the numeric quantity by 28 in preview and admission. Checking rounded.is_integer() and Decimal.from_float(rounded) != number catches unrepresentable float64 integers/large quantities without rejecting valid decimal tick prices such as 10.10.",
+      "status": "addressed",
+      "observation": "python/providers/csv_bar_mapping.py:302 checks only Decimal(str(rounded)) != number. Because Python str(float) emits the shortest round-trip representation, synthetic integer volume 1000000000000000100 converts to IEEE-754 float64 1000000000000000128.0 while str(rounded) == '1.0000000000000001e+18' passes Decimal(str(rounded)) == number and silently alters the numeric quantity by 28 in preview and admission. At 18986915 both public Python entries also rejected the exact integer neighbor 1000000000000000128. The integral OR guard remains a disproved negative control. The 2026-12-01 execution handoff governs acceptance.",
       "task_ids": [
         "M1-050"
       ],
       "regression_checks": [
-        "python-contracts-workers"
+        "market-fixtures",
+        "python-contracts-workers",
+        "local-import-publication"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "Comparing only the shortest binary64 spelling could silently substitute 28 units for a large CSV volume and reject its exactly representable neighbor.",
+        "correction": "Recover the exact integer for integral binary64 projections and check it before normalization. Original raw fields and previous frozen values stay available.",
+        "prevention": "Independent integer spacing and refusal controls, worker operations and guarded publication checks compare accepted quantities with exact decimal and integer expectations."
+      },
       "deferral_reason": null
     },
     {
       "id": "csv-quote-grid-collision",
       "source": "Observed on 87b8d9e795385748b16eba192a91863a0a723d05. Subsequent decision: contracts/reviews/2026-12-01-proposal-c-execution-handoff.json#/phase_0/M1-050.",
       "severity": "major",
-      "status": "open",
-      "observation": "At CSV preview and full admission, 1234567890123456.25 as a price is exactly representable and rejected. The .2 and .3 quotes at that magnitude map to the same binary64 value as .25. Direct input of exact integer 1000000000000000128 is also rejected. The earlier M1-050 OR predicate retains false rejection. Apply the amended field-specific acceptance from the linked handoff when taking up M1-050. Existing user revision exposure remains unverified.",
+      "status": "addressed",
+      "observation": "At CSV preview and full admission, 1234567890123456.25 as a price is exactly representable and rejected. The .2 and .3 quotes at that magnitude map to the same binary64 value as .25. Direct input of exact integer 1000000000000000128 is also rejected. The earlier M1-050 OR predicate retains false rejection. Apply the amended field-specific acceptance from the linked handoff when taking up M1-050. Existing user revision exposure remains unverified. On 18986915, source price .2 was admitted as .25 without an ambiguity issue. A distinct exact source 1000000000000000.125 shares the projection of 1000000000000000.1; at one timestamp it must stay distinguishable from the equal .1 and .10 source aliases. Frozen source spelling and revision identity require consumer checks.",
       "task_ids": [
         "M1-050"
       ],
       "regression_checks": [
         "market-fixtures",
-        "python-contracts-workers"
+        "python-contracts-workers",
+        "local-import-publication"
+      ],
+      "resolution": {
+        "cause": "Distinct decimal quotes can project to one binary64 value. The old shortest-string predicate and the proposed integral-only fallback rejected the exact .25 while admitting a colliding .2.",
+        "correction": "Select one recoverable decimal per projection before comparing bars. Preserve equivalent source spellings and locators, hold conflicting values for review, and use ordinary publication for a corrected version.",
+        "prevention": "Generated and fixed price controls cover the .2/.25/.3 family, scientific spellings and same-time distinct or equivalent decimals. Native replay checks the retained rows, hashes and frozen history."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "csv-normalized-and-published-number-readout",
+      "source": "Independent consumer review of M1-050 source 2dd249f075a11dbe583a20751a91ad1b4ceb1ba5 and a separate direct render of NormalizedBars. The owner authorized correcting the two affected readouts in M1-050.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The normalized import table renders accepted volume 1000000000000000128 as 1000000000000000100 and accepted close 1234567890123456.25 as 1234567890123456.2. The published source-row table also renders the latter close as .2. Copying either displayed value back into the checked importer produces numeric_precision. Both hosted task lanes passed on that source without checking the cell text.",
+      "task_ids": [
+        "M1-050"
+      ],
+      "regression_checks": [
+        "local-import-publication"
+      ],
+      "resolution": {
+        "cause": "Default UI number rendering formatted an admitted binary64 with its shortest spelling even when admission identified a different exact decimal.",
+        "correction": "Render the admission decimal for normalized OHLC and quantity fields and for stored source-row prices. Raw source display continues to show its original text.",
+        "prevention": "Read the actual English and Simplified Chinese preview and published cells before and after process restart through the Rust-backed publication check. Compare visible amounts and independent source spellings."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "csv-chart-legend-and-shared-evidence-precision",
+      "source": "Independent Gemini 4 Neon High review on 3a15d13e87029d8aaac7596455c36787ec327650, separately reproduced in Chromium on the actual PriceChart and FrozenEvidenceControls components with a synthetic projected-row reply, in en and zh-Hans. The owner bounded M1-050 to the normalized preview and published source-row tables.",
+      "severity": "major",
+      "status": "open",
+      "observation": "For a CSV bar with stored close 1234567890123456.25 and volume 1000000000000000128, the selected-bar legend shows 1234567890123456.2 and 1000000000000000100. Inspect shared bar renders the same close as 1234567890123456.2. Compare a chart, its shared evidence and the corrected published table at the same revision and selected time before accepting the human-AI chart workflow. Ordinary decimals, declared price ticks, unknown volume and existing snapshot access are relevant controls.",
+      "task_ids": [
+        "M4-001"
+      ],
+      "regression_checks": [
+        "market-workflow",
+        "ai-workflow"
       ],
       "resolution": null,
       "deferral_reason": null

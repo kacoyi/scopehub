@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CsvPreview, PreviewIssue, PreviewRow } from '../../../../contracts/generated/protocol';
 import { formatNumber, t } from './i18n';
+import { formatCsvBarValue } from './instrument-display';
 import { localCsvAuxiliaryRole, localCsvIssueMessage, renderLocalImportMessage, unmappedColumnReason } from './local-import-transport';
 import { formatSourceBarTime } from './local-preview-chart';
 
@@ -102,7 +103,9 @@ export function NormalizedBars({ preview }: { preview: CsvPreview }) {
           )}</tr></thead>
           <tbody>{preview.rows.map(({ normalized: bar, ...row }) => bar && <tr key={row.record_number}>
             <th scope="row">{ungrouped(row.record_number)}</th><td>{formatSourceLines(row)}</td><td>{row.symbol}</td><td>{formatSourceBarTime(bar.time_ms)}</td>
-            <td>{bar.trading_day}</td><td>{bar.open}</td><td>{bar.high}</td><td>{bar.low}</td><td>{bar.close}</td><td>{bar.volume ?? t('Unknown')}</td>
+            <td>{bar.trading_day}</td><td>{formatCsvBarValue(bar.open)}</td><td>{formatCsvBarValue(bar.high)}</td>
+            <td>{formatCsvBarValue(bar.low)}</td><td>{formatCsvBarValue(bar.close)}</td>
+            <td>{bar.volume === null ? t('Unknown') : formatCsvBarValue(bar.volume)}</td>
           </tr>)}</tbody>
         </table>
       </div> : <p>{t('No rows qualified as closed bars. Review the diagnostics and mapping.')}</p>}
