@@ -10887,7 +10887,7 @@
       "source": "Protected main push 46648777463 attempt 1, Windows workspace-timeframe and the two observer-fallback-list-timeline attachments. The passing PR control is run 46644969729 for PR 182.",
       "severity": "major",
       "status": "open",
-      "observation": "The withheld fallback-revision and snapshot-contention cases both missed the five-second approval-response observation. The preserved timelines show the same approval request committed once and arrived after 5.228s and 5.305s respectively. The initiating dialog was still waiting at the observation deadline. The first missing transition is committed approval to browser response delivery. The timers and concurrent observer gates do not establish a common product root cause.",
+      "observation": "The withheld fallback-revision and snapshot-contention cases both missed the five-second approval-response observation. The preserved timelines show the same approval request committed once and arrived after 5.228s and 5.305s respectively. The initiating dialog was still waiting at the observation deadline. The first missing transition is committed approval to browser response delivery. The timers and concurrent observer gates do not establish a common product root cause. On unchanged main, attempt 2 failed two different fallback variants. The recoverable case delivered the matching committed response in 5.758s; the nonretryable case recorded no matching response before teardown. In both, the initiating dialog was busy and the stored workspace was at revision 5. Original attempt-specific reports and per-request attachments are retained for independent attribution under M2-047.",
       "task_ids": [
         "M2-047"
       ],
@@ -10899,6 +10899,11 @@
           "run_id": "windows-change-46648777463-1",
           "source_commit": "433cf4445afb7937a387ad62b69d8fb360f6707c",
           "report_sha256": "2e8881e32b81f83acd6986d6d8a2719e7f0a58365975e53d1a2da2d073cf65bb"
+        },
+        {
+          "run_id": "windows-change-46648777463-2",
+          "source_commit": "433cf4445afb7937a387ad62b69d8fb360f6707c",
+          "report_sha256": "f0856b0012cf6d74abee4efb4f4c930dd123c159adcb8aa3b6b8cc7c9e217075"
         }
       ],
       "resolution": null,
