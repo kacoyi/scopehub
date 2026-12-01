@@ -33683,7 +33683,7 @@
     },
     {
       "id": "M1-050",
-      "title": "Reject unrepresentable float64 CSV bar quantities at the Python conversion boundary",
+      "title": "Preserve local CSV bar precision from admission through preview and frozen source rows",
       "milestone": "M1",
       "status": "active",
       "depends_on": [
@@ -33696,7 +33696,11 @@
         "project/feedback.json",
         "project/tasks.json",
         "project/evidence",
-        "tests/ui/local-import.spec.mjs"
+        "tests/ui/local-import.spec.mjs",
+        "apps/desktop/ui/src/instrument-display.ts",
+        "apps/desktop/ui/src/local-import-preview-tables.tsx",
+        "apps/desktop/ui/src/local-preview-chart.tsx",
+        "project/checks.json"
       ],
       "decision_refs": [
         "0004",
@@ -33706,7 +33710,8 @@
         "Exercise CSV preview and complete admission with independent decimal expectations. Admit 9007199254740992 and 1000000000000000128 exactly. Hold 9007199254740993, 9007199254740992.5 and volume 1000000000000000100. Preserve ordinary prices 10.10 and 0.1, the declared quantity unit and unknown volume.",
         "Admit price 1234567890123456.25 exactly and hold its .2 and .3 neighbors. Define the supported decimal-to-binary64 mapping when CsvMappingV1 supplies no tick or scale. Retain the original spelling and locator for accepted and held rows. Test neighboring legal values, independent generated boundaries and the disproved OR predicate as a negative control.",
         "At the same bar start, 1000000000000000.1 and 1000000000000000.125 must never coalesce. Equal .1 and .10 spellings coalesce with both source locators and can be inspected verbatim. Cover single-file publication and folder inspection.",
-        "Save and publish through normal Rust operations using a synthetic prior revision. Refuse an ambiguous candidate beyond the preview limit and reopen the original bars, raw rows, source and mapping hashes and replay identity after restart. Publish a correction under a distinct revision. Qualify past exposure using synthetic evidence."
+        "Save and publish through normal Rust operations using a synthetic prior revision. Refuse an ambiguous candidate beyond the preview limit and reopen the original bars, raw rows, source and mapping hashes and replay identity after restart. Publish a correction under a distinct revision. Qualify past exposure using synthetic evidence.",
+        "Read actual English and Simplified Chinese cells in the mapped CSV preview (OHLC and volume) and the published source rows (close), including reopening from the profile after restart. Show the decimal chosen by admission for each normalized Bar field. Distinguish 1234567890123456.25 from .2, 1000000000000000128 from 1000000000000000100 and the admitted 1000000000000000.1 from its binary expansion ending in .125. Preserve ordinary prices, unknown volume, locale notation, original field spellings and the values and identities of earlier frozen revisions."
       ],
       "checks": [
         "project-state",
@@ -33714,27 +33719,35 @@
         "python-types",
         "market-fixtures",
         "python-contracts-workers",
-        "local-import-publication"
+        "local-import-publication",
+        "ui-build",
+        "market-workflow",
+        "desktop-localization"
       ],
       "evidence": [],
-      "next_action": "Coordinator: review the working-tree change and red/green controls, verify normal Rust publication and frozen replay on a trusted host, and retain matching task evidence before protected integration.",
+      "next_action": "Coordinator: review and commit the working-tree correction and the red/green rendered cells. Run the English and Chinese publication and reopen regressions on a host with loopback access, then complete matching task checks, independent source review, evidence archival and protected integration.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
       "plan": {
-        "outcome": "Local CSV imports preserve economic identity through preview, duplicate comparison, publication and frozen replay.",
+        "outcome": "Local CSV imports preserve economic identity through admission, duplicate comparison and the numbers users read in the normalized preview and frozen source rows.",
         "change_types": [
-          "market-fixtures"
+          "market-fixtures",
+          "ui"
         ],
         "context": [
           "python/providers/csv_bar_mapping.py",
           "python/providers/local_folder.py",
           "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
-          "project/feedback.json"
+          "project/feedback.json",
+          "contracts/reviews/task-decisions/M1-050.json",
+          "apps/desktop/ui/src/local-import-preview-tables.tsx",
+          "apps/desktop/ui/src/local-preview-chart.tsx"
         ],
         "hypotheses": [
           "The shortest decimal alone and the proposed integral OR guard both reject exact values. An unscaled wire projection needs one recoverable economic decimal for every admitted binary64 payload at every consumer, including across files.",
-          "For a fractional projection, its shortest decimal can be retained when both adjacent values on that decimal representation scale project elsewhere. When they collide, the exact binary64 decimal is recoverable. Integral projections always recover their exact integer."
+          "For a fractional projection, its shortest decimal can be retained when both adjacent values on that decimal representation scale project elsewhere. When they collide, the exact binary64 decimal is recoverable. Integral projections always recover their exact integer.",
+          "A normalized bar supplies binary64 fields at preview and frozen read. The existing admission rule determines the economic decimal from those fields alone. A source locator identifies the original spelling independently, including for legacy bars whose stored value differs from the input."
         ],
         "risks": [
           {
@@ -33756,17 +33769,28 @@
             "checks": [
               "local-import-publication"
             ]
+          },
+          {
+            "failure": "csv-normalized-and-published-number-readout: rendering can round an admitted field again or substitute the original spelling for a stored bar. Assert the exact visible cells and exclude their rounded neighbors in both languages before publication and after opening and reopening a frozen revision. Inspect original fields separately.",
+            "checks": [
+              "local-import-publication",
+              "ui-build",
+              "desktop-localization"
+            ]
           }
         ],
-        "rollback": "Revert the new-admission change if the consumer controls fail. Preserve frozen revisions and original bytes; an attributable correction uses ordinary publication with a new revision identity.",
+        "rollback": "Revert the affected admission or presentation change if its consumer controls fail. Preserve frozen revisions and original bytes. An attributable data correction uses ordinary publication with a new revision identity.",
         "independent_review": true,
         "implementation": {
           "modules": [
-            "providers"
+            "providers",
+            "ui"
           ],
           "entrypoints": [
             "python/providers/local_folder.py",
-            "python/providers/csv_bar_mapping.py"
+            "python/providers/csv_bar_mapping.py",
+            "apps/desktop/ui/src/local-import-preview-tables.tsx",
+            "apps/desktop/ui/src/local-preview-chart.tsx"
           ],
           "rules": [
             {
@@ -33783,7 +33807,7 @@
             }
           ],
           "non_goals": [
-            "Wire, UI, storage or hash format changes, inference of an instrument tick, scanning user profiles, and new dependencies."
+            "Wire, storage, permissions, hashes, chart and unrelated readouts, instrument tick inference, historical scans and new dependencies."
           ],
           "open_questions": [
             "CsvMappingV1 has no reviewed price tick or fractional quantity scale. A future richer representation would need independently versioned compatibility and replay decisions."
@@ -33793,13 +33817,15 @@
           "kind": "refactor",
           "data_effect": "preserved",
           "preserve": [
-            "Original CSV bytes and row locators, ordinary recoverable decimals, null volume, published revision identity and replay."
+            "Original CSV bytes and row locators, ordinary recoverable decimals, null volume, published revision identity and replay.",
+            "Stored binary64 bars, raw fields and their own locators, English and Chinese readout conventions, and other source-table consumers."
           ],
           "change": [
-            "Hold ambiguous decimals for raw review before consumers compare projected bars; admit exact integer and fractional neighbors covered by the amended acceptance."
+            "Hold ambiguous decimals for raw review before consumers compare projected bars; admit exact integer and fractional neighbors covered by the amended acceptance.",
+            "Render the economic decimal from the normalized preview bar and the stored close in published CSV source rows. Leave original field inspection tied to source bytes."
           ],
           "data_plan": "Apply the admission rule to new reads for import. Frozen revisions retain their stored bars and hashes. Verify a synthetic exposed revision against its original row.",
-          "cleanup": "Keep both major findings open through independent review and matching archived verification."
+          "cleanup": "Keep all three major findings open for independent review and matching archived verification."
         }
       }
     },

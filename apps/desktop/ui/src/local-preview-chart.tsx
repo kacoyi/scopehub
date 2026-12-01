@@ -6,6 +6,7 @@ import type {
 import type { ChartStyle, HistoryChartHandle, IndicatorChartLayer } from './chart-adapter/history';
 import { FrozenEvidenceControls, type FrozenChartResult } from './frozen-evidence';
 import { formatDateTime, formatNumber, getLocale, message, t } from './i18n';
+import { formatCsvBarValue } from './instrument-display';
 import { hasLocalCsvPicker, readLocalFolderSourceRow, readLocalImportSourceRow } from './local-import-transport';
 import { IndicatorPreview } from './indicator-preview';
 import { PriceChart } from './price-chart';
@@ -142,7 +143,8 @@ export function formatSourceBarTime(time: number) {
 }
 
 export function formatSourceBarValue(value: number) {
-  return getLocale() === 'en' ? String(value) : formatNumber(value, { useGrouping: false, maximumSignificantDigits: 21 });
+  return formatCsvBarValue(value, number => getLocale() === 'en' ? String(number)
+    : formatNumber(number, { useGrouping: false, maximumSignificantDigits: 21 }));
 }
 
 function sameLocator(left: LocalImportRowLocator, right: LocalImportRowLocator) {
