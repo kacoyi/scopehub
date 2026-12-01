@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M1-050",
+  "focus_task_id": "M0-211",
   "tasks": [
     {
       "id": "M0-001",
@@ -33798,7 +33798,9 @@
         "tests/project",
         "project/tasks.json",
         "project/feedback.json",
-        "project/evidence"
+        "project/evidence",
+        "scripts/project.py",
+        "scripts/development.py"
       ],
       "decision_refs": [
         "0004",
@@ -33806,9 +33808,11 @@
         "0026"
       ],
       "acceptance": [
-        "Integrate or subsume PR #182 (M0-207 Windows single-runner Python isolation) so weekly Windows verification completes with equivalent coverage within deadline.",
-        "Split python-contracts-workers into python-product-tests (tests/contracts + tests/integration, run on every product PR) and python-project-harness (tests/project, run when scripts/, project/, contracts/, pyproject.toml, uv.lock, or .github/ change and on weekly schedule).",
-        "Reconnect omitted core consumer suites (local-folder-import, workspace-layout, model-connection-workflow, and at least one Windows WebView2 smoke check) to affected product PRs via path-based impact selection, fix desktop-workspace.spec.mjs bridge prebuild scoping, and fail instead of silently skipping real Rust bridge tests in tests/ui/local-import.spec.mjs when running in CI."
+        "Build on PR #182. Retain the failed Windows weekly run and compare the recovered weekly case and consumer identities with the expected inventory, including omitted and timed-out work.",
+        "Replay real mixed product and administrative diffs. Select Python product tests and affected consumers on product PRs. Keep inexpensive integrity and protected-baseline validation for progress, receipts and review-only edits. Select the project harness for changes to harness tests, tools, workflows, policy or executable contract semantics, including ledger fields that change selection or approval. Select full coverage for unknown comparisons.",
+        "On affected PRs run local-folder-import, workspace-layout, model-connection-workflow and a Windows WebView2 smoke. Prepare the Rust bridge once at the intended fixture scope and show that a selected consumer fails when its required bridge is missing.",
+        "Retain real PR, protected main and recovered weekly evidence with case identities, selected and omitted checks, elapsed time and runner-minutes. Compare equivalent product runs with M0-206.",
+        "Exercise ordinary status and task context in three fresh-session states: at the reviewed baseline choose M1-050, after its integration with Windows weekly recovery outstanding choose M0-209, and during the M1-031 owner trial wait choose independent Phase 1 work. Surface remaining maintenance obligations and suppress frozen managed Herdr launch instructions in implementation and review routes."
       ],
       "checks": [
         "project-state",
@@ -33816,12 +33820,12 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Proposal C Phase 0.2 (after M1-050): build on PR #182 (codex/windows-weekly-python) to deliver both Windows weekly recovery and the actual tests/project/ vs product PR CI split plus core consumer reattachment.",
+      "next_action": "After M1-050 integrates, inspect PR #182 and the failed Windows weekly run. Replay a mixed product diff and a semantic ledger change to qualify CI selection. Qualify the ordinary cold-session routes before handing off M1-031.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
       "plan": {
-        "outcome": "Product PRs run fast product Python suites plus affected real consumer regressions without burning 400-1186s on unrelated project-harness meta-tests, while weekly and tooling PRs preserve full harness coverage.",
+        "outcome": "Affected product changes exercise their real consumers, ordinary progress updates retain integrity checks, and weekly Windows verification completes the expected inventory within its deadline.",
         "change_types": [
           "tooling"
         ],
@@ -33833,14 +33837,15 @@
           ".github/workflows/verify.yml",
           "tests/ui/local-import.spec.mjs",
           "tests/ui/desktop-workspace.spec.mjs",
-          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json"
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
         ],
         "hypotheses": [
-          "Separating tests/project/ (834 cases) from tests/contracts + tests/integration (~103 cases) cuts the largest non-product CI tax while freeing budget to run omitted core product consumer suites on affected PRs."
+          "Distinguishing progress from harness behavior in mixed diffs can avoid redundant project tests while restoring omitted product consumers. Compare actual coverage and cost."
         ],
         "risks": [
           {
-            "failure": "A change to scripts/ or contracts/ could miss python-project-harness, or branch protection check names could drift.",
+            "failure": "A path-only rule could charge ordinary product PRs for their ledger updates, miss changes to selection or approval, omit a required consumer or change a protected check name.",
             "checks": [
               "project-state",
               "architecture",
@@ -33859,7 +33864,9 @@
             "scripts/verification_scope.py",
             "scripts/check.py",
             "project/checks.json",
-            ".github/workflows/verify.yml"
+            ".github/workflows/verify.yml",
+            "scripts/project.py",
+            "scripts/development.py"
           ],
           "rules": [
             {
@@ -33869,6 +33876,14 @@
             {
               "path": "project/delivery.json",
               "pointer": "/source_control/scaling"
+            },
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_0/M0-209"
+            },
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_0/cold_session_controls"
             }
           ],
           "non_goals": [
@@ -33883,7 +33898,8 @@
             "Required status check names, weekly full regression equivalence, and fail-closed fallback to full verification."
           ],
           "change": [
-            "Split Python suite scopes, map affected product paths to core consumer suites, prebuild desktop bridge once, and disallow silent bridge skips in CI."
+            "Separate Python product and project-harness selection by actual impact. Prepare the bridge once and fail required CI consumers when it is missing.",
+            "Align the ordinary status, implementation context and review navigation with the approved current phase and physical trial gate."
           ],
           "data_plan": "Verification harness and CI configuration only.",
           "cleanup": "Advance M0-206 budget closure measurements after landing on main."
@@ -33892,7 +33908,7 @@
     },
     {
       "id": "M0-210",
-      "title": "Enforce hard tooling stop conditions, switch to structured JSON reviews, retire repo Herdr integration, and slim hot ledgers",
+      "title": "Timebox governance subtraction and qualify structured independent review",
       "milestone": "M0",
       "status": "planned",
       "depends_on": [
@@ -33917,10 +33933,9 @@
         "0030"
       ],
       "acceptance": [
-        "Enforce reassessment_needed() as a hard block in scripts/review_acceptance.py and scripts/project.py after 2 consecutive tooling changes_requested decisions (requiring explicit minimal_fix | simplify | replace | park disposition), lock on a 3rd substantive return pending independent cross-model (Gemini/Claude) disposition, and expose reassessment blockers in project:status --overview.",
-        "Add contracts/schemas/review-decision.schema.json, trial read-only local codex exec --output-schema across 5 boundary replays plus 1 real review, and retire terminal scrollback capture and marko Markdown sentence parsing for new reviews while preserving read-only verification of historical receipts.",
-        "Complete the 3-step Herdr repository retirement (keeping Herdr strictly as an optional personal split-screen terminal UI): delete scripts/herdr.py, scripts/herdr_lifecycle.py, scripts/herdr_native.py, scripts/herdr_returns.py, and tests/project/test_herdr*.py (~4,089 LOC) once structured CLI review is verified, updating project/development.json and package.json.",
-        "Add scripts/ cycle detection to scripts/check_architecture.py, extend mypy to modified scripts, archive completed historical tasks and closed feedback to read-only project/archive/ so project:status --overview runs in <0.5s, compress AGENTS.md to <=5 KB, and disposition/close the 20 stale backlog PRs per contracts/reviews/2026-11-30-remote-branch-dispositions.json."
+        "After two consecutive substantive tooling returns, block a further review request until the coordinator records minimal_fix, simplify, replace or park. A third substantive return after the minimal fix stops that proposal until an authorized independent Gemini or Claude reviewer records a disposition. Expose the stop and its next action in the ordinary overview.",
+        "Qualify read-only noninteractive structured review on the exact source with an approval, a rejection quoting approval, a wrong revision, truncated output, an interrupted retry and one real independent review. Verify old receipts remain readable before retiring the superseded producer. Keep Herdr optional and keep managed launches frozen.",
+        "Keep the ledger layout unless two independent deliveries require non-product rebase and renewed review solely due to conflicts in tasks.json or feedback.json. If triggered, split the smallest conflicting partition, verify old references and measure rework on the next comparable pair. Phase 1 can complete with the existing layout. Timebox each subtraction against its product cost. Inspect each stale PR at its exact head and retain a recoverable disposition before closure."
       ],
       "checks": [
         "project-state",
@@ -33929,12 +33944,12 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Proposal C Phase 1 (execute during the owner M1-031 trial wait, strictly timeboxed; do not add GitHub org transfer, Merge Queue, or unattended cron in this task): land hard stop conditions, structured JSON reviews, Herdr retirement, scripts/ static hygiene, hot ledger slimming, and stale PR dispositions.",
+      "next_action": "During the M1-031 owner trial wait, timebox the first independent subtraction. Qualify the review stop and structured producer before retiring its predecessor.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
       "plan": {
-        "outcome": "Governance scripts achieve a net reduction of >4,000 lines, enforce hard stop conditions and cross-model review triggers automatically, eliminate terminal-capture review friction, and restore sub-500ms status overview latency.",
+        "outcome": "Tooling returns produce an explicit disposition, and verified structured reviews retire the managed terminal producer while preserving historical verification.",
         "change_types": [
           "tooling"
         ],
@@ -33945,14 +33960,15 @@
           "scripts/review_observation.py",
           "scripts/herdr.py",
           "scripts/check_architecture.py",
-          "AGENTS.md"
+          "AGENTS.md",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
         ],
         "hypotheses": [
-          "Replacing Herdr terminal scraping with codex exec --output-schema and hard-blocking 2-return tooling rework eliminates the primary source of Meta-Tooling Spiral overhead."
+          "An enforced return limit and qualified structured reviews can retire repeated tooling work while retaining historical evidence."
         ],
         "risks": [
           {
-            "failure": "Retiring Markdown review parsing or archiving completed ledger rows could break verification of historical accepted receipts.",
+            "failure": "A review or ledger cutover could break historical task and evidence references.",
             "checks": [
               "project-state",
               "python-contracts-workers"
@@ -33980,6 +33996,10 @@
             {
               "path": "contracts/reviews/2026-11-30-independent-architecture-review.json",
               "pointer": ""
+            },
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_1"
             }
           ],
           "non_goals": [
@@ -33994,10 +34014,10 @@
             "Read-only verification of all historical task decisions, accepted evidence digests, and ADR 0004 continuity invariants."
           ],
           "change": [
-            "Replace Herdr terminal capture with structured JSON review, enforce hard reassessment blocks, archive cold ledger records, and retire scripts/herdr*.py."
+            "Enforce tooling reassessment and qualify structured review before retiring its managed terminal producer. Extend static checks on touched scripts within the product timebox."
           ],
-          "data_plan": "Repository tooling and ledger archive layout only; zero user workspace data impact.",
-          "cleanup": "Remove scripts/herdr*.py, tests/project/test_herdr*.py, and unused marko parsing paths for new reviews; close stale backlog PRs."
+          "data_plan": "Retain current task and feedback identities and immutable evidence. If two independent ledger-only conflicts warrant a physical split, move only their smallest conflicting partition and verify old references and normal startup.",
+          "cleanup": "Retire the qualified obsolete producer and unused paths after verifying historical readers. Disposition each stale PR against its current head and recovery evidence."
         }
       }
     },
@@ -34116,6 +34136,100 @@
           ],
           "data_plan": "No SQLite schema change; preserves existing profile database and accepted workspace state.",
           "cleanup": "Remove obsolete polling timers and per-component BUSY retry loops; close M2-045, M2-046, and M2-044."
+        }
+      }
+    },
+    {
+      "id": "M0-211",
+      "title": "Record the narrowed Proposal C execution handoff for the next development session",
+      "milestone": "M0",
+      "status": "active",
+      "depends_on": [
+        "M0-208"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+        "project/delivery.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Preserve the approved November 30 decision and bind its December 1 amendment to the reviewed main. The normal contributor entry and maintenance handoff lead a fresh session to M1-050. Its direct open findings identify the superseded predicate, additional exact values and adjacent quote collisions.",
+        "Bind semantic diff selection and the three cold-session controls to M0-209. Record the native trial, independent containment and review rules, conditional ledger split, release workflow and two-revision window acceptance for later slices. Preserve all planned product states and existing source code."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "Verify the record and its normal handoff paths, archive the documentation task receipt and restore focus to M1-050.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "A subsequent development session can dispatch the approved first slice and distinguish observed defects from future acceptance.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+          "project/delivery.json",
+          "project/tasks.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "The existing contributor, maintenance and task-feedback entries can deliver the amended direction without an executable change."
+        ],
+        "risks": [
+          {
+            "failure": "A stale formula or legacy launch command could appear authoritative to a fresh session.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the handoff record and its navigation changes together through a reviewed PR.",
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "AGENTS.md",
+            "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+            "project/delivery.json",
+            "project/tasks.json",
+            "project/feedback.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0004-project-continuity.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "Phase 0-3 implementation, CI or CLI routing changes and product release."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "data_effect": "preserved",
+          "preserve": [
+            "November 30 decisions, completed tasks, existing receipts and open product findings."
+          ],
+          "change": [
+            "Provide the approved acceptance amendments and dispatch order for the next session."
+          ],
+          "data_plan": "Repository planning records only.",
+          "cleanup": "Return the focus to M1-050 at handoff."
         }
       }
     }
