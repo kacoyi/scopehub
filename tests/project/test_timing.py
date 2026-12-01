@@ -196,6 +196,47 @@ class ReportTimingTests(unittest.TestCase):
         report['environment']['system'] = 'Windows'
         self.assertFalse(timing.report_sample(report)['coverage_complete'])
 
+    def test_compact_product_coverage_and_cache_cannot_override_the_results(self):
+        report = fast_report(20, 100)
+        report['selection']['profile'] = 'product'
+        report['environment']['system'] = 'Windows'
+        sample = timing.report_sample(report, cache='warm')
+        self.assertTrue(timing.valid_sample(sample))
+        for status, code, reason in [('failed', 1, None), ('blocked', None, 'not_selected')]:
+            with self.subTest(status=status):
+                bad = dict(sample['checks'][1], status=status, exit_code=code, reason_code=reason)
+                self.assertFalse(timing.valid_sample(dict(sample, checks=[sample['checks'][0], bad])))
+        historical = dict(core='warm', browser='warm', python='not_requested', recovery='not_requested', workspace='warm')
+        self.assertFalse(timing.valid_sample(dict(sample, windows_caches=historical)))
+
+    def test_only_matching_linux_product_results_recover_the_legacy_cache_observation(self):
+        report = historical_report()
+        report['status'] = 'passed'
+        report['selection']['profile'] = 'product'
+        report['selection']['checks'].remove('future-check')
+        report['ci'] = dict(repository='fixture/scopehub', run_id='11', run_attempt='1',
+                            event='pull_request', head_sha='a' * 40, checkout_sha='a' * 40)
+        original = timing.report_sample(report)
+        compact = dict(original, coverage_complete=False, cache='warm')
+        for pair in [(original, compact), (compact, original)]:
+            self.assertEqual([[dict(original, cache='warm')]], timing.coalesce_samples(pair, []))
+        self.assertFalse(timing.sample_eligible(compact))
+        changed = dict(compact, seconds=dict(compact['seconds'], harness=999))
+        self.assertEqual([[original]], timing.coalesce_samples([original, changed], []))
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / timing.TIMING_FILE
+            artifact.write_text(json.dumps(compact))
+            full = artifact.with_name('test-report.json')
+            for source, expected in [(None, False), (dict(report, native_requirement={'satisfied': False}), False),
+                                     (dict(report, run_id='different-run'), False), (report, True)]:
+                if source is not None:
+                    full.write_text(json.dumps(source))
+                output = StringIO()
+                with patch.object(sys, 'argv', ['timing', '--report', str(artifact)]), redirect_stdout(output):
+                    timing.main()
+                sample, = json.loads(output.getvalue())['samples']
+                self.assertEqual((expected, 'warm'), (sample['coverage_complete'], sample['cache']))
+
     def test_missing_result_or_failed_check_does_not_claim_complete_coverage(self):
         report = historical_report()
         report['checks'] = [item for item in report['checks'] if item['id'] != 'environment']

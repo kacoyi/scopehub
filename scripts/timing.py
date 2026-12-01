@@ -197,6 +197,29 @@ def generated_contracts_sample(report, root, env):
             'command': GENERATED_COMMAND, 'tools': {'python': python, 'rustfmt': rustfmt}}
 
 
+def selected_results_complete(selected, checks, profile, platform, status):
+    rows = {item['id']: item for item in checks}
+    if (not selected or len(set(selected)) != len(selected) or not set(selected) <= rows.keys()
+            or len(rows) != len(checks) or None in rows):
+        return False
+    omitted = [rows[key] for key in selected if rows[key]['status'] != 'passed']
+    if profile == 'product':
+        expected = platform == 'Linux' and all(
+            (row['id'], row['status'], row['reason_code']) == ('windows-native-build', 'blocked', 'unsupported_platform')
+            for row in omitted
+        )
+    else:
+        expected = profile == 'full' and all(
+            item['status'] == 'blocked' and item['reason_code'] in EXPECTED_FULL_OMISSIONS
+            and (item['reason_code'] != 'unsupported_platform' or platform != 'Windows')
+            for item in omitted
+        )
+    return (len(omitted) < len(selected) and (not omitted or expected)
+            and not any(item['status'] == 'failed' or (item['status'] == 'passed'
+                        and (item['id'] not in selected or item['exit_code'] != 0)) for item in checks)
+            and (status == 'passed' or (status == 'blocked' and bool(omitted) and expected)))
+
+
 def report_sample(report, *, cache=None):
     """Project only coverage, timing and run identity. Commands, paths and logs stay out."""
     environment = report.get('environment', {})
@@ -212,30 +235,12 @@ def report_sample(report, *, cache=None):
         for check in report.get('checks', [])
     ]
     selected = sorted(filter(None, (short_label(key) for key in selection.get('checks', []))))
-    rows = {item['id']: item for item in checks}
-    omitted = [rows[key] for key in selected if key in rows and rows[key]['status'] != 'passed']
     profile = short_label(selection.get('profile'))
     status = short_label(report.get('status'))
     platform = short_label(environment.get('system'))
-    expected = (profile == 'full' and all(
-        item['status'] == 'blocked' and item['reason_code'] in EXPECTED_FULL_OMISSIONS
-        and (item['reason_code'] != 'unsupported_platform' or platform != 'Windows')
-        for item in omitted
-    ))
-    if profile == 'product':
-        expected = platform == 'Linux' and all(
-            (row['id'], row['status'], row['reason_code']) == ('windows-native-build', 'blocked', 'unsupported_platform')
-            for row in omitted
-        )
     coverage_complete = (
-        bool(selected) and len(set(selected)) == len(selection.get('checks', []))
-        and set(selected) <= rows.keys() and len(rows) == len(checks)
-        and None not in rows and any(rows[key]['status'] == 'passed' for key in selected)
-        and not any(item['status'] == 'failed'
-                    or (item['status'] == 'passed' and (item['id'] not in selected or item['exit_code'] != 0))
-                    for item in checks)
-        and (not omitted or expected)
-        and (status == 'passed' or (status == 'blocked' and bool(omitted) and expected))
+        len(selected) == len(selection.get('checks', []))
+        and selected_results_complete(selected, checks, profile, platform, status)
         and report.get('source_unchanged') is not False and report.get('project_unchanged') is not False
         and report.get('native_requirement', {}).get('satisfied') is not False
     )
@@ -564,14 +569,15 @@ def valid_sample(sample):
             or (ci is not None and not labels(ci, ('repository', 'run_id', 'run_attempt', 'event',
                                                   'head_sha', 'checkout_sha')))):
         return False
-    if 'windows_caches' in sample and (
-            sample['platform'] != 'Windows' or sample['profile'] not in {'full', 'product'}
-            or windows_aggregate_cache(sample['windows_caches'], allow_historical_workspace=True) != sample['cache']):
-        return False
-    return not sample['coverage_complete'] or (
-        set(selected) <= {check['id'] for check in checks}
-        and all(check['status'] != 'passed' or check['exit_code'] == 0 for check in checks)
-    )
+    if 'windows_caches' in sample:
+        caches = sample['windows_caches']
+        if (not isinstance(caches, dict) or sample['platform'] != 'Windows'
+                or sample['profile'] not in {'full', 'product'}
+                or (sample['profile'] == 'product' and caches.keys() != WINDOWS_PRODUCERS.keys())
+                or windows_aggregate_cache(caches, allow_historical_workspace=True) != sample['cache']):
+            return False
+    return not sample['coverage_complete'] or selected_results_complete(
+        selected, checks, sample['profile'], sample['platform'], sample.get('report_status'))
 
 
 def valid_clock(run):
@@ -654,6 +660,12 @@ def sample_eligible(sample):
     return sample['coverage_complete'] and sample_identity_complete(sample)
 
 
+def matches_legacy_product(compact, qualified):
+    return (not compact['coverage_complete'] and compact['ci'] and compact['profile'] == 'product'
+            and compact['platform'] == 'Linux' and sample_eligible(qualified)
+            and sample_core(dict(compact, coverage_complete=True)) == sample_core(qualified))
+
+
 def attempt_clocks(hosted, issues):
     failures = defaultdict(dict)
     for run in hosted:
@@ -722,6 +734,13 @@ def coalesce_samples(samples, issues):
             continue
         previous = group[0]
         eligible, previous_eligible = sample_eligible(sample), sample_eligible(previous)
+        # Older Linux compact samples excluded the Windows-only build. The eligible peer binds every result.
+        if matches_legacy_product(previous, sample):
+            previous = dict(previous, coverage_complete=True)
+            previous_eligible = True
+        elif matches_legacy_product(sample, previous):
+            sample = dict(sample, coverage_complete=True)
+            eligible = True
         if not eligible or not previous_eligible:
             if eligible or (not previous_eligible and sample_identity_complete(sample)
                             and not sample_identity_complete(previous)):
@@ -773,8 +792,11 @@ def merge_samples(samples, hosted, issues):
         seconds.update({key: duration(job['seconds'].get(key)) if job else None for key in SPLIT_SECONDS})
         cache = sample['cache']
         if (run and run['workflow'].get('windows_recovery_producer') and sample['platform'] == 'Windows'
-                and sample['profile'] in {'full', 'product'} and 'windows_caches' not in sample):
-            cache = 'unknown'
+                and sample['profile'] in {'full', 'product'}):
+            expected = (HISTORICAL_WINDOWS_PRODUCERS if run['workflow'].get('windows_workspace_producer')
+                        else WINDOWS_PRODUCERS)
+            if set(sample.get('windows_caches', {})) != expected.keys():
+                cache = 'unknown'
         yield {**sample, 'seconds': seconds, 'cache': cache,
                'job': {key: value for key, value in job.items() if key != 'seconds'} if job else None,
                'workflow_success': run['conclusion'] == 'success' if run else None,
@@ -2210,6 +2232,12 @@ def main():
                 elif data.get('kind') == SAMPLE_KIND:
                     if not valid_sample(data):
                         raise TimingError('Invalid timing sample.')
+                    original = path.with_name('test-report.json')
+                    if (path.name == TIMING_FILE and data['profile'] == 'product' and data['platform'] == 'Linux'
+                            and not data['coverage_complete'] and original.is_file()):
+                        full = report_sample(read_bounded_timing(original, manual_archive=manual, budget=read_budget))
+                        if matches_legacy_product(data, full):
+                            data = dict(data, coverage_complete=True)
                     samples.append(data)
                 elif 'kind' in data:
                     raise TimingError('Unexpected timing input kind.')

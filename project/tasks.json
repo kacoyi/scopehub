@@ -33911,7 +33911,8 @@
           "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
         ],
         "hypotheses": [
-          "Distinguishing progress from harness behavior in mixed diffs can avoid redundant project tests while restoring omitted product consumers. Compare actual coverage and cost."
+          "Distinguishing progress from harness behavior in mixed diffs can avoid redundant project tests while restoring omitted product consumers. Compare actual coverage and cost.",
+          "Tooling reassessment after the two independent returns on 4875a4be and d22f4f68: minimal_fix. A false warm or complete sample could mislead the two-slice cost decision. Reuse the same selected-result check for full and compact product timing, require the actual Windows producer topology, and use a matching original for historic coverage when available. Stop after the original Linux pair and the failed, omitted and missing-cache controls agree. M0-206 owns subsequent optimization. A third substantive return stops this proposal for independent cross-model disposition."
         ],
         "risks": [
           {
