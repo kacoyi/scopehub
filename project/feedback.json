@@ -10731,7 +10731,7 @@
       "status": "open",
       "observation": "Both runs selected 35 checks and discovered 937 Python cases in 46 modules and 71 units with four workers. The scheduled single-runner check timed out at 900.094s with 282 recorded durations, four active units and 52 units waiting. The isolated push producer completed in 401.671s. The full scheduler allowed Python and builds to overlap on the weekly host. A native full run must test whether removing that contention restores coverage.",
       "task_ids": [
-        "M0-206"
+        "M0-207"
       ],
       "regression_checks": [
         "python-contracts-workers"
