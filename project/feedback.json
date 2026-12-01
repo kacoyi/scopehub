@@ -10757,6 +10757,21 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "csv-normalized-and-published-number-readout",
+      "source": "Independent consumer review of M1-050 source 2dd249f075a11dbe583a20751a91ad1b4ceb1ba5 and a separate direct render of NormalizedBars. The owner authorized correcting the two affected readouts in M1-050.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The normalized import table renders accepted volume 1000000000000000128 as 1000000000000000100 and accepted close 1234567890123456.25 as 1234567890123456.2. The published source-row table also renders the latter close as .2. Copying either displayed value back into the checked importer produces numeric_precision. Both hosted task lanes passed on that source without checking the cell text.",
+      "task_ids": [
+        "M1-050"
+      ],
+      "regression_checks": [
+        "local-import-publication"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

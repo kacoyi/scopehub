@@ -10,6 +10,26 @@
       "requested_at": "2026-12-01T09:49:26.620354+00:00",
       "request_id": "a840ce1d613a51e74d9fbc73cbe05d5449c0bac0316834a4adc7a2ef9c12e019",
       "evidence_sha256": "5e31140d4bddbccea571bbcb1482cc73d4d5d2f38d78a46dc739cf302ab653e5"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "2dd249f075a11dbe583a20751a91ad1b4ceb1ba5",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M1-050 2dd249f075a11dbe583a20751a91ad1b4ceb1ba5",
+      "scope": "CHANGES_REQUESTED M1-050 2dd249f075a11dbe583a20751a91ad1b4ceb1ba5",
+      "observation": "The published source-row table displayed the accepted close of 1234567890123456.25 as 1234567890123456.2.",
+      "reviewer": "Independent Codex source and consumer reviewer",
+      "original_sha256": "958791c6d7448612d188b2cbdc096e45f2ff762938f8fb3bcf6620b08506b85a",
+      "response_id": "9e1c06650096f6549f8be6b1cb815f0d3100fc5393ac0672bc51f674245689b7",
+      "response_sha256": "7536f95406a32ba8d15ecf205e7ec4fc08302a6eb0d8c9be31b1238d28817dfc",
+      "legacy_response_sha256": "517f145a58a31e8069d3c2e63751775ebfda94d1dfe04677b9ca12a050a102fa",
+      "observation_body_sha256": "26d1ce5281f460d0aeaef6e05ce26fa978eab705b438b57605bc8f5a6fe8a79d",
+      "event": {
+        "id": "msg_0d8b47d073b7f7cb016b0e9f786f8887d0a2a1a08111bbb231",
+        "timestamp": "2026-12-01T10:20:46.250Z"
+      },
+      "supersedes": "a840ce1d613a51e74d9fbc73cbe05d5449c0bac0316834a4adc7a2ef9c12e019",
+      "evidence_sha256": "818c429cdb7369f2f242e552d0191fc34b005eec9a53d8f9b13c6b26803bab4e"
     }
   ]
 }
