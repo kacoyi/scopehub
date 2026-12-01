@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-207",
+  "focus_task_id": "M0-209",
   "tasks": [
     {
       "id": "M0-001",
@@ -368,7 +368,7 @@
         "A user-selected local decision note retains the dated rationale and evidence references across restart. Append later outcomes separately. Exercise deletion and recovery, and verify that declining to save leaves no decision note.",
         "Exercise commit, lost reply, concurrent replay, fresh disclosure authorization, target selection conflict, undo and rollback. Verify note deletion across restart and restoration with and without known deletion markers.",
         "Provide an explicitly enabled Ubuntu development entry for versioned workspace operations. Exercise a local authorized change, undo and restart against the same Rust authorization and persistence core. Keep the existing synthetic history-only grant restricted and keep the Windows release target.",
-        "Keep saved conversation content, memory, strategy material and derived indexes in the active local user profile. Test two distinct user profiles, local backup and recovery, deletion and cache cleanup. Opening one profile or restoring an older copy never reveals the other user\u2019s data or restores an outbound excerpt grant."
+        "Keep saved conversation content, memory, strategy material and derived indexes in the active local user profile. Test two distinct user profiles, local backup and recovery, deletion and cache cleanup. Opening one profile or restoring an older copy never reveals the other user’s data or restores an outbound excerpt grant."
       ],
       "checks": [
         "operations-workflow",
@@ -435,7 +435,7 @@
           "Two real browser windows sharing a workspace must clear unavailable private bodies and invalid reviews. If a peer corrects a record that remains authorized, preserve the local draft and explicitly review it against the current record. Independent pending approvals on one writer are bounded and cancellation is scoped to the exact challenge. Restore reports all current surviving records, including those absent from the archive.",
           "A private records panel reachable from the native and enabled Ubuntu workspace serves all three types through one typed read and write contract. Manual capture keeps existing transient conversation and speech flows independent.",
           "A bounded logical private-record archive can merge missing records and the union of known tombstones without retaining prior bodies, outbound grants or a secondary search index.",
-          "Use the workspace revision and the selected record revision for correction and deletion. A revision-bound local approval stages only the pending changes. Committing and replaying use a random challenge with no private body or fingerprint in the approval request, log or receipt. The state-migrations gate runs the persistence suite without a name filter. It covers genuine v1\u2013v7 fixtures, rollback and reopen, private archive recovery, deletion cleanup and refusal of restored approval or outbound access."
+          "Use the workspace revision and the selected record revision for correction and deletion. A revision-bound local approval stages only the pending changes. Committing and replaying use a random challenge with no private body or fingerprint in the approval request, log or receipt. The state-migrations gate runs the persistence suite without a name filter. It covers genuine v1–v7 fixtures, rollback and reopen, private archive recovery, deletion cleanup and refusal of restored approval or outbound access."
         ],
         "risks": [
           {
@@ -871,7 +871,7 @@
         ],
         "hypotheses": [
           "A provider tool call can use the existing Rust selection and projected-read registry. Its result must be correlated to the selected revision, range, fields, conversation and effective recipient.",
-          "A controlled endpoint and actual chart fixtures let independent checks compare the request, returned values and corrected interpretation without spending an end user\u2019s model credit."
+          "A controlled endpoint and actual chart fixtures let independent checks compare the request, returned values and corrected interpretation without spending an end user’s model credit."
         ],
         "risks": [
           {
@@ -3137,7 +3137,7 @@
           "A metadata-only Windows handle with full sharing can retain the selected directory identity while idle. A short operation can reopen and pin the non-reparse chain, compare identities, then verify source bytes through final commit.",
           "The source identity stored by v5 and its accepted relative path can prove the selected folder even when the original file is absent. A fresh read-only scan can use that live grant and the exact retained mapping without persisting a grant or changing the accepted chart.",
           "An additive v7 manifest anchored to a known v5 mapping can retain complete reviewed membership and source-qualified locators. One guarded transaction can write the revision, deduplicated original bytes and the scoped retry receipt without updating the accepted parent.",
-          "The retained original bytes and exact reviewed parser settings can independently recover unmapped fields for one validated frozen row. The portable Chromium baseline at 73fd6c0 reopened a synthetic revision after renaming the source folder and displayed record 502 at physical lines 504\u2013505 without an inspection control.",
+          "The retained original bytes and exact reviewed parser settings can independently recover unmapped fields for one validated frozen row. The portable Chromium baseline at 73fd6c0 reopened a synthetic revision after renaming the source folder and displayed record 502 at physical lines 504–505 without an inspection control.",
           "A private comparison can bind exact user choices to a canonical candidate digest without proving a write. The dedicated durable receipt then proves the chosen manifest and can replay under a matching live root without rereading files.",
           "The folder source qualified locator, retained file digest and historical anchor mapping can recover one selected raw record through the existing worker. The portable browser can exercise actual Rust picker admission with a supplied synthetic path while the native shell dialog is observed separately.",
           "Use a previous representative only if its current digest still matches. Select a deterministic current representative for each equal digest and use the accepted fingerprints to identify separate historical matches in the review."
@@ -3589,7 +3589,7 @@
       "acceptance": [
         "From Codex CLI and one compatible desktop AI application, independently connect to an explicitly selected running workspace with synthetic data. Read the current chart and compare its source, timeframe and selection to the desktop.",
         "In each client, first attempt a mutation under read-only access. After the user grants write access, add an attributed annotation, inspect it in the same chart and undo it. Record client, version, host, workspace revision and redacted results. Use the client's own model access.",
-        "For each observed client verify that only its user\u2019s approved workspace data cross the bridge. Test the named client independently of any embedded model grant. Use synthetic records for retained verification."
+        "For each observed client verify that only its user’s approved workspace data cross the bridge. Test the named client independently of any embedded model grant. Use synthetic records for retained verification."
       ],
       "checks": [
         "configured-external-ai-clients",
@@ -4750,7 +4750,7 @@
         "ui-build"
       ],
       "evidence": [],
-      "next_action": "Use the M2-014 and M2-029 native observations, the M2-031 synthetic quote replay and workbench-qualification-v2 with the M1-031 Ubuntu host. The archived 1\u00d7, 2\u00d7, drag, live scale and moving replay observations are in archives/observations/m0-091-closure-c4f07b3/focus-evidence.json (SHA-256 3f502744047e8aa5c67fb6bf9e7fffcbf78e3eb200c78216c0a9c7e99b6cd238). The moving replay linked 118 app buffers across 120 nominal software slots (archives/observations/m2-003-moving-presentation-427540b/observations.json, SHA-256 aff7db7f87c5de641c3612aa5d2ad7291f56e9a3b0751835df06f350874be61b). M2-032 owns the verified Linux and Windows ordinary reopen correction. Correlate quote updates, dynamic scale and viewport-edge panning with independently counted presentation across 120 physical fixed 60 Hz refresh opportunities per native host, including accelerated Linux and native Windows. Compare automatic native fault isolation and recovery before selecting a renderer.",
+      "next_action": "Proposal C Phase 3 Slice 1 (start after M1-031 owner physical trial, Phase 1 M0-210 subtraction, and Phase 2 M2-047 concurrency queue; requires mandatory pre-slice independent cross-model architecture review per contracts/reviews/2026-11-30-independent-architecture-review.json): qualify the V1 workbench renderer on native Ubuntu and Windows hosts before proceeding to M2-013.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "current-contract",
@@ -5606,7 +5606,7 @@
         ],
         "risks": [
           {
-            "failure": "A helper changes someone else\u2019s work or a launcher silently substitutes the wrong model.",
+            "failure": "A helper changes someone else’s work or a launcher silently substitutes the wrong model.",
             "checks": [
               "python-contracts-workers",
               "project-state"
@@ -8428,9 +8428,9 @@
       ],
       "acceptance": [
         "Select the OpenAI Responses text adapter and explicitly enter a model ID in ordinary product settings. Disclose its named destination, data categories and account charge basis before activation. Use the activated route for successive typed questions, preserving the independent Ollama route and explicit demo.",
-        "Resolve only the current profile\u2019s explicitly supplied credential inside the trusted connector. Save native Windows credentials in Credential Manager and disclose the Ubuntu preview's session lifetime. Missing, replaced or removed credentials, an unavailable recipient, and changed connection scope produce visible bounded outcomes. Only opaque references enter the operation state.",
+        "Resolve only the current profile’s explicitly supplied credential inside the trusted connector. Save native Windows credentials in Credential Manager and disclose the Ubuntu preview's session lifetime. Missing, replaced or removed credentials, an unavailable recipient, and changed connection scope produce visible bounded outcomes. Only opaque references enter the operation state.",
         "Using test-owned synthetic credentials, inspect an actual request at the final connector boundary. Verify the approved destination, redacted handling of authentication errors, store=false, bounded reconstructed conversation and exclusion of saved private records, provider conversation handles and unrelated data. Preserve usable ordinary text after changing back to a different provider.",
-        "Keep controlled transport observations and cross-compilation separate from native Windows Credential Manager runtime and packaging. Real account qualification will run under M4-002 with the owner\u2019s explicit test account and spend scope."
+        "Keep controlled transport observations and cross-compilation separate from native Windows Credential Manager runtime and packaging. Real account qualification will run under M4-002 with the owner’s explicit test account and spend scope."
       ],
       "checks": [
         "model-connection-workflow",
@@ -8553,7 +8553,7 @@
             "Offer a fixed-destination native OpenAI Responses text adapter with a trusted provider-discriminated credential lifecycle."
           ],
           "data_plan": "Keep persistent native secrets in Windows Credential Manager and Ubuntu preview credentials in the private launcher session. The Rust registry receives only each opaque revision. Keep private originals and exports local. Rebuild the bounded input for each Responses request and set store=false. Discard provider handles.",
-          "cleanup": "Cancel active work on disconnect or invalidated credential scope, drop connector-local credential material and support removing the user\u2019s configured credential."
+          "cleanup": "Cancel active work on disconnect or invalidated credential scope, drop connector-local credential material and support removing the user’s configured credential."
         }
       }
     },
@@ -10150,7 +10150,7 @@
         "The read-only host inventory and the retained M4 diagnostic still resolve after integrating the upstream worktree and storage identity repairs. The command never removes a worktree or its files.",
         "New operational source and workflow changes cannot introduce cross-checkout diagnostic paths. Windows linked consumers and independent retained files are identified using the host path and file identity semantics.",
         "A checkout whose only outstanding hold is partial global process visibility enters human review intake while remaining held. Specific dependencies, activity, unverified evidence or Git state continue to disqualify intake.",
-        "Scoped pnpm projections are rebuildable when they are backed by the owning workspace\u2019s locked dependency or a public root hoist and resolve into its verified local virtual store. Unknown or foreign projections remain holds.",
+        "Scoped pnpm projections are rebuildable when they are backed by the owning workspace’s locked dependency or a public root hoist and resolve into its verified local virtual store. Unknown or foreign projections remain holds.",
         "Nested manifests and checkout-local linked runtime registries keep their downstream dependencies. Unique data buried in Cargo intermediate directories remains protected, and added executable HTML, SQL and harness commands are reviewed for nonlocal report paths."
       ],
       "checks": [
@@ -13117,7 +13117,7 @@
         "0023"
       ],
       "acceptance": [
-        "From a fresh local profile open Settings > Data sources > My data sources. Choose the directory containing the user\u2019s downloaded files, or fill the preset or custom form for an API the user obtained directly. Also support entered personal records. All these entries work without a ScopeHub account, data plan or configured model.",
+        "From a fresh local profile open Settings > Data sources > My data sources. Choose the directory containing the user’s downloaded files, or fill the preset or custom form for an API the user obtained directly. Also support entered personal records. All these entries work without a ScopeHub account, data plan or configured model.",
         "Preview entered records with their declared series, units and provenance. Add and edit a user-named connection using its endpoint, authentication form and required fields. A dedicated provider asks only for the fields it needs; the custom flow accepts local documentation and an optional sanitized example. Store only secret references in profile settings.",
         "From the chart, enter Settings > Data sources > My data sources and open its folder and API forms. Follow /ui/design_reference for typography, spacing, controls and status cues. Dismissing a form returns focus to its invoking control and preserves the current chart context.",
         "Test, save, revisit and disconnect an independently configured source. Display the supplier, check status, actual coverage and most recent usable data. Exercise an untested draft, denied authentication and a successful bounded read against a controlled fixture. Provider qualification has its own task.",
@@ -13287,7 +13287,7 @@
         "windows-native-build"
       ],
       "evidence": [],
-      "next_action": "Enable the Tauri development entry and required platform dependencies on Ubuntu. Prove the first synthetic chart and native picker in the actual window, then bind retained observations to that host.",
+      "next_action": "Proposal C Phase 0.3 (after M1-050 and M0-209): finish PR #36 (codex/ubuntu-native-workspace, local head 89b38de6) against main with M1-050 precision guard, verify unconfigured startup, synthetic chart, native folder picker cancel/accept, Rust frozen CSV read, worker cleanup, session grant expiry, and profile reopen, then merge to main and immediately invite the owner for a 10-15 minute physical Ubuntu desktop trial via pnpm desktop:dev.",
       "blocker": null,
       "closure_reason": null
     },
@@ -13562,7 +13562,7 @@
       "blocker": null,
       "closure_reason": "Verified the workspace composition requirements and source-binding scenario at 6ab1f79. M2-012 owns implementation and M1-012 owns the integrated native observation.",
       "plan": {
-        "outcome": "A contributor can trace the owner\u2019s workspace request to a concrete, source-independent chart and table journey and distinguish it from the two-panel implementation.",
+        "outcome": "A contributor can trace the owner’s workspace request to a concrete, source-independent chart and table journey and distinguish it from the two-panel implementation.",
         "change_types": [
           "tooling"
         ],
@@ -14686,7 +14686,7 @@
             ]
           },
           {
-            "failure": "Unnecessary timeout growth conceals stalls or consumes other jobs\u2019 budgets.",
+            "failure": "Unnecessary timeout growth conceals stalls or consumes other jobs’ budgets.",
             "checks": [
               "python-contracts-workers",
               "project-state"
@@ -15124,7 +15124,7 @@
         "evolution": {
           "kind": "requirements-change",
           "preserve": [
-            "Existing tool qualification, spending authority and each product user\u2019s data permissions."
+            "Existing tool qualification, spending authority and each product user’s data permissions."
           ],
           "change": [
             "Make tool selection authority and the grounds for a paid recommendation explicit."
@@ -15268,7 +15268,7 @@
       "blocker": null,
       "closure_reason": "The UI contract records the user-designed canvas as the workbench goal. The linked assessment distinguishes confirmed intent from implementation and first-release scope, with prospective chart and news examples. The normal project views, affected checks and independent review passed on the recorded source. The original library probe remains the only observed rendering experiment in this assessment.",
       "plan": {
-        "outcome": "The product contract states the owner\u2019s long-term goal of freely designing the workbench, and the proposal shows concrete examples without changing first-release commitments.",
+        "outcome": "The product contract states the owner’s long-term goal of freely designing the workbench, and the proposal shows concrete examples without changing first-release commitments.",
         "change_types": [
           "tooling"
         ],
@@ -16965,7 +16965,7 @@
     },
     {
       "id": "M0-082",
-      "title": "Qualify native workbench observations and the owner\u2019s packaged candidate review",
+      "title": "Qualify native workbench observations and the owner’s packaged candidate review",
       "milestone": "M0",
       "status": "done",
       "depends_on": [
@@ -16998,7 +16998,7 @@
         "python-contracts-workers"
       ],
       "plan": {
-        "outcome": "Local and hosted acceptance reject incomplete native sessions and candidate packages that omit the owner\u2019s observed workbench workflow.",
+        "outcome": "Local and hosted acceptance reject incomplete native sessions and candidate packages that omit the owner’s observed workbench workflow.",
         "change_types": [
           "tooling"
         ],
@@ -17025,7 +17025,7 @@
             ]
           },
           {
-            "failure": "The owner\u2019s review binds a different installer or is missing or incomplete, or malformed observations disclose private details on upload.",
+            "failure": "The owner’s review binds a different installer or is missing or incomplete, or malformed observations disclose private details on upload.",
             "checks": [
               "python-contracts-workers"
             ]
@@ -17069,7 +17069,7 @@
             "Historical receipts and diagnostic integrity, retained partial candidate measurements, private evidence boundaries and release authorization."
           ],
           "change": [
-            "Version new evidence and bind the owner\u2019s observed workbench outcomes to the exact candidate installer.",
+            "Version new evidence and bind the owner’s observed workbench outcomes to the exact candidate installer.",
             "Check native host identity and chart-free actions whenever a new field observation is accepted."
           ],
           "data_plan": "Only development evidence changes. New observations require an explicit version. Existing product profiles, persistent record formats and historical evidence bytes stay intact.",
@@ -25954,7 +25954,7 @@
       "acceptance": [
         "Reproduce the observing window receiving committed revision 5, an unavailable deleted detail and a retryable busy reply for its fallback list. The initiating deletion commits exactly once.",
         "Return the observer to the current list after a recoverable read. Exercise continuing contention, nonretryable errors, cancellation and a new selection without replaying a mutation or showing the deleted content.",
-        "Preserve the initiating window\u2019s verified list retry and both windows\u2019 ability to recover. Run the actual paired-window workspace journey on Linux and Windows and retain the original failed trace.",
+        "Preserve the initiating window’s verified list retry and both windows’ ability to recover. Run the actual paired-window workspace journey on Linux and Windows and retain the original failed trace.",
         "Bound the observer fallback from its revision read through delivery of the list reply. A held genuine reply must release the drawer to Reload or close, and its later delivery must not replace a newer selection or a reopened drawer.",
         "Retry a definite pre-admission busy fallback snapshot, then obtain the current list within the original shared deadline. Verify snapshot-only denial or missing delivery, mixed admission retries and one committed peer delete."
       ],
@@ -26002,7 +26002,7 @@
           "apps/desktop/ui/src/use-local-workspace.ts"
         ],
         "hypotheses": [
-          "The observer\u2019s fallback list read after an unavailable deleted detail can stop at one retryable refusal. Inspect the regular and manual recovery read owners and their deadline.",
+          "The observer’s fallback list read after an unavailable deleted detail can stop at one retryable refusal. Inspect the regular and manual recovery read owners and their deadline.",
           "A retryable busy response starts the same request again, but the admission retry function only checks its budget after an exchange settles. The revision read and in-flight list response need a shared caller deadline.",
           "The observed fallback snapshot uses the non-retrying snapshot read while its subsequent note list opts into definite admission retry. Apply the same admission classification only to this snapshot under the existing shared deadline."
         ],
@@ -26070,7 +26070,7 @@
         "evolution": {
           "kind": "refactor",
           "preserve": [
-            "The initiating window\u2019s deletion receipt and single committed delete, manual reload, freshness checks, and the handling of denied access and stale confirmations."
+            "The initiating window’s deletion receipt and single committed delete, manual reload, freshness checks, and the handling of denied access and stale confirmations."
           ],
           "change": [
             "Restore a temporarily refused observer-side fallback list read within its existing observation deadline.",
@@ -27606,7 +27606,7 @@
     {
       "id": "M0-158",
       "milestone": "M0",
-      "title": "Recover the owner\u2019s full maintenance outcomes across interrupted coordination",
+      "title": "Recover the owner’s full maintenance outcomes across interrupted coordination",
       "status": "done",
       "depends_on": [
         "M0-134",
@@ -28388,7 +28388,7 @@
         "0007"
       ],
       "acceptance": [
-        "Bind the failed browser case, its three bounded journals and the same-tree passing control to their actual OS, scenario, phase and source. Distinguish the failing observation from a wrong numeric result or another task\u2019s calendar preview.",
+        "Bind the failed browser case, its three bounded journals and the same-tree passing control to their actual OS, scenario, phase and source. Distinguish the failing observation from a wrong numeric result or another task’s calendar preview.",
         "Reproduce or classify the interruption through the ordinary frozen preview entry with an independently observed valid and interrupted trial. Verify full and cropped equal closes, correct request and task correlation, the existing polling and admission policy, and cleanup. Keep unresolved attribution explicit.",
         "Correct the confirmed cause or missing diagnostic and independently review it. Qualify the changed public boundary on ordinary Windows with current originals, preserve the first failure and recheck after protected integration."
       ],
@@ -28421,7 +28421,7 @@
       "blocker": null,
       "closure_reason": "Scoped pre-integration delivery verified. Independent review approved the fixture diagnostics and recovery control on 057cc2c2f0638fdd3986e3817d7956868a788b05. The first ordinary PR 139 run 45830747074 passed all six task checks on Linux and Windows Server 2025 for submitted b71bf7dce6465d05f817219a63be8e433d240352 and tested merge preview df296d1a679f2d4c3b39e415986743e5ce5552fe. The Linux aggregate was blocked outside this task. Both browser runs showed three full-window rows and one cropped row with zero terminal volatility, identical same-task ready recovery after one reset and two genuine status refusals, and one same-task cancellation with the terminal alert after two resets and one genuine refusal. The controls covered both phases of the existing 15-second status deadline, complete-upload pre-admission BUSY, and a genuine tagged snapshot refusal with a separately witnessed recovery and cleanup. The original PR 137 abort is retained with its same-tree passing control. Its exact timeout call and internal cause remain unknown. The coordinator owns the recheck on the first protected main push after integration. Physical Windows and both maintenance workstreams retain their separate acceptance gates.",
       "plan": {
-        "outcome": "Bind the failed browser case, its three bounded journals and the same-tree passing control to their actual OS, scenario, phase and source. Distinguish the failing observation from a wrong numeric result or another task\u2019s calendar preview. Reproduce or classify the interruption through the ordinary frozen preview entry with an independently observed valid and interrupted trial. Verify full and cropped equal closes, correct request and task correlation, the existing polling and admission policy, and cleanup. Keep unresolved attribution explicit.",
+        "outcome": "Bind the failed browser case, its three bounded journals and the same-tree passing control to their actual OS, scenario, phase and source. Distinguish the failing observation from a wrong numeric result or another task’s calendar preview. Reproduce or classify the interruption through the ordinary frozen preview entry with an independently observed valid and interrupted trial. Verify full and cropped equal closes, correct request and task correlation, the existing polling and admission policy, and cleanup. Keep unresolved attribution explicit.",
         "change_types": [
           "tooling",
           "ui"
@@ -29672,7 +29672,7 @@
         ],
         "risks": [
           {
-            "failure": "A relaxed absence assertion, unconditional sleep, longer budget or unowned cleanup could hide a permanent leak, delay cancellation or remove another task\u2019s files. A held cleanup and independent adjacent completion must distinguish the outcomes.",
+            "failure": "A relaxed absence assertion, unconditional sleep, longer budget or unowned cleanup could hide a permanent leak, delay cancellation or remove another task’s files. A held cleanup and independent adjacent completion must distinguish the outcomes.",
             "checks": [
               "project-state",
               "rust-contracts-workers",
@@ -30439,7 +30439,7 @@
       ],
       "acceptance": [
         "On the ordinary overview and focused handoff, a fresh development AI is directed to a concrete product consumer, its applicable history and independent review, and its verified integrated behavior. Both owner-defined workstreams and their separate acceptance remain recoverable.",
-        "The retained historical timing incident stays independently recoverable. Routine timing work starts only from an observed delivery failure or due bounded review. Preserve the existing requirements for product, protected integration, native verification and the owner\u2019s authority.",
+        "The retained historical timing incident stays independently recoverable. Routine timing work starts only from an observed delivery failure or due bounded review. Preserve the existing requirements for product, protected integration, native verification and the owner’s authority.",
         "Compare the ordinary entries on protected main and the candidate to demonstrate the change. The complete source-bound owner record remains recoverable unchanged."
       ],
       "checks": [
@@ -31359,7 +31359,7 @@
       ],
       "next_action": null,
       "blocker": null,
-      "closure_reason": "Independent review approved 07f728e9b6760406a6c680e00fa715f98ad0dfe2. Task dispatch 46335681755 attempt 1, admitted against protected base 51bd31d6558d2fc9f3e81c9ffc7ea02e68339648, passed environment, project-state, workspace-timeframe and indicator-workflow on Windows and Ubuntu at that candidate. The indicator-preview attachments agree with the local witness. Ordinary exact replay returned the original committed outcome, and the controlled replay reused the identical request after HTTP 429 BUSY and obtained a correlated HTTP 200 with the same receipt. The SQLite witnesses agreed on workspace revision 1, selection revision 0, and one operation, replay row, version, layer state and attachment. The admitted fresh-key STALE_CONTEXT result, the bridge PERMISSION_DENIED result, the separate same-approval recovery, the locked SQLite witness and indicator cancellation remained covered. Windows skipped the POSIX controls \u201chandoff subprocess diagnostics distinguish termination by signal\u201d and \u201cterminal SIGINT and SIGTERM remove the handoff and reap the writer before relaunch\u201d. Ubuntu ran both. The original PR 171 Windows failure remains retained. The competing request and exact admission guard in that run remain unknown. The dispatch covered the selected task checks. Release, physical Windows use and protected integration have separate gates.",
+      "closure_reason": "Independent review approved 07f728e9b6760406a6c680e00fa715f98ad0dfe2. Task dispatch 46335681755 attempt 1, admitted against protected base 51bd31d6558d2fc9f3e81c9ffc7ea02e68339648, passed environment, project-state, workspace-timeframe and indicator-workflow on Windows and Ubuntu at that candidate. The indicator-preview attachments agree with the local witness. Ordinary exact replay returned the original committed outcome, and the controlled replay reused the identical request after HTTP 429 BUSY and obtained a correlated HTTP 200 with the same receipt. The SQLite witnesses agreed on workspace revision 1, selection revision 0, and one operation, replay row, version, layer state and attachment. The admitted fresh-key STALE_CONTEXT result, the bridge PERMISSION_DENIED result, the separate same-approval recovery, the locked SQLite witness and indicator cancellation remained covered. Windows skipped the POSIX controls “handoff subprocess diagnostics distinguish termination by signal” and “terminal SIGINT and SIGTERM remove the handoff and reap the writer before relaunch”. Ubuntu ran both. The original PR 171 Windows failure remains retained. The competing request and exact admission guard in that run remain unknown. The dispatch covered the selected task checks. Release, physical Windows use and protected integration have separate gates.",
       "plan": {
         "outcome": "After a browser confirms a frozen indicator, the collecting fixture records any explicit admission refusals and obtains a correlated admitted exact replay with the original receipt and unchanged durable state.",
         "change_types": [
@@ -31461,7 +31461,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "The development AI coordinator takes this observation at the next qualifying review during ordinary product or maintenance work. Compare the original review or scope change with the decision and subsequent work. Keep the observation planned until the event occurs.",
+      "next_action": "Proposal C Phase 1 (coordinated with M0-210): observe the first qualifying real tooling reassessment once M0-210 upgrades the two-return advisory into a hard block in scripts/review_acceptance.py and project:status --overview.",
       "blocker": null,
       "closure_reason": null,
       "delivery": "later"
@@ -31512,7 +31512,7 @@
       "closure_reason": "Both ordinary handoff and source-bound review exposed the same seven rules on a5310eb0, including the coordinator's reassessment before a further patch and the independent review for qualifying UI changes. All three selected local checks passed and the independent reviewer approved the combined source. M0-194 owns the first qualifying field observation after integration. The earlier Windows Python timeout in PR 166 run 46215249486 is retained for separate native verification.",
       "delivery": "current-contract",
       "plan": {
-        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI\u2019s engineering authority while keeping its confirmed defect accountable.",
+        "outcome": "A reviewer can request simplification and a coordinator can stop a growing auxiliary proposal within the development AI’s engineering authority while keeping its confirmed defect accountable.",
         "change_types": [
           "tooling"
         ],
@@ -32278,7 +32278,7 @@
         "workspace-timeframe"
       ],
       "evidence": [],
-      "next_action": "On the current protected composition, recheck the named case against PR 165 when available and reproduce the first observer detail refusal at the real writer before selecting a focused correction. Qualify the fallback-list controls and the original detail boundary separately on both native hosts.",
+      "next_action": "Proposal C Phase 2 (resolved under M2-047 after M1-031 owner trial and before M2-013): reproduce the observer detail BUSY refusal at the real writer and close via the per-workspace serial async command queue and event push with both native hosts.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -32370,7 +32370,7 @@
         "private-record-lifecycle"
       ],
       "evidence": [],
-      "next_action": "Observe the unchanged draft case on the protected composition with PR 159 when available. Use synthetic records and keep the earliest absent action, request or reply and revision visible before making a targeted repair decision.",
+      "next_action": "Proposal C Phase 2 (resolved under M2-047 after M1-031 owner trial and before M2-013): capture the earliest missing action, request/reply, and revision on Windows and verify resolution under the serial command queue and event-driven UI synchronization.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -32775,7 +32775,7 @@
         "workspace-timeframe"
       ],
       "evidence": [],
-      "next_action": "Start with the M2-041 and M0-188 private-record experiences and the M3-009, M3-010 and M3-011 indicator evidence. Compare product behavior separately from verification-fixture contention before choosing whether to extract code.",
+      "next_action": "Proposal C Phase 2 (subsumed into M2-047 before M2-013): compare contended vs uncontended recovery controls (cancellation, committed write with lost reply, revocation, reconnect, stale read) as the acceptance specification for M2-047.",
       "blocker": null,
       "closure_reason": null
     },
@@ -33395,7 +33395,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Profile verify (ubuntu-latest) and Windows warm lane setup/browser critical paths under a future owner-directed optimization slice and verify comparable <=900s recovery.",
+      "next_action": "Proposal C Phase 0.2 (coordinated with M0-209 and PR #182 M0-207): split python-contracts-workers so product PRs run only python-product-tests while scripts/project/contracts/weekly runs execute python-project-harness, and verify comparable <=900s recovery on Linux and Windows PR/push runs.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -33579,10 +33579,733 @@
       }
     },
     {
+      "id": "M0-208",
+      "title": "Record owner approval of Proposal C delivery direction, Herdr split-screen terminal downgrade, and Phase 0-3 execution handoff",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-205"
+      ],
+      "scope": [
+        "contracts/reviews",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Retain the November 30 discussion baseline (contracts/reviews/2026-11-30-sustainable-product-delivery.json) byte-for-byte, record the owner-approved Proposal C direction in contracts/reviews/2026-11-30-proposal-c-delivery-direction.json, and align contracts/reviews/2026-11-30-independent-architecture-review.json with mandatory cross-model triggers and Herdr downgrade to an optional personal split-screen terminal UI.",
+        "Update project/delivery.json authorization and maintenance-engagement handoff next actions plus project/tasks.json (M1-050, M0-209, M0-210, M2-047 and existing planned next actions) and project/feedback.json (csv-float64-volume-precision-loss) without rewriting completed tasks or implementing Phase 0-3 code."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-208-1733a77d58c625c0.json",
+          "sha256": "d2793cabe42f63a71e992db1bb7aa194254dba4bc729c10cb283de3a1900cbd0"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Recorded owner approval of Proposal C in contracts/reviews/2026-11-30-proposal-c-delivery-direction.json (SHA-256 88221b4d11f720696cdc86e7f5413ffdc3781e40eace22c23f100351e9468770), preserved contracts/reviews/2026-11-30-sustainable-product-delivery.json untouched, aligned contracts/reviews/2026-11-30-independent-architecture-review.json with mandatory cross-model triggers and Herdr split-screen terminal downgrade, updated project/delivery.json authorization and maintenance handoff, registered csv-float64-volume-precision-loss and Phase 0-3 backlog tasks (M1-050, M0-209, M0-210, M2-047), set focus_task_id to M1-050, and verified local M0-208 checks (project-state and python-contracts-workers) with archived receipt project/evidence/M0-208-1733a77d58c625c0.json.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Protected main carries the owner-approved Proposal C direction, fresh execution authorization, immediate Herdr freeze/downgrade, confirmed CSV precision finding, and structured Phase 0-3 task backlog so any incoming AI can execute immediately.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-11-30-sustainable-product-delivery.json",
+          "contracts/reviews/2026-11-30-independent-architecture-review.json",
+          "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+          "project/delivery.json",
+          "project/tasks.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "Landing Proposal C directly into protected main records and engagement handoff eliminates drift between Proposal A, Proposal B, and existing worktrees without modifying production code."
+        ],
+        "risks": [
+          {
+            "failure": "A schema mismatch, broken JSON pointer, or altered completed-task record could fail project-state or continuity checks.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the Proposal C record commit on codex/sustainable-delivery-review before merge.",
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+            "project/delivery.json",
+            "project/tasks.json",
+            "project/feedback.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0004-project-continuity.json",
+              "pointer": ""
+            },
+            {
+              "path": "contracts/reviews/2026-11-26-maintenance-workstreams.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "Implementing Phase 0-3 code changes, altering completed tasks, or retiring scripts/herdr*.py in this handoff commit."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "data_effect": "preserved",
+          "preserve": [
+            "All completed task definitions, accepted ADRs, periodic review chains, and the exact SHA-256 of 2026-11-30-sustainable-product-delivery.json."
+          ],
+          "change": [
+            "Add Proposal C owner direction, align independent architecture review triggers, register csv-float64-volume-precision-loss, and update planned handoff backlog."
+          ],
+          "data_plan": "Repository governance JSON records only; zero user workspace data impact.",
+          "cleanup": "Subsequent phases M1-050, M0-209, M1-031, M0-210, and M2-047 execute and close the recorded backlog."
+        }
+      }
+    },
+    {
+      "id": "M1-050",
+      "title": "Preserve local CSV bar precision from admission through preview and frozen source rows",
+      "milestone": "M1",
+      "status": "done",
+      "depends_on": [
+        "M1-008"
+      ],
+      "scope": [
+        "python/providers/csv_bar_mapping.py",
+        "tests/contracts",
+        "tests/integration",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence",
+        "tests/ui/local-import.spec.mjs",
+        "apps/desktop/ui/src/instrument-display.ts",
+        "apps/desktop/ui/src/local-import-preview-tables.tsx",
+        "apps/desktop/ui/src/local-preview-chart.tsx",
+        "project/checks.json"
+      ],
+      "decision_refs": [
+        "0004",
+        "0013"
+      ],
+      "acceptance": [
+        "Exercise CSV preview and complete admission with independent decimal expectations. Admit 9007199254740992 and 1000000000000000128 exactly. Hold 9007199254740993, 9007199254740992.5 and volume 1000000000000000100. Preserve ordinary prices 10.10 and 0.1, the declared quantity unit and unknown volume.",
+        "Admit price 1234567890123456.25 exactly and hold its .2 and .3 neighbors. Define the supported decimal-to-binary64 mapping when CsvMappingV1 supplies no tick or scale. Retain the original spelling and locator for accepted and held rows. Test neighboring legal values, independent generated boundaries and the disproved OR predicate as a negative control.",
+        "At the same bar start, 1000000000000000.1 and 1000000000000000.125 must never coalesce. Equal .1 and .10 spellings coalesce with both source locators and can be inspected verbatim. Cover single-file publication and folder inspection.",
+        "Save and publish through normal Rust operations using a synthetic prior revision. Refuse an ambiguous candidate beyond the preview limit and reopen the original bars, raw rows, source and mapping hashes and replay identity after restart. Publish a correction under a distinct revision. Qualify past exposure using synthetic evidence.",
+        "Read actual English and Simplified Chinese cells in the mapped CSV preview (OHLC and volume) and the published source rows (close), including reopening from the profile after restart. Show the decimal chosen by admission for each normalized Bar field. Distinguish 1234567890123456.25 from .2, 1000000000000000128 from 1000000000000000100 and the admitted 1000000000000000.1 from its binary expansion ending in .125. Preserve ordinary prices, unknown volume, locale notation, original field spellings and the values and identities of earlier frozen revisions."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "market-fixtures",
+        "python-contracts-workers",
+        "local-import-publication",
+        "ui-build",
+        "market-workflow",
+        "desktop-localization"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M1-050-e42a53d04eb171af.json",
+          "sha256": "b9ed249843941025ee748010317e74ed949f6c041d9eaa22acd7b4052439a899"
+        },
+        {
+          "path": "project/evidence/M1-050-d76f74079c137bfb.json",
+          "sha256": "dc34ca8e3376e2932cd4a1699b4ab8759b28e87ac14fca6424501c5b4f1b18b3"
+        },
+        {
+          "path": "project/evidence/M1-050-e370f9f7c670958b.json",
+          "sha256": "cbc40c56898ae64807f5b41e51afba97c44fbb7612eef0b7c035d2b5315cf53c"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Local and hosted Ubuntu and Windows task verification passed on the reviewed implementation (guarded run 46632176848). New CSV admissions and visible normalized and published values agree for the exact large integer and fractional neighbors, ordinary decimals, equivalent spellings and unknown volume. Native publication refuses a late ambiguous record, retains the last accepted revision and original source fields across restart, and creates a distinct corrected revision. A stock-to-candidate replay reproduced historical exposure using two synthetic revisions. The initial review returned incorrect table readouts. The independent Codex reviewer and Gemini 4 Neon High approved revised source 3a15d13e87029d8aaac7596455c36787ec327650. The chart legend and shared evidence follow-up is recorded under M4-001. No owner files were inspected.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Local CSV imports preserve economic identity through admission, duplicate comparison and the numbers users read in the normalized preview and frozen source rows.",
+        "change_types": [
+          "market-fixtures",
+          "ui"
+        ],
+        "context": [
+          "python/providers/csv_bar_mapping.py",
+          "python/providers/local_folder.py",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+          "project/feedback.json",
+          "contracts/reviews/task-decisions/M1-050.json",
+          "apps/desktop/ui/src/local-import-preview-tables.tsx",
+          "apps/desktop/ui/src/local-preview-chart.tsx"
+        ],
+        "hypotheses": [
+          "The shortest decimal alone and the proposed integral OR guard both reject exact values. An unscaled wire projection needs one recoverable economic decimal for every admitted binary64 payload at every consumer, including across files.",
+          "For a fractional projection, its shortest decimal can be retained when both adjacent values on that decimal representation scale project elsewhere. When they collide, the exact binary64 decimal is recoverable. Integral projections always recover their exact integer.",
+          "A normalized bar supplies binary64 fields at preview and frozen read. The existing admission rule determines the economic decimal from those fields alone. A source locator identifies the original spelling independently, including for legacy bars whose stored value differs from the input."
+        ],
+        "risks": [
+          {
+            "failure": "csv-float64-volume-precision-loss: silently altered large quantities or false rejection of exact neighbors. Check independent integer spacing, ordinary prices and unknown volume.",
+            "checks": [
+              "market-fixtures",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "csv-quote-grid-collision: exact .25 and colliding .2/.3, or distinct decimals with one projected bar and timestamp. Exercise both input orders, economic aliases and raw locators.",
+            "checks": [
+              "market-fixtures",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A rejected complete file changes a prior saved mapping, revision, frozen source bytes or replay identity. Verify the normal Rust publication and restart path.",
+            "checks": [
+              "local-import-publication"
+            ]
+          },
+          {
+            "failure": "csv-normalized-and-published-number-readout: rendering can round an admitted field again or substitute the original spelling for a stored bar. Assert the exact visible cells and exclude their rounded neighbors in both languages before publication and after opening and reopening a frozen revision. Inspect original fields separately.",
+            "checks": [
+              "local-import-publication",
+              "ui-build",
+              "desktop-localization"
+            ]
+          }
+        ],
+        "rollback": "Revert the affected admission or presentation change if its consumer controls fail. Preserve frozen revisions and original bytes. An attributable data correction uses ordinary publication with a new revision identity.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "providers",
+            "ui"
+          ],
+          "entrypoints": [
+            "python/providers/local_folder.py",
+            "python/providers/csv_bar_mapping.py",
+            "apps/desktop/ui/src/local-import-preview-tables.tsx",
+            "apps/desktop/ui/src/local-preview-chart.tsx"
+          ],
+          "rules": [
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_0/M1-050"
+            },
+            {
+              "path": "contracts/market-data-v1.json",
+              "pointer": "/onboarding"
+            },
+            {
+              "path": "engineering-contract-v1.json",
+              "pointer": "/domain"
+            }
+          ],
+          "non_goals": [
+            "Wire, storage, permissions, hashes, chart and unrelated readouts, instrument tick inference, historical scans and new dependencies."
+          ],
+          "open_questions": [
+            "CsvMappingV1 has no reviewed price tick or fractional quantity scale. A future richer representation would need independently versioned compatibility and replay decisions."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "data_effect": "preserved",
+          "preserve": [
+            "Original CSV bytes and row locators, ordinary recoverable decimals, null volume, published revision identity and replay.",
+            "Stored binary64 bars, raw fields and their own locators, English and Chinese readout conventions, and other source-table consumers."
+          ],
+          "change": [
+            "Hold ambiguous decimals for raw review before consumers compare projected bars; admit exact integer and fractional neighbors covered by the amended acceptance.",
+            "Render the economic decimal from the normalized preview bar and the stored close in published CSV source rows. Leave original field inspection tied to source bytes."
+          ],
+          "data_plan": "Apply the admission rule to new reads for import. Frozen revisions retain their stored bars and hashes. Verify a synthetic exposed revision against its original row.",
+          "cleanup": "Keep all three major findings open for independent review and matching archived verification."
+        }
+      }
+    },
+    {
+      "id": "M0-209",
+      "title": "Decouple project harness Python tests from product PRs and reconnect core consumer regressions",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-205"
+      ],
+      "scope": [
+        ".github/workflows/verify.yml",
+        "project/checks.json",
+        "scripts/python_suite.py",
+        "scripts/check.py",
+        "scripts/verification_scope.py",
+        "tests/ui/local-import.spec.mjs",
+        "tests/ui/desktop-workspace.spec.mjs",
+        "tests/project",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence",
+        "scripts/project.py",
+        "scripts/development.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0026"
+      ],
+      "acceptance": [
+        "Build on PR #182. Retain the failed Windows weekly run and compare the recovered weekly case and consumer identities with the expected inventory, including omitted and timed-out work.",
+        "Replay real mixed product and administrative diffs. Select Python product tests and affected consumers on product PRs. Keep inexpensive integrity and protected-baseline validation for progress, receipts and review-only edits. Select the project harness for changes to harness tests, tools, workflows, policy or executable contract semantics, including ledger fields that change selection or approval. Select full coverage for unknown comparisons.",
+        "On affected PRs run local-folder-import, workspace-layout, model-connection-workflow and a Windows WebView2 smoke. Prepare the Rust bridge once at the intended fixture scope and show that a selected consumer fails when its required bridge is missing.",
+        "Retain real PR, protected main and recovered weekly evidence with case identities, selected and omitted checks, elapsed time and runner-minutes. Compare equivalent product runs with M0-206.",
+        "Exercise ordinary status and task context in three fresh-session states: at the reviewed baseline choose M1-050, after its integration with Windows weekly recovery outstanding choose M0-209, and during the M1-031 owner trial wait choose independent Phase 1 work. Surface remaining maintenance obligations and suppress frozen managed Herdr launch instructions in implementation and review routes."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "After M1-050 integrates, inspect PR #182 and the failed Windows weekly run. Replay a mixed product diff and a semantic ledger change to qualify CI selection. Qualify the ordinary cold-session routes before handing off M1-031.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Affected product changes exercise their real consumers, ordinary progress updates retain integrity checks, and weekly Windows verification completes the expected inventory within its deadline.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "scripts/python_suite.py",
+          "scripts/verification_scope.py",
+          "scripts/check.py",
+          "project/checks.json",
+          ".github/workflows/verify.yml",
+          "tests/ui/local-import.spec.mjs",
+          "tests/ui/desktop-workspace.spec.mjs",
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
+        ],
+        "hypotheses": [
+          "Distinguishing progress from harness behavior in mixed diffs can avoid redundant project tests while restoring omitted product consumers. Compare actual coverage and cost."
+        ],
+        "risks": [
+          {
+            "failure": "A path-only rule could charge ordinary product PRs for their ledger updates, miss changes to selection or approval, omit a required consumer or change a protected check name.",
+            "checks": [
+              "project-state",
+              "architecture",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert workflow and scope selection changes while retaining the M0-207 Windows weekly overlap fix.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/python_suite.py",
+            "scripts/verification_scope.py",
+            "scripts/check.py",
+            "project/checks.json",
+            ".github/workflows/verify.yml",
+            "scripts/project.py",
+            "scripts/development.py"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0026-change-scoped-verification.json",
+              "pointer": ""
+            },
+            {
+              "path": "project/delivery.json",
+              "pointer": "/source_control/scaling"
+            },
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_0/M0-209"
+            },
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_0/cold_session_controls"
+            }
+          ],
+          "non_goals": [
+            "Renaming required protected status check contexts verify (ubuntu-latest) and verify (windows-latest) or dropping weekly full coverage."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "refactor",
+          "data_effect": "preserved",
+          "preserve": [
+            "Required status check names, weekly full regression equivalence, and fail-closed fallback to full verification."
+          ],
+          "change": [
+            "Separate Python product and project-harness selection by actual impact. Prepare the bridge once and fail required CI consumers when it is missing.",
+            "Align the ordinary status, implementation context and review navigation with the approved current phase and physical trial gate."
+          ],
+          "data_plan": "Verification harness and CI configuration only.",
+          "cleanup": "Advance M0-206 budget closure measurements after landing on main."
+        }
+      }
+    },
+    {
+      "id": "M0-210",
+      "title": "Timebox governance subtraction and qualify structured independent review",
+      "milestone": "M0",
+      "status": "planned",
+      "depends_on": [
+        "M0-208",
+        "M0-209"
+      ],
+      "scope": [
+        "scripts",
+        "tests/project",
+        "contracts/schemas",
+        "project/development.json",
+        "project/delivery.json",
+        "project/tasks.json",
+        "project/feedback.json",
+        "package.json",
+        "AGENTS.md",
+        "pyproject.toml"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "After two consecutive substantive tooling returns, block a further review request until the coordinator records minimal_fix, simplify, replace or park. A third substantive return after the minimal fix stops that proposal until an authorized independent Gemini or Claude reviewer records a disposition. Expose the stop and its next action in the ordinary overview.",
+        "Qualify read-only noninteractive structured review on the exact source with an approval, a rejection quoting approval, a wrong revision, truncated output, an interrupted retry and one real independent review. Verify old receipts remain readable before retiring the superseded producer. Keep Herdr optional and keep managed launches frozen.",
+        "Keep the ledger layout unless two independent deliveries require non-product rebase and renewed review solely due to conflicts in tasks.json or feedback.json. If triggered, split the smallest conflicting partition, verify old references and measure rework on the next comparable pair. Phase 1 can complete with the existing layout. Timebox each subtraction against its product cost. Inspect each stale PR at its exact head and retain a recoverable disposition before closure."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "python-types",
+        "python-contracts-workers"
+      ],
+      "evidence": [],
+      "next_action": "During the M1-031 owner trial wait, timebox the first independent subtraction. Qualify the review stop and structured producer before retiring its predecessor.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Tooling returns produce an explicit disposition, and verified structured reviews retire the managed terminal producer while preserving historical verification.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+          "contracts/reviews/2026-11-30-independent-architecture-review.json",
+          "scripts/review_acceptance.py",
+          "scripts/review_observation.py",
+          "scripts/herdr.py",
+          "scripts/check_architecture.py",
+          "AGENTS.md",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
+        ],
+        "hypotheses": [
+          "An enforced return limit and qualified structured reviews can retire repeated tooling work while retaining historical evidence."
+        ],
+        "risks": [
+          {
+            "failure": "A review or ledger cutover could break historical task and evidence references.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Split Phase 1 deliverables into small sequential PRs so any regression in review or ledger verification reverts cleanly.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/review_acceptance.py",
+            "scripts/project.py",
+            "scripts/check_architecture.py",
+            "project/delivery.json",
+            "AGENTS.md"
+          ],
+          "rules": [
+            {
+              "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+              "pointer": "/execution_phases/1"
+            },
+            {
+              "path": "contracts/reviews/2026-11-30-independent-architecture-review.json",
+              "pointer": ""
+            },
+            {
+              "path": "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+              "pointer": "/phase_1"
+            }
+          ],
+          "non_goals": [
+            "GitHub organization transfer, Merge Queue enablement, unattended OS scheduling, GitHub Issues migration, or introducing dependency-cruiser/cargo-deny/cargo-nextest."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "replacement",
+          "data_effect": "preserved",
+          "preserve": [
+            "Read-only verification of all historical task decisions, accepted evidence digests, and ADR 0004 continuity invariants."
+          ],
+          "change": [
+            "Enforce tooling reassessment and qualify structured review before retiring its managed terminal producer. Extend static checks on touched scripts within the product timebox."
+          ],
+          "data_plan": "Retain current task and feedback identities and immutable evidence. If two independent ledger-only conflicts warrant a physical split, move only their smallest conflicting partition and verify old references and normal startup.",
+          "cleanup": "Retire the qualified obsolete producer and unused paths after verifying historical readers. Disposition each stale PR against its current head and recovery evidence."
+        }
+      }
+    },
+    {
+      "id": "M2-047",
+      "title": "Replace single-slot workspace refusal and competing UI polls with a serial command queue and event notifications",
+      "milestone": "M2",
+      "status": "planned",
+      "depends_on": [
+        "M1-031",
+        "M0-210"
+      ],
+      "scope": [
+        "apps/desktop/src-tauri/src/workspace.rs",
+        "apps/desktop/src-tauri/src/bridge.rs",
+        "apps/desktop/ui/src",
+        "apps/desktop/ui/ubuntu-workspace.mjs",
+        "tests/ui",
+        "tests/ubuntu-preview",
+        "project/tasks.json",
+        "project/feedback.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0001",
+        "0007",
+        "0024",
+        "0027"
+      ],
+      "acceptance": [
+        "Replace single-slot try_lock_owned() immediate BUSY rejection in apps/desktop/src-tauri/src/workspace.rs with a bounded per-workspace serial async command queue supporting cooperative cancellation and emitting Tauri workspace_revision_changed events after committed mutations or revocations.",
+        "Remove competing component setInterval polls (decision-notes.tsx, private-records.tsx, published-revision-access.ts), duplicate focus/visibilitychange contention loops, and the unbounded BUSY retry loop in indicator-preview.tsx in favor of unified event subscription plus single coordinated refocus reconciliation.",
+        "Verify contended and uncontended controls (cancellation, committed write with lost reply, revocation, reconnect, stale read) on Linux and Windows, resolving M2-045, M2-046, and M2-044.",
+        "Freeze apps/desktop/ui/ubuntu-workspace.mjs (no new V1 features added to the Node HTTP bridge; preserve minimal ADR 0024 browser protocol tests) and align apps/desktop/src-tauri/src/bridge.rs release worker/workspace discovery boundaries with M5-001."
+      ],
+      "checks": [
+        "project-state",
+        "architecture",
+        "ui-build",
+        "rust-contracts-workers",
+        "market-workflow",
+        "workspace-timeframe",
+        "desktop-workspace-transport"
+      ],
+      "evidence": [],
+      "next_action": "Proposal C Phase 2 (mandatory after M1-031 owner trial and before M2-013 blank multi-widget workbench; obtain pre-slice independent cross-model architecture review first): implement bounded serial workspace command queue, Tauri event push, UI polling cleanup, and dual-transport freeze.",
+      "blocker": null,
+      "closure_reason": null,
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "Workspace commands serialize cleanly with cooperative cancellation and push-based UI synchronization, eliminating multi-timer BUSY contention before building the multi-widget blank workbench.",
+        "change_types": [
+          "ui"
+        ],
+        "context": [
+          "apps/desktop/src-tauri/src/workspace.rs",
+          "apps/desktop/src-tauri/src/bridge.rs",
+          "apps/desktop/ui/src/use-local-workspace.ts",
+          "apps/desktop/ui/src/decision-notes.tsx",
+          "apps/desktop/ui/src/private-records.tsx",
+          "apps/desktop/ui/src/published-revision-access.ts",
+          "apps/desktop/ui/src/indicator-preview.tsx",
+          "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json"
+        ],
+        "hypotheses": [
+          "Serializing workspace operations in a bounded core queue with revision change events removes structural contention between user actions and background refresh timers."
+        ],
+        "risks": [
+          {
+            "failure": "A stalled command could block the workspace queue if deadlines or cooperative cancellation are missing, or browser protocol tests could break during transport consolidation.",
+            "checks": [
+              "rust-contracts-workers",
+              "workspace-timeframe",
+              "desktop-workspace-transport"
+            ]
+          }
+        ],
+        "rollback": "Revert the queue and event push branch while keeping M2-045, M2-046, and M2-044 open.",
+        "independent_review": true,
+        "implementation": {
+          "modules": [
+            "desktop",
+            "ui",
+            "application"
+          ],
+          "entrypoints": [
+            "apps/desktop/src-tauri/src/workspace.rs",
+            "apps/desktop/src-tauri/src/bridge.rs",
+            "apps/desktop/ui/src/use-local-workspace.ts"
+          ],
+          "rules": [
+            {
+              "path": "contracts/worker-runtime-v1.json",
+              "pointer": "/runtime/cancellation"
+            },
+            {
+              "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+              "pointer": "/execution_phases/2"
+            }
+          ],
+          "non_goals": [
+            "Big-bang rewrite of crates/domain or WorkspaceTransaction outside the concurrency and transport slice; those split incrementally when M1-029 and M2-013 touch them."
+          ],
+          "open_questions": [
+            "Confirm bounded queue capacity and per-command deadline behavior under sustained rapid user interaction."
+          ]
+        },
+        "evolution": {
+          "kind": "refactor",
+          "data_effect": "preserved",
+          "preserve": [
+            "Single-writer SQLite persistence invariants, protocol 1.1 operation envelopes, and ADR 0024 browser protocol test path."
+          ],
+          "change": [
+            "Introduce bounded serial workspace command queue and Tauri revision events; remove competing UI polling timers and BUSY spin loops; freeze ubuntu-workspace.mjs for V1 features."
+          ],
+          "data_plan": "No SQLite schema change; preserves existing profile database and accepted workspace state.",
+          "cleanup": "Remove obsolete polling timers and per-component BUSY retry loops; close M2-045, M2-046, and M2-044."
+        }
+      }
+    },
+    {
+      "id": "M0-211",
+      "title": "Record the narrowed Proposal C execution handoff for the next development session",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M0-208"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+        "project/delivery.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "project/evidence"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Preserve the approved November 30 decision and bind its December 1 amendment to the reviewed main. The normal contributor entry and maintenance handoff lead a fresh session to M1-050. Its direct open findings identify the superseded predicate, additional exact values and adjacent quote collisions.",
+        "Bind semantic diff selection and the three cold-session controls to M0-209. Record the native trial, independent containment and review rules, conditional ledger split, release workflow and two-revision window acceptance for later slices. Preserve all planned product states and existing source code."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-211-72e3da7710463d20.json",
+          "sha256": "f1b994d7c9718088dfadc302421dbf9deeeac5a4e60d98ed757ad6b299c6c903"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "Recorded and verified the December 1 execution handoff (SHA-256 7dbc923998ac97bcfa9362c067575e3cdaa0d497b452659fb92da764569b18f7). Contributor guidance, both maintenance workstreams and direct M1-050 feedback lead to the amended scope. Task context exposes the downstream CI and tooling plans. All Phase 0 through Phase 3 implementation work remains with subsequent sessions.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "A subsequent development session can dispatch the approved first slice and distinguish observed defects from future acceptance.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+          "project/delivery.json",
+          "project/tasks.json",
+          "project/feedback.json"
+        ],
+        "hypotheses": [
+          "The existing contributor, maintenance and task-feedback entries can deliver the amended direction without an executable change."
+        ],
+        "risks": [
+          {
+            "failure": "A stale formula or legacy launch command could appear authoritative to a fresh session.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the handoff record and its navigation changes together through a reviewed PR.",
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "AGENTS.md",
+            "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+            "project/delivery.json",
+            "project/tasks.json",
+            "project/feedback.json"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0004-project-continuity.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "Phase 0-3 implementation, CI or CLI routing changes and product release."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "data_effect": "preserved",
+          "preserve": [
+            "November 30 decisions, completed tasks, existing receipts and open product findings."
+          ],
+          "change": [
+            "Provide the approved acceptance amendments and dispatch order for the next session."
+          ],
+          "data_plan": "Repository planning records only.",
+          "cleanup": "Return the focus to M1-050 at handoff."
+        }
+      }
+    },
+    {
       "id": "M0-207",
       "title": "Restore full Windows weekly Python discovery within its existing deadline",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-200"
       ],
@@ -33617,9 +34340,9 @@
           "sha256": "f1b8b6cdfcf0c071fb0793f83c55acf96b5a095368f80e5ad4b2269b3922a7a8"
         }
       ],
-      "next_action": "Compare the native full manual run with the archived weekly failure and passing Windows push control, then record the scoped repair. M0-206 retains the separate warm PR and push budgets.",
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Windows full dispatch 46580478949 completed python-contracts-workers in 729.016s at the unchanged 900s deadline. All 937 individual results match push control 46419093157 (821 passed and 116 skipped with identical reasons). All 35 check IDs match schedule 46437497982, including the 7 planned checks blocked in each run. Original weekly Python timed out after 282 reported cases; recovery completed the other 655. Recovery report SHA-256 0c193d630a275488a1c87456205112df96e4c0ae9a92f31ec10b66fdb8c65cfe. M0-206 retains ordinary CI cost and duration.",
       "plan": {
         "outcome": "The scheduled Windows producer completes the canonical Python suite with equivalent per-case results at its current deadline.",
         "change_types": [

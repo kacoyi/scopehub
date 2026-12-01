@@ -1,0 +1,64 @@
+{
+  "kind": "owner_approved_execution_handoff",
+  "decision_date": "2026-12-01",
+  "plan": "proposal-c",
+  "reviewed_main": "87b8d9e795385748b16eba192a91863a0a723d05",
+  "amends": {
+    "path": "contracts/reviews/2026-11-30-proposal-c-delivery-direction.json",
+    "sha256": "88221b4d11f720696cdc86e7f5413ffdc3781e40eace22c23f100351e9468770"
+  },
+  "independent_review_policy": {
+    "path": "contracts/reviews/2026-11-30-independent-architecture-review.json",
+    "sha256": "d034bf493fbceb34f6613bc15f73788e1044b7cf4238e5dfc7af0d0d36ed867b"
+  },
+  "authority": {
+    "this_session": "Record the agreed execution amendments and align the handoff. Product implementation begins in a subsequent owner-started session.",
+    "subsequent_sessions": "Execute Proposal C in order under the existing integration, access and cost grants. In a fresh session run pnpm project:status --overview, then pnpm project:context M1-050. At the reviewed baseline, start with M1-050 using phase_0 below. Its acceptance examples and financial invariants supersede the earlier OR predicate in the task plan. Until M0-209 updates navigation, read the maintenance handoff for outstanding obligations and use the authorized phase order for dispatch. Ignore the legacy managed Herdr launch suggestion. Technical diagnosis, design, repair, verification and resumption belong to the development AI.",
+    "reserved": "The owner sets product priorities, evaluates the native experience and decides on disclosure, credentials, costs, additional operating authority and release."
+  },
+  "state_at_handoff": {
+    "first_task": "M1-050",
+    "phase_0_tasks": "planned",
+    "confirmed": "CSV preview and complete Python admission accept a synthetic volume of 1000000000000000100 as a binary64 quantity equal to 1000000000000000128. The existing preview suite passes.",
+    "unverified": ["Affected pre-existing user revisions", "Equivalent Windows weekly recovery", "Integrated native Ubuntu owner trial", "Two-slice sustained delivery and independent failure recovery", "Release candidate"]
+  },
+  "phase_0": {
+    "order": ["M1-050", "M0-209", "M1-031"],
+    "M1-050": [
+      "Use independent decimal expectations at preview and complete admission. Exercise both false acceptance and false rejection. Accept 9007199254740992, reject 9007199254740993, 9007199254740992.5 and volume 1000000000000000100. Admit its exactly representable neighbor 1000000000000000128 with the original integer value. Preserve ordinary prices 10.10 and 0.1, unknown volume and the last accepted state. Run the old predicate as a negative control.",
+      "Include 1234567890123456.25, an exactly representable fraction whose shortest binary64 print ends in .2. Its distinct .2 and .3 neighbors can also map to that binary64 value. Validate against the field's declared unit, scale or tick and its supported range. Test neighboring legal values, exact recovery on the declared grid, numeric duplicates and retained source spelling. When precision metadata is unknown, preserve exact source text, report ambiguity where faithful admission is unproven and avoid inferring an instrument tick from one literal. Keep any display projection separate from an exact economic value.",
+      "Add fixed and generated boundary cases. Exercise ordinary save, publication and reopen with a synthetic prior revision and rejected or ambiguous input. Check retained original rows against frozen values, qualify any prior exposure and preserve old hashes and replay identity. Offer an attributable new revision if a correction is needed. A protocol or hash representation change requires a separate versioned decision."
+    ],
+    "M0-209": [
+      "Replay real mixed product and administrative diffs through PR selection. Isolate task progress, receipts and review-only edits while validating their integrity. Run applicable governance checks for changes to selection, prerequisites, review, evidence or authorization. Use a task checks-field change as a negative control. Run the governance suite for changes to the harness itself, its tests and workflow behavior. Unknown comparisons select full coverage.",
+      "Prove that affected changes run local-folder-import, workspace-layout, model-connection-workflow and a Windows WebView2 smoke. A required real Rust bridge that is missing must fail its selected CI consumer. Prepare it once at the intended fixture scope. Preserve the original failed weekly run. Compare actual case and consumer identities in the recovered Windows weekly run, including work previously omitted or timed out.",
+      "Retain evidence from the real PR and protected main as well as weekly recovery, with selected and omitted checks, elapsed time and runner-minutes. Passing narrower or unrelated runs leaves the affected boundary unverified."
+    ],
+    "cold_session_controls": [
+      {"input": "Approval baseline, no earlier conversation", "next": "M1-050"},
+      {"input": "M1-050 integrated, Windows weekly coverage still broken", "next": "M0-209"},
+      {"input": "M1-031 integrated, native owner trial pending", "next": "Independent Phase 1 subtraction or verification. Wait for feedback before expanding UX-dependent product work"}
+    ],
+    "M1-031": "Verify unconfigured startup, explicit labeled sample, native folder cancellation and acceptance, frozen CSV reads, profile restoration, worker cleanup and grant expiry on close in a real Ubuntu Tauri window. After protected main verification invite the owner to a 10-15 minute physical trial. Record the owner's observations separately from automation."
+  },
+  "phase_1": {
+    "task": "M0-210",
+    "while_awaiting_trial": [
+      "Timebox each subtraction against its product cost. After two substantive tooling returns require a recorded choice of minimal fix, simplify, replace or park. A third substantive return after the minimal fix stops the proposal until an authorized independent cross-model disposition.",
+      "Keep Herdr optional and freeze managed launches now. Before retiring a producer, demonstrate source-bound noninteractive structured review with an approval, a rejection quoting approval, a wrong revision, truncated output, an interrupted retry and one real independent review. Verify the historical receipts can still be read.",
+      "Keep the current ledger layout until two independent deliveries require non-product rebase and renewed review solely because of conflicts in tasks.json or feedback.json. Count retries within one delivery once. On the second event begin the smallest active-item split and check the next comparable pair of branches for avoided rework. Change the smallest conflicting partition, retain immutable history and verify old references and ordinary startup. Use exact branch heads and recoverable dispositions for PR cleanup."
+    ]
+  },
+  "phase_2": {
+    "task": "M2-047",
+    "before": "M2-013",
+    "investigate": "A second matching incident in one product subsystem triggers independent attribution, for example workspace BUSY, TIMEOUT or failed post-commit readback. Count distinct incidents. Retain operation identity, admission, commit witness and first missing transition for each incident. Similar tags alone leave common cause unconfirmed. Pending review, limit interventions to rollback, isolation, temporary containment and evidence collection. Additional persistent state flags and retry branches await disposition.",
+    "verify": "Use state-machine tests for the bounded queue and event design. Exercise its real consumers on Ubuntu and Windows with contended and uncontended controls. Check cancellation, one committed write after reply loss, revocation, missed events, reconnect, stale read and restart. Reconcile M2-044, M2-045 and M2-046 against their original affected consumers. Keep authority and single-writer checks on the native path, freeze feature growth on the browser bridge and extend the existing Windows release WebView2 probe to one real business operation with controlled release components. Exercise unconfigured startup and denial too. Keep development Python discovery out of release. M5-001 owns exact installer qualification."
+  },
+  "phase_3": {
+    "delivery": "Maintain WIP at most two, with one primary vertical slice and at most one disjoint repair or verification track. Integrate serially. Qualify M2-003 before M2-013 with the ADR 0027 native chart-free journey, including restart and attributable data bindings. Before fixing the binding interface, exercise a pinned view and a following view of two revisions of one instrument, bounded time-window reads, refresh, revocation and reopen. Verify values, revision identity, rights and actual read volume through the consumer.",
+    "bulk_data": "Honor M1-030 as a dependency for M1-028 and M1-029. Exercise two revisions of one instrument, follow-current and pin-revision bindings, and a normal small-window read whose memory stays bounded as total history grows. Under ADR 0028 compare streamed CSV and projected Parquet at representative scale, preserve old revision identity and source locators, and verify cancellation, revocation and restart before cutover.",
+    "review_after_two_slices": "Compare time to usable interaction and verified main, runner-minutes, escaped and recurring defects, rework, net tooling versus product change, and owner prompts. Apply Proposal C's 20% tooling growth signal and 48-hour pure-tooling budget. The AI initiates simplification. The owner retains the budget veto. Observe at least one actual engineering failure through AI detection, evidence retention, diagnosis, verified repair and resumption without an owner reminder before recommending increased autonomy.",
+    "external_tools": "Use authorized independent Gemini or Claude review at the defined architecture, recurrence and tooling-stop triggers. Record model, source, observation and disposition. After the two-slice review, evaluate organization transfer, Merge Queue and bounded unattended scheduling only on demonstrated need and applicable owner authority. Real services, external data and exact Windows release artifacts retain their own acceptance and authorization."
+  }
+}

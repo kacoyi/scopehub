@@ -1,6 +1,6 @@
 from copy import deepcopy
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, Inexact, localcontext
 import hashlib
 import json
 import math
@@ -14,8 +14,10 @@ from uuid import UUID
 from jsonschema import Draft202012Validator, FormatChecker
 
 from providers.history_pages import execute_page
+from providers.local_folder import CsvReviewRequired, check_complete_csv, preview_csv
 from providers.replay import plan_replay
 from providers.simulated import GapObservation, Session, aggregate_minutes, build_fixture, fixture_bytes
+from tests.integration.test_local_import_worker import MAPPING
 from worker_runtime.protocol import MAX_MESSAGE_BYTES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -328,6 +330,78 @@ class MarketFixtureTests(unittest.TestCase):
             result = subprocess.run([sys.executable, '-c', command, seed], cwd=ROOT, env=env,
                                     capture_output=True, text=True, check=True, timeout=10)
             self.assertEqual(result.stdout.strip(), expected)
+
+
+class CsvPrecisionTests(unittest.TestCase):
+    def check_value(self, field, literal, expected):
+        price, volume = (literal, '7') if field == 'close' else ('10.25', literal)
+        # Independent bounds keep close eligible throughout the tested price range.
+        content = ('Ticker,Date,Open,High,Low,Close,Shares\n'
+                   f'000071,2026-01-06,0,4503599627370496,-4503599627370496,{price},{volume}\n').encode()
+        row, = preview_csv(content, MAPPING)['rows']
+        self.assertEqual(row['raw_fields'][5 if field == 'close' else 6], literal)
+        if expected == 'review':
+            self.assertIsNone(row['normalized'])
+            with self.assertRaises(CsvReviewRequired) as held:
+                check_complete_csv(content, MAPPING)
+            self.assertEqual(row['issues'], [held.exception.issue])
+            self.assertEqual(held.exception.issue['code'], 'numeric_precision')
+            self.assertEqual(held.exception.issue['field'], field)
+            self.assertEqual(held.exception.locator, {'record_number': 1, 'line_start': 2, 'line_end': 2})
+        else:
+            try:
+                bar = check_complete_csv(content, MAPPING)['bars'][0]['bar']
+            except CsvReviewRequired as error:
+                self.fail(f'{literal} should be admitted: {error.issue}')
+            self.assertEqual(row['normalized'], bar)
+            self.assertEqual(bar[field], expected)
+
+    def test_independent_quantity_and_price_boundaries(self):
+        for field, literal, expected in (
+            ('volume', '9007199254740992', 2**53),
+            ('volume', '9007199254740993', 'review'),
+            ('volume', '9007199254740992.5', 'review'),
+            ('volume', '1000000000000000100', 'review'),
+            ('volume', '1000000000000000128', 10**18 + 128),
+            ('volume', '1.000000000000000128e18', 10**18 + 128),
+            ('volume', '', None), ('volume', '0', 0),
+            ('close', '10.10', float.fromhex('0x1.4333333333333p+3')),
+            ('close', '0.1', float.fromhex('0x1.999999999999ap-4')),
+            ('close', '1234567890123456.00', 1234567890123456),
+            ('close', '1234567890123456.25', Decimal('1234567890123456.25')),
+            ('close', '1234567890123456.50', Decimal('1234567890123456.5')),
+            ('close', '1234567890123456.2', 'review'),
+            ('close', '1234567890123456.300', 'review'),
+            ('close', '-1234567890123456.25', Decimal('-1234567890123456.25')),
+            ('close', '-1234567890123456.2', 'review'),
+            ('close', '0.1000000000000000055511151231257827021181583404541015625', 'review'),
+            ('close', '1e-400', 'review'),
+        ):
+            with self.subTest(field=field, literal=literal):
+                self.check_value(field, literal, expected)
+
+    def test_generated_binary64_integer_and_quarter_boundaries(self):
+        for exponent in range(53, 61):
+            spacing = 2 ** (exponent - 52)
+            for offset in sorted({0, 1, spacing-1, spacing, spacing+1, 2*spacing-1, 2*spacing}):
+                integer = 2**exponent + offset
+                with self.subTest(quantity=integer):
+                    self.check_value('volume', str(integer), 'review' if offset % spacing else integer)
+        # Within this binade binary64 spacing is one quarter. Tenths .2 and .3
+        # straddle that quarter and have the same projection.
+        for whole in (2**50, 2**50 + 31, 2**51 - 1):
+            for fraction in ('0', '2', '25', '3', '5', '75'):
+                text = f'{whole}.{fraction}'
+                with self.subTest(price=text):
+                    self.check_value('close', text, 'review' if fraction in {'2', '3'} else Decimal(text))
+
+    def test_admission_is_independent_of_the_callers_decimal_context(self):
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+            self.check_value('close', '1234567890123456.2500', Decimal('1234567890123456.25'))
+            self.check_value('close', '1234567890123456.2', 'review')
+            self.check_value('close', '10.10', float.fromhex('0x1.4333333333333p+3'))
 
 
 if __name__ == '__main__':
