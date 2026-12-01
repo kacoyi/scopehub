@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M1-050",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "2dd249f075a11dbe583a20751a91ad1b4ceb1ba5",
+      "scope": "Check the CSV projection, price and quantity boundaries, identical and distinct source spellings, and frozen replay on this source. Challenge the assumptions about missing scale, arbitrary finite binary64 values and compatibility. Inspect the actual consumers and run independent positive and negative controls.",
+      "supersedes": null,
+      "requested_at": "2026-12-01T09:49:26.620354+00:00",
+      "request_id": "a840ce1d613a51e74d9fbc73cbe05d5449c0bac0316834a4adc7a2ef9c12e019",
+      "evidence_sha256": "5e31140d4bddbccea571bbcb1482cc73d4d5d2f38d78a46dc739cf302ab653e5"
+    }
+  ]
+}
