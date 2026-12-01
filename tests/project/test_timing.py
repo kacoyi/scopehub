@@ -801,7 +801,7 @@ class TimingRegressionTests(unittest.TestCase):
 
     def test_scoped_jobs_keep_their_own_baselines_and_measure_the_executed_harness(self):
         samples, workflows = [], []
-        for day, profile in enumerate(('full', 'records', 'tooling', 'localization', 'task'), start=10):
+        for day, profile in enumerate(('full', 'records', 'tooling', 'localization', 'task', 'product'), start=10):
             run = hosted_run(run_id=day, day=day)
             step = f'Verify {profile} changes'
             linux = hosted_job(day * 10, 'ubuntu', '00:10', '04:00',
@@ -827,6 +827,9 @@ class TimingRegressionTests(unittest.TestCase):
             with self.subTest(profile=sample['profile']):
                 if sample['profile'] == 'task':
                     self.assertIsNotNone(sample['review_exclusion'])
+                elif sample['profile'] == 'product':
+                    self.assertIn('M0-206', sample['review_exclusion'])
+                    self.assertTrue(sample['coverage_complete'])
                 else:
                     self.assertEqual(200, sample['seconds']['harness_step'])
 

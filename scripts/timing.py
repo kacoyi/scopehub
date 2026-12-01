@@ -956,6 +956,8 @@ def timing_view(samples, *, hosted=(), issues=None):
         ci, job = sample['ci'], sample['job']
         if not sample_eligible(sample):
             reason = 'Harness report is missing, failed, or has incomplete coverage or identity.'
+        elif ci and sample['profile'] == 'product':
+            reason = 'Product timing comparisons are parked under M0-206. Use the original Actions jobs and check reports.'
         elif ci and not sample['hosted_identity_complete']:
             reason = 'Exact Actions attempt and job identities are unavailable or conflicting.'
         elif ci and (not sample['hosted_success_complete'] or not job or job['conclusion'] != 'success'):

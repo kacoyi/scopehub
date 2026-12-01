@@ -10908,6 +10908,44 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "product-timing-incomplete-windows-attempt-layout",
+      "source": "Independent review of 64bc3c31460513aab8f3a4d559a1d58fb5d94a80. Original Windows PR run 46649202509 and the recorded third-return cross-model disposition in M0-209.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The pilot Windows compact has no per-lane cache map. Removing four producer jobs and the aggregate marker from a copy of its Actions input let the timing CLI report a warm 10-second harness in place of the actual four-producer 1264-second interval. The fourth substantive return parks automated product timing comparisons under M0-206. Keep native execution, individual failures and original job measurements visible. Reopen comparison only when complete attempt-specific producer identities and cache proof distinguish the original and truncated inputs.",
+      "task_ids": [
+        "M0-206"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-terminal-status-body-unobserved",
+      "source": "Ubuntu product PR 186, run 46658091076, workspace-timeframe indicator-preview attachment and workspace.spec.mjs:2093. Windows passed in the same run; full governance PR 185 run 46657967378 passed both platforms.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The second frozen indicator preview was committed and returned task 7a14d78b-96ea-4096-93c9-79586394a697. The following terminal-status probe projected the frame to .result and threw when reading .status. Its original HTTP status and error frame were not retained. Capture the exact request and response on this read and exercise a controlled admission refusal before attributing it to the workspace bridge. The red consumer remains required.",
+      "task_ids": [
+        "M2-047"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261201T133723.457471Z-a6298487",
+          "source_commit": "e6a6d68376e24b854b468c4c1268adf573610414",
+          "report_sha256": "94e4888e2472aa54f2c0064d6116a725d51f15b25504b8553454704f10b80c82"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
