@@ -10802,6 +10802,48 @@
       "deferral_reason": null
     },
     {
+      "id": "proposal-c-cold-session-dispatch",
+      "source": "Protected main a9b8055b, ordinary project status and M0-209 implementation context, and project/delivery.json engagement repository-cleanup.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "After M1-050 integrated, the overview still dispatches maintenance-engagement, context advertises a frozen managed Herdr launch and the cleanup workstream still directs the reader to begin M1-050.",
+      "task_ids": [
+        "M0-209"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": {
+        "cause": "Normal startup prioritized the maintenance engagement and advertised the frozen managed host instead of following the approved delivery phase.",
+        "correction": "Use the approved task order for ordinary overview and default context, keep the maintenance obligation visible, and replace the stale workstream instruction.",
+        "prevention": "Exercise approved baseline and post-import history, the native trial wait, and ordinary independent review navigation."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "product-pr-consumer-and-python-selection",
+      "source": "Protected main a9b8055b. Replay of 20 mixed product merges among its 65 most recent merges. Windows weekly 46437497982.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The hosted full profile includes the governance Python suite while excluding local-folder-import, workspace-layout, model-connection-workflow and native renderer interaction. The local import test can skip the required bridge when it is absent. An executable ledger edit alone is classified as ordinary records.",
+      "task_ids": [
+        "M0-209"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": {
+        "cause": "The full change profile ran governance discovery while task-specific desktop consumers were absent, and a selected native import could skip on a missing binary.",
+        "correction": "Use semantic ledger comparison, disjoint Python discovery and native aggregate checks. Run the four shared consumers for product changes and prepare the real import fixture at worker scope.",
+        "prevention": "Replay actual mixed product diffs, semantic ledger and unknown-input controls. Check the union of case identities, require real native consumers, and fail when the selected Rust bridge is unavailable."
+      },
+      "deferral_reason": null
+    },
+    {
       "id": "windows-weekly-full-python-deadline-20261130",
       "source": "Windows full schedule run 46437497982 and full push run 46419093157 on protected main 38066ed33bd343c072e31a574354f2e16b32a6c8, both attempt 1. The protected archive retains both original reports and their check logs.",
       "severity": "major",
@@ -10830,6 +10872,91 @@
         "correction": "Serialize Python and the build window on the standalone Windows full runner. Dispatch 46580478949 completed the unchanged 35-check selection and Python in 729.016s.",
         "prevention": "The scheduler regression covers manual and scheduled Windows full entries and Linux overlap. All 937 control results matched, including 116 identical skip reasons and 655 cases absent from the failed weekly log."
       },
+      "deferral_reason": null
+    },
+    {
+      "id": "product-profile-timing-accounting",
+      "source": "Independent M0-209 review of 4875a4befdb3d67d9764c82c089beb5823664b1a, compared with protected main 433cf4445afb7937a387ad62b69d8fb360f6707c.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "The Linux product harness passed all 31 applicable checks while its unsupported Windows native build excluded the successful timing sample. A native four-lane product fixture used only the core harness start and lost per-lane cache provenance, so its measured setup and harness intervals and warm cohort were incorrect. A second independent review replayed the compact and full originals from PR run 46649202509. Compact intake trusted a positive flag despite a failed or omitted consumer and a four-producer product sample could claim a historical workspace cache instead of recovery. An older negative Linux compact flag also disagreed with its matching full report.",
+      "task_ids": [
+        "M0-209"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": {
+        "cause": "The pilot used an incomplete Linux coverage classification and did not retain all four Windows lane starts and cache states. The compact reader accepted evidence the full reader would reject.",
+        "correction": "Publish and qualify the underlying check results, record all four producer observations, and withdraw automatic product budget comparison after the independent stop disposition. The original Actions jobs supply the delivery measurements.",
+        "prevention": "Strict native input and malformed compact controls protect the raw measurement. Original and truncated attempts stay out of automatic product cohorts. M0-206 owns product-timing-incomplete-windows-attempt-layout."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "windows-note-observer-approval-deadline",
+      "source": "Protected main push 46648777463 attempt 1, Windows workspace-timeframe and the two observer-fallback-list-timeline attachments. The passing PR control is run 46644969729 for PR 182.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The withheld fallback-revision and snapshot-contention cases both missed the five-second approval-response observation. The preserved timelines show the same approval request committed once and arrived after 5.228s and 5.305s respectively. The initiating dialog was still waiting at the observation deadline. The first missing transition is committed approval to browser response delivery. The timers and concurrent observer gates do not establish a common product root cause. On unchanged main, attempt 2 failed two different fallback variants. The recoverable case delivered the matching committed response in 5.758s; the nonretryable case recorded no matching response before teardown. In both, the initiating dialog was busy and the stored workspace was at revision 5. Original attempt-specific reports and per-request attachments are retained for independent attribution under M2-047.",
+      "task_ids": [
+        "M2-047"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "windows-change-46648777463-1",
+          "source_commit": "433cf4445afb7937a387ad62b69d8fb360f6707c",
+          "report_sha256": "2e8881e32b81f83acd6986d6d8a2719e7f0a58365975e53d1a2da2d073cf65bb"
+        },
+        {
+          "run_id": "windows-change-46648777463-2",
+          "source_commit": "433cf4445afb7937a387ad62b69d8fb360f6707c",
+          "report_sha256": "f0856b0012cf6d74abee4efb4f4c930dd123c159adcb8aa3b6b8cc7c9e217075"
+        }
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "product-timing-incomplete-windows-attempt-layout",
+      "source": "Independent review of 64bc3c31460513aab8f3a4d559a1d58fb5d94a80. Original Windows PR run 46649202509 and the recorded third-return cross-model disposition in M0-209.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The pilot Windows compact has no per-lane cache map. Removing four producer jobs and the aggregate marker from a copy of its Actions input let the timing CLI report a warm 10-second harness in place of the actual four-producer 1264-second interval. The fourth substantive return parks automated product timing comparisons under M0-206. Keep native execution, individual failures and original job measurements visible. Reopen comparison only when complete attempt-specific producer identities and cache proof distinguish the original and truncated inputs.",
+      "task_ids": [
+        "M0-206"
+      ],
+      "regression_checks": [
+        "python-contracts-workers"
+      ],
+      "diagnostic_reports": [],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "indicator-terminal-status-body-unobserved",
+      "source": "Ubuntu product PR 186, run 46658091076, workspace-timeframe indicator-preview attachment and workspace.spec.mjs:2093. Windows passed in the same run; full governance PR 185 run 46657967378 passed both platforms.",
+      "severity": "major",
+      "status": "open",
+      "observation": "The second frozen indicator preview was committed and returned task 7a14d78b-96ea-4096-93c9-79586394a697. The following terminal-status probe projected the frame to .result and threw when reading .status. Its original HTTP status and error frame were not retained. Capture the exact request and response on this read and exercise a controlled admission refusal before attributing it to the workspace bridge. The red consumer remains required.",
+      "task_ids": [
+        "M2-047"
+      ],
+      "regression_checks": [
+        "workspace-timeframe"
+      ],
+      "diagnostic_reports": [
+        {
+          "run_id": "20261201T133723.457471Z-a6298487",
+          "source_commit": "e6a6d68376e24b854b468c4c1268adf573610414",
+          "report_sha256": "94e4888e2472aa54f2c0064d6116a725d51f15b25504b8553454704f10b80c82"
+        }
+      ],
+      "resolution": null,
       "deferral_reason": null
     }
   ]

@@ -197,6 +197,29 @@ def generated_contracts_sample(report, root, env):
             'command': GENERATED_COMMAND, 'tools': {'python': python, 'rustfmt': rustfmt}}
 
 
+def selected_results_complete(selected, checks, profile, platform, status):
+    rows = {item['id']: item for item in checks}
+    if (not selected or len(set(selected)) != len(selected) or not set(selected) <= rows.keys()
+            or len(rows) != len(checks) or None in rows):
+        return False
+    omitted = [rows[key] for key in selected if rows[key]['status'] != 'passed']
+    if profile == 'product':
+        expected = platform == 'Linux' and all(
+            (row['id'], row['status'], row['reason_code']) == ('windows-native-build', 'blocked', 'unsupported_platform')
+            for row in omitted
+        )
+    else:
+        expected = profile == 'full' and all(
+            item['status'] == 'blocked' and item['reason_code'] in EXPECTED_FULL_OMISSIONS
+            and (item['reason_code'] != 'unsupported_platform' or platform != 'Windows')
+            for item in omitted
+        )
+    return (len(omitted) < len(selected) and (not omitted or expected)
+            and not any(item['status'] == 'failed' or (item['status'] == 'passed'
+                        and (item['id'] not in selected or item['exit_code'] != 0)) for item in checks)
+            and (status == 'passed' or (status == 'blocked' and bool(omitted) and expected)))
+
+
 def report_sample(report, *, cache=None):
     """Project only coverage, timing and run identity. Commands, paths and logs stay out."""
     environment = report.get('environment', {})
@@ -212,27 +235,19 @@ def report_sample(report, *, cache=None):
         for check in report.get('checks', [])
     ]
     selected = sorted(filter(None, (short_label(key) for key in selection.get('checks', []))))
-    rows = {item['id']: item for item in checks}
-    omitted = [rows[key] for key in selected if key in rows and rows[key]['status'] != 'passed']
     profile = short_label(selection.get('profile'))
     status = short_label(report.get('status'))
     platform = short_label(environment.get('system'))
-    expected = (profile == 'full' and all(
-        item['status'] == 'blocked' and item['reason_code'] in EXPECTED_FULL_OMISSIONS
-        and (item['reason_code'] != 'unsupported_platform' or platform != 'Windows')
-        for item in omitted
-    ))
+    native = report.get('native_requirement')
+    if 'native_requirement' in report:
+        native_satisfied = (isinstance(native, dict) and native.keys() == {'requested', 'satisfied'}
+                            and type(native['requested']) is bool and native['satisfied'] is True)
+    else:
+        native_satisfied = profile in {'full', 'fast'}
     coverage_complete = (
-        bool(selected) and len(set(selected)) == len(selection.get('checks', []))
-        and set(selected) <= rows.keys() and len(rows) == len(checks)
-        and None not in rows and any(rows[key]['status'] == 'passed' for key in selected)
-        and not any(item['status'] == 'failed'
-                    or (item['status'] == 'passed' and (item['id'] not in selected or item['exit_code'] != 0))
-                    for item in checks)
-        and (not omitted or expected)
-        and (status == 'passed' or (status == 'blocked' and bool(omitted) and expected))
+        native_satisfied and len(selected) == len(selection.get('checks', []))
+        and selected_results_complete(selected, checks, profile, platform, status)
         and report.get('source_unchanged') is not False and report.get('project_unchanged') is not False
-        and report.get('native_requirement', {}).get('satisfied') is not False
     )
     measured = [item['duration_seconds'] for item in checks if item['duration_seconds'] is not None]
     recorded_at = timestamp(report.get('generated_at'))
@@ -386,7 +401,8 @@ def split_windows_seconds(aggregate, producers, requested, expected):
                    setup=None, harness_step=None, runner=None, browser_step=None)
     if producers.keys() != set(expected):
         return
-    scoped = any(step.get('name') in SCOPED_HARNESS_STEPS and step.get('conclusion') != 'skipped'
+    single_lane_steps = SCOPED_HARNESS_STEPS - {'Verify product changes'}
+    single_lane = any(step.get('name') in single_lane_steps and step.get('conclusion') != 'skipped'
                  and step.get('status') not in {'queued', 'pending', 'waiting'} for step in raw.get('steps', []))
     starts = [clocks[0] for _, clocks in producers.values()]
     ends = [clocks[1] for _, clocks in producers.values()]
@@ -394,7 +410,7 @@ def split_windows_seconds(aggregate, producers, requested, expected):
         seconds['initial_queue'] = elapsed(requested, min(starts))
     if all(ends):
         seconds['queue'] = elapsed(max(ends), start)
-    active = [producers['core']] if scoped else list(producers.values())
+    active = [producers['core']] if single_lane else list(producers.values())
     harness_starts = [clocks[2] for _, clocks in active]
     if all(harness_starts):
         first_harness = min(harness_starts)
@@ -558,14 +574,15 @@ def valid_sample(sample):
             or (ci is not None and not labels(ci, ('repository', 'run_id', 'run_attempt', 'event',
                                                   'head_sha', 'checkout_sha')))):
         return False
-    if 'windows_caches' in sample and (
-            sample['platform'] != 'Windows' or sample['profile'] != 'full'
-            or windows_aggregate_cache(sample['windows_caches'], allow_historical_workspace=True) != sample['cache']):
-        return False
-    return not sample['coverage_complete'] or (
-        set(selected) <= {check['id'] for check in checks}
-        and all(check['status'] != 'passed' or check['exit_code'] == 0 for check in checks)
-    )
+    if 'windows_caches' in sample:
+        caches = sample['windows_caches']
+        if (not isinstance(caches, dict) or sample['platform'] != 'Windows'
+                or sample['profile'] not in {'full', 'product'}
+                or (sample['profile'] == 'product' and caches.keys() != WINDOWS_PRODUCERS.keys())
+                or windows_aggregate_cache(caches, allow_historical_workspace=True) != sample['cache']):
+            return False
+    return not sample['coverage_complete'] or selected_results_complete(
+        selected, checks, sample['profile'], sample['platform'], sample.get('report_status'))
 
 
 def valid_clock(run):
@@ -767,8 +784,11 @@ def merge_samples(samples, hosted, issues):
         seconds.update({key: duration(job['seconds'].get(key)) if job else None for key in SPLIT_SECONDS})
         cache = sample['cache']
         if (run and run['workflow'].get('windows_recovery_producer') and sample['platform'] == 'Windows'
-                and sample['profile'] == 'full' and 'windows_caches' not in sample):
-            cache = 'unknown'
+                and sample['profile'] in {'full', 'product'}):
+            expected = (HISTORICAL_WINDOWS_PRODUCERS if run['workflow'].get('windows_workspace_producer')
+                        else WINDOWS_PRODUCERS)
+            if set(sample.get('windows_caches', {})) != expected.keys():
+                cache = 'unknown'
         yield {**sample, 'seconds': seconds, 'cache': cache,
                'job': {key: value for key, value in job.items() if key != 'seconds'} if job else None,
                'workflow_success': run['conclusion'] == 'success' if run else None,
@@ -936,6 +956,8 @@ def timing_view(samples, *, hosted=(), issues=None):
         ci, job = sample['ci'], sample['job']
         if not sample_eligible(sample):
             reason = 'Harness report is missing, failed, or has incomplete coverage or identity.'
+        elif ci and sample['profile'] == 'product':
+            reason = 'Product timing comparisons are parked under M0-206. Use the original Actions jobs and check reports.'
         elif ci and not sample['hosted_identity_complete']:
             reason = 'Exact Actions attempt and job identities are unavailable or conflicting.'
         elif ci and (not sample['hosted_success_complete'] or not job or job['conclusion'] != 'success'):

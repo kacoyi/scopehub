@@ -1,4 +1,4 @@
-import { startLocalImportBridge } from './local-import-bridge.mjs';
+import { requiredLocalImportBridge, startLocalImportBridge } from './local-import-bridge.mjs';
 import { test as base, expect } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
@@ -717,10 +717,9 @@ base('ordinary browser without native transport has no folder selection action',
 });
 
 base('opens a CSV folder from Settings, previews a corrected header draft and resumes the same review', {
-  tag: ['@profile-local-csv', '@csv-header-draft'],
+  tag: ['@real-local-import-bridge', '@profile-local-csv', '@csv-header-draft'],
 }, async ({ page, baseURL }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const unique = {
     settings: future.settings,
     columns: {
@@ -950,10 +949,9 @@ base('opens a CSV folder from Settings, previews a corrected header draft and re
 
 
 base('built UI publishes all 502 native bars through Rust and discovers, reopens and revokes frozen revisions', {
-  tag: '@profile-local-csv',
+  tag: ['@profile-local-csv', '@real-local-import-bridge'],
 }, async ({ page, baseURL }, testInfo) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-local-import-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -1341,9 +1339,8 @@ base('built UI publishes all 502 native bars through Rust and discovers, reopens
   }
 });
 
-base('peer revocation removes frozen editor content and an in-flight library revision', { tag: '@profile-local-csv' }, async ({ page, context }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+base('peer revocation removes frozen editor content and an in-flight library revision', { tag: ['@profile-local-csv', '@real-local-import-bridge'] }, async ({ page, context }) => {
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-revoked-editor-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -1460,10 +1457,9 @@ base('peer revocation removes frozen editor content and an in-flight library rev
 });
 
 base('stages additions, aliases, conflicts and withdrawals against a frozen local CSV without publishing', {
-  tag: '@profile-folder-refresh',
+  tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
 }, async ({ page }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-refresh-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -1609,10 +1605,9 @@ for (const { kind, withdrawn } of [
   { kind: 'CSV', withdrawn: false }, { kind: 'folder', withdrawn: false },
 ]) {
   base(`fences a delayed ${kind} comparison across focus with ${withdrawn ? 'peer withdrawal' : 'trailing authorized focus'}`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page, browser, baseURL }, testInfo) => {
-    const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-    base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+    const binary = requiredLocalImportBridge();
     const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-focus-'));
     const profile = join(root, 'profile');
     const folder = join(root, 'source');
@@ -1787,10 +1782,9 @@ for (const { kind, withdrawn } of [
 
 for (const confirmBeforeFocus of [false, true]) {
   base(`keeps folder ${confirmBeforeFocus ? 'confirmation' : 'choices'} bound to the authorized staged comparison`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page }, testInfo) => {
-    const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-    base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+    const binary = requiredLocalImportBridge();
     const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-choices-'));
     const profile = join(root, 'profile');
     const folder = join(root, 'source');
@@ -2044,16 +2038,13 @@ for (const confirmBeforeFocus of [false, true]) {
 
 for (const locale of ['en', 'zh-Hans']) {
   base(`CSV numeric precision holds a late row and preserves frozen revision readouts across restart (${locale})`, {
-    tag: '@profile-local-csv',
+    tag: ['@profile-local-csv', '@real-local-import-bridge'],
   }, async ({ page }) => verifyCsvPrecision(page, locale));
 }
 
 async function verifyCsvPrecision(page, locale) {
   const label = (english, chinese) => locale === 'en' ? english : chinese;
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  const publicationCheck = process.env.SCOPEHUB_LOCAL_IMPORT_REPORT === 'local-import-publication';
-  base.skip(!binary && !publicationCheck, 'The publication check supplies the Rust bridge.');
-  expect(binary, 'The selected publication check requires SCOPEHUB_LOCAL_IMPORT_BRIDGE.').toBeTruthy();
+  const binary = requiredLocalImportBridge();
   const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-csv-precision-'));
   const folder = join(root, 'source');
   const profile = join(root, 'profile');
@@ -2240,10 +2231,9 @@ async function verifyCsvPrecision(page, locale) {
 }
 
 base('rejects a late source declaration conflict before publishing a native CSV revision', {
-  tag: '@profile-local-csv',
+  tag: ['@profile-local-csv', '@real-local-import-bridge'],
 }, async () => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-csv-series-'));
   const folder = join(temporary, 'source');
   const profile = join(temporary, 'profile');
@@ -2318,10 +2308,9 @@ base('rejects a late source declaration conflict before publishing a native CSV 
 });
 
 base('reviews explicit CSV declarations and competing bars with source provenance', {
-  tag: '@profile-folder-refresh',
+  tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
 }, async ({ page, baseURL }, testInfo) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-economics-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -2521,10 +2510,9 @@ base('reviews explicit CSV declarations and competing bars with source provenanc
 });
 
 base('edits and reuses a futures mapping, while quotes and unsupported sources stay out of the chart', {
-  tag: '@profile-folder-import',
+  tag: ['@profile-folder-import', '@real-local-import-bridge'],
 }, async ({ page, baseURL }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-mapping-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -3064,10 +3052,9 @@ for (const entry of ['published CSV dialog', 'local import editor']) {
 }
 
 base('publishes a reviewed folder once and reopens its frozen provenance without a folder grant', {
-  tag: '@profile-folder-import',
+  tag: ['@profile-folder-import', '@real-local-import-bridge'],
 }, async ({ page }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-publication-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -3379,10 +3366,9 @@ base('publishes a reviewed folder once and reopens its frozen provenance without
 });
 
 base('reviews conflicting declarations in a reopened historical CSV without changing its snapshot', {
-  tag: '@profile-folder-import',
+  tag: ['@profile-folder-import', '@real-local-import-bridge'],
 }, async ({ page }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-legacy-csv-review-'));
   const app = join(root, 'profile');
   const folder = join(root, 'synthetic-csv');
@@ -3864,8 +3850,7 @@ for (const kind of ['CSV', 'folder']) {
 }
 
 async function withPublishedAccessFixture(page, testInfo, isFolder, run) {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-publication-access-'));
   const profile = join(root, 'profile');
   const folder = join(root, 'source');
@@ -4006,7 +3991,7 @@ for (const isFolder of [false, true]) {
   const otherKind = isFolder ? 'CSV' : 'folder';
 
   base(`${kind} revision discovery resumes after a pending ${otherKind} lookup`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page }, testInfo) => withPublishedAccessFixture(page, testInfo, isFolder, async fixture => {
     const { id, calls, inputId, entry, chart, hidden, click, chooseKind, openLibrary, openId, inspect, showRow,
       chartCalls, correctStatus, temporary, phase, deliver, dialog, observe } = fixture;
@@ -4114,7 +4099,7 @@ for (const isFolder of [false, true]) {
   }));
 
   base(`${kind} explicit ID distinguishes a temporary status from confirmed revocation without a workspace`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page }, testInfo) => withPublishedAccessFixture(page, testInfo, isFolder, async fixture => {
     const { id, calls, inputId, entry, status, hidden, openLibrary, openId, inspect, showRow, chartCalls,
       correctStatus, temporary, phase, deliver, market, observe } = fixture;

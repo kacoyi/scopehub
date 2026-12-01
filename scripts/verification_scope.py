@@ -12,14 +12,26 @@ import subprocess
 import sys
 
 
-SCOPED_PROFILES = frozenset({'records', 'tooling', 'localization'})
+SCOPED_PROFILES = frozenset({'records', 'tooling', 'localization', 'product'})
 SCOPE_REASONS = {
+    'product': 'Product source or product tests changed with at most administrative records or catalog wording.',
     'records': 'Only reviewed record paths or approved narrative fields changed.',
     'tooling': 'Only isolated Herdr tooling and eligible records changed.',
     'localization': 'Only wording in known zh-Hans catalogs and eligible records changed.',
 }
 DOCUMENT_FILES = {b'README.md'}
 RECORD_FILES = {b'project/tasks.json', b'project/feedback.json', b'contracts/references.json'}
+TASK_ADMIN = {'status', 'evidence', 'next_action', 'blocker', 'closure_reason'}
+FEEDBACK_ADMIN = {'status', 'resolution', 'deferral_reason'}
+LEDGERS = {b'project/tasks.json': ('tasks', TASK_ADMIN), b'project/feedback.json': ('items', FEEDBACK_ADMIN)}
+# Executable policy, manifests, test setup and unknown file families keep full coverage.
+PRODUCT_SOURCE = re.compile(
+    rb'(?:python/(?:[a-zA-Z_0-9]+/)*[a-zA-Z_0-9]+\.py|'
+    rb'crates/[a-z0-9_-]+/(?:src|tests)/[a-zA-Z0-9_/-]+\.rs|'
+    rb'apps/desktop/src-tauri/(?:src|examples)/[a-zA-Z0-9_/-]+\.rs|'
+    rb'apps/desktop/ui/src/[a-zA-Z0-9_/-]+\.(?:tsx?|css)|'
+    rb'tests/(?:integration|contracts)/test_[a-z0-9_]+\.py|tests/ui/[a-z0-9-]+\.spec\.mjs)'
+)
 EVIDENCE_FILE = re.compile(rb'project/evidence/M[0-9]+-[0-9]{3}-[0-9a-f]{16}\.json')
 TASK_REVIEW_FILE = re.compile(rb'contracts/reviews/task-decisions/M[0-9]+-[0-9]{3}\.json')
 NARRATIVE_FIELDS = {
@@ -353,6 +365,28 @@ def text_file(data):
     return b'\0' not in data
 
 
+def administrative_ledger(old, new, key, fields):
+    """Ignore only existing records' progress. Unknown versions, rows and fields retain full coverage."""
+    if old is None:
+        return False
+    for doc in (old, new):
+        rows = doc.get(key)
+        if not isinstance(rows, list):
+            return False
+        ids = set()
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), str) or row['id'] in ids:
+                return False
+            ids.add(row['id'])
+            for field in fields:
+                row.pop(field, None)
+        if key == 'tasks':
+            focus = doc.pop('focus_task_id', None)
+            if focus is not None and (not isinstance(focus, str) or focus not in ids):
+                return False
+    return same_json(old, new)
+
+
 def classify_file(root, change):
     path = change.path
     if not change.normal_file():
@@ -364,6 +398,12 @@ def classify_file(root, change):
             return 'records' if path in DOCUMENT_FILES else 'tooling'
         return 'full'
 
+    if PRODUCT_SOURCE.fullmatch(path) and not path.startswith(b'apps/desktop/ui/src/i18n/'):
+        old, new = read_versions(root, change)
+        if text_file(new) and (old is None or text_file(old)):
+            return 'product'
+        return 'full'
+
     record = path in RECORD_FILES or EVIDENCE_FILE.fullmatch(path) or TASK_REVIEW_FILE.fullmatch(path)
     if not (record or path in NARRATIVE_FIELDS or path == HERDR_SETTINGS or path in LOCALE_FILES):
         return 'full'
@@ -371,6 +411,8 @@ def classify_file(root, change):
     old_bytes, new_bytes = read_versions(root, change)
     new = json_object(new_bytes)
     old = json_object(old_bytes) if old_bytes is not None else None
+    if path in LEDGERS:
+        return 'records' if administrative_ledger(old, new, *LEDGERS[path]) else 'full'
     if record:
         return 'records'
     if old is None:
@@ -402,6 +444,8 @@ def classify(root, decision, entries):
             raise ScopeError('A changed path, mode, or content requires full verification.', 'change_requires_full')
         profiles.add(profile)
     narrower = profiles - {'records'}
+    if 'product' in narrower:
+        narrower.discard('localization')
     if len(narrower) > 1:
         raise ScopeError('The comparison crosses tooling and localization.', 'change_requires_full')
     decision['profile'] = narrower.pop() if narrower else 'records'
@@ -534,6 +578,17 @@ def preview(root, *, base_ref='origin/main', ci_env=None):
     return decision
 
 
+def change_consumers(catalog):
+    """Task-cadence consumers promoted by the product profile also run on an uncertain change."""
+    profiles = catalog.get('profiles')
+    product = profiles.get('product', []) if isinstance(profiles, dict) else []
+    if not isinstance(product, list) or not all(isinstance(key, str) for key in product):
+        raise ValueError('Invalid product check selection')
+    product = set(product)
+    return {row['id'] for row in catalog['checks']
+            if row['id'] in product and row.get('cadence') == 'task' and row['id'] != 'python-product-tests'}
+
+
 def describe_local_checks(root, decision):
     """Report the harness selection from the local catalog without loading the project."""
     decision['checks'] = None
@@ -554,6 +609,7 @@ def describe_local_checks(root, decision):
         full = [key for key, (status, cadence) in checks.items() if status != 'retired' and cadence == 'change']
         if not full:
             raise ValueError('No full check selection')
+        consumers = change_consumers(catalog)
     except (ScopeError, OSError, KeyError, TypeError, ValueError, RecursionError):
         decision['profile'] = 'full'
         decision['reason'] += ' The local check catalog is unavailable or invalid.'
@@ -570,7 +626,7 @@ def describe_local_checks(root, decision):
             return
         decision['profile'] = 'full'
         decision['reason'] += ' The selected profile has missing or invalid check IDs.'
-    decision['checks'] = full
+    decision['checks'] = [key for key in checks if key in full or key in consumers]
 
 
 def repository_root(cwd):
@@ -622,6 +678,8 @@ def main():
         command = [sys.executable, 'scripts/check.py']
         if profile in SCOPED_PROFILES:
             command.extend(('--profile', profile))
+        else:
+            command.append('--change')
         return subprocess.run(command, cwd=root, check=False, env=checkout_git_environment()).returncode
     return 0
 

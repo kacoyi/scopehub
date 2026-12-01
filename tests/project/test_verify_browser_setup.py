@@ -81,7 +81,7 @@ class VerifyBrowserSetupTests(unittest.TestCase):
         self.assertEqual("${{ steps.scope.outputs.decision != '' && 'true' || 'false' }}",
                          self.prerequisite['env']['SCOPEHUB_SCOPE_HAS_DECISION'])
         self.assertEqual('Verify ${{ steps.build_setup.outputs.profile }} changes', self.narrow['name'])
-        self.assertEqual("steps.build_setup.outputs.profile != '' && !inputs.task_id && steps.lane.outputs.skip != 'true'", self.narrow['if'])
+        self.assertEqual("steps.build_setup.outputs.profile != '' && !inputs.task_id && steps.lane.outputs.skip != 'true' && steps.lane.outputs.split != 'true'", self.narrow['if'])
         self.assertEqual('${{ steps.build_setup.outputs.profile }}', self.narrow['env']['SCOPEHUB_SCOPE'])
         self.assertNotIn('continue-on-error', self.narrow)
         stage = next(step for step in self.steps if step.get('id') == 'artifacts')
@@ -223,6 +223,9 @@ class VerifyBrowserSetupTests(unittest.TestCase):
         self.assertEqual('windows-latest', aggregate['runs-on'])
         lanes = ['core', 'browser', 'python', 'recovery']
         self.assertEqual([f'windows_{lane}' for lane in lanes], aggregate['needs'])
+        staging = next(step for step in aggregate['steps'] if step.get('id') == 'artifacts')
+        self.assertEqual('${{ steps.full.outputs.windows_caches || steps.scoped.outputs.windows_caches }}',
+                         staging['env']['SCOPEHUB_TIMING_WINDOWS_CACHES'])
         for lane in lanes:
             producer = self.jobs[f'windows_{lane}']
             self.assertEqual('windows-latest', producer['runs-on'])

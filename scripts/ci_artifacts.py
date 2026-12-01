@@ -473,7 +473,8 @@ def collect_windows_lanes(root, downloads, project, source, ci, selected, env, *
     if profile:
         base = ci_base(root, checkout, env)
         require_ancestor(root, base, checkout)
-    names = ('core',) if profile else WINDOWS_LANES
+    single_lane = profile is not None and profile != 'product'
+    names = ('core',) if single_lane else WINDOWS_LANES
     prefix = 'verification-windows-' + ci['run_attempt'] + '-'
     expected_names = {prefix + lane for lane in names}
     if not downloads.is_dir() or {path.name for path in downloads.iterdir()} != expected_names:
@@ -488,23 +489,23 @@ def collect_windows_lanes(root, downloads, project, source, ci, selected, env, *
         for lane in names:
             incoming = checked_path(downloads, prefix + lane, directory=True)
             staged = Path(directory) / lane
-            if not stage_artifacts(root, staged, env, reports=incoming, lane=not profile):
+            if not stage_artifacts(root, staged, env, reports=incoming, lane=not single_lane):
                 raise PublicationError(f'Windows {lane} lane has no finalized report.')
             report = evidence_json((staged / 'test-report.json').read_bytes())
-            lane_selection = selected if profile else windows_lane_checks(selected, lane)
-            validate_windows_lane(project, report, source, ci, lane_selection, lane, profile or f'ci-windows-{lane}')
-            if profile and report['status'] == 'passed' and env.get('SCOPEHUB_WINDOWS_LANE_RESULT') != 'success':
+            lane_selection = selected if single_lane else windows_lane_checks(selected, lane)
+            validate_windows_lane(project, report, source, ci, lane_selection, lane, profile if single_lane else f'ci-windows-{lane}')
+            if single_lane and report['status'] == 'passed' and env.get('SCOPEHUB_WINDOWS_LANE_RESULT') != 'success':
                 raise PublicationError('The scoped Windows lane job did not succeed.')
             if lane == 'core':
                 core = report
-            if not profile:
+            if not single_lane:
                 if (report['run_id'] != run_id or report['environment']['python_executable'] !=
                         core['environment']['python_executable']):
                     raise PublicationError(f'Windows {lane} lane has another report identity or Python executable.')
                 started.append(datetime.fromisoformat(report['generated_at']).timestamp() - report['timing']['elapsed_seconds'])
                 rows.update((row['id'], row) for row in report['checks'] if lane == 'core' or row['id'] in lane_selection)
             for file in staged.rglob('*'):
-                if file.is_file() and (profile or file.name != 'test-report.json'):
+                if file.is_file() and (single_lane or file.name != 'test-report.json'):
                     relative = file.relative_to(staged)
                     if (reports / relative).exists():
                         raise PublicationError('Windows lane evidence paths overlap.')
@@ -515,11 +516,11 @@ def collect_windows_lanes(root, downloads, project, source, ci, selected, env, *
                 write_artifact(reports / WINDOWS_GENERATOR_SAMPLE, json_bytes(generator))
     if output := env.get('GITHUB_OUTPUT'):
         with Path(output).open('a', encoding='utf-8') as stream:
-            cache = caches['core'] if profile else windows_aggregate_cache(caches)
+            cache = caches['core'] if single_lane else windows_aggregate_cache(caches)
             stream.write(f'cache={cache}\n')
-            if not profile:
+            if not single_lane:
                 stream.write(f'windows_caches={json.dumps(caches, sort_keys=True)}\n')
-    if profile:
+    if single_lane:
         return core, 0
     core['checks'] = [rows[check['id']] for check in project['catalog']['checks']]
     (reports / 'runs' / run_id).mkdir(parents=True, exist_ok=True)

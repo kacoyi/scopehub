@@ -9,13 +9,13 @@ from subprocess import TimeoutExpired
 if __package__:
     from .review_observation import markdown_source, response_body, review_line_contexts, standalone_passage
     from .verification_scope import (
-        EVIDENCE_FILE, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, read_blobs,
+        EVIDENCE_FILE, FEEDBACK_ADMIN, TASK_ADMIN, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, read_blobs,
         require_ancestor,
     )
 else:
     from review_observation import markdown_source, response_body, review_line_contexts, standalone_passage
     from verification_scope import (
-        EVIDENCE_FILE, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, read_blobs,
+        EVIDENCE_FILE, FEEDBACK_ADMIN, TASK_ADMIN, TASK_REVIEW_FILE, ScopeError, changes, exact_commit, git, inspect_index, read_blobs,
         require_ancestor,
     )
 
@@ -33,8 +33,6 @@ TERMINAL_CONTROL = re.compile(
 )
 TRANSCRIPT_LIMIT = 4 * 1024 * 1024
 OBSERVATION_FILE_LIMIT = 4096
-TASK_ADMIN = {'status', 'evidence', 'next_action', 'blocker', 'closure_reason'}
-FEEDBACK_ADMIN = {'status', 'resolution', 'deferral_reason'}
 
 
 class ReviewError(ValueError):

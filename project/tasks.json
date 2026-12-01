@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-209",
+  "focus_task_id": "M1-031",
   "tasks": [
     {
       "id": "M0-001",
@@ -33846,7 +33846,7 @@
       "id": "M0-209",
       "title": "Decouple project harness Python tests from product PRs and reconnect core consumer regressions",
       "milestone": "M0",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "M0-205"
       ],
@@ -33863,12 +33863,19 @@
         "project/feedback.json",
         "project/evidence",
         "scripts/project.py",
-        "scripts/development.py"
+        "scripts/development.py",
+        "project/delivery.json",
+        "scripts/review_acceptance.py",
+        "scripts/ci_artifacts.py",
+        "contracts/decisions",
+        "tests/ui/local-import-bridge.mjs",
+        "scripts/timing.py"
       ],
       "decision_refs": [
         "0004",
         "0007",
-        "0026"
+        "0026",
+        "0031"
       ],
       "acceptance": [
         "Build on PR #182. Retain the failed Windows weekly run and compare the recovered weekly case and consumer identities with the expected inventory, including omitted and timed-out work.",
@@ -33882,10 +33889,23 @@
         "architecture",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "After M1-050 integrates, inspect PR #182 and the failed Windows weekly run. Replay a mixed product diff and a semantic ledger change to qualify CI selection. Qualify the ordinary cold-session routes before handing off M1-031.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-209-560dcb76ef91d461.json",
+          "sha256": "ef3ad1c46c865334cf30f5a46560a4774d9e4e65349410fb0177b9465e2d6d74"
+        },
+        {
+          "path": "project/evidence/M0-209-8e5f0106ed128bd9.json",
+          "sha256": "e1820b668677ee4713f45a07ed4e7fc061cf04c0109afe7470d02522a0bb82b7"
+        },
+        {
+          "path": "project/evidence/M0-209-c5f17a19baa5ae22.json",
+          "sha256": "b2899d8e748ec58d8f8942da329104e825d8be91ec004e90c33b413eee6ad23b"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Independent source review approved b74c5c72603dd775bd3a4049e9cc3d36893ff15e. Local and exact hosted PR 46663345134 passed the task checks. Windows ran 949 Python cases; all 937 historical case outcomes, including 116 explicit skips, match weekly recovery 46580478949. Unscoped weekly-equivalent 46653742804 kept the 35-check inventory and completed 947 Python cases in 689.641 seconds before the final two timing regressions. Product PR 46653411039 ran the real four desktop consumers and 107 product cases (23.797 seconds on Windows). Its job-start-to-last-finish interval was 1441 seconds and 77.97 aggregate runner-minutes. Governance run 46653208091 took 1592 seconds and 90.82 runner-minutes with a different Python inventory. The real Rust import consumer fails on a missing bridge. Replayed approved and post-M1-050 states select M1-050 and M0-209. The M1-031 owner-trial control selects M0-210. Four tooling returns and the independent Gemini stop disposition withdrew automated product budget comparison under M0-206. The open Windows note response and Linux frozen indicator status findings remain under M2-047. Gemini 4 Neon High verified the post-commit wait on main 433cf444 and called for same-request server, bridge and browser timing before changing that product path. Developer archive observations/M0-209-20261201 retains the raw jobs, exact case inventories and cross-model decision.",
       "delivery": "current-contract",
       "plan": {
         "outcome": "Affected product changes exercise their real consumers, ordinary progress updates retain integrity checks, and weekly Windows verification completes the expected inventory within its deadline.",
@@ -33904,7 +33924,9 @@
           "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
         ],
         "hypotheses": [
-          "Distinguishing progress from harness behavior in mixed diffs can avoid redundant project tests while restoring omitted product consumers. Compare actual coverage and cost."
+          "Distinguishing progress from harness behavior in mixed diffs can avoid redundant project tests while restoring omitted product consumers. Compare actual coverage and cost.",
+          "Tooling reassessment after the two independent returns on 4875a4be and d22f4f68: minimal_fix. A false warm or complete sample could mislead the two-slice cost decision. Reuse the same selected-result check for full and compact product timing, require the actual Windows producer topology, and use a matching original for historic coverage when available. Stop after the original Linux pair and the failed, omitted and missing-cache controls agree. M0-206 owns subsequent optimization. A third substantive return stops this proposal for independent cross-model disposition.",
+          "Independent third-return disposition on 2f1438457d5a6c6b751c884b8c70e5ab68172768: Gemini 4 Neon High, session c9f7cd37-623e-4192-b2d8-9b9b1201c0f6, observed a missing native guard admitting an unqualified warm sample. Simplify and make one bounded repair. Remove unshipped legacy product promotion and implicit sibling reads. Check present native guards strictly, preserve shipped historical coverage, and rerun the task plus positive and negative product controls. A fourth substantive tooling return parks further product timing work under M0-206. Original result SHA-256 41d26e50379fa75807184060c348b115a41762977be49db60a29d7eda566b992."
         ],
         "risks": [
           {
@@ -33912,6 +33934,12 @@
             "checks": [
               "project-state",
               "architecture",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "A passing product profile could disappear from timing comparisons or lose measured Windows lane starts and cache provenance. Keep failed consumers ineligible and validate the four-lane clock and cache observation. Preserve the original protected Windows peer-delete observation and verify workspace-timeframe in the ordinary native jobs; M2-047 owns independent product attribution.",
+            "checks": [
               "python-contracts-workers"
             ]
           }
@@ -33962,7 +33990,8 @@
           ],
           "change": [
             "Separate Python product and project-harness selection by actual impact. Prepare the bridge once and fail required CI consumers when it is missing.",
-            "Align the ordinary status, implementation context and review navigation with the approved current phase and physical trial gate."
+            "Align the ordinary status, implementation context and review navigation with the approved current phase and physical trial gate.",
+            "Fourth-return disposition: withdraw the automated product timing cohort. M0-206 owns product-timing-incomplete-windows-attempt-layout. Measure this delivery from the full original Actions jobs and immutable check reports. Keep CI gating, raw lane timings and deadline failures available."
           ],
           "data_plan": "Verification harness and CI configuration only.",
           "cleanup": "Advance M0-206 budget closure measurements after landing on main."

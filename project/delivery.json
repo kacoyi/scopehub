@@ -928,10 +928,10 @@
       },
       "workstreams": {
         "repository-cleanup": {
-          "next_action": "Use contracts/reviews/2026-12-01-proposal-c-execution-handoff.json for the current execution order. Begin M1-050 from independent exact-value and adjacent-quote controls, then M0-209 and M1-031. Keep the untouched November 30 decision as the baseline. Retain open cleanup obligations until the relevant incidents and maintenance acceptance have been verified on protected main."
+          "next_action": "Use contracts/reviews/2026-12-01-proposal-c-execution-handoff.json for the current execution order. Use the first unfinished approved phase in project:status --overview; during the native owner trial continue independent Phase 1 work. Keep the untouched November 30 decision as the baseline. Retain open cleanup obligations until the relevant incidents and maintenance acceptance have been verified on protected main."
         },
         "ongoing-maintenance": {
-          "next_action": "Follow contracts/reviews/2026-12-01-proposal-c-execution-handoff.json for cold-start dispatch, CI selection, native trial and later phases. M0-209 owns the permanent routing fix. Use the current phase and accepted outcome to dispatch. Keep managed Herdr launches frozen. The development AI tracks outstanding maintenance alongside the product focus."
+          "next_action": "Follow contracts/reviews/2026-12-01-proposal-c-execution-handoff.json for cold-start dispatch, CI selection, native trial and later phases. Use the current phase and accepted outcome in project:status --overview to dispatch. Keep managed Herdr launches frozen. The development AI tracks outstanding maintenance alongside the product focus."
         }
       }
     },
