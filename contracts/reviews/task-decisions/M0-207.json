@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-207",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "2f13c5a3b8e796cf7cd95da6ccb94da7b15b576d",
+      "scope": "Review the bounded full Windows weekly producer correction against protected main. Inspect the implementation, distinguishing regression, unchanged discovery and the separate M0-206 obligations. The hosted control must be considered separately from code review.",
+      "supersedes": null,
+      "requested_at": "2026-12-01T05:09:59.204017+00:00",
+      "request_id": "443c3faad323623e062afef710fdc638ed89e442818e0eae33e08c31a33fb1a2",
+      "evidence_sha256": "2e3d5ed4bac192f08958010d4f643394f7c74431e8236a1f70d2a1bdb8a5046d"
+    }
+  ]
+}
