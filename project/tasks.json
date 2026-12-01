@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-211",
+  "focus_task_id": "M1-050",
   "tasks": [
     {
       "id": "M0-001",
@@ -34143,7 +34143,7 @@
       "id": "M0-211",
       "title": "Record the narrowed Proposal C execution handoff for the next development session",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M0-208"
       ],
@@ -34168,10 +34168,15 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Verify the record and its normal handoff paths, archive the documentation task receipt and restore focus to M1-050.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-211-72e3da7710463d20.json",
+          "sha256": "f1b994d7c9718088dfadc302421dbf9deeeac5a4e60d98ed757ad6b299c6c903"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Recorded and verified the December 1 execution handoff (SHA-256 7dbc923998ac97bcfa9362c067575e3cdaa0d497b452659fb92da764569b18f7). Contributor guidance, both maintenance workstreams and direct M1-050 feedback lead to the amended scope. Task context exposes the downstream CI and tooling plans. All Phase 0 through Phase 3 implementation work remains with subsequent sessions.",
       "delivery": "current-contract",
       "plan": {
         "outcome": "A subsequent development session can dispatch the approved first slice and distinguish observed defects from future acceptance.",
