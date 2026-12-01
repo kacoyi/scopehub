@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-003",
+  "focus_task_id": "M0-206",
   "tasks": [
     {
       "id": "M0-001",
@@ -33367,7 +33367,7 @@
       "id": "M0-206",
       "title": "Reduce full Linux and Windows CI elapsed time within the 900-second objective",
       "milestone": "M0",
-      "status": "planned",
+      "status": "active",
       "depends_on": [
         "M0-200",
         "M0-203"
@@ -33378,7 +33378,8 @@
         "scripts/ci_artifacts.py",
         "project/feedback.json",
         "project/tasks.json",
-        "project/evidence"
+        "project/evidence",
+        "tests/project/test_verification_scheduling.py"
       ],
       "decision_refs": [
         "0004",
@@ -33395,7 +33396,7 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "Profile verify (ubuntu-latest) and Windows warm lane setup/browser critical paths under a future owner-directed optimization slice and verify comparable <=900s recovery.",
+      "next_action": "Restore the single-runner Windows full verification first. Compare native manual full results against the failed weekly discovery and the passing same-source Python lane. Keep the separate warm PR and push budget observations open.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -33407,10 +33408,12 @@
           ".github/workflows/verify.yml",
           "scripts/check.py",
           "scripts/timing.py",
-          "project/feedback.json"
+          "project/feedback.json",
+          "tests/project/test_verification_scheduling.py"
         ],
         "hypotheses": [
-          "verify (ubuntu-latest) executes all 35 checks sequentially in one job (~1011-1219s), whereas Windows splits into four parallel lanes (~983-1065s). Splitting independent Linux lanes or reducing Playwright/Rust setup overhead can restore both platforms under 900 seconds."
+          "verify (ubuntu-latest) executes all 35 checks sequentially in one job (~1011-1219s), whereas Windows splits into four parallel lanes (~983-1065s). Splitting independent Linux lanes or reducing Playwright/Rust setup overhead can restore both platforms under 900 seconds.",
+          "On the weekly Windows runner, four Python workers compete with a simultaneous sequence of builds. The same discovery on its own Windows producer passed in 401.671s. Run it alone on the full runner and compare outcomes and elapsed time at the same 900s deadline."
         ],
         "risks": [
           {
@@ -33418,6 +33421,12 @@
             "checks": [
               "project-state",
               "architecture",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Windows full verification may time out or appear to recover by omitting cases or changing platform skips. Check the canonical discovery, executed case identities and their outcomes on a Windows run through the weekly entry.",
+            "checks": [
               "python-contracts-workers"
             ]
           }
