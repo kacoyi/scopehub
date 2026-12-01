@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M1-050",
+  "focus_task_id": "M0-209",
   "tasks": [
     {
       "id": "M0-001",
@@ -33685,7 +33685,7 @@
       "id": "M1-050",
       "title": "Preserve local CSV bar precision from admission through preview and frozen source rows",
       "milestone": "M1",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M1-008"
       ],
@@ -33724,10 +33724,23 @@
         "market-workflow",
         "desktop-localization"
       ],
-      "evidence": [],
-      "next_action": "Coordinator: review and commit the working-tree correction and the red/green rendered cells. Run the English and Chinese publication and reopen regressions on a host with loopback access, then complete matching task checks, independent source review, evidence archival and protected integration.",
+      "evidence": [
+        {
+          "path": "project/evidence/M1-050-e42a53d04eb171af.json",
+          "sha256": "b9ed249843941025ee748010317e74ed949f6c041d9eaa22acd7b4052439a899"
+        },
+        {
+          "path": "project/evidence/M1-050-d76f74079c137bfb.json",
+          "sha256": "dc34ca8e3376e2932cd4a1699b4ab8759b28e87ac14fca6424501c5b4f1b18b3"
+        },
+        {
+          "path": "project/evidence/M1-050-e370f9f7c670958b.json",
+          "sha256": "cbc40c56898ae64807f5b41e51afba97c44fbb7612eef0b7c035d2b5315cf53c"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Local and hosted Ubuntu and Windows task verification passed on the reviewed implementation (guarded run 46632176848). New CSV admissions and visible normalized and published values agree for the exact large integer and fractional neighbors, ordinary decimals, equivalent spellings and unknown volume. Native publication refuses a late ambiguous record, retains the last accepted revision and original source fields across restart, and creates a distinct corrected revision. A stock-to-candidate replay reproduced historical exposure using two synthetic revisions. The initial review returned incorrect table readouts. The independent Codex reviewer and Gemini 4 Neon High approved revised source 3a15d13e87029d8aaac7596455c36787ec327650. The chart legend and shared evidence follow-up is recorded under M4-001. No owner files were inspected.",
       "delivery": "current-contract",
       "plan": {
         "outcome": "Local CSV imports preserve economic identity through admission, duplicate comparison and the numbers users read in the normalized preview and frozen source rows.",
