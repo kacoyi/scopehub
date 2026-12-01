@@ -59,6 +59,15 @@
       },
       "supersedes": "2d5986aee96124ec41960928c94b69a696c8caf168a2604b88cded62daf80c84",
       "evidence_sha256": "a3e1cbf60fa5f37a2d88c147dc34931f4bf9eb407c23bcc084d794b0778d01ed"
+    },
+    {
+      "kind": "request",
+      "source_commit": "2f1438457d5a6c6b751c884b8c70e5ab68172768",
+      "scope": "Reassess the recorded minimal_fix at the compact and full timing interfaces, actual Windows producer identity and bounded recovery of historic Linux observations. Verify the ordinary consumer gate remains intact and distinguish the separate recurrent protected-main incident.",
+      "supersedes": "8ea5ddff4d15d0da9371e9790db9fc071e7f8d421e6f7f042711a4d776e0cabe",
+      "requested_at": "2026-12-01T13:31:39.297394+00:00",
+      "request_id": "3ad7f9f05fd91aa45e23b39a4791a34854ddaf8b2374cade49229f318c7f1704",
+      "evidence_sha256": "9e142a7843caacf77d8ddefa073519cf9580e712b1293a3698eeb87ef9bcda80"
     }
   ]
 }
