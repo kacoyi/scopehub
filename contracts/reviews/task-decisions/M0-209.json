@@ -88,6 +88,15 @@
       },
       "supersedes": "3ad7f9f05fd91aa45e23b39a4791a34854ddaf8b2374cade49229f318c7f1704",
       "evidence_sha256": "76033dba09ac0783ca1e6374891ed8d267628451431c2737ff81e9ffd8e73223"
+    },
+    {
+      "kind": "request",
+      "source_commit": "64bc3c31460513aab8f3a4d559a1d58fb5d94a80",
+      "scope": "Verify the one cross-model-authorized subtraction after the third return. Exercise preserved real consumers and current product timing, malformed native guards, and the exclusion of legacy candidate compact observations from warm cohorts.",
+      "supersedes": "5b7c09883e7f821c04ae50f41e4458b7191277b25097d690c408cd5dd2baaab7",
+      "requested_at": "2026-12-01T13:50:38.751079+00:00",
+      "request_id": "f5c21a1ca628a9ceca605359d93f5a16c9ce8db448f3a62d2813072ead54e178",
+      "evidence_sha256": "1edf29d9a8acccefe1f01ad72c62f7f339c1e64018c5f85be7a35a9b3ef35c2b"
     }
   ]
 }
