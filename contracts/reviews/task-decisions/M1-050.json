@@ -30,6 +30,15 @@
       },
       "supersedes": "a840ce1d613a51e74d9fbc73cbe05d5449c0bac0316834a4adc7a2ef9c12e019",
       "evidence_sha256": "818c429cdb7369f2f242e552d0191fc34b005eec9a53d8f9b13c6b26803bab4e"
+    },
+    {
+      "kind": "request",
+      "source_commit": "3a15d13e87029d8aaac7596455c36787ec327650",
+      "scope": "Recheck the admitted CSV decimal and the actual English and Simplified Chinese cells in preview and published source rows. Verify the fix against the returned readout, both published source variants, raw source fields, refusal, frozen restart and original numeric controls.",
+      "supersedes": "9e1c06650096f6549f8be6b1cb815f0d3100fc5393ac0672bc51f674245689b7",
+      "requested_at": "2026-12-01T10:59:37.946544+00:00",
+      "request_id": "a6017c49482018af1eaadd91318247199ab04de327ed0455c0f4bf79a6715288",
+      "evidence_sha256": "aa533cc3ec959dae43f7ec5490e4d36fdc0463eaea1e3415505aecbde0e72c93"
     }
   ]
 }
