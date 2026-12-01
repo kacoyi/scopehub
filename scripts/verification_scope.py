@@ -580,7 +580,11 @@ def preview(root, *, base_ref='origin/main', ci_env=None):
 
 def change_consumers(catalog):
     """Task-cadence consumers promoted by the product profile also run on an uncertain change."""
-    product = set(catalog.get('profiles', {}).get('product', []))
+    profiles = catalog.get('profiles')
+    product = profiles.get('product', []) if isinstance(profiles, dict) else []
+    if not isinstance(product, list) or not all(isinstance(key, str) for key in product):
+        raise ValueError('Invalid product check selection')
+    product = set(product)
     return {row['id'] for row in catalog['checks']
             if row['id'] in product and row.get('cadence') == 'task' and row['id'] != 'python-product-tests'}
 
@@ -605,6 +609,7 @@ def describe_local_checks(root, decision):
         full = [key for key, (status, cadence) in checks.items() if status != 'retired' and cadence == 'change']
         if not full:
             raise ValueError('No full check selection')
+        consumers = change_consumers(catalog)
     except (ScopeError, OSError, KeyError, TypeError, ValueError, RecursionError):
         decision['profile'] = 'full'
         decision['reason'] += ' The local check catalog is unavailable or invalid.'
@@ -621,7 +626,6 @@ def describe_local_checks(root, decision):
             return
         decision['profile'] = 'full'
         decision['reason'] += ' The selected profile has missing or invalid check IDs.'
-    consumers = change_consumers(catalog)
     decision['checks'] = [key for key in checks if key in full or key in consumers]
 
 
