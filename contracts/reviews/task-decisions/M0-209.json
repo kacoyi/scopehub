@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M0-209",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "4875a4befdb3d67d9764c82c089beb5823664b1a",
+      "scope": "Independently test the mixed PR and executable ledger control, native Windows lane aggregation and real bridge failure, canonical weekly parity and cold-session precedence at the protected boundary.",
+      "supersedes": null,
+      "requested_at": "2026-12-01T12:45:24.609073+00:00",
+      "request_id": "ba86cc354698da33e9d9cb1501bf8e4e934f354a150434a4485f5a48d78dbf30",
+      "evidence_sha256": "046cd1b888ab1ce3cc26b0d1a89c1fc7a66ac691b0734db1e19fb1cf3af36c52"
+    }
+  ]
+}
