@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M2-043",
+  "task_definition_sha256": "0d6b1742cc63079ba435fccf4b9fa6c3ab30a5c37c4989a65c49a6a5f11b7458",
+  "run_id": "20261202T065822.334008Z-e3f24531",
+  "recorded_at": "2026-12-02T07:02:21.858974+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "d5368b0c1a3f86776f416a19d0d4b4658ca43f44dc3723d875986e1572fcf8c3",
+    "file_count": 646,
+    "git_head": "69bb5d1607282b9b778299b376dc4de5910f4d71",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "b945eb71d238c76bc626c77f9c6c8597d93ecef502f5167e171e631b71972cae",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/chart-question-m2-043/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.29.0",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "ui-build",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "exit_code": 0,
+      "log_sha256": "09b73981c697d6ece9d6d82493830c526523f5ba56f32b2cd9938f70a2bfc53c"
+    },
+    {
+      "id": "market-workflow",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/market-workflow.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "8d5be101f4a6d3cd9197b434e8a194d3dbb9aa3ea65ba2ae25bf95996c3c49b6"
+    },
+    {
+      "id": "ubuntu-preview",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ubuntu-preview/playwright.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "72260837ceec67d9f5417e918fc62374e37c182a1b0a30fabe47b281775a893a"
+    },
+    {
+      "id": "workspace-layout",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ui/workspace-layout.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "3531f949e991c469797a741516c6aed68318b9f5b48040a4689548f1b352d98b"
+    },
+    {
+      "id": "model-connection-workflow",
+      "status": "passed",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "tests/ui/ai-workflow.config.mjs"
+      ],
+      "exit_code": 0,
+      "log_sha256": "de5bf569c171ca518e43f91108cd257e851ff9f23c64769b7801cc9b1a0a7586"
+    }
+  ],
+  "project_definition_sha256": "d34b0a227005d7097c4649235d11489887ddef2be2a7ca19d2ada6704a6360a5",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "651822923308d6d3233d63868803d988d775cdab9b04ce332667094a6221fd0b",
+    "d4d22441310e805a7249b42409483d4e7012d27a33b6007fe6e2d56c5a072988"
+  ]
+}

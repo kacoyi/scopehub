@@ -41,6 +41,7 @@ export interface HistoryChartHandle {
   fit(): void;
   zoomIn(): void;
   zoomOut(): void;
+  keepSelectedBarOnResize(): (() => void) | undefined;
   setCursor(mode: ChartCursorMode): void;
   setStyle(style: ChartStyle): void;
   setAppearance(appearance: ChartAppearance): void;
@@ -255,6 +256,24 @@ export function mountHistoryChart(
       },
       zoomIn: () => zoom(0.8),
       zoomOut: () => zoom(1.25),
+      keepSelectedBarOnResize() {
+        const bar = selectedTime === undefined ? undefined : lookup.get(selectedTime / 1000);
+        if (!bar) return;
+        const previousWidth = timeScale.width();
+        const x = timeScale.timeToCoordinate(timestamp(bar));
+        if (x === null || x < 0 || x >= previousWidth) return;
+        const chartWidth = previousWidth + chart.priceScale('left').width() + chart.priceScale('right').width();
+        const range = timeScale.getVisibleLogicalRange();
+        // Auto-size rounds the canvas to an even width. Restore once, after the SDK applies the dock resize.
+        if (!range || Math.abs(element.clientWidth - chartWidth) < 2) return;
+        const restore = (width: number) => {
+          if (width === previousWidth) return;
+          timeScale.unsubscribeSizeChange(restore);
+          timeScale.setVisibleLogicalRange(range);
+        };
+        timeScale.subscribeSizeChange(restore);
+        return () => timeScale.unsubscribeSizeChange(restore);
+      },
       setCursor(mode) {
         if (mode === cursor) return;
         cursor = mode;

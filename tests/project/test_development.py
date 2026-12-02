@@ -59,6 +59,9 @@ class ProductHistoryContextTests(unittest.TestCase):
             tasks[key]['status'] = 'done'
         tasks['M2-043']['status'] = 'planned'
         tasks['M0-210']['status'] = 'blocked'
+        trial = next(item for item in project['feedback']['items']
+                     if item['id'] == 'ubuntu-owner-chart-hierarchy-and-direct-editing')
+        trial['task_ids'] = ['M2-043', 'M2-003', 'M2-013']
         project['ledger']['focus_task_id'] = 'M0-210'
         with patch('scripts.project.load_project', return_value=project):
             state = workfront(root)

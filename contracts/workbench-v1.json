@@ -12,11 +12,21 @@
       "chart_tools": "Group crosshair, pan, zoom and fit controls on the left tool rail. Keep chart gestures local to the chart.",
       "price_canvas": "Keep the price plot, axes and volume together. Preserve the current chart when inspecting an instrument or opening settings.",
       "inspection": "The Workspace panels rail opens the watchlist and data window. The same inspection area displays source information when opened from the header. The default wide view places the watchlist to the right of the plot. At narrow widths users can dismiss the panel and return to the chart.",
+      "chart_research": "Open Ask AI from the right workspace rail. Keep ordinary questions and the selected candle visible together. Keep decision notes and local private records in the research group.",
       "chart_footer": "Keep the chart's time, series status, recovery and sample replay actions with the displayed series.",
       "settings": "Group detailed configuration in the host. The personal source entry follows the recorded ScopeHub choice below.",
       "protected_confirmation": "Keep the action, affected data or recipient and the explicit decision in a host-owned review surface. Preserve the user's ability to decline."
     },
     "scopehub_choices": {
+      "chart_question": {
+        "entry": "The default workspace groups ordinary chart questions with inspection and research on the right. Place layout editing with the active layout.",
+        "presentation": "Keep the price canvas interactive next to the conversation at desktop width. Below 761 CSS pixels the conversation uses the lower part of the workspace. Display the current instrument, timeframe and selected candle time locally. Changing a model route or granting access uses the host dialog.",
+        "return": "Closing an ordinary question returns keyboard focus to its entry and restores the displaced inspection panel, symbol, period and chart viewport. Opening the panel or dismissing setup grants no model or data access.",
+        "basis": "The Ubuntu owner trial found the prominence and purpose of the three text actions unclear. The signed-out public Supercharts futures chart at 1366 by 900 and 800 by 844 displayed AI Copilot on the right rail. The compact lower panel preserves chart access below native minimum width. This comparison used public web Supercharts and an isolated ScopeHub Ubuntu native window.",
+        "reference": "https://www.tradingview.com/support/solutions/43000795131-getting-started-with-ai-copilot/",
+        "owner_trial": "contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json",
+        "verification": {"task": "M2-043", "checks": ["market-workflow", "ubuntu-preview", "model-connection-workflow"]}
+      },
       "personal_source_onboarding": {
         "decision": "/design_reference/personal_source_settings",
         "source_requirement": "contracts/market-data-v1.json#/onboarding/my_data_sources",

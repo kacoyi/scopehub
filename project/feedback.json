@@ -11055,7 +11055,6 @@
       "severity": "major",
       "status": "open",
       "task_ids": [
-        "M2-043",
         "M2-003",
         "M2-013"
       ],
@@ -11104,6 +11103,45 @@
         "cause": "The Proposal C selector used the first unfinished tooling status as its sole post-M1-031 state. It had no transition for observed owner feedback and a parked producer.",
         "correction": "Use the accepted native-trial handoff to select M2-043 and expose the chart question scenario and trial feedback in ordinary context.",
         "prevention": "The ordinary navigation regression replays all pending Phase 0 steps, the parked producer with a received trial, and fallback after chart completion."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "native-chart-question-obscures-bar-and-loses-return-focus",
+      "source": "Owner trial contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json and independent Ubuntu native baseline on 6bf3ddfcd425f449e65c543ced09abff66727138. M2-043-native-review/before/observation.json SHA-256 daf6d9809943c2c863156f2f8df0b63818d49223119c57d1ea5524c287601c1a.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Opening Ask AI over a selected synthetic candle obscured the chart with a scrim, gave no visible selected bar context before setup, and returned keyboard navigation to symbol search on dismissal. Research actions competed with chart controls in the top row. This is the independently verifiable chart-question portion of ubuntu-owner-chart-hierarchy-and-direct-editing.",
+      "task_ids": [
+        "M2-043"
+      ],
+      "regression_checks": [
+        "market-workflow",
+        "model-connection-workflow"
+      ],
+      "resolution": {
+        "cause": "Ordinary chart conversation used the same centered modal as protected configuration. Auxiliary actions occupied the chart toolbar and closure did not explicitly restore the question entry.",
+        "correction": "Keep the ordinary question, current local candle and cited answer beside the chart or below it in a compact window. Group research on the right, keep protected settings modal and restore the exact entry on dismissal.",
+        "prevention": "The Rust-backed chart-question consumer checks the locally selected candle, pointer reachability, setup and dismissal, focus, unchanged viewport and absence of implicit activation or send. The project task binds the independent dark/light native inspection."
+      },
+      "deferral_reason": null
+    },
+    {
+      "id": "narrower-question-plot-crops-selected-edge-candle",
+      "source": "Independent native source 6e33b4f491283a58eec7aa55881e58ff44a5ab4e at 1366x900, M2-043-native-review/6e33b4f4/27-wide-edge-bar.png through 30-wide-edge-return.png.",
+      "severity": "major",
+      "status": "addressed",
+      "observation": "Opening the question shrank the price plot from 994 to 904 pixels. The sidebar still named the selected 09:08 candle, but the last candle reachable by the chart pointer was 09:06. Closing restored the original view.",
+      "task_ids": [
+        "M2-043"
+      ],
+      "regression_checks": [
+        "model-connection-workflow"
+      ],
+      "resolution": {
+        "cause": "Automatic chart resizing retained bar spacing and cropped the visible time range. The first consumer tested the local label and the restored image but did not point to the selected bar inside the open plot.",
+        "correction": "Retain the time range of a previously visible selected bar through the single dock-width change. Keep intentional panning and cited-bar navigation independent.",
+        "prevention": "The real chart consumer points into the plot and compares the edge candle OHLC and volume at desktop and narrow widths, including a previously closed inspection dock. Independent native replay verified 09:08 and the original viewport after closing."
       },
       "deferral_reason": null
     }

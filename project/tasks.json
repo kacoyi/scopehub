@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M2-043",
+  "focus_task_id": "M0-196",
   "tasks": [
     {
       "id": "M0-001",
@@ -31186,7 +31186,7 @@
       "id": "M2-043",
       "title": "Keep chart actions reachable across the default toolbar and AI entry",
       "milestone": "M2",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "M2-042"
       ],
@@ -31196,7 +31196,15 @@
         "apps/desktop/ui/src/model-chat.tsx",
         "contracts/workbench-v1.json",
         "tests/ubuntu-preview/preview.spec.mjs",
-        "tests/ui/model-connection-boundaries.mjs"
+        "tests/ui/model-connection-boundaries.mjs",
+        "apps/desktop/ui/src/main.tsx",
+        "apps/desktop/ui/src/model-chat.css",
+        "apps/desktop/ui/src/workspace-layout.css",
+        "apps/desktop/ui/src/workspace-icons.tsx",
+        "apps/desktop/ui/src/i18n/locales/zh-Hans",
+        "tests/ui/ai-workflow.spec.mjs",
+        "apps/desktop/ui/src/workspace-layout.tsx",
+        "apps/desktop/ui/src/chart-adapter/history.ts"
       ],
       "decision_refs": [
         "0007",
@@ -31213,10 +31221,15 @@
         "workspace-layout",
         "model-connection-workflow"
       ],
-      "evidence": [],
-      "next_action": "Replay the existing toolbar and AI entry in a populated default chart at wide and narrow widths. Identify the first concrete access or crowding problem and compare the smallest change.",
+      "evidence": [
+        {
+          "path": "project/evidence/M2-043-b945eb71d238c76b.json",
+          "sha256": "f30c97432d2eac3f9014a2b6fe88f0d3eb895cf0042e30aaaa3a1356c48c6010"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "Independent Ubuntu native review approved source 384ff4e208f45db451f810dfc88ee476db269d00. At 1366x900 and 800x844, in light and dark themes, the chart pointer inspected the selected 09:08 synthetic candle while the question was open (close 3501.6, volume 90). Closing restored the original plot pixels and keyboard entry. Declining setup and the explicit offline reply sent zero requests to the isolated peer. Following the separately authorized synthetic citation and returning preserved the draft and sent no additional request. The committed task receipt covers the five bound checks on a clean checkout; the consumer also exercises 390 CSS pixels. The native baseline, first rejection, and accepted replay are in archives/observations/M2-043-native-review/{before,6e33b4f4,384ff4e2}/observation.json. The accepted record SHA-256 is 112b548376924591b5284e72cf5a434dda59dbbd2f76c65ed05852d448b045d3. The matched public Supercharts reference is archives/observations/M2-043/reference/observation.json (SHA-256 59dfa6a99f10771bd65383040c56aa80bbbec8177c4409b4cef083c4a75fc61f). M0-196 and M1-049 retain their separate acceptance, and direct manipulation and voice remain with the workbench and AI tasks.",
       "plan": {
         "independent_review": true,
         "outcome": "The default toolbar preserves quick chart actions and makes AI entry and return usable when space is limited.",
@@ -31228,7 +31241,10 @@
           "apps/desktop/ui/src/style.css",
           "apps/desktop/ui/src/model-chat.tsx",
           "contracts/workbench-v1.json",
-          "tests/ubuntu-preview/preview.spec.mjs"
+          "tests/ubuntu-preview/preview.spec.mjs",
+          "contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json",
+          "project/delivery.json#/scenarios",
+          "project/feedback.json#ubuntu-owner-chart-hierarchy-and-direct-editing"
         ],
         "hypotheses": [
           "Repeated secondary actions compete with chart controls at narrower widths."
@@ -31240,9 +31256,62 @@
               "ubuntu-preview",
               "model-connection-workflow"
             ]
+          },
+          {
+            "failure": "The chart-question portion of the Ubuntu owner finding is independently reproducible. The remaining direct-edit and freely composed layout scenarios stay open with M2-003 and M2-013. Inspect the real chart on dismissal, no-model setup and explicit offline choice.",
+            "checks": [
+              "market-workflow",
+              "model-connection-workflow",
+              "workspace-layout"
+            ]
+          },
+          {
+            "failure": "An edge candle can fall outside the plot when the question panel changes its width even though the local label and the restored image are correct. Probe the candle with the chart pointer while the panel is open.",
+            "checks": [
+              "model-connection-workflow",
+              "market-workflow"
+            ]
           }
         ],
-        "rollback": "Restore the previous entries and preserve the observed screenshots and return-path regression."
+        "rollback": "Restore the previous entries and preserve the observed screenshots and return-path regression.",
+        "implementation": {
+          "modules": [
+            "ui",
+            "chart-adapter"
+          ],
+          "entrypoints": [
+            "apps/desktop/ui/src/chart-workspace.tsx",
+            "apps/desktop/ui/src/main.tsx",
+            "apps/desktop/ui/src/model-chat.tsx",
+            "tests/ui/ai-workflow.spec.mjs",
+            "apps/desktop/ui/src/chart-adapter/history.ts"
+          ],
+          "rules": [
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/design_reference"
+            },
+            {
+              "path": "contracts/workbench-v1.json",
+              "pointer": "/workspace_entry/first_question"
+            }
+          ],
+          "non_goals": [
+            "Direct object editing and freely composed layouts remain assigned to M2-003 and M2-013. Voice input, execute-by-chat, a general dialog library and tooling intake are outside the chart-question slice."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "replacement",
+          "preserve": [
+            "The mounted chart, source and selection, accepted layout, transcript, model scope, opt-in offline route and host confirmation."
+          ],
+          "change": [
+            "Place ordinary chart conversation beside the plot and return focus to its opener; distinguish research and private material from chart formatting."
+          ],
+          "data_plan": "Presentation only. Existing snapshots and model grants keep their identity. Showing local chart context grants no access to it.",
+          "cleanup": "Remove the centered modal for ordinary default-chart conversation and the duplicate top-row research actions."
+        }
       }
     },
     {

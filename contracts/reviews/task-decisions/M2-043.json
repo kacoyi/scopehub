@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "task_id": "M2-043",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "6e33b4f491283a58eec7aa55881e58ff44a5ab4e",
+      "scope": "Review the native default-chart question, evidence return, and protected setup.",
+      "supersedes": null,
+      "requested_at": "2026-12-02T06:35:31.883826+00:00",
+      "request_id": "0ef6cb5dff3ff67671bfb5968afd3c29bbf996ba162ef624b065f42c0fac3996",
+      "evidence_sha256": "dc5a16c2476191feb7ff89741dbe100a7886c2b5db477d274ae5ee7f0490a9ce"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "6e33b4f491283a58eec7aa55881e58ff44a5ab4e",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M2-043 6e33b4f491283a58eec7aa55881e58ff44a5ab4e",
+      "scope": "CHANGES_REQUESTED M2-043 6e33b4f491283a58eec7aa55881e58ff44a5ab4e",
+      "observation": "Opening Ask AI on the 1366×900 native chart hid the selected 09:08 candle and left 09:06 as the latest inspectable candle.",
+      "reviewer": "Independent native visual and interaction reviewer in a separate Codex session",
+      "original_sha256": "2c8b8404423da7fa4d6334e68b089d7bfbb267df14286e277d2394c4109f2b2a",
+      "response_id": "3bcab24a6777d8a2d1ef09f9a242201d9662b9a75f35029a2aa69e56a34b25b0",
+      "response_sha256": "4935b0fe110a2caedb6d1b81d4274aed5710cc61e4e1b01adedbcc568fa4492d",
+      "legacy_response_sha256": "cf78263fd8fc58d78b6d35fe860647b711e82826cca9b573c940d32f892e7770",
+      "observation_body_sha256": "214e03af83962410d699d299ed059eb022005fb767a7398bc5a54c1555a08212",
+      "event": {
+        "id": "msg_092d401367fa957b016b0fc0190f1087d0b3778846c8a8c478",
+        "timestamp": "2026-12-02T06:52:17.071Z"
+      },
+      "supersedes": "0ef6cb5dff3ff67671bfb5968afd3c29bbf996ba162ef624b065f42c0fac3996",
+      "evidence_sha256": "f4817bbbab2b5bc6e1efaa04eef40f7fb40693b71ef5f0346ec37bda1cf2cd40"
+    },
+    {
+      "kind": "request",
+      "source_commit": "384ff4e208f45db451f810dfc88ee476db269d00",
+      "scope": "Recheck the selected native edge candle during a chart question and its original viewport on return.",
+      "supersedes": "3bcab24a6777d8a2d1ef09f9a242201d9662b9a75f35029a2aa69e56a34b25b0",
+      "requested_at": "2026-12-02T06:57:41.605988+00:00",
+      "request_id": "ce265f5e02a05535880727d4e1eb156111a48af0321392d1dac0c9ed26745b12",
+      "evidence_sha256": "31e84b2c0ed7d336f210f10f91f6ddd8029ef15613335ec9bdb4601e512c9a5a"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "384ff4e208f45db451f810dfc88ee476db269d00",
+      "verdict": "approved",
+      "decision": "APPROVE M2-043 384ff4e208f45db451f810dfc88ee476db269d00",
+      "scope": "APPROVE M2-043 384ff4e208f45db451f810dfc88ee476db269d00",
+      "observation": "The selected 09:08 candle remained pointer-inspectable at both native window widths, and closing the question restored the original chart pixels and keyboard focus.",
+      "reviewer": "Independent native visual and interaction reviewer in a separate Codex session",
+      "original_sha256": "f970714ed801c92e7d78c4171448097db849bf4e9a667fe462f984372330a18a",
+      "response_id": "a57ff3177f4d4dae7ea0bf2aa54ec8f1ad7b0efd61d7f9492991117d43f9a6af",
+      "response_sha256": "b4ec069d29ea50638dba58e10cda3c71820dad962d08f88bd7d0cfa3fa9a2432",
+      "legacy_response_sha256": "c21899caa5026adf5542003dab2e5d3815ed2e2f74cf039f3ddbd83b4e9e7020",
+      "observation_body_sha256": "6fd4aee2deb4c91c188428ee8aca9c64b42796aeea5bb50cb2f3ad200219d04c",
+      "event": {
+        "id": "msg_092d401367fa957b016b0fc50d612887d0aad42f0a64f4a38b",
+        "timestamp": "2026-12-02T07:13:24.677Z"
+      },
+      "supersedes": "ce265f5e02a05535880727d4e1eb156111a48af0321392d1dac0c9ed26745b12",
+      "evidence_sha256": "0b51f5b41ff856d5e8506011b3f12e5ea2db3523d85e3cdf39ed1403bde0dc81"
+    }
+  ]
+}

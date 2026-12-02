@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type Ref } from 'react';
+import { createPortal } from 'react-dom';
 import type { AiTextChartClose, AiTextChartEvidence, AiTextRouteChoice, VisibleRange } from '../../../../contracts/generated/protocol';
 import { message, t, useLocale, type Message } from './i18n';
 import { CloudCredentialSettings, providerName, RouteDisclosure } from './model-chat-settings';
@@ -127,10 +128,12 @@ function ChartEvidence({ evidence, selection, turnId, feedback, returnButton, wo
   </section>;
 }
 
-export function ModelChat({ workspaceId, theme, view, show, chartSelection, invalidChartSelectionRevision, discardChartSelection, evidenceFeedback, checkingEvidence, revealChartBar, clearEvidenceFeedback }: {
+export function ModelChat({ workspaceId, theme, view, chartHost, inspectedAnchor, show, chartSelection, invalidChartSelectionRevision, discardChartSelection, evidenceFeedback, checkingEvidence, revealChartBar, clearEvidenceFeedback }: {
   workspaceId: string | undefined;
   theme: 'light' | 'dark' | undefined;
   view: ModelChatView | undefined;
+  chartHost: HTMLDivElement | null;
+  inspectedAnchor: ModelChartAnchor | undefined;
   show: (view: ModelChatView | undefined) => void;
   chartSelection: ModelChartSelection | undefined;
   invalidChartSelectionRevision: number | undefined;
@@ -171,6 +174,7 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
   const cancellable = trackedTurn?.observation === 'checking-send' ? undefined : trackedTurn;
   const [staleSelectionRevision, setStaleSelectionRevision] = useState<number>();
   const visible = view !== undefined;
+  const questionHost = view === 'question' ? chartHost : null;
   const returnedToAnswer = evidenceFeedback?.returned === true;
   const readingEvidence = evidenceFeedback !== undefined;
   const chartScope = connection?.route.scope === 'conversation_text_and_sample_closes';
@@ -298,9 +302,27 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
     }, false);
   }
 
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!visible || !element) return;
+    if (questionHost) element.show();
+    else element.showModal();
+    return () => element.close();
+  }, [visible, questionHost]);
+
+  useEffect(() => {
+    if (!questionHost) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || document.querySelector('dialog:modal')) return;
+      event.preventDefault();
+      if (!working) leaveSettings(undefined);
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  });
+
   useEffect(() => {
     if (!visible) return;
-    dialog.current?.showModal();
     if (returnedToAnswer) returnButton.current?.focus();
     else refresh();
   }, [visible]);
@@ -593,13 +615,18 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
   }
 
   const feedback = view === 'question' && mustReselect ? reselectChart : error;
-  if (!view) return null;
+  if (!view) {
+    const answer = inspectedAnchor && turns.find(turn => turn.id === inspectedAnchor.turnId);
+    return answer && chartHost ? createPortal(<article className="model-body cited-answer">
+      <h3>{t('Cited answer')}</h3><p dir="auto">{answer.text}</p>
+    </article>, chartHost) : null;
+  }
   const cloudCredentialSettings = workspaceId && view === 'settings' && !proposal
     && (connection && !changing ? connection.route.kind === 'openai_responses' : usingOpenAi)
     ? <CloudCredentialSettings credential={credential} working={working} reload={checkCredential}
       replace={secret => updateCredential({ action: 'replace', secret })} remove={() => updateCredential({ action: 'remove' })} />
     : undefined;
-  return <dialog ref={dialog} className="symbol-dialog decision-dialog model-dialog" data-layout-theme={theme}
+  const surface = <dialog ref={dialog} className="symbol-dialog decision-dialog model-dialog" data-layout-theme={theme}
     aria-labelledby={heading} onCancel={event => { event.preventDefault(); if (!working) leaveSettings(undefined); }}>
     <div className="dialog-heading">
       <h2 id={heading}>{view === 'question' ? t('Ask AI') : t('AI settings')}</h2>
@@ -621,6 +648,7 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
         <p className="model-muted" role="status">{connection?.route.kind === 'offline_mock' ? t('Offline mock enabled')
           : connection ? <>{t('{provider} connected', { provider: providerName(connection.route.kind) })} · <bdi>{connection.route.model}</bdi></>
             : t('No model connected')}</p>
+        {!connection && questionHost && <p className="model-muted">{t('Open AI settings to connect your model or try an offline reply.')}</p>}
         <div ref={transcript} className="model-transcript" role="log" aria-label={t('Conversation')}>
           {turns.map(turn => <article key={turn.id} className="model-turn">
             {turn.question && <div className="model-question"><h3>{t('You')}</h3><p dir="auto">{turn.question}</p></div>}
@@ -711,4 +739,5 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
       </>}
     </div>
   </dialog>;
+  return questionHost ? createPortal(surface, questionHost) : surface;
 }
