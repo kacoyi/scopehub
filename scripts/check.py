@@ -39,6 +39,7 @@ try:
         )
         from .python_suite import append_incomplete_suite
         from .storage import maintain_automatically
+        from .verification_scope import change_consumers
         from .verification_evidence import (
             FIELD_ACTIONS, RUN_OBSERVATION_CHECKS, collect_run_observation, field_observation,
             integration_validation, redacted_check_log, release_artifacts,
@@ -53,6 +54,7 @@ try:
         )
         from python_suite import append_incomplete_suite
         from storage import maintain_automatically
+        from verification_scope import change_consumers
         from verification_evidence import (
             FIELD_ACTIONS, RUN_OBSERVATION_CHECKS, collect_run_observation, field_observation,
             integration_validation, redacted_check_log, release_artifacts,
@@ -86,13 +88,13 @@ STOP_REASONS = {'interrupted', 'cleanup_failed'}
 BUILD_CHECKS = {'typescript-contracts', 'ui-build', 'rust-format', 'rust-contracts-workers',
                 'rust-lints', 'windows-native-build'}
 WINDOWS_BROWSER_CHECKS = {'chart-history', 'ubuntu-preview', 'workspace-timeframe',
-                          'desktop-workspace-transport', 'desktop-localization'}
+                          'desktop-workspace-transport', 'desktop-localization', 'workspace-layout', 'model-connection-workflow'}
 WINDOWS_RECOVERY_CHECKS = {'local-import-ui', 'market-workflow', 'market-live-stream',
                            'market-quality-states', 'market-worker-interruption',
-                           'market-recovery-ui', 'market-recovery'}
+                           'market-recovery-ui', 'market-recovery', 'local-folder-import', 'renderer-prototype-interaction'}
 WINDOWS_LANE_CHECKS = {
     'browser': WINDOWS_BROWSER_CHECKS,
-    'python': {'python-contracts-workers'},
+    'python': {'python-contracts-workers', 'python-product-tests'},
     'recovery': WINDOWS_RECOVERY_CHECKS,
 }
 WINDOWS_LANES = ('core', *WINDOWS_LANE_CHECKS)
@@ -220,7 +222,7 @@ def execute(name, argv, env, run_dir, timeout=900, *, cancel=None):
         cancel = lambda: True
     private = name in PRIVATE_CHECK_LOGS
     suite_dir = None
-    if name == 'python-contracts-workers' and argv[1:3] == ['-m', 'scripts.python_suite']:
+    if name in {'python-contracts-workers', 'python-product-tests'} and argv[1:3] == ['-m', 'scripts.python_suite']:
         suite_dir = run_dir / 'python-suite'
         env = {**env, 'SCOPEHUB_PYTHON_SUITE_DIR': str(suite_dir)}
     # Check launchers can leave the initial process group on Linux.
@@ -423,6 +425,7 @@ def main():
     selection.add_argument('--task')
     parser.add_argument('--fail-fast', action='store_true')
     parser.add_argument('--ci-build-setup-required', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--change', action='store_true', help='Include the ordinary change consumers for a full comparison.')
     parser.add_argument('--ci-windows-lane', choices=WINDOWS_LANES, help=argparse.SUPPRESS)
     parser.add_argument('--ci-windows-aggregate', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -436,14 +439,18 @@ def main():
         return
     project = load_project(ROOT)
     local_feedback_history(ROOT, project)
+    product_profile = args.profile == 'product'
     selected = select_checks(project, profile=args.profile, task_id=args.task)
     source = source_identity(ROOT)
     ci = ci_provenance(source, os.environ, ROOT)
+    change_event = ci is not None and ci['event'] in {'pull_request', 'push'}
+    consumers = change_consumers(project['catalog']) if (args.change or change_event) and not (args.task or args.profile) else set()
+    selected.update(consumers)
     split = bool(args.ci_windows_lane or args.ci_windows_aggregate)
     if split and (not ci or ci['event'] not in {'pull_request', 'push'} or platform.system() != 'Windows'
                   or args.task or args.fail_fast):
         parser.error('Windows lanes require hosted Windows change verification')
-    if args.ci_windows_lane and (args.profile or args.ci_windows_aggregate or args.require_windows):
+    if args.ci_windows_lane and ((args.profile and not product_profile) or args.ci_windows_aggregate or args.require_windows):
         parser.error('A Windows lane uses its fixed selection')
     if args.ci_windows_aggregate and not (args.require_windows or args.profile):
         parser.error('The Windows aggregate requires a full native or scoped selection')
@@ -452,7 +459,7 @@ def main():
     maintain_automatically(ROOT)
     project_hash = project_definition_hash(project)
     run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ') + '-' + uuid4().hex[:8]
-    if split and not args.profile:
+    if split and (not args.profile or product_profile):
         run_id = windows_lanes_run_id(ci)
     run_dir = REPORTS / 'runs' / run_id
     env = checkout_git_environment()
@@ -468,7 +475,8 @@ def main():
     stopped = False
     catalog = project['catalog']['checks']
     hosted_full = ci is not None and not (args.task or args.profile or args.fail_fast)
-    overlap = (hosted_full and not args.ci_windows_lane and
+    # The Windows Python suite needs the runner to itself even on unsplit weekly and manual runs.
+    overlap = (hosted_full and platform.system() != 'Windows' and
                not any(env.get(key) for key in ('CARGO_TARGET_DIR', 'CARGO_BUILD_TARGET_DIR', 'CARGO_BUILD_BUILD_DIR')))
     concurrent_results = {}
     if args.ci_windows_aggregate:
@@ -478,7 +486,7 @@ def main():
             from ci_artifacts import collect_windows_lanes
         imported, elapsed = collect_windows_lanes(ROOT, args.ci_windows_aggregate, project, source, ci,
                                                     selected, os.environ, profile=args.profile)
-        if args.profile:
+        if args.profile and not product_profile:
             # A scoped PR runs the same harness on the core runner and publishes its original report.
             raise SystemExit(0 if imported['status'] == 'passed' else 1)
         environment = imported['environment']
@@ -545,15 +553,22 @@ def main():
         state_error = str(error)
     implemented = [result for result in results if result['id'] in selected and project['checks'][result['id']]['status'] == 'implemented']
     passed = all(result['status'] == 'passed' for result in implemented)
-    if args.task or args.profile:
+    strict_selection = bool(args.task or (args.profile and not product_profile))
+    if strict_selection:
         passed = passed and all(result['status'] == 'passed' for result in results if result['id'] in selected)
     native_blocked = args.require_windows and (not windows_x64(environment) or
                                                not any(r['id'] == 'windows-native-build' and r['status'] == 'passed' for r in results))
+    if product_profile and not windows_x64(environment):
+        passed = all(r['status'] == 'passed' for r in implemented if project['checks'][r['id']]['platforms'] == 'all')
     if native_blocked:
         passed = False
     integration_requested = not args.ci_windows_lane and (
-        args.require_windows or (not args.task and args.profile in {None, 'release'}))
+        args.require_windows or (not args.task and args.profile in {None, 'release', 'product'}))
     required = project['catalog']['required_change_checks']
+    if product_profile:
+        required = project['catalog']['profiles']['product']
+    elif consumers:
+        required = [*required, *sorted(consumers)]
     observations = {result['id']: result for result in results}
     unverified = [key for key in required if observations.get(key, {}).get('status') != 'passed'
                   or observations.get(key, {}).get('exit_code') != 0]
@@ -632,7 +647,7 @@ def main():
                  'status': report['status'], 'source_unchanged': source_unchanged,
                  'm0_complete': next(item['status'] == 'passed' for item in milestones if item['id'] == 'M0')})
     local_blocked = any(r['status'] == 'blocked' and project['checks'][r['id']]['platforms'] == 'all' for r in implemented)
-    selection_blocked = bool(args.task or args.profile) and any(r['status'] != 'passed' for r in results if r['id'] in selected)
+    selection_blocked = strict_selection and any(r['status'] != 'passed' for r in results if r['id'] in selected)
     exit_code = 1 if failed or local_blocked or selection_blocked or native_blocked or integration_blocked else 0
     if exit_code:
         recovery_command = f'pnpm project:recover --task {args.task} --save' if args.task else RECOVERY_COMMAND

@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-211",
+  "task_definition_sha256": "4ac980f15c306bff29d89b344818a2e8fcaabb78dc2b0cb84bd820206e342382",
+  "run_id": "20261201T080812.895948Z-4c530dd0",
+  "recorded_at": "2026-12-01T08:09:16.372890+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "5dda62fa5385b19897140ab2091bce1d53af595d26552bfdf0d7fd1a891273e0",
+    "file_count": 644,
+    "git_head": "fc4231fe203c4a78e432e672c6e4041b0408d86c",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "72e3da7710463d20410e0e3d2454cc700f9f6bb30885e149ced945365b8ae3f4",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/proposal-c-handoff/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/proposal-c-handoff/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b722f74cd12edc23d940e6b865ed3eb8a3c847748ea338caed0b376782e331"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/proposal-c-handoff/.venv/bin/python",
+        "-m",
+        "scripts.python_suite"
+      ],
+      "exit_code": 0,
+      "log_sha256": "f3c809862d1d29ca65af1536e6542073aa2c3d3846abf3250008457bff4ee4f1"
+    }
+  ],
+  "project_definition_sha256": "e7f03dcca9be407231f88f127752410dc18638865aa6cbace936d6b4c06a69b9",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee."
+}

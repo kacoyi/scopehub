@@ -136,9 +136,9 @@ jobs:
           SCOPEHUB_SCOPE: ${{ steps.scope.outcome == 'success' && steps.scope.outputs.decision != '' && steps.scope.outputs.profile || 'full' }}
         shell: bash
         run: |
-          if [ "$SCOPEHUB_WINDOWS_LANE" != core ] && [ "$SCOPEHUB_SCOPE" != full ]; then
+          if [[ "$SCOPEHUB_WINDOWS_LANE" != core && "$SCOPEHUB_SCOPE" != full && "$SCOPEHUB_SCOPE" != product ]]; then
             echo 'skip=true' >> "$GITHUB_OUTPUT"
-          elif [ "$SCOPEHUB_SCOPE" = full ]; then
+          elif [[ "$SCOPEHUB_SCOPE" = full || "$SCOPEHUB_SCOPE" = product ]]; then
             echo 'split=true' >> "$GITHUB_OUTPUT"
           fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -174,12 +174,12 @@ jobs:
               exit 0
             fi
             case "$SCOPEHUB_SCOPE" in
-              records|tooling|localization)
+              records|tooling|localization|product)
                 printf 'profile=%s\n' "$SCOPEHUB_SCOPE" >> "$GITHUB_OUTPUT" ;;
               *) exit 0 ;;
             esac
             # The localization preview builds the Rust history bridge and starts Chromium.
-            if [ "$SCOPEHUB_SCOPE" = 'localization' ]; then
+            if [[ "$SCOPEHUB_SCOPE" = localization || "$SCOPEHUB_SCOPE" = product ]]; then
               exit 0
             fi
             selection=(--profile="$SCOPEHUB_SCOPE")
@@ -255,7 +255,7 @@ jobs:
         shell: bash
         run: uv run python scripts/check.py --task="$SCOPEHUB_TASK_ID"
       - name: Verify ${{ steps.build_setup.outputs.profile }} changes
-        if: steps.build_setup.outputs.profile != '' && !inputs.task_id && steps.lane.outputs.skip != 'true'
+        if: steps.build_setup.outputs.profile != '' && !inputs.task_id && steps.lane.outputs.skip != 'true' && steps.lane.outputs.split != 'true'
         env:
           SCOPEHUB_SCOPE: ${{ steps.build_setup.outputs.profile }}
         shell: bash
@@ -268,8 +268,12 @@ jobs:
         if: steps.lane.outputs.split == 'true'
         env:
           SCOPEHUB_WINDOWS_LANE: ${{ matrix.lane }}
+          SCOPEHUB_SCOPE: ${{ steps.scope.outcome == 'success' && steps.scope.outputs.decision != '' && steps.scope.outputs.profile || 'full' }}
         shell: bash
-        run: uv run --no-sync python scripts/check.py --ci-windows-lane "$SCOPEHUB_WINDOWS_LANE"
+        run: |
+          selection=()
+          if [[ "$SCOPEHUB_SCOPE" = product ]]; then selection=(--profile product); fi
+          uv run --no-sync python scripts/check.py --ci-windows-lane "$SCOPEHUB_WINDOWS_LANE" "${selection[@]}"
       - if: runner.os == 'Windows' && inputs.profile == 'release' && !inputs.task_id
         run: uv run python scripts/check.py --profile release --require-windows
       - name: Stage current verification evidence
@@ -403,12 +407,12 @@ jobs:
         id: reports
         run: uv run --no-sync python scripts/ci_artifacts.py prepare
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.scope.outcome != 'success' || steps.scope.outputs.decision == '' || steps.scope.outputs.profile == 'full'
+        if: steps.scope.outcome != 'success' || steps.scope.outputs.decision == '' || (steps.scope.outputs.profile == 'full' || steps.scope.outputs.profile == 'product')
         with:
           pattern: verification-windows-${{ github.run_attempt }}-*
           path: ${{ runner.temp }}/scopehub-windows-lanes
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.scope.outcome == 'success' && steps.scope.outputs.decision != '' && steps.scope.outputs.profile != 'full'
+        if: steps.scope.outcome == 'success' && steps.scope.outputs.decision != '' && steps.scope.outputs.profile != 'full' && steps.scope.outputs.profile != 'product'
         with:
           name: verification-windows-${{ github.run_attempt }}-core
           path: ${{ runner.temp }}/scopehub-windows-lanes/verification-windows-${{ github.run_attempt }}-core
@@ -421,7 +425,10 @@ jobs:
         if: steps.scope.outcome == 'success' && steps.scope.outputs.decision != '' && steps.scope.outputs.profile != 'full'
         env:
           SCOPEHUB_SCOPE: ${{ steps.scope.outputs.profile }}
-        run: uv run --no-sync python scripts/check.py --profile "$env:SCOPEHUB_SCOPE" --ci-windows-aggregate "$env:RUNNER_TEMP/scopehub-windows-lanes"
+        run: |
+          $native = @()
+          if ($env:SCOPEHUB_SCOPE -eq 'product') { $native = @('--require-windows') }
+          uv run --no-sync python scripts/check.py --profile "$env:SCOPEHUB_SCOPE" @native --ci-windows-aggregate "$env:RUNNER_TEMP/scopehub-windows-lanes"
       - name: Stage current verification evidence
         id: artifacts
         if: always() && steps.reports.outcome == 'success'
@@ -431,7 +438,7 @@ jobs:
           SCOPEHUB_SCOPE_DECISION: ${{ steps.scope.outputs.decision }}
           SCOPEHUB_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           SCOPEHUB_TIMING_CACHE: ${{ steps.full.outputs.cache || steps.scoped.outputs.cache }}
-          SCOPEHUB_TIMING_WINDOWS_CACHES: ${{ steps.full.outputs.windows_caches }}
+          SCOPEHUB_TIMING_WINDOWS_CACHES: ${{ steps.full.outputs.windows_caches || steps.scoped.outputs.windows_caches }}
         run: uv run --no-sync python scripts/ci_artifacts.py stage
       - if: always() && steps.artifacts.outcome == 'success' && steps.artifacts.outputs.path != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

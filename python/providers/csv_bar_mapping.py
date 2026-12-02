@@ -3,7 +3,7 @@
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation
 import math
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -289,6 +289,27 @@ def _timestamp(value: str, mapping: _NativeMapping) -> int:
     return (utc - _EPOCH) // _MILLISECOND
 
 
+def _chart_decimal(rounded: float) -> Decimal:
+    """Recover one economic decimal from a finite v1 Bar field, without a scale on the wire."""
+    exact = Decimal.from_float(rounded)
+    if rounded.is_integer():
+        return exact
+
+    shortest = Decimal(str(rounded))
+    if shortest == exact:
+        return exact
+    # Check only the canonical spelling's decimal place. The mapping supplies
+    # the unit; this place describes serialization and implies no instrument tick.
+    # A shortest binary64 decimal has at most 17 significant digits. One extra
+    # digit suffices for either adjacent coefficient, independent of ambient precision.
+    unit = Decimal((0, (1,), cast(int, shortest.as_tuple().exponent)))
+    context = Context(prec=18)
+    if (float(context.subtract(shortest, unit)) == rounded
+            or float(context.add(shortest, unit)) == rounded):
+        return exact
+    return shortest
+
+
 def _number(value: str, field: str) -> Decimal:
     try:
         if not _NUMBER.fullmatch(value.strip()):
@@ -299,7 +320,7 @@ def _number(value: str, field: str) -> Decimal:
             raise ValueError
     except (ValueError, InvalidOperation, OverflowError) as error:
         raise BarFieldError(preview_issue('invalid_number', field, 'Use a finite decimal number in the declared unit.')) from error
-    if Decimal(str(rounded)) != number:
+    if _chart_decimal(rounded) != number:
         raise BarFieldError(preview_issue('numeric_precision', field, 'The chart number would lose source precision. Review this value in the raw record.'))
     return number
 

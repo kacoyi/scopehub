@@ -524,6 +524,18 @@ def causal_context(task, linked_feedback, source_commit=None):
     return context
 
 
+def proposal_c_adopted(tasks):
+    return tasks.get('M0-208', {}).get('status') == 'done'
+
+
+def proposal_c_focus(tasks):
+    if proposal_c_adopted(tasks):
+        for key in ('M1-050', 'M0-209', 'M1-031', 'M0-210'):
+            if key in tasks and tasks[key]['status'] != 'done':
+                return key
+    return None
+
+
 def focused_context(root, project, key, phase, *, source_commit=None):
     task = project['tasks'][key]
     development = project.get('development', {})
@@ -583,7 +595,13 @@ def focused_context(root, project, key, phase, *, source_commit=None):
     if source_commit is None:
         result['commands'] += [f'pnpm project:context {key} --detail', f'pnpm project:context {key} --phase verify']
     herdr = development.get('herdr')
-    if herdr:
+    adopted = proposal_c_adopted(project['tasks'])
+    if adopted:
+        result['development_host'] = {
+            'host': 'Owner-started local session',
+            'policy': {'path': 'contracts/reviews/2026-11-30-proposal-c-delivery-direction.json', 'pointer': ''},
+        }
+    elif herdr:
         result['development_host'] = {
             'host': herdr['host'],
             'role_phases': HERDR_ROLE_PHASES,
@@ -601,9 +619,11 @@ def focused_context(root, project, key, phase, *, source_commit=None):
         history = product_history(root, task, project['tasks'].values(), items, development, limit=2)
         if history:
             result['product_history'] = history
-    if phase in {'verify', 'handoff'} and herdr and task['status'] in {'planned', 'active', 'blocked'}:
+    if phase in {'verify', 'handoff'} and (adopted or herdr) and task['status'] in {'planned', 'active', 'blocked'}:
         review_commit = source_commit or '<full-commit>'
         review_launch = f'pnpm project:herdr {key} review --source {review_commit} --assignment "<scope>"'
+        if adopted:
+            review_launch = f'pnpm project:context {key} --phase verify --source {review_commit}'
         result['review_handoff'] = {
             'launch': review_launch,
             'when': 'For a consequential caller, data or recovery change, send a clean active-task source to '
@@ -615,7 +635,9 @@ def focused_context(root, project, key, phase, *, source_commit=None):
                          'An additive receipt can cite the same reviewed source when the reviewed behavior '
                          'and task definition are unchanged. Keep the existing history and evidence checks.',
         }
-        if source_commit is not None:
+        if adopted:
+            result['review_handoff']['launch_scope'] = 'Open this read-only source in an independent local session.'
+        elif source_commit is not None:
             result['review_handoff']['launch_scope'] = 'Launches on the current checkout after clean-source admission.'
         result['commands'].append(review_launch)
     if phase == 'verify':
@@ -855,8 +877,13 @@ def project_overview(state, *, read_only=False):
             'input_issues': len(budget.get('input_issues') or ()),
             'command': 'pnpm project:timing',
         }}
+    phase_action = None
+    if phase := state.get('proposal_c_focus'):
+        phase_action = {'id': phase, 'state': focus['status'], 'owner': 'development AI', 'command': context}
+        if phase == 'M0-210':
+            phase_action['trigger'] = 'Proceed with independent subtraction or verification during the native owner trial.'
     next_action = (critical or failure or missing or owned or (unassigned_major if engagement_action else None)
-                   or engagement_action or (action(first) if first else None) or needs_assignment
+                   or phase_action or engagement_action or (action(first) if first else None) or needs_assignment
                    or unassigned_deadline or unassigned_budget
                    or {'owner': 'development AI', 'command': context})
     other_urgent = next((candidate for candidate in (critical, failure, missing, owned, unassigned_major,

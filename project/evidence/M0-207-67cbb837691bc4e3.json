@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "task_id": "M0-207",
+  "task_definition_sha256": "59783aeca1dafc2dac33462fd092ed586c666fc75c52a26e95119c2c1fa61506",
+  "run_id": "20261201T051023.550174Z-e2dbb2a9",
+  "recorded_at": "2026-12-01T05:12:06.356894+00:00",
+  "source": {
+    "snapshot_kind": "execution-inputs-v1",
+    "sha256": "777242f04d8de985faa2338bfcd537352219cbe16d3c8aa3a22ad11f1154f02f",
+    "file_count": 644,
+    "git_head": "5be12d9aea14031d027eb4ce5e54319d5b203fec",
+    "working_tree_dirty": false,
+    "exclusions": [
+      "project/tasks.json",
+      "project/evidence/",
+      "contracts/decisions/",
+      "contracts/reviews/",
+      "contracts/references.json",
+      "project/feedback.json"
+    ]
+  },
+  "report_sha256": "67cbb837691bc4e302205ab83a662c52ed200d24a5f33221a84a881ffae609d8",
+  "environment": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "python": "3.12.15",
+    "python_executable": "/home/puzzlednoob/worktrees/scopehub/windows-weekly-python/.venv/bin/python",
+    "tools": {
+      "node": "v24.22.3",
+      "pnpm": "11.28.5",
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+      "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+    }
+  },
+  "checks": [
+    {
+      "id": "project-state",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-weekly-python/.venv/bin/python",
+        "scripts/project.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "f837fe75c4f58a6ba63496c772216a053fb1bf749a303384ec4cf49ea8fafb9e"
+    },
+    {
+      "id": "architecture",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-weekly-python/.venv/bin/python",
+        "scripts/check_architecture.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "21394e146442aeb8b6a2927b16e5377ec5098398d42b0b7ad4f232b27003b445"
+    },
+    {
+      "id": "python-contracts-workers",
+      "status": "passed",
+      "command": [
+        "/home/puzzlednoob/worktrees/scopehub/windows-weekly-python/.venv/bin/python",
+        "-m",
+        "scripts.python_suite"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a63e67bc739999fdb8ada24f88dcaebc17b2d84678d29446b6763dc2ef337b88"
+    }
+  ],
+  "project_definition_sha256": "66041bdec9e24dfee10ce4d3df5f8e09f88ad9868763f6fc3e8ba00ace67f12f",
+  "claim_scope": "Completed task at the recorded execution inputs; not a release or current-worktree guarantee.",
+  "observed_feedback": [
+    "13491bc9d870245d9b1aae23f33ce58d19539b16c402d7b5ae4270869c903891"
+  ]
+}

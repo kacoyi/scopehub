@@ -317,6 +317,47 @@ class LocalImportWorkerTests(unittest.TestCase):
         self.assertNotIn('publication', held)
         self.assertNotIn('inspection', held)
 
+    def test_same_time_decimal_identity_survives_both_publication_consumers(self):
+        def csv(values):
+            header = 'Ticker,Date,Open,High,Low,Close,Shares\n'
+            return (header + ''.join(f'000071,2026-01-06,1,2000000000000000,0,{v},7\n' for v in values)).encode()
+
+        def inspect(content):
+            frames = request(content, inspect_refresh=True)
+            del frames[0]['row_limit']
+            return frames
+
+        def reply(frames):
+            process = worker(b''.join(map(line, frames)))
+            self.assertEqual((process.returncode, process.stderr), (0, b''))
+            frame, = self.reply_frames(process.stdout)
+            return json.loads(frame)
+
+        first = '1000000000000000.1'
+        alias = first + '0'
+        other = '1000000000000000.125'
+        for build, key in ((complete_request, 'publication'), (inspect, 'inspection')):
+            with self.subTest(entry=key):
+                content = csv([first, alias])
+                entry, = reply(build(content))[key]['bars']
+                self.assertEqual(entry['bar']['close'].as_integer_ratio(), (8000000000000001, 8))
+                self.assertEqual([loc['record_number'] for loc in entry['locators']], [1, 2])
+                for values in ((first, other), (other, first)):
+                    held = reply(build(csv(values)))
+                    self.assertFalse(held['ok'])
+                    self.assertEqual(held['error'], 'REVIEW_REQUIRED')
+                    self.assertEqual(held['issue']['code'], 'numeric_precision')
+                    self.assertEqual(held['locator']['record_number'], values.index(other) + 1)
+                # A folder may inspect the two rows in independent files.
+                # Its projected comparison must not merge distinct prices there either.
+                self.assertFalse(reply(build(csv([other])))['ok'])
+        content = csv([first, alias, other])
+        for index, literal in enumerate((first, alias, other), 1):
+            source = reply(source_row_request(content, index))['source_row']
+            self.assertEqual(source['source_sha256'], sha256(content).hexdigest())
+            self.assertEqual(source['raw_fields'][5], literal)
+            self.assertEqual(source['locator'], {'record_number': index, 'line_start': index+1, 'line_end': index+1})
+
     def test_complete_series_fails_closed_at_the_source_record_budget(self):
         content = b'Ticker,Date,Open,High,Low,Close,Shares,Note\n' + b'000071,2026-01-06,8,10,7,9,200,test\n' * (MAX_PUBLICATION_RECORDS + 1)
         result = BytesIO()

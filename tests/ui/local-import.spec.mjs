@@ -1,4 +1,4 @@
-import { startLocalImportBridge } from './local-import-bridge.mjs';
+import { requiredLocalImportBridge, startLocalImportBridge } from './local-import-bridge.mjs';
 import { test as base, expect } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
@@ -717,10 +717,9 @@ base('ordinary browser without native transport has no folder selection action',
 });
 
 base('opens a CSV folder from Settings, previews a corrected header draft and resumes the same review', {
-  tag: ['@profile-local-csv', '@csv-header-draft'],
+  tag: ['@real-local-import-bridge', '@profile-local-csv', '@csv-header-draft'],
 }, async ({ page, baseURL }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const unique = {
     settings: future.settings,
     columns: {
@@ -950,10 +949,9 @@ base('opens a CSV folder from Settings, previews a corrected header draft and re
 
 
 base('built UI publishes all 502 native bars through Rust and discovers, reopens and revokes frozen revisions', {
-  tag: '@profile-local-csv',
+  tag: ['@profile-local-csv', '@real-local-import-bridge'],
 }, async ({ page, baseURL }, testInfo) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-local-import-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -1341,9 +1339,8 @@ base('built UI publishes all 502 native bars through Rust and discovers, reopens
   }
 });
 
-base('peer revocation removes frozen editor content and an in-flight library revision', { tag: '@profile-local-csv' }, async ({ page, context }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+base('peer revocation removes frozen editor content and an in-flight library revision', { tag: ['@profile-local-csv', '@real-local-import-bridge'] }, async ({ page, context }) => {
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-revoked-editor-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -1460,10 +1457,9 @@ base('peer revocation removes frozen editor content and an in-flight library rev
 });
 
 base('stages additions, aliases, conflicts and withdrawals against a frozen local CSV without publishing', {
-  tag: '@profile-folder-refresh',
+  tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
 }, async ({ page }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-refresh-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -1609,10 +1605,9 @@ for (const { kind, withdrawn } of [
   { kind: 'CSV', withdrawn: false }, { kind: 'folder', withdrawn: false },
 ]) {
   base(`fences a delayed ${kind} comparison across focus with ${withdrawn ? 'peer withdrawal' : 'trailing authorized focus'}`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page, browser, baseURL }, testInfo) => {
-    const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-    base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+    const binary = requiredLocalImportBridge();
     const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-focus-'));
     const profile = join(root, 'profile');
     const folder = join(root, 'source');
@@ -1787,10 +1782,9 @@ for (const { kind, withdrawn } of [
 
 for (const confirmBeforeFocus of [false, true]) {
   base(`keeps folder ${confirmBeforeFocus ? 'confirmation' : 'choices'} bound to the authorized staged comparison`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page }, testInfo) => {
-    const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-    base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+    const binary = requiredLocalImportBridge();
     const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-choices-'));
     const profile = join(root, 'profile');
     const folder = join(root, 'source');
@@ -2042,11 +2036,204 @@ for (const confirmBeforeFocus of [false, true]) {
   });
 }
 
+for (const locale of ['en', 'zh-Hans']) {
+  base(`CSV numeric precision holds a late row and preserves frozen revision readouts across restart (${locale})`, {
+    tag: ['@profile-local-csv', '@real-local-import-bridge'],
+  }, async ({ page }) => verifyCsvPrecision(page, locale));
+}
+
+async function verifyCsvPrecision(page, locale) {
+  const label = (english, chinese) => locale === 'en' ? english : chinese;
+  const binary = requiredLocalImportBridge();
+  const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-csv-precision-'));
+  const folder = join(root, 'source');
+  const profile = join(root, 'profile');
+  let bridge;
+  try {
+    await mkdir(folder, { mode: 0o700 });
+    await mkdir(profile, { mode: 0o700 });
+    const mapping = {
+      version: 1, revision: 'synthetic-precision', encoding: 'utf-8', delimiter: ',', record_kind: 'native_ohlcv',
+      timestamp_convention: 'bar_start', volume_semantics: 'per_bar', ...equity.settings, columns: equity.columns,
+    };
+    const precisionRow = (close, volume) => ['000731', '2026-04-15', '1234567890123456.2500', '1000000000000000128', '0.1', close, volume];
+    const writeSource = async (close, volume, extra = []) => {
+      const csv = [equity.header,
+        ['000731', '2026-04-14', '0.1', '10.10', '0.0000001', '10.10', ''],
+        precisionRow(close, volume), ...extra,
+      ].map(row => row.join(',')).join('\n') + '\n';
+      await writeFile(join(folder, 'synthetic.csv'), csv);
+      return createHash('sha256').update(csv).digest('hex');
+    };
+    const firstHash = await writeSource('10.10', '');
+    bridge = startLocalImportBridge(binary, profile, folder);
+    const run = (op, payload, requestId = randomUUID()) => bridge.request('execute_operation', {
+      operation: 'market.' + op, requestId, payload: { version: 1, ...payload },
+    });
+    let catalog;
+    await page.exposeBinding('testNativeInvoke', async (_, command, args) => {
+      const reply = await bridge.request(command, args);
+      if (command === 'choose_local_csv_folder') catalog = reply.result;
+      return reply;
+    });
+    await page.addInitScript(language => {
+      localStorage.setItem('scopehub.ui.language.v1', language);
+      window.isTauri = true;
+      window.__TAURI_INTERNALS__ = { async invoke(command, args) {
+        const reply = await window.testNativeInvoke(command, args);
+        if (reply.error) throw reply.error;
+        return reply.result;
+      } };
+    }, locale);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const settings = await openPersonalSources(page, {
+      settings: label('Settings', '设置'), sources: label('Data sources', '数据源'), personal: label('My data sources', '我的数据源'),
+    });
+    await control(settings, label('Choose local CSV folder', '选择本地 CSV 文件夹')).click();
+    const load = control(page, label('Load reviewed mapping', '加载已审核的映射'));
+    await expect(load).toBeEnabled();
+    const file = { folder_id: catalog.folder_id, file_id: catalog.files[0].file_id };
+    const preview = { ...file, mapping, row_limit: 1, expected_sha256: firstHash };
+    expect((await run('previewLocalImport', preview)).result.preview.truncated).toBe(true);
+    const saved = (await run('saveLocalImportMapping', preview)).result.record;
+    const publication = { ...file, review_revision: saved.review_revision, expected_sha256: firstHash };
+    const requestId = randomUUID();
+    const first = await run('publishLocalImport', publication, requestId);
+    const original = first.result.revision;
+    const locator = { record_number: 2, line_start: 3, line_end: 3 };
+    const frozen = async revision_id => ({
+      bars: (await run('readLocalImportRevision', { revision_id })).result,
+      row: (await run('readLocalImportSourceRow', { revision_id, locator })).result,
+    });
+    const before = await frozen(original.revision_id);
+    expect(before.bars.bars[1].bar.volume).toBeNull();
+    expect(before.row.raw_fields.slice(-2)).toEqual(['10.10', '']);
+    expect(before.row.source_sha256).toBe(firstHash);
+
+    for (const [close, volume, field, extra] of [
+      ['10.10', '1000000000000000100', 'volume'], ['1234567890123456.2', '7', 'close'], ['1234567890123456.3', '7', 'close'],
+      ['1000000000000000.125', '7', 'close', [precisionRow('1000000000000000.1', '7')]],
+    ]) {
+      const hash = await writeSource(close, volume, extra);
+      expect((await run('previewLocalImport', { ...preview, expected_sha256: hash })).result.preview.truncated).toBe(true);
+      const denied = await run('publishLocalImport', { ...publication, expected_sha256: hash });
+      expect(denied).toMatchObject({
+        error: { details: { reason: 'csv_review_required', issue_code: 'numeric_precision', field, locator } },
+      });
+    }
+    const library = (await run('listLocalImportRevisions', { after_revision_id: null, limit: 8 })).result;
+    expect(library.revisions.map(item => item.revision_id)).toEqual([original.revision_id]);
+    expect(await run('publishLocalImport', publication, requestId)).toEqual(first);
+
+    const normalized = page.getByRole('table', { name: label('Normalized bars', '标准化 K 线'), exact: true });
+    const raw = page.getByRole('table', { name: label('Raw CSV rows', '原始 CSV 行'), exact: true });
+    const previewMapping = control(page, label('Preview mapping', '预览映射'));
+    await load.click();
+    await previewMapping.click();
+    await expect(raw.locator('tbody tr').nth(1).getByRole('cell').nth(6)).toHaveText('1000000000000000.125');
+    await expect(normalized.getByRole('rowheader', { name: '1', exact: true })).toBeVisible();
+    await expect(normalized.getByRole('rowheader', { name: '2', exact: true })).toHaveCount(0);
+    await expect(normalized.locator('tbody tr').nth(1).getByRole('cell').nth(7)).toHaveText('1000000000000000.1');
+
+    const aliasRow = close => ['000731', '2026-04-16', '0.1', '1000000000000000.1', '0.1', close, '1000000000000000.10'];
+    // 2^-400 has an exact decimal coefficient of 5^400 and 400 fractional places.
+    const digits = (5n ** 400n).toString();
+    const tiny = '0.' + digits.padStart(400, '0');
+    const tinyScientific = `${digits[0]}.${digits.slice(1)}e-121`;
+    const hash = await writeSource('1234567890123456.2500', '1000000000000000128', [
+      aliasRow('1000000000000000.1'), aliasRow('1000000000000000.10'),
+      ['000731', '2026-04-17', '1e-7', '1e-7', '1e-7', '1e-7', '0'],
+      ['000731', '2026-04-20', '1234567890123456.25', '1000000000000000128', '1234567890123456.25',
+        '1000000000000000128', '1234567890123456.2500'],
+      ['000731', '2026-04-21', tiny, tiny, tiny, tiny, tiny],
+    ]);
+    await load.click();
+    await previewMapping.click();
+    const financialCells = index => normalized.locator('tbody tr').nth(index).locator('td:nth-last-child(-n+5)');
+    await expect(financialCells(0)).toHaveText(['0.1', '10.1', '1e-7', '10.1', label('Unknown', '未知')]);
+    await expect(financialCells(1)).toHaveText(['1234567890123456.25', '1000000000000000128', '0.1', '1234567890123456.25', '1000000000000000128']);
+    await expect(financialCells(1).nth(3)).not.toHaveText('1234567890123456.2');
+    await expect(financialCells(1).last()).not.toHaveText('1000000000000000100');
+    for (const index of [2, 3]) {
+      await expect(financialCells(index).nth(3)).toHaveText('1000000000000000.1');
+      await expect(financialCells(index).nth(3)).not.toHaveText('1000000000000000.125');
+      await expect(financialCells(index).last()).toHaveText('1000000000000000.1');
+    }
+    await expect(financialCells(4)).toHaveText(['1e-7', '1e-7', '1e-7', '1e-7', '0']);
+    await expect(financialCells(5)).toHaveText(['1234567890123456.25', '1000000000000000128', '1234567890123456.25',
+      '1000000000000000128', '1234567890123456.25']);
+    await expect(financialCells(6)).toHaveText(Array(5).fill(tinyScientific));
+    await expect(raw.locator('tbody tr').nth(1).getByRole('cell').nth(6)).toHaveText('1234567890123456.2500');
+    await control(page, label('Publish complete file', '发布完整文件')).click();
+    const published = page.getByRole('region', { name: label('Published local CSV', '已发布的本地 CSV'), exact: true });
+    const openChart = label('Open frozen chart', '打开冻结图表');
+    await control(published, openChart).click();
+    const correctedId = await published.locator('code').innerText();
+    expect(correctedId).not.toBe(original.revision_id);
+
+    async function sourceRows(count) {
+      const provenance = page.getByRole('region', { name: label('Published source provenance', '已发布版本的数据来源'), exact: true });
+      await provenance.getByText(label(`Source rows (${count})`, `源数据行（${count}）`), { exact: true }).click();
+      return provenance.getByRole('table', { name: label('Published source rows', '已发布版本的源数据行'), exact: true });
+    }
+
+    async function inspectFields(table, record, close, volume) {
+      await control(table, label(`Inspect record ${record}`, `查看记录 ${record}`)).click();
+      const fields = page.getByRole('table', { name: label('Original CSV fields', '原始 CSV 字段'), exact: true });
+      for (const [column, spelling] of [['Native close', close], ['Shares', volume]]) {
+        const row = fields.getByRole('row').filter({ has: page.getByRole('rowheader', { name: column, exact: true }) });
+        await expect(row.getByRole('cell')).toHaveText(spelling);
+      }
+    }
+
+    async function expectCorrectedReadout() {
+      const table = await sourceRows(7);
+      const closes = table.locator('tbody tr td:nth-child(5)');
+      await expect(closes).toHaveText(['10.1', '1234567890123456.25', '1000000000000000.1', '1000000000000000.1',
+        label('1e-7', '0.0000001'), '1000000000000000128', label(tinyScientific, tiny)]);
+      await expect(closes.nth(1)).not.toHaveText('1234567890123456.2');
+      await expect(closes.nth(3)).not.toHaveText('1000000000000000.125');
+      await expect(closes.nth(5)).not.toHaveText('1000000000000000100');
+      await inspectFields(table, 2, '1234567890123456.2500', '1000000000000000128');
+      await inspectFields(table, 3, '1000000000000000.1', '1000000000000000.10');
+      await inspectFields(table, 4, '1000000000000000.10', '1000000000000000.10');
+    }
+    await expectCorrectedReadout();
+    await bridge.close();
+    await rename(folder, join(root, 'moved-source'));
+    bridge = startLocalImportBridge(binary, profile, folder);
+    expect(await frozen(original.revision_id)).toEqual(before);
+    const after = await frozen(correctedId);
+    expect(after.bars.revision.mapping_sha256).toBe(original.mapping_sha256);
+    expect(after.row.source_sha256).toBe(hash);
+    expect(after.row.raw_fields.slice(-2)).toEqual(['1234567890123456.2500', '1000000000000000128']);
+    expect(after.bars.bars[1].bar.close - 1234567890123456).toBe(0.25);
+    expect(BigInt(after.bars.bars[1].bar.volume)).toBe(1000000000000000128n);
+
+    await page.reload();
+    const openLibrary = label('Open published CSV', '打开已发布的 CSV');
+    await control(page, openLibrary).click();
+    const dialog = page.getByRole('dialog', { name: openLibrary });
+    const revisionId = dialog.getByRole('textbox', { name: label('Revision ID', '修订版本 ID') });
+    await revisionId.fill(original.revision_id);
+    await control(dialog, openChart).click();
+    const old = await sourceRows(2);
+    await expect(old.locator('tbody tr td:nth-child(5)')).toHaveText(['10.1', '10.1']);
+    await inspectFields(old, 2, '10.10', '');
+    await revisionId.fill(correctedId);
+    await control(dialog, openChart).click();
+    await expectCorrectedReadout();
+  } finally {
+    await bridge?.close();
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
 base('rejects a late source declaration conflict before publishing a native CSV revision', {
-  tag: '@profile-local-csv',
+  tag: ['@profile-local-csv', '@real-local-import-bridge'],
 }, async () => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-csv-series-'));
   const folder = join(temporary, 'source');
   const profile = join(temporary, 'profile');
@@ -2121,10 +2308,9 @@ base('rejects a late source declaration conflict before publishing a native CSV 
 });
 
 base('reviews explicit CSV declarations and competing bars with source provenance', {
-  tag: '@profile-folder-refresh',
+  tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
 }, async ({ page, baseURL }, testInfo) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-economics-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -2324,10 +2510,9 @@ base('reviews explicit CSV declarations and competing bars with source provenanc
 });
 
 base('edits and reuses a futures mapping, while quotes and unsupported sources stay out of the chart', {
-  tag: '@profile-folder-import',
+  tag: ['@profile-folder-import', '@real-local-import-bridge'],
 }, async ({ page, baseURL }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-mapping-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -2867,10 +3052,9 @@ for (const entry of ['published CSV dialog', 'local import editor']) {
 }
 
 base('publishes a reviewed folder once and reopens its frozen provenance without a folder grant', {
-  tag: '@profile-folder-import',
+  tag: ['@profile-folder-import', '@real-local-import-bridge'],
 }, async ({ page }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const temporary = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-folder-publication-ui-'));
   const profile = join(temporary, 'profile');
   const folder = join(temporary, 'synthetic-csv');
@@ -3182,10 +3366,9 @@ base('publishes a reviewed folder once and reopens its frozen provenance without
 });
 
 base('reviews conflicting declarations in a reopened historical CSV without changing its snapshot', {
-  tag: '@profile-folder-import',
+  tag: ['@profile-folder-import', '@real-local-import-bridge'],
 }, async ({ page }) => {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-legacy-csv-review-'));
   const app = join(root, 'profile');
   const folder = join(root, 'synthetic-csv');
@@ -3667,8 +3850,7 @@ for (const kind of ['CSV', 'folder']) {
 }
 
 async function withPublishedAccessFixture(page, testInfo, isFolder, run) {
-  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
-  base.skip(!binary, 'Set SCOPEHUB_LOCAL_IMPORT_BRIDGE to the portable Rust test example.');
+  const binary = requiredLocalImportBridge();
   const root = await mkdtemp(join(await realpath(tmpdir()), 'scopehub-publication-access-'));
   const profile = join(root, 'profile');
   const folder = join(root, 'source');
@@ -3809,7 +3991,7 @@ for (const isFolder of [false, true]) {
   const otherKind = isFolder ? 'CSV' : 'folder';
 
   base(`${kind} revision discovery resumes after a pending ${otherKind} lookup`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page }, testInfo) => withPublishedAccessFixture(page, testInfo, isFolder, async fixture => {
     const { id, calls, inputId, entry, chart, hidden, click, chooseKind, openLibrary, openId, inspect, showRow,
       chartCalls, correctStatus, temporary, phase, deliver, dialog, observe } = fixture;
@@ -3917,7 +4099,7 @@ for (const isFolder of [false, true]) {
   }));
 
   base(`${kind} explicit ID distinguishes a temporary status from confirmed revocation without a workspace`, {
-    tag: '@profile-folder-refresh',
+    tag: ['@profile-folder-refresh', '@real-local-import-bridge'],
   }, async ({ page }, testInfo) => withPublishedAccessFixture(page, testInfo, isFolder, async fixture => {
     const { id, calls, inputId, entry, status, hidden, openLibrary, openId, inspect, showRow, chartCalls,
       correctStatus, temporary, phase, deliver, market, observe } = fixture;

@@ -287,7 +287,9 @@ class IntegrationHistoryTests(IntegrationFixture):
                 'diagnostic_reports': [{'run_id': identifier, 'source_commit': base, 'report_sha256': '1' * 64}],
             })
         feedback.write_bytes(json_bytes({'schema_version': '1.0', 'items': items}))
-        self.commit()
+        findings_commit = self.commit()
+        if records_only:
+            base = findings_commit
         report = self.report(REPAIR_TASK)
         report_data = read_json(report)
         report_data['observed_feedback'] = [feedback_fingerprint(item) for item in items[:2 if bind_push_feedback else 1]]

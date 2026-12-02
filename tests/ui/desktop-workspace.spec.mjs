@@ -131,7 +131,7 @@ function observeWorkspaceNetwork(page, baseURL) {
   return unexpected;
 }
 
-async function buildDesktopBridge(testInfo, { args, kind, name, directory, attachment }) {
+async function buildDesktopBridge({ args, kind, name, directory }) {
   const repository = fileURLToPath(new URL('../../', import.meta.url));
   const binary = join(repository, directory, process.platform === 'win32' ? `${name}.exe` : name);
   const { stdout, stderr } = await promisify(execFile)('cargo', [
@@ -140,7 +140,6 @@ async function buildDesktopBridge(testInfo, { args, kind, name, directory, attac
     cwd: repository, env: { ...process.env, CARGO_BUILD_JOBS: '2' },
     timeout: 295_000, maxBuffer: 8 * 1024 * 1024,
   });
-  await testInfo.attach(attachment, { body: stderr, contentType: 'text/plain' });
   const builtBridge = stdout.split('\n').some(line => {
     if (!line.startsWith('{')) return false;
     const artifact = JSON.parse(line);
@@ -149,18 +148,21 @@ async function buildDesktopBridge(testInfo, { args, kind, name, directory, attac
       && relative(binary, artifact.executable) === '';
   });
   if (!builtBridge) throw new Error(`Cargo did not report the expected desktop bridge executable: ${binary}`);
-  return binary;
+  return { binary, stderr };
 }
 
 const nativeBridgeTest = test.extend({
-  localImportBridge: [async ({}, use, testInfo) => {
-    const binary = await buildDesktopBridge(testInfo, {
+  localImportBuild: [async ({}, use) => {
+    const build = await buildDesktopBridge({
       args: ['-p', 'scopehub-desktop', '--example', 'local_import_bridge', '--features', 'portable-test-bridge'],
       kind: 'example', name: 'local_import_bridge', directory: 'target/debug/examples',
-      attachment: 'local-import-bridge-build',
     });
-    await use(binary);
-  }, { timeout: 300_000 }],
+    await use(build);
+  }, { scope: 'worker', timeout: 300_000 }],
+  localImportBridge: async ({ localImportBuild }, use, testInfo) => {
+    await testInfo.attach('local-import-bridge-build', { body: localImportBuild.stderr, contentType: 'text/plain' });
+    await use(localImportBuild.binary);
+  },
   recordFrozenConsumer: [async ({}, use, testInfo) => {
     const journal = testInfo.outputPath('frozen-consumer-ipc.jsonl');
     const started = performance.now();
@@ -168,11 +170,11 @@ const nativeBridgeTest = test.extend({
       JSON.stringify({ elapsed_ms: Math.round(performance.now() - started), event, ...details }) + '\n');
     record('cargo-start');
     try {
-      await buildDesktopBridge(testInfo, {
+      const build = await buildDesktopBridge({
         args: ['-p', 'scopehub-persistence', '--bin', 'workspace_bridge'],
         kind: 'bin', name: 'workspace_bridge', directory: 'target/debug',
-        attachment: 'workspace-bridge-build',
       });
+      await testInfo.attach('workspace-bridge-build', { body: build.stderr, contentType: 'text/plain' });
     } catch (error) {
       record('cargo-failed', { name: error.name, code: error.code, signal: error.signal });
       throw error;

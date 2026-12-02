@@ -122,6 +122,8 @@ class ReportTimingTests(unittest.TestCase):
         current = dict(warm, windows_caches=states)
         self.assertTrue(timing.valid_sample(warm))
         self.assertTrue(timing.valid_sample(current))
+        self.assertTrue(timing.valid_sample(dict(current, profile='product')))
+        self.assertFalse(timing.valid_sample(dict(current, profile='records')))
         self.assertEqual(timing.coverage_key(warm), timing.coverage_key(current))
         unknown = dict(current, cache='unknown', windows_caches=dict(states, recovery='unknown'))
         self.assertTrue(timing.valid_sample(unknown))
@@ -177,6 +179,56 @@ class ReportTimingTests(unittest.TestCase):
         report['environment']['system'] = 'Windows'
         next(item for item in report['checks'] if item['id'] == 'windows-native-build')['reason_code'] = 'unsupported_platform'
         self.assertFalse(timing.report_sample(report)['coverage_complete'])
+
+    def test_product_timing_accepts_only_the_native_windows_omission_on_linux(self):
+        report = historical_report()
+        report.update(status='passed', native_requirement={'requested': False, 'satisfied': True})
+        report['selection']['profile'] = 'product'
+        report['selection']['checks'].remove('future-check')
+        self.assertTrue(timing.report_sample(report)['coverage_complete'])
+        native = next(row for row in report['checks'] if row['id'] == 'windows-native-build')
+        native['reason_code'] = 'not_selected'
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+        native['reason_code'] = 'unsupported_platform'
+        report['checks'][1].update(status='failed', exit_code=1)
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+        report['checks'][1].update(status='passed', exit_code=0)
+        report['environment']['system'] = 'Windows'
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+
+    def test_compact_product_coverage_and_cache_cannot_override_the_results(self):
+        report = fast_report(20, 100)
+        report['selection']['profile'] = 'product'
+        report['environment']['system'] = 'Windows'
+        report['native_requirement'] = {'requested': True, 'satisfied': True}
+        sample = timing.report_sample(report, cache='warm')
+        self.assertTrue(timing.valid_sample(sample))
+        for status, code, reason in [('failed', 1, None), ('blocked', None, 'not_selected')]:
+            with self.subTest(status=status):
+                bad = dict(sample['checks'][1], status=status, exit_code=code, reason_code=reason)
+                self.assertFalse(timing.valid_sample(dict(sample, checks=[sample['checks'][0], bad])))
+        historical = dict(core='warm', browser='warm', python='not_requested', recovery='not_requested', workspace='warm')
+        self.assertFalse(timing.valid_sample(dict(sample, windows_caches=historical)))
+
+    def test_product_requires_explicit_native_evidence_and_keeps_ineligible_compact_cache_separate(self):
+        report = fast_report(20, 100)
+        self.assertTrue(timing.report_sample(report)['coverage_complete'])
+        report['selection']['profile'] = 'product'
+        self.assertFalse(timing.report_sample(report)['coverage_complete'])
+        for guard in [None, [], {'requested': False}, {'satisfied': True}, {'requested': 0, 'satisfied': True},
+                      {'requested': False, 'satisfied': False}, {'requested': False, 'satisfied': 1},
+                      {'requested': False, 'satisfied': True, 'unknown': True}]:
+            with self.subTest(guard=guard):
+                self.assertFalse(timing.report_sample(dict(report, native_requirement=guard))['coverage_complete'])
+        report['native_requirement'] = {'requested': False, 'satisfied': True}
+        report['ci'] = dict(repository='fixture/scopehub', run_id='11', run_attempt='1',
+                            event='pull_request', head_sha='a' * 40, checkout_sha='a' * 40)
+        original = timing.report_sample(report)
+        self.assertTrue(original['coverage_complete'])
+        compact = dict(original, coverage_complete=False, cache='warm')
+        for pair in [(original, compact), (compact, original)]:
+            self.assertEqual([[original]], timing.coalesce_samples(pair, []))
+        self.assertFalse(timing.sample_eligible(compact))
 
     def test_missing_result_or_failed_check_does_not_claim_complete_coverage(self):
         report = historical_report()
@@ -338,6 +390,23 @@ class HostedTimingTests(unittest.TestCase):
                 self.assertEqual(cache, review['cache'])
                 self.assertEqual(765, observed['seconds']['total'])
                 self.assertIsNone(observed['review_exclusion'])
+
+    def test_product_uses_the_first_of_all_windows_producers(self):
+        jobs = list(self.split_windows_jobs())
+        recovery = hosted_job(36, 'windows', '00:25', '05:05', 'Verify the Windows recovery lane', '00:30', '05:00')
+        recovery['name'] = 'Windows change checks (recovery)'
+        jobs.append(recovery)
+        full = timing.hosted_timing(hosted_run(), jobs)
+        aggregate = jobs[-2]
+        step = next(step for step in aggregate['steps'] if step['name'].startswith('Run uv run'))
+        step['name'] = 'Verify product changes'
+        product = timing.hosted_timing(hosted_run(), jobs)
+        def windows(clock):
+            return next(job['seconds'] for job in clock['jobs'] if job['platform'] == 'Windows')
+
+        self.assertEqual(19, windows(full)['setup'])
+        self.assertEqual(windows(full), windows(product))
+        self.assertEqual(full['workflow']['runner_work_seconds'], product['workflow']['runner_work_seconds'])
 
     def test_scoped_windows_counts_launched_setup_siblings_and_uses_only_the_core_harness(self):
         run = dict(hosted_run(), event='push')
@@ -732,7 +801,7 @@ class TimingRegressionTests(unittest.TestCase):
 
     def test_scoped_jobs_keep_their_own_baselines_and_measure_the_executed_harness(self):
         samples, workflows = [], []
-        for day, profile in enumerate(('full', 'records', 'tooling', 'localization', 'task'), start=10):
+        for day, profile in enumerate(('full', 'records', 'tooling', 'localization', 'task', 'product'), start=10):
             run = hosted_run(run_id=day, day=day)
             step = f'Verify {profile} changes'
             linux = hosted_job(day * 10, 'ubuntu', '00:10', '04:00',
@@ -745,6 +814,7 @@ class TimingRegressionTests(unittest.TestCase):
             report = fast_report(day, 190)
             report['source']['git_head'] = 'b' * 40
             report['selection']['profile'] = profile
+            report['native_requirement'] = {'requested': False, 'satisfied': True}
             report['ci'] = {'repository': 'fixture/scopehub', 'run_id': str(day), 'run_attempt': '1',
                             'event': 'pull_request', 'head_sha': 'a' * 40, 'checkout_sha': 'b' * 40}
             samples.append(timing.report_sample(report))
@@ -757,6 +827,9 @@ class TimingRegressionTests(unittest.TestCase):
             with self.subTest(profile=sample['profile']):
                 if sample['profile'] == 'task':
                     self.assertIsNotNone(sample['review_exclusion'])
+                elif sample['profile'] == 'product':
+                    self.assertIn('M0-206', sample['review_exclusion'])
+                    self.assertTrue(sample['coverage_complete'])
                 else:
                     self.assertEqual(200, sample['seconds']['harness_step'])
 

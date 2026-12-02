@@ -1,5 +1,13 @@
+import { accessSync, constants } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+
+export function requiredLocalImportBridge() {
+  const binary = process.env.SCOPEHUB_LOCAL_IMPORT_BRIDGE;
+  if (!binary) throw new Error('The selected native import test requires SCOPEHUB_LOCAL_IMPORT_BRIDGE.');
+  accessSync(binary, constants.X_OK);
+  return binary;
+}
 
 export function startLocalImportBridge(binary, profile, folder, { workspace = false } = {}) {
   const args = workspace ? [profile, folder, '--workspace'] : [profile, folder];

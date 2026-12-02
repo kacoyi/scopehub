@@ -397,25 +397,26 @@ class HostedSchedulingTests(ProjectFixture):
                     'exit_code': 1 if failed else 0,
                     'log': log.relative_to(self.root).as_posix(), 'log_sha256': harness.file_digest(log)}
 
-        for system, args, break_rust, expected_overlap, expected_reuse in [
-            ('Linux', [], False, True, ['1']),
-            ('Windows', ['--require-windows'], False, True, ['1']),
-            ('Linux', [], True, True, [None]),
-            ('Linux', ['--fail-fast'], False, False, [None]),
-            ('Linux', ['--profile', 'fast'], False, False, []),
-            ('Linux', ['--profile', 'release'], False, False, [None]),
-            ('Windows', ['--task', 'M0-002'], False, False, [None]),
+        for system, event, args, break_rust, expected_overlap, expected_reuse in [
+            ('Linux', 'schedule', [], False, True, ['1']),
+            ('Windows', 'schedule', ['--require-windows'], False, False, ['1']),
+            ('Windows', 'workflow_dispatch', ['--require-windows'], False, False, ['1']),
+            ('Linux', 'workflow_dispatch', [], True, True, [None]),
+            ('Linux', 'workflow_dispatch', ['--fail-fast'], False, False, [None]),
+            ('Linux', 'workflow_dispatch', ['--profile', 'fast'], False, False, []),
+            ('Linux', 'workflow_dispatch', ['--profile', 'release'], False, False, [None]),
+            ('Windows', 'workflow_dispatch', ['--task', 'M0-002'], False, False, [None]),
         ]:
             expected_timeouts = {check['id']: check['timeout_seconds'] for check in catalog['checks']}
             if system == 'Windows':
                 expected_timeouts['python-contracts-workers'] = 25
             build_finished = Event()
             reuse_modes = []
-            with (self.subTest(system=system, args=args, break_rust=break_rust),
+            with (self.subTest(system=system, event=event, args=args, break_rust=break_rust),
                   patch.object(harness.platform, 'system', return_value=system),
                   patch.object(harness, 'ROOT', self.root),
                   patch.object(harness, 'REPORTS', self.root / '.reports'),
-                  patch.object(harness, 'ci_provenance', return_value=provenance),
+                  patch.object(harness, 'ci_provenance', return_value={**provenance, 'event': event}),
                   patch.object(harness, 'tool_version', return_value='fixture'),
                   patch.object(harness, 'maintain_automatically'),
                   patch.object(harness, 'execute', side_effect=execute),
@@ -425,10 +426,14 @@ class HostedSchedulingTests(ProjectFixture):
                   patch.object(sys, 'argv', ['check.py', *args]), redirect_stdout(StringIO()),
                   self.assertRaises(SystemExit)):
                 harness.main()
-            self.assertEqual(expected_overlap, overlap.called)
+            self.assertEqual(expected_overlap, overlap.called, (system, event, args))
             self.assertEqual(expected_reuse, reuse_modes)
             report = read_json(self.root / '.reports/test-report.json')
             self.assertEqual([check['id'] for check in catalog['checks']], [result['id'] for result in report['checks']])
+            if args == ['--require-windows']:
+                outcomes = {row['id']: row['status'] for row in report['checks']}
+                self.assertEqual('passed', outcomes['python-contracts-workers'])
+                self.assertEqual('passed', outcomes['rust-contracts-workers'])
 
 
 class WindowsLaneTests(ProjectFixture):
@@ -445,6 +450,9 @@ class WindowsLaneTests(ProjectFixture):
         for check in catalog['checks'][-2:]:
             check['command'] = ['{python}', '-c', 'import os, sys; sys.exit(int(os.environ.get("SCOPEHUB_FIXTURE_EXIT", 0)))']
         catalog['profiles']['records'] = ['environment', 'project-state', 'dependency-review']
+        catalog['checks'].append(dict(catalog['checks'][0], id='python-product-tests', cadence='task'))
+        catalog['profiles']['product'] = ['environment', 'project-state', 'dependency-review', 'windows-native-build',
+                                          'python-product-tests', 'workspace-timeframe', 'market-recovery']
         catalog_path.write_bytes(json_bytes(catalog))
 
         def git(*args):
@@ -482,8 +490,11 @@ class WindowsLaneTests(ProjectFixture):
 
     def produce(self, profile=None, *, browser_exit=0, recovery_exit=0):
         reports = {}
-        for lane in ('core',) if profile else harness.WINDOWS_LANES:
-            args = ('--profile', profile) if profile else ('--ci-windows-lane', lane)
+        single_lane = profile is not None and profile != 'product'
+        for lane in ('core',) if single_lane else harness.WINDOWS_LANES:
+            args = ('--profile', profile) if profile else ()
+            if not single_lane:
+                args += ('--ci-windows-lane', lane)
             expected_exit = {'browser': browser_exit, 'recovery': recovery_exit}.get(lane, 0)
             with patch.dict(os.environ, {'SCOPEHUB_FIXTURE_EXIT': str(expected_exit)}):
                 code, report = self.run_harness(*args)
@@ -498,7 +509,7 @@ class WindowsLaneTests(ProjectFixture):
                 screenshot.parent.mkdir(parents=True)
                 screenshot.write_bytes(b'synthetic screenshot bytes\n')
                 (screenshot.parents[2] / 'results.json').write_bytes(b'{"synthetic": true}\n')
-            self.assertTrue(ci_artifacts.stage_artifacts(self.root, destination, os.environ, lane=not profile))
+            self.assertTrue(ci_artifacts.stage_artifacts(self.root, destination, os.environ, lane=not single_lane))
             reports[lane] = report
             shutil.rmtree(self.reports)
         return reports
@@ -618,6 +629,19 @@ class WindowsLaneTests(ProjectFixture):
         self.assertEqual(0, code)
         self.assertEqual(original.read_bytes(), (self.reports / original.name).read_bytes())
         self.assertEqual(['dependency-review', 'environment', 'project-state'], report['selection']['checks'])
+
+    def test_product_native_aggregate_uses_each_lane_and_excludes_full_python(self):
+        lanes = self.produce('product')
+        self.assertEqual(['python-product-tests'], lanes['python']['selection']['checks'])
+        self.assertIn('workspace-timeframe', lanes['browser']['selection']['checks'])
+        self.assertIn('market-recovery', lanes['recovery']['selection']['checks'])
+        code, report = self.run_harness('--profile', 'product', '--require-windows',
+                                        '--ci-windows-aggregate', str(self.downloads))
+        self.assertEqual(0, code)
+        self.assertEqual('product', report['selection']['profile'])
+        self.assertEqual('passed', report['integration_gates']['status'])
+        full = next(row for row in report['checks'] if row['id'] == 'python-contracts-workers')
+        self.assertEqual('not_selected', full['reason_code'])
 
     def test_scoped_aggregate_rejects_a_passed_report_omitting_dependency_review(self):
         lanes = self.produce('records')
