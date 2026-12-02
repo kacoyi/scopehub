@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M1-031",
+  "focus_task_id": "M0-210",
   "tasks": [
     {
       "id": "M0-001",
@@ -13253,7 +13253,7 @@
       "id": "M1-031",
       "title": "Run the shared workspace in a native Ubuntu desktop window",
       "milestone": "M1",
-      "status": "active",
+      "status": "done",
       "delivery": "current-contract",
       "depends_on": [
         "M0-052",
@@ -13299,10 +13299,15 @@
         "rust-contracts-workers",
         "dependency-review"
       ],
-      "evidence": [],
-      "next_action": "Capture the native Ubuntu developer journey at the clean upgraded source, including frozen values and an expired grant after reopening. Run the task checks, observe both protected platforms and finish independent review before the owner trial.",
+      "evidence": [
+        {
+          "path": "project/evidence/M1-031-344729ccc13782e0.json",
+          "sha256": "d8957962e0de89655443195ab91108becd5487bf08433422a05a12c5a6567452"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "The source-launched Ubuntu Tauri window completed the native GTK picker, frozen CSV, profile reopen, cleanup and expired-grant journeys on Ubuntu 26.04.1 with WebKitGTK 2.52.6. The original Ubuntu observation was reverified alongside the native Windows build and all task checks in the Windows 11 QA guest. Protected PR run 46791148922 passed on both platforms. Independent source review approved a1d63e591d86dc1a0afbf9adfd50ed8d70c529cc. The owner's physical desktop trial follows protected main verification under Proposal C.",
       "plan": {
         "outcome": "A developer can open the shared ScopeHub workspace on the Ubuntu desktop, select the synthetic chart and exercise the native directory picker in the same window.",
         "change_types": [

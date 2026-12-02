@@ -10979,14 +10979,18 @@
       "source": "RUSTSEC-2024-0429, the retained M1-031 Ubuntu desktop dependency review and the protected-main advisory policy.",
       "observation": "The Ubuntu native development build enables glib 0.18.5 through the Tauri and GTK stack. RustSec reports unsound VariantStrIter methods in that version and a fix in glib 0.20.0. The previous absence-based disposition does not cover this enabled target. Runtime reachability has not been established.",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "task_ids": [
         "M1-031"
       ],
       "regression_checks": [
         "dependency-review"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The Linux window brought the older GTK/glib runtime into the enabled desktop graph.",
+        "correction": "The Ubuntu desktop build now resolves glib 0.22.11. The locked inventory and OSV check passed and the native WebKitGTK window opened with the upgraded dependency.",
+        "prevention": "The dependency review checks the enabled Ubuntu graph and the separately selected Windows and portable targets."
+      },
       "deferral_reason": null
     },
     {
@@ -10994,14 +10998,18 @@
       "source": "RUSTSEC-2024-0370, the retained M1-031 Ubuntu desktop dependency review and the protected-main advisory policy.",
       "observation": "The Ubuntu native development build enables proc-macro-error 1.0.4 through glib-macros. This helper is used when compiling the macro crate. RustSec reports that the project is unmaintained and lists no patched release. The previous absence-based disposition does not cover the development build graph.",
       "severity": "minor",
-      "status": "open",
+      "status": "addressed",
       "task_ids": [
         "M1-031"
       ],
       "regression_checks": [
         "dependency-review"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The original native GTK dependency graph introduced an unmaintained transitive build-time crate.",
+        "correction": "The resolved desktop dependency graph no longer includes proc-macro-error 1.0.4. The dependency inventory, notices and OSV check passed on the tested source.",
+        "prevention": "The locked inventory and the targeted graph regression detect a return of the obsolete dependency."
+      },
       "deferral_reason": null
     },
     {
@@ -11009,7 +11017,7 @@
       "source": "Two isolated native Ubuntu Tauri sessions, one plain pnpm desktop:dev and one explicit development workspace, on candidate 7a421b84fa7d5290c7607329d9dacbb389d4328a (protected base 38066ed33bd343c072e31a574354f2e16b32a6c8).",
       "observation": "Both launches showed the native offline sample entry. Decision notes, Private records and Edit layout appeared only with SCOPEHUB_DESKTOP_WORKSPACE_DEV=1. Running the ordinary Ubuntu development entry therefore hid the local workspace required for daily experience review. Exercise the plain entry and explicit opt-out, while preserving the Windows default and release boundary.",
       "severity": "major",
-      "status": "open",
+      "status": "addressed",
       "task_ids": [
         "M1-031"
       ],
@@ -11017,7 +11025,11 @@
         "rust-contracts-workers",
         "ubuntu-desktop-host"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The default development launcher exposed a sample-only surface until a separate workspace opt-in was set.",
+        "correction": "Plain pnpm desktop:dev opened the native Ubuntu workspace with the default setting. An empty profile started without data, the synthetic CSV published through GTK, and a second process reopened the frozen revision after the source changed. The explicit opt-out kept the reduced sample surface.",
+        "prevention": "The source-bound native field check and the Rust selection tests exercise ordinary launch, explicit opt-out, session cleanup and reopen."
+      },
       "deferral_reason": null
     }
   ]
