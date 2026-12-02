@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "dispositions": [
+    {
+      "head": "eb21a9db4b609d6c45c8fd009417e20ca717f12e",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #61. Reassess frozen-view authoring under M2-013 after the native renderer and workspace admission decisions. Preserve the embedded AI interaction and its tests.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-61"
+    },
+    {
+      "head": "6e76940d93f398e64a77d5d983b92f421be30bcc",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #62. Reassess the isolated drawing-program prototype under M2-003 and M2-013. Retain its runtime and authority tests for comparison when the renderer is selected.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-62"
+    },
+    {
+      "head": "602260e861b1781d79fc1a145bbf4642c5d6da6c",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #63. Use the authored chart coordinate geometry as a comparison in M2-003 before choosing a production renderer.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-63"
+    },
+    {
+      "head": "0ea5876bf2fe2afc065fa2b2c7b470e7cf232a28",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #64. Retain the chart overlay and crosshair continuity scenario for M2-003; its draft extends the superseded renderer stack.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-64"
+    },
+    {
+      "head": "d3c166f980188da1e33a0dec3c3f3734e39f718f",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #65. Retain the accepted-series focus contention scenario for M2-047 and then the selected renderer. Avoid integrating another admission workaround before the shared command path.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-65"
+    },
+    {
+      "head": "13cb83b7d804417a96b11423fb6000cc7a0d99f1",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #66. Retain the narrow-window chart draft scenario for M2-003. Its implementation depends on the parked coordinate and crosshair stack.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-66"
+    },
+    {
+      "head": "d901dc47db79932b1886fc5fc71bb2db865e1d1f",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #68. Retain the native file cancellation and drawing-state case for M2-013. Its historical implementation depends on the parked drawing stack.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-68"
+    },
+    {
+      "head": "da47c566d8e6ed1b928ac626d52d686225f8be91",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #70. Retain saved and reopened editable views as acceptance input for M2-013 after M2-047. The draft depends on the parked drawing stack.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-70"
+    },
+    {
+      "head": "9bde66c4448461c5c8425ee9e77215a3d14db666",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #71. Retain the named synthetic research views as a chart-free comparison for M2-013. Its draft depends on the parked authored-view stack.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-71"
+    },
+    {
+      "head": "d89a332aaa206491d06316e97200a50fd252d920",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #93. Defer profile relocation to M5-001 installation and recovery qualification. Retain the original native profile, persistence and moved-directory checks.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-93"
+    },
+    {
+      "head": "cf1b3b5c3cf76f76bc6b0607bf3bba1237566b5f",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #95. Defer profile identity and journal restoration to M5-001. Retain the original persistence tests and require a new recovery qualification on the then-current product.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-95"
+    },
+    {
+      "head": "e341d1ee170d5f0e262f9bca6ceea1ab6d88e500",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #107. M0-206 owns new comparable Linux and Windows timing evidence. Retain the original timing and partial recovery observations for baseline comparison.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-107"
+    },
+    {
+      "head": "bfde195386aac2321d33402ac17f9e901e6c893b",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #110. M0-206 owns verification overruns and cache measurements. Keep the partial Cargo cache investigation recoverable for the next measured recurrence.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-110"
+    },
+    {
+      "head": "28d467fe6c2e1125d23309b0f1d238fbb4225612",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #137. M2-047 owns a lost offline indicator status and the readback after it. Retain the distinct observation and tests for that architecture decision.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-137"
+    },
+    {
+      "head": "e9ff23ddcf7a2d862337d64104f7a2e5583c5825",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #138. Retain the Windows deadline evidence and original handoff under M0-206 after the protected M0-207 and M0-209 delivery. Re-evaluate any remaining incident on its actual source.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-138"
+    },
+    {
+      "head": "ddd83e28f7ff37366912a4f70aeae67824c61137",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #146. M0-206 owns the measured cost of Windows workspace handoff test setup. Preserve the original file-matrix and deadline tests as comparison.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-146"
+    },
+    {
+      "head": "37605011c3ec950960890d1563ace27a3af58a7d",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #147. M0-206 owns cold startup measurements. Preserve the offline recovery browser setup and require a comparable current failure before adopting it.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-147"
+    },
+    {
+      "head": "09e6410f0e174c117e60f0db6c3a5e071a76bdc1",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #150. M0-209 established the worker-scoped native bridge fixture. M0-206 can reuse the separate private-executable and overlapping-worker evidence if contention recurs.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-150"
+    },
+    {
+      "head": "0b6884dbff2dd2541c3ed2f4cd9d1a4988333570",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #164. M2-047 can use the separate handshake and preview-reply observations when qualifying the import command and its deadline. Keep the original Rust diagnostics recoverable.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-164"
+    },
+    {
+      "head": "531c7af58b390aff40fad045262d9f471734b0e4",
+      "disposition": "superseded",
+      "reason": "Proposal C supersedes the integration order of draft #170. M2-047 owns workspace admission and terminal indicator status observation. Preserve the test distinguishing initial snapshot refusal from an obsolete read.",
+      "recoverable_ref": "refs/scopehub/recovery/proposal-c-20261202/pr-170"
+    }
+  ]
+}

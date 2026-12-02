@@ -822,7 +822,8 @@
         "Correlate interleaved tool calls and terminal outcomes; selection changes, pending confirmations and cancellation preserve attributable committed effects. A first question on an unconfigured model offers configuration or an explicit labeled mock without dispatch.",
         "Exercise portable provider settings, source and purpose disclosure, consent, denial, microphone stop and revocation on Ubuntu with explicit local fixtures. No paid or Windows-only connection is needed for these local cases. Real text and duplex qualification and native credentials retain independent release gates.",
         "Through the normal UI and final request builder, activate a disclosed route once and complete successive ordinary turns and authorized tool calls with no repeated consent. A saved conversation, memory or strategy adds only the exact selected excerpt for its named request and recipient. Exercise edits, cancellation, previous-turn attachments, other users, restore and revoked grants, including a provider conversation handle that would otherwise retain private context.",
-        "Offer only granted local profiling, mapping preview and validation tools. Compare the AI-produced rule with the offline manual rule. The model sees only the selected permitted fields and never receives a credential or authority to execute arbitrary transformations."
+        "Offer only granted local profiling, mapping preview and validation tools. Compare the AI-produced rule with the offline manual rule. The model sees only the selected permitted fields and never receives a credential or authority to execute arbitrary transformations.",
+        "On the active chart, express a request to make rising candles red and falling candles green. Show the actual change on that chart, undo it and reopen the saved choice. A direct edit of the same object must operate on the same settings. Coordinate the spoken version of the same intent with M4-002."
       ],
       "checks": [
         "ai-workflow",
@@ -31204,7 +31205,8 @@
       ],
       "acceptance": [
         "Starting on the default chart, find symbol, period, chart style, Settings and Ask AI at desktop and narrow widths. Retain the usable chart area, full keyboard access and a return path to the same symbol, period and viewport. Compare the measured current layout and candidate under matching conditions.",
-        "Use the current AI entry and return to the chart from an answer. Evaluate the placement of ordinary conversation alongside the chart separately from host-owned confirmation. Record the chosen placement, reason and consumer regression in the workbench design reference. Verify refusal or dismissal without authorizing a new action."
+        "Use the current AI entry and return to the chart from an answer. Evaluate the placement of ordinary conversation alongside the chart separately from host-owned confirmation. Record the chosen placement, reason and consumer regression in the workbench design reference. Verify refusal or dismissal without authorizing a new action.",
+        "Compare the native default chart beside TradingView Supercharts at matching viewport, theme and chart state. Locate the same common controls and edit a visible object in place. Directly move a pane and resize it by its divider. Keep secondary research actions discoverable in context. Retain the observed owner trial separately from the comparison and report differences."
       ],
       "checks": [
         "ui-build",
@@ -34142,7 +34144,7 @@
       "id": "M0-210",
       "title": "Timebox governance subtraction and qualify structured independent review",
       "milestone": "M0",
-      "status": "planned",
+      "status": "blocked",
       "depends_on": [
         "M0-208",
         "M0-209"
@@ -34176,8 +34178,8 @@
         "python-contracts-workers"
       ],
       "evidence": [],
-      "next_action": "During the M1-031 owner trial wait, timebox the first independent subtraction. Qualify the review stop and structured producer before retiring its predecessor.",
-      "blocker": null,
+      "next_action": "The first M1-031 owner trial produced product feedback on chart hierarchy and direct editing. Follow M2-043 and M4-001 for that experience. Keep the structured intake parked unless post-trial evidence shows a concrete failure in the shipped producer. The hard-stop implementation, Herdr retirement and closure of the recoverable draft heads remain open.",
+      "blocker": "Independent Gemini third-return disposition parks the experimental structured intake through the Ubuntu owner trial. Reconsider it only with observed post-trial pain in the shipped review intake.",
       "closure_reason": null,
       "delivery": "current-contract",
       "plan": {
@@ -34193,14 +34195,26 @@
           "scripts/herdr.py",
           "scripts/check_architecture.py",
           "AGENTS.md",
-          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json",
+          "The twenty pre-Phase-1 internal drafts were read at their exact heads. Recovery bundle recovery/proposal-c-phase1-draft-heads-6bf3ddfc/draft-heads.bundle (SHA-256 7ee18a640030ed7cd0677aafe064b43cd4f0aa1ec96b5235c47303f0803799e1) was fetched into an empty repository and all twenty commits verified. contracts/reviews/2026-12-02-proposal-c-draft-dispositions.json assigns each historical proposal a current follow-up. Six named merged worktrees were retired after verified original files, Git ancestry and final zero-use host checks; recovery manifests are under worktrees/<original-head> in the development archive.",
+          "The exact experimental intake and original decision ledger are retained at 3a82ae6cce0d481d7519d2a49e78ef2f8760d9b3 in observations/M0-210-e7de02ad/parked-original.bundle (SHA-256 e6ed66adc2ebfdcc0e8e6b772ed02eb005b2917c72abb7e566fe521a6d925063), verified in an empty repository. The operational outcome uses the unchanged protected intake."
         ],
         "hypotheses": [
-          "An enforced return limit and qualified structured reviews can retire repeated tooling work while retaining historical evidence."
+          "An enforced return limit and qualified structured reviews can retire repeated tooling work while retaining historical evidence.",
+          "A four-field verdict inside a retained completed provider message can reuse the existing source, observation, timestamp and retry checks. An unbound output file alone cannot establish the returning turn. Stop this slice before changing historical decisions, branch operations or product behavior.",
+          "Tooling reassessment after the consecutive independent returns on 33907f5c and b03609d0: simplify. The complete structured field already binds the public observation. Remove the display-oriented character filter that rejected a quoted filename containing an ideographic space. Replay that original Unicode filename, the withheld restart qualification and legacy receipts once. A third substantive return stops changes to this proposal pending independent cross-model disposition.",
+          "Third-return cross-model disposition on e7de02ade9d36c271211b7e86d135f49e8b0ad05: park. Gemini 4 Neon High, conversation 7065358a-f045-46a1-8726-61fdcdb7106e, confirmed that folded text could equate different Unicode filenames across receipt formats and leave a superseded approval current. Withdraw the unshipped producer, keep existing receipt verification and stop proposals during the owner trial. Reopen only on concrete post-trial need, with a fresh contradictory rejection across the two formats replacing the intervening approval and an exact original replay staying inert. Original disposition SHA-256 b68630487c9122f871d1af8b94b05f0bcd5cb1b10f1170963320b6d3824daeaa. The three original request/decision pairs are retained intact in contracts/reviews/2026-12-02-parked-structured-decisions.json."
         ],
         "risks": [
           {
             "failure": "A review or ledger cutover could break historical task and evidence references.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          },
+          {
+            "failure": "Quoted approval, a shortened observation, an incomplete output or a copied response for another source could misrepresent or supersede a pending or rejected decision.",
             "checks": [
               "project-state",
               "python-contracts-workers"
@@ -34218,7 +34232,8 @@
             "scripts/project.py",
             "scripts/check_architecture.py",
             "project/delivery.json",
-            "AGENTS.md"
+            "AGENTS.md",
+            "tests/project/test_review_acceptance.py"
           ],
           "rules": [
             {

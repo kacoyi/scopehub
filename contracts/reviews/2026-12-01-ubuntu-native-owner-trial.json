@@ -1,0 +1,38 @@
+{
+  "kind": "owner_product_experience_decision",
+  "local_date": "2026-12-01",
+  "source_commit": "6bf3ddfcd425f449e65c543ced09abff66727138",
+  "entry": "pnpm desktop:dev on the integrated Ubuntu native host",
+  "extends": "contracts/reviews/2026-11-22-desktop-design-reference.json",
+  "contract": "contracts/workbench-v1.json#/design_reference",
+  "owner_observations": [
+    "The purpose of Decision notes, Private records and Ask AI was unclear from the visible entry points. The owner noticed different colors and layout from TradingView.",
+    "Entering Edit layout and locating a control in another surface feels indirect. The owner expects to move the visible object with the mouse or tell AI what to change."
+  ],
+  "owner_direction": [
+    "Use TradingView Desktop and Supercharts as the baseline for information architecture, interaction and visual design. Shared parts should match. Apply the same hierarchy and contextual affordances to ScopeHub-specific work.",
+    "Support typing or speaking an intended change, such as rising candles red and falling candles green. Provide direct manipulation at the visible object for people who prefer a mouse, including dragging a pane."
+  ],
+  "next_demonstration": [
+    "Compare equally sized native and reference chart views with the same theme and state. Inspect hierarchy, colors and spacing and follow shared actions.",
+    "On the native chart, drag and resize a pane directly; change candle colors at the object and through a typed instruction, observe the visible change, undo and verify the saved choice on reopen. Qualify the spoken path with the separately configured voice task.",
+    "Ask what the current chart shows, save a judgment with its evidence and recover a private reference in context. Verify that a private excerpt is disclosed only when the user selects it for that turn."
+  ],
+  "trial_scope": "The owner reported these interaction and visual observations. Automated import, cancellation and reopen measurements are recorded separately in M1-031; the owner did not report outcomes for those individual steps.",
+  "task_ids": [
+    "M2-043",
+    "M2-003",
+    "M2-013",
+    "M4-001",
+    "M4-002"
+  ],
+  "public_references": [
+    "https://www.tradingview.com/support/solutions/43000746464-getting-started-with-supercharts/",
+    "https://www.tradingview.com/support/solutions/43000748166-how-to-configure-your-supercharts/"
+  ],
+  "engineering_observation": {
+    "existing_requirement": "contracts/workbench-v1.json#/design_reference/comparison requires an identified reference surface and matched window, scale, theme and input for one visible task. The 2026-11-22 owner decision already included settings and AI.",
+    "current_coverage": "M1-031 certified the native host and its import/reopen behavior. In tests/ui/workspace-layout.spec.mjs the layout and notes journeys activate controls by their known names. They verify reachability and state once found. These observations do not measure unaided discovery or compare native hierarchy and colors with the reference.",
+    "next_product_evidence": "Give the user a goal without naming a control. Retain the matched native/reference views, where the first action occurred and whether the expected edit appeared on the actual chart. Qualify the typed and direct edit against the same saved state and reopening; voice follows M4-002. Preserve a usable manual and keyboard path with no model connected."
+  }
+}
