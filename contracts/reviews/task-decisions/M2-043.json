@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "task_id": "M2-043",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "6e33b4f491283a58eec7aa55881e58ff44a5ab4e",
+      "scope": "Review the native default-chart question, evidence return, and protected setup.",
+      "supersedes": null,
+      "requested_at": "2026-12-02T06:35:31.883826+00:00",
+      "request_id": "0ef6cb5dff3ff67671bfb5968afd3c29bbf996ba162ef624b065f42c0fac3996",
+      "evidence_sha256": "dc5a16c2476191feb7ff89741dbe100a7886c2b5db477d274ae5ee7f0490a9ce"
+    }
+  ]
+}
