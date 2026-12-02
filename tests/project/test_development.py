@@ -28,7 +28,8 @@ class ProductHistoryContextTests(unittest.TestCase):
         order = ('M1-050', 'M0-209', 'M1-031', 'M0-210')
         project['ledger']['focus_task_id'] = 'M4-001'
         project['tasks']['M0-208']['status'] = 'done'
-        for index in (0, 1, 3):
+        project['tasks']['M0-212']['status'] = 'planned'
+        for index in range(len(order)):
             key = order[index]
             with self.subTest(task=key), patch('scripts.project.load_project', return_value=project):
                 for pos, task_id in enumerate(order):
@@ -49,6 +50,34 @@ class ProductHistoryContextTests(unittest.TestCase):
                     if phase == 'verify':
                         self.assertIn('--source', context['review_handoff']['launch'])
                         self.assertNotIn('project:herdr', context['review_handoff']['launch'])
+
+    def test_recorded_owner_trial_routes_the_chart_question_and_preserves_the_tooling_stop(self):
+        root = Path(__file__).resolve().parents[2]
+        project = load_project(root)
+        tasks = project['tasks']
+        for key in ('M0-208', 'M1-050', 'M0-209', 'M1-031', 'M0-212'):
+            tasks[key]['status'] = 'done'
+        tasks['M2-043']['status'] = 'planned'
+        tasks['M0-210']['status'] = 'blocked'
+        project['ledger']['focus_task_id'] = 'M0-210'
+        with patch('scripts.project.load_project', return_value=project):
+            state = workfront(root)
+            self.assertEqual('M2-043', state['ready_task_ids'][0])
+            state.update(unresolved_feedback=[], feedback_needing_assignment=[], retained_failures={},
+                         periodic_reviews=[], verification_budget={})
+            overview = status_view(state, overview=True, read_only=True)
+            self.assertEqual('M2-043', overview['focus']['id'])
+            self.assertEqual('M2-043', overview['next']['id'])
+            context = task_context(root, read_only=True)
+            self.assertEqual('M2-043', context['task']['id'])
+            self.assertTrue(context['task']['plan']['independent_review'])
+            self.assertIn('default-chart-question', [case['id'] for case in context['scenarios']])
+            self.assertIn('ubuntu-owner-chart-hierarchy-and-direct-editing',
+                          [item['id'] for item in context['feedback']])
+            tasks['M2-043']['status'] = 'done'
+            project['ledger']['focus_task_id'] = 'M0-196'
+            self.assertEqual('M0-196', task_context(root, read_only=True)['task']['id'])
+            self.assertEqual('blocked', tasks['M0-210']['status'])
 
     def test_directory_scope_routes_history_through_implementation_entrypoints(self):
         root = Path(__file__).resolve().parents[2]

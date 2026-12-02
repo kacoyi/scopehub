@@ -4,7 +4,7 @@ Read the applicable ancestor `AGENTS.md` files. Follow `engineering-contract-v1.
 
 ## Start a product task
 
-For Proposal C, read `contracts/reviews/2026-12-01-proposal-c-execution-handoff.json` before dispatch. Begin at the first unfinished step in its phase order. For M1-050 use the amended numeric acceptance in `/phase_0/M1-050` and align the task plan at activation. The old OR predicate in task context is a disproved hypothesis.
+For Proposal C, follow `pnpm project:status --overview` and `contracts/reviews/2026-12-01-proposal-c-execution-handoff.json`. After the native trial, `contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json#/post_trial_handoff` records the structured intake stop and the next chart question. Use the ordinary task context for its scenario and owner observations.
 
 1. Run `pnpm project:status --overview`, then `pnpm project:context <task-id>`. Use `pnpm project:brief` for delivered capabilities and `pnpm project:source <path> <json-pointer>` to follow authoritative rules. Use `--detail` for the full records and `--phase verify|handoff` at those stages. For a read-only review in an installed environment, start with `./.venv/bin/python -B scripts/project.py status --overview --read-only` (Windows `./.venv/Scripts/python.exe`). Follow its pinned-interpreter links.
 2. Read the task scope, direct findings, and shared product history in ordinary implementation context. Follow the historical record to its observation, original evidence and consumer check. Confirm which code was involved. Inspect the actual implementation and the relevant scenario in `project/delivery.json#/scenarios`.

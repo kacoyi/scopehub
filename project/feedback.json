@@ -11031,6 +11031,77 @@
         "prevention": "The source-bound native field check and the Rust selection tests exercise ordinary launch, explicit opt-out, session cleanup and reopen."
       },
       "deferral_reason": null
+    },
+    {
+      "id": "structured-review-observation-omits-restart-finding",
+      "source": "Independent M0-210 decision fc1190193c5f3eb202f778e93972c169e7c1f272703a1de8e44225cc468e17c6 on 33907f5c9eef742090299838d8ae7159637d9b6b.",
+      "observation": "Selecting only the part ending at 9 a.m. from a structured reviewer observation omitted its finding that a saved row disappeared after restart. The ordinary intake accepted this shortened public record while a request was pending. On b03609d0 the original qualification survived a retry, but a second independent review found a complete observation was rejected because a quoted filename contained an ideographic space (U+3000). On e7de02ad a new rejection for market session.csv was treated as a replay of a legacy response for the distinct market\u3000session.csv, keeping an intervening approval current. The unshipped producer was parked by the independent third-return disposition; a future attempt must cover this mixed-format sequence.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M0-210"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "ubuntu-owner-chart-hierarchy-and-direct-editing",
+      "source": "First owner trial of the native Ubuntu workspace on protected main 6bf3ddfcd425f449e65c543ced09abff66727138. See contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json.",
+      "observation": "The default chart uses unfamiliar placement and colors. The purposes of Decision notes, Private records and Ask AI were unclear. The owner expects shared TradingView controls to match, auxiliary features to follow the same hierarchy and layout changes to be available directly at the object.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M2-043",
+        "M2-003",
+        "M2-013"
+      ],
+      "regression_checks": [
+        "market-workflow",
+        "workspace-layout",
+        "workbench-renderer-probe",
+        "chart-free-workbench"
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "ubuntu-owner-ai-and-manual-chart-editing",
+      "source": "First owner trial of the native Ubuntu workspace on protected main 6bf3ddfcd425f449e65c543ced09abff66727138. See contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json.",
+      "observation": "The owner expects to type or say that rising candles should be red and falling candles green, or to drag the object directly, without having to find it in a separate layout editor. A visible chart change, undo and reopening the same choice will distinguish action from a text-only answer.",
+      "severity": "major",
+      "status": "open",
+      "task_ids": [
+        "M4-001",
+        "M4-002",
+        "M2-013"
+      ],
+      "regression_checks": [
+        "ai-workflow",
+        "workspace-layout",
+        "configured-voice-session"
+      ],
+      "resolution": null,
+      "deferral_reason": null
+    },
+    {
+      "id": "native-trial-cold-start-selects-parked-tooling",
+      "source": "Read-only ordinary status on 6bf3ddfcd425f449e65c543ced09abff66727138 and native-trial outcome 4e5f284d6ac0676a70a80be3b34d9cfb7bec2c41, followed by the default task context.",
+      "severity": "minor",
+      "status": "open",
+      "observation": "After the owner tried the native window and the structured intake was parked, overview still selected M0-210 and described the trial as pending. The default task context also selected M0-210. An explicit M2-043 context worked.",
+      "task_ids": [
+        "M0-212"
+      ],
+      "regression_checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }
