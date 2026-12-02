@@ -11,7 +11,8 @@
   ],
   "owner_direction": [
     "Use TradingView Desktop and Supercharts as the baseline for information architecture, interaction and visual design. Shared parts should match. Apply the same hierarchy and contextual affordances to ScopeHub-specific work.",
-    "Support typing or speaking an intended change, such as rising candles red and falling candles green. Provide direct manipulation at the visible object for people who prefer a mouse, including dragging a pane."
+    "Support typing or speaking an intended change, such as rising candles red and falling candles green. Provide direct manipulation at the visible object for people who prefer a mouse, including dragging a pane.",
+    "Development owns everyday placement, interaction, visual design and interface wording, including error messages. Use the TradingView reference for shared work and apply its conventions to ScopeHub-specific tasks. Bring the owner a product choice only when the agreed direction leaves a consequential tradeoff unresolved."
   ],
   "next_demonstration": [
     "Compare equally sized native and reference chart views with the same theme and state. Inspect hierarchy, colors and spacing and follow shared actions.",
@@ -33,6 +34,11 @@
   "engineering_observation": {
     "existing_requirement": "contracts/workbench-v1.json#/design_reference/comparison requires an identified reference surface and matched window, scale, theme and input for one visible task. The 2026-11-22 owner decision already included settings and AI.",
     "current_coverage": "M1-031 certified the native host and its import/reopen behavior. In tests/ui/workspace-layout.spec.mjs the layout and notes journeys activate controls by their known names. They verify reachability and state once found. These observations do not measure unaided discovery or compare native hierarchy and colors with the reference.",
-    "next_product_evidence": "Give the user a goal without naming a control. Retain the matched native/reference views, where the first action occurred and whether the expected edit appeared on the actual chart. Qualify the typed and direct edit against the same saved state and reopening; voice follows M4-002. Preserve a usable manual and keyboard path with no model connected."
+    "default_chart_design": {
+      "navigation": "Keep symbol, interval, chart type and saved layouts in the chart toolbar, drawing and manipulation tools on the left, and inspection and research in the right rail. Put chart appearance in Settings and expose the same settings from the selected series. Gather saved judgments and private material under research. Offer recording a judgment from the chart or evidence it concerns.",
+      "interaction": "Ordinary AI conversation opens alongside the chart with the selected chart context visible. A user may change an object directly or describe the same change to AI. Preserve the current instrument, interval and viewport on return. Keep disclosure of a selected private excerpt and other protected actions in their existing explicit review flow.",
+      "appearance_and_copy": "Compare the shared controls, hierarchy, spacing, contrast and color roles at matching sizes and themes. Express status in the user's terms at the affected object. On failure, say which action was affected, what is known about its result and what the available recovery action does. For an uncertain save, offer to check the result before proposing a new write. Show setup guidance for an unconfigured model."
+    },
+    "next_product_evidence": "The implementing AI compares the native chart with the identified reference. An independent reviewer takes a task goal without a button name, exercises the ordinary keyboard and pointer paths at wide and narrow sizes, and checks the visible result, wording, recovery and return to the same chart. Record those observations separately from voluntary owner feedback. Qualify the typed and direct edit against the same saved state and reopening in the relevant editing slice. Voice follows M4-002."
   }
 }

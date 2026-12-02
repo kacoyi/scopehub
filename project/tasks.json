@@ -31216,7 +31216,7 @@
         "model-connection-workflow"
       ],
       "evidence": [],
-      "next_action": "Replay the existing toolbar and AI entry in a populated default chart at wide and narrow widths. Identify the first concrete access or crowding problem and compare the smallest change.",
+      "next_action": "Use the native trial design to place chart controls, research and ordinary AI conversation. Compare the current and candidate chart at matched wide and narrow widths. Have the independent reviewer open a chart question from a task goal, inspect the setup or failure wording and return to the same chart.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -31230,6 +31230,7 @@
           "apps/desktop/ui/src/style.css",
           "apps/desktop/ui/src/model-chat.tsx",
           "contracts/workbench-v1.json",
+          "contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json",
           "tests/ubuntu-preview/preview.spec.mjs"
         ],
         "hypotheses": [
