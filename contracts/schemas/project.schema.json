@@ -852,6 +852,7 @@
               "observation_version": { "const": 2 },
               "kind": {
                 "enum": [
+                  "ubuntu-desktop-host",
                   "ubuntu-workspace-observation",
                   "physical-windows-workspace"
                 ]

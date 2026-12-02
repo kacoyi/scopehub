@@ -13271,7 +13271,10 @@
         "Cargo.lock",
         "project/dependencies.json",
         "scripts/dependencies.py",
-        "project/dependency-inventory.json"
+        "project/dependency-inventory.json",
+        "contracts/schemas/project.schema.json",
+        "pnpm-lock.yaml",
+        "THIRD_PARTY_NOTICES"
       ],
       "decision_refs": [
         "0001",
@@ -13297,7 +13300,7 @@
         "dependency-review"
       ],
       "evidence": [],
-      "next_action": "Verify the merged native Ubuntu launcher through unconfigured entry, labeled sample, native cancellation and selection, frozen CSV, shutdown, expired grant and profile reopen. Bind the native observation, qualify the current dependency graph and Windows build, integrate PR #36, then invite the owner to the physical trial.",
+      "next_action": "Capture the native Ubuntu developer journey at the clean upgraded source, including frozen values and an expired grant after reopening. Run the task checks, observe both protected platforms and finish independent review before the owner trial.",
       "blocker": null,
       "closure_reason": null,
       "plan": {
@@ -13313,10 +13316,12 @@
           "scripts/verification_evidence.py",
           "contracts/decisions/0024-native-ubuntu-development.json",
           "project/delivery.json",
-          "contracts/decisions/0029-supervised-native-windows-workspace-acl.json"
+          "contracts/decisions/0029-supervised-native-windows-workspace-acl.json",
+          "contracts/reviews/2026-12-01-proposal-c-execution-handoff.json"
         ],
         "hypotheses": [
-          "The existing Rust operation bridge and React workspace can run on the WebKitGTK backend with a platform-specific Cargo feature."
+          "The existing Rust operation bridge and React workspace can run on the WebKitGTK backend with a platform-specific Cargo feature.",
+          "The Tauri 2.13 and rfd 0.18 GTK 3 bindings can remove the two Ubuntu advisory packages at their affected versions while preserving the native Windows build. A missing field observation must remain unverified."
         ],
         "risks": [
           {
@@ -13360,6 +13365,14 @@
               "ubuntu-desktop-host",
               "windows-native-build"
             ]
+          },
+          {
+            "failure": "The desktop update could change native picker results, the signed-in scope of the existing workspace, or its frozen CSV after restart. Exercise the same grant before and after restart using synthetic data, observe cancellation and worker exit, and verify the actual Windows build. The existing M2-047 delayed readback observations remain assigned there.",
+            "checks": [
+              "ubuntu-desktop-host",
+              "rust-contracts-workers",
+              "windows-native-build"
+            ]
           }
         ],
         "rollback": "Revert the native Linux entry and its build configuration together. Preserve original evidence and the existing local workspace format.",
@@ -13373,7 +13386,10 @@
             "apps/desktop/src-tauri/src/bridge.rs",
             "package.json",
             "scripts/verification_evidence.py",
-            "scripts/dependencies.py"
+            "scripts/dependencies.py",
+            "apps/desktop/src-tauri/Cargo.toml",
+            "apps/desktop/ui/package.json",
+            "project/checks.json"
           ],
           "rules": [
             {
@@ -13402,7 +13418,8 @@
           ],
           "change": [
             "Enable the native Ubuntu source command through an opt-in Cargo feature alongside the shared Rust bridge.",
-            "Include the Ubuntu development target in advisory scope checks alongside Windows and portable builds."
+            "Include the Ubuntu development target in advisory scope checks alongside Windows and portable builds.",
+            "Use published Tauri 2.13 and rfd 0.18 on the existing desktop hosts, with glib 0.22 and a matched JavaScript API. Qualify the next npm resolution with supported pnpm 11.29, the frozen lock, UI build and both hosted bootstraps. Keep historical verification readable."
           ],
           "data_plan": "Use an isolated local profile and explicit synthetic fixtures for development observation. Keep the existing persistence and permission lifetimes.",
           "cleanup": "Retain the Vite browser test path under its existing scope. Stop task-owned workers and release session grants when the native host exits."

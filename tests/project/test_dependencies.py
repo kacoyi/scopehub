@@ -89,6 +89,9 @@ class DependencyTests(unittest.TestCase):
         for item in [('npm', '@rolldown/binding-win32-x64-msvc'), ('crates.io', 'glib'), ('PyPI', 'mypy')]:
             self.assertIn(item, ids)
         self.assertNotIn(('PyPI', 'rfc3987'), ids)
+        locked = {review.key(item) for item in self.packages}
+        self.assertNotIn(('crates.io', 'glib', '0.18.5'), locked)
+        self.assertNotIn(('crates.io', 'proc-macro-error', '1.0.4'), locked)
         review.validate_inventory(self.root, self.policy, self.packages)
 
     def test_mutated_lock_missing_notice_and_unknown_license_cannot_pass(self):
@@ -190,10 +193,6 @@ class DependencyTests(unittest.TestCase):
              'advisory': 'GHSA-qwgh-2vcv-g2f7'},
             {'ecosystem': 'npm', 'name': 'picomatch', 'version': '4.0.7',
              'advisory': 'GHSA-fc5q-39xc-vjpf'},
-            {'ecosystem': 'crates.io', 'name': 'glib', 'version': '0.18.5',
-             'advisory': 'RUSTSEC-2024-0429'},
-            {'ecosystem': 'crates.io', 'name': 'proc-macro-error', 'version': '1.0.4',
-             'advisory': 'RUSTSEC-2024-0370'},
         ]
         graph = subprocess.CompletedProcess([], 0, stdout='', stderr='')
         for finding in (None, *findings):
@@ -217,6 +216,7 @@ class DependencyTests(unittest.TestCase):
             self.assertEqual([], result['reviewed_findings'])
             queried = {review.key(package) for package in query.call_args.args[0]}
             self.assertTrue({review.key(finding) for finding in findings} <= queried)
+            self.assertTrue({review.key(package) for package in self.packages} <= queried)
 
     def test_target_scope_change_or_failed_graph_cannot_keep_an_exception(self):
         expected_selections = [

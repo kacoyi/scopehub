@@ -30,6 +30,10 @@ UBUNTU_SURFACE = 'native-ubuntu-tauri-webkitgtk'
 WORKBENCH_EDIT = {'workbench-edit', 'workbench-recover', 'workbench-reopen'}
 OWNER_WORKBENCH_ACTIONS = {'workbench-from-blank', 'workbench-edit', 'workbench-refresh', 'workbench-reopen'}
 FIELD_ACTIONS = {
+    'ubuntu-desktop-host': {
+        'unconfigured-entry', 'sample', 'folder-cancel', 'folder-select', 'frozen-csv',
+        'profile-reopen', 'worker-cleanup', 'expired-folder-grant',
+    },
     'physical-windows-workspace': {
         'unconfigured-entry',
         'sample',
@@ -221,13 +225,22 @@ def field_host(record):
         if record.get('surface') != UBUNTU_SURFACE:
             raise ProjectError('Expected the native Ubuntu Tauri/WebKitGTK workspace.')
         native_ubuntu(record.get('host'))
+        if record['kind'] == 'ubuntu-desktop-host':
+            native_ubuntu(record.get('reopened_host'))
+            if record['reopened_host']['process_id'] == record['host']['process_id']:
+                raise ProjectError('Expected a new ScopeHub process after the native window closed.')
 
 
 def hosted_field_record(obs):
     if isinstance(obs, dict) and (obs.get('screenshot_scope') != 'synthetic' or obs.get('sharing_scope') != 'redacted'):
         raise LocalFieldObservation('Hosted field observations require synthetic screenshots and an explicitly redacted summary.')
     windows = isinstance(obs, dict) and obs.get('kind') == 'physical-windows-workspace'
-    field_metadata = {'host', 'observation_version', 'ubuntu_reviewed_commit' if windows else 'external_sessions'}
+    kind_field = {
+        'physical-windows-workspace': 'ubuntu_reviewed_commit',
+        'ubuntu-workspace-observation': 'external_sessions',
+        'ubuntu-desktop-host': 'reopened_host',
+    }[obs['kind']]
+    field_metadata = {'host', 'observation_version', kind_field}
     redacted_fields(obs, SOURCE_FIELDS | field_metadata | {'kind', 'operator', 'observed_at', 'surface', 'actions',
                                                           'screenshots', 'screenshot_scope', 'sharing_scope'})
     current_workbench_observation(obs)
@@ -235,6 +248,8 @@ def hosted_field_record(obs):
     observed_actions(obs, FIELD_ACTIONS[obs['kind']], complete=True, redacted=True)
     if 'host' in obs:
         redacted_fields(obs['host'], WINDOWS_HOST_FIELDS if windows else UBUNTU_HOST_FIELDS)
+    if 'reopened_host' in obs:
+        redacted_fields(obs['reopened_host'], UBUNTU_HOST_FIELDS)
     field_host(obs)
     if 'external_sessions' in obs:
         redacted_fields(obs['external_sessions'], {'text', 'voice', 'cli', 'desktop'})
@@ -294,7 +309,7 @@ def field_observation(root, key, reports_root=None, *, hosted=False):
             for receipt in receipts
         ):
             raise ProjectError('No matching Ubuntu observation for this execution snapshot')
-    else:
+    elif key == 'ubuntu-workspace-observation':
         statuses = obs.get('external_sessions', {})
         if not isinstance(statuses, dict) or any(
             statuses.get(name) not in {'observed-separately', 'pending'}

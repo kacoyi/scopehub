@@ -9,7 +9,7 @@
     "build": "node ../../../tests/localization/check-catalogs.mjs && tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.12.3",
+    "@tauri-apps/api": "2.13.0",
     "lightweight-charts": "5.2.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
