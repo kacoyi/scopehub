@@ -39,6 +39,26 @@
       "requested_at": "2026-12-02T06:57:41.605988+00:00",
       "request_id": "ce265f5e02a05535880727d4e1eb156111a48af0321392d1dac0c9ed26745b12",
       "evidence_sha256": "31e84b2c0ed7d336f210f10f91f6ddd8029ef15613335ec9bdb4601e512c9a5a"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "384ff4e208f45db451f810dfc88ee476db269d00",
+      "verdict": "approved",
+      "decision": "APPROVE M2-043 384ff4e208f45db451f810dfc88ee476db269d00",
+      "scope": "APPROVE M2-043 384ff4e208f45db451f810dfc88ee476db269d00",
+      "observation": "The selected 09:08 candle remained pointer-inspectable at both native window widths, and closing the question restored the original chart pixels and keyboard focus.",
+      "reviewer": "Independent native visual and interaction reviewer in a separate Codex session",
+      "original_sha256": "f970714ed801c92e7d78c4171448097db849bf4e9a667fe462f984372330a18a",
+      "response_id": "a57ff3177f4d4dae7ea0bf2aa54ec8f1ad7b0efd61d7f9492991117d43f9a6af",
+      "response_sha256": "b4ec069d29ea50638dba58e10cda3c71820dad962d08f88bd7d0cfa3fa9a2432",
+      "legacy_response_sha256": "c21899caa5026adf5542003dab2e5d3815ed2e2f74cf039f3ddbd83b4e9e7020",
+      "observation_body_sha256": "6fd4aee2deb4c91c188428ee8aca9c64b42796aeea5bb50cb2f3ad200219d04c",
+      "event": {
+        "id": "msg_092d401367fa957b016b0fc50d612887d0aad42f0a64f4a38b",
+        "timestamp": "2026-12-02T07:13:24.677Z"
+      },
+      "supersedes": "ce265f5e02a05535880727d4e1eb156111a48af0321392d1dac0c9ed26745b12",
+      "evidence_sha256": "0b51f5b41ff856d5e8506011b3f12e5ea2db3523d85e3cdf39ed1403bde0dc81"
     }
   ]
 }
