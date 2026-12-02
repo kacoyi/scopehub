@@ -30,6 +30,15 @@
       },
       "supersedes": "0ef6cb5dff3ff67671bfb5968afd3c29bbf996ba162ef624b065f42c0fac3996",
       "evidence_sha256": "f4817bbbab2b5bc6e1efaa04eef40f7fb40693b71ef5f0346ec37bda1cf2cd40"
+    },
+    {
+      "kind": "request",
+      "source_commit": "384ff4e208f45db451f810dfc88ee476db269d00",
+      "scope": "Recheck the selected native edge candle during a chart question and its original viewport on return.",
+      "supersedes": "3bcab24a6777d8a2d1ef09f9a242201d9662b9a75f35029a2aa69e56a34b25b0",
+      "requested_at": "2026-12-02T06:57:41.605988+00:00",
+      "request_id": "ce265f5e02a05535880727d4e1eb156111a48af0321392d1dac0c9ed26745b12",
+      "evidence_sha256": "31e84b2c0ed7d336f210f10f91f6ddd8029ef15613335ec9bdb4601e512c9a5a"
     }
   ]
 }
