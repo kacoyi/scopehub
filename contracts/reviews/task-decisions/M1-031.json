@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "task_id": "M1-031",
+  "events": [
+    {
+      "kind": "decision",
+      "source_commit": "a1d63e591d86dc1a0afbf9adfd50ed8d70c529cc",
+      "verdict": "approved",
+      "decision": "APPROVED M1-031 a1d63e591d86dc1a0afbf9adfd50ed8d70c529cc",
+      "scope": "APPROVED M1-031 a1d63e591d86dc1a0afbf9adfd50ed8d70c529cc",
+      "observation": "The locked Ubuntu graph uses glib 0.22.11, both affected versions are absent, and the Windows and portable graphs exclude GTK.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "9cc73f1ec3fbef5a66ba66360410b8ca9c99fbf6125d82921979bc4acbbd918f",
+      "response_id": "f5c5b45362b8c76e8a93fe74d592636a27d5f2621e51678c5e6918bee8733143",
+      "response_sha256": "aebae2100bfc4dfe4e9cb0726c700b076446b2b167d136d2f60bd19e62713971",
+      "legacy_response_sha256": "ce272c9f5563b50cad7dfba37fa8bd8a66e67e1519c3622edac0629180154bbe",
+      "observation_body_sha256": "3e5ef186bd91389eb25d68195b42aa4c80e697c787dfb197bd572449aee61ff3",
+      "event": {
+        "id": "msg_0e194a80d07e14b1016b0f7d4e7d2087d095e6904d782dde21",
+        "timestamp": "2026-12-02T02:07:14.998Z"
+      },
+      "supersedes": null,
+      "evidence_sha256": "4306079bdc379523df7b619b4cd8abb24da19d870d1936966f9b945159647897"
+    }
+  ]
+}

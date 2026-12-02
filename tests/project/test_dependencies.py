@@ -89,6 +89,9 @@ class DependencyTests(unittest.TestCase):
         for item in [('npm', '@rolldown/binding-win32-x64-msvc'), ('crates.io', 'glib'), ('PyPI', 'mypy')]:
             self.assertIn(item, ids)
         self.assertNotIn(('PyPI', 'rfc3987'), ids)
+        locked = {review.key(item) for item in self.packages}
+        self.assertNotIn(('crates.io', 'glib', '0.18.5'), locked)
+        self.assertNotIn(('crates.io', 'proc-macro-error', '1.0.4'), locked)
         review.validate_inventory(self.root, self.policy, self.packages)
 
     def test_mutated_lock_missing_notice_and_unknown_license_cannot_pass(self):
@@ -213,21 +216,30 @@ class DependencyTests(unittest.TestCase):
             self.assertEqual([], result['reviewed_findings'])
             queried = {review.key(package) for package in query.call_args.args[0]}
             self.assertTrue({review.key(finding) for finding in findings} <= queried)
+            self.assertTrue({review.key(package) for package in self.packages} <= queried)
 
     def test_target_scope_change_or_failed_graph_cannot_keep_an_exception(self):
-        # Isolate target-absence guards from independently tested primary ranges.
-        policy = {**self.policy, 'advisory_dispositions': [item for item in self.policy['advisory_dispositions']
-                                                        if item['scope_guard'] == 'absent-from-supported-builds']}
+        expected_selections = [
+            ['--workspace', '--target', 'x86_64-pc-windows-msvc'],
+            ['--package', 'scopehub-desktop', '--features', 'ubuntu-desktop', '--target', 'x86_64-unknown-linux-gnu'],
+            ['--workspace', '--exclude', 'scopehub-desktop', '--target', 'all'],
+        ]
         success = subprocess.CompletedProcess([], 0, stdout='fixture v1.0.0\n', stderr='')
-        with patch.object(review.subprocess, 'run', return_value=success):
-            review.validate_advisory_scope(self.root, policy)
-        success.stdout = 'glib v0.18.5 (*)\n'
-        with patch.object(review.subprocess, 'run', return_value=success):
-            with self.assertRaisesRegex(ValueError, 'no longer applies'):
-                review.validate_advisory_scope(self.root, policy)
+        with patch.object(review.subprocess, 'run', return_value=success) as cargo:
+            review.validate_advisory_scope(self.root, self.policy)
+        self.assertEqual(expected_selections, [call.args[0][3:-4] for call in cargo.call_args_list])
+
+        for selection in expected_selections:
+            def graph(command, **kwargs):
+                packages = 'chrono v0.4.45 (*)\n' if command[3:-4] == selection else ''
+                return subprocess.CompletedProcess(command, 0, stdout=packages)
+
+            with self.subTest(selection=selection), patch.object(review.subprocess, 'run', side_effect=graph):
+                with self.assertRaisesRegex(ValueError, 'no longer applies.*chrono'):
+                    review.validate_advisory_scope(self.root, self.policy)
         with patch.object(review.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, ['cargo'])):
             with self.assertRaises(subprocess.CalledProcessError):
-                review.validate_advisory_scope(self.root, policy)
+                review.validate_advisory_scope(self.root, self.policy)
 
     def test_declared_schema_formats_remain_active_with_selected_dependencies(self):
         checker = FormatChecker()

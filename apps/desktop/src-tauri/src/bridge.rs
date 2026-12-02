@@ -1,4 +1,4 @@
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 use std::sync::Mutex as SyncMutex;
 use std::{
     future::Future,
@@ -18,7 +18,7 @@ use scopehub_application::{
     SAVE_LOCAL_IMPORT_MAPPING, SELECT_EVIDENCE, TextModelProvider, TextModelWork, failure,
     is_sample_evidence_selection, is_sample_indicator_preview,
 };
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 use scopehub_application::{MarketLifecycle, MarketPort};
 use scopehub_domain::{
     protocol::{Error, ErrorCode},
@@ -29,12 +29,12 @@ use scopehub_platform::model_credentials::OpenAiCredentials;
 use scopehub_worker_host::market::{MarketWorker, WorkerConfig};
 use scopehub_worker_host::text_model;
 use serde_json::Value;
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 use tauri::ipc::Channel;
 use tokio::sync::Mutex;
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 use tokio::sync::{MutexGuard, oneshot};
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 use {scopehub_worker_host::market::run_subscription, serde_json::json};
 
 use crate::{
@@ -48,33 +48,33 @@ pub struct State {
     workspace: WorkspaceBridge,
     local_api_trial: Mutex<()>,
     trusted_jobs: Mutex<tokio::task::JoinSet<()>>,
-    #[cfg(any(windows, test))]
+    #[cfg(any(scopehub_desktop_host, test))]
     replay: Mutex<()>,
-    #[cfg(any(windows, test))]
+    #[cfg(any(scopehub_desktop_host, test))]
     cancellation: SyncMutex<Cancellation>,
 }
 
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 #[derive(Default)]
 struct Cancellation {
     closing: bool,
     active: Option<(ReplayTask, oneshot::Sender<()>)>,
 }
 
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 #[derive(PartialEq, Eq)]
 enum ReplayTask {
     Preparation(String),
     Subscription(String),
 }
 
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 struct ReplaySlot<'a> {
     _lock: MutexGuard<'a, ()>,
     cancellation: &'a SyncMutex<Cancellation>,
 }
 
-#[cfg(any(windows, test))]
+#[cfg(any(scopehub_desktop_host, test))]
 impl Drop for ReplaySlot<'_> {
     fn drop(&mut self) {
         // Clear the sender before releasing admission for the next request.
@@ -110,6 +110,15 @@ fn development_indicator_and_market_use_their_own_deadlines() {
     assert_eq!(indicator.python, market.python);
 }
 
+/// Selects the local workspace for the source development launcher.
+pub fn development_workspace_enabled(setting: Option<&std::ffi::OsStr>) -> bool {
+    cfg!(debug_assertions)
+        && match setting {
+            Some(value) => value == std::ffi::OsStr::new("1"),
+            None => cfg!(all(target_os = "linux", feature = "ubuntu-desktop")),
+        }
+}
+
 pub fn state() -> State {
     state_with_local_profile(None)
 }
@@ -134,9 +143,9 @@ fn state_with_profile(app_local_data: Option<&Path>, enable_workspace: bool) -> 
         ),
         local_api_trial: Mutex::new(()),
         trusted_jobs: Mutex::new(tokio::task::JoinSet::new()),
-        #[cfg(any(windows, test))]
+        #[cfg(any(scopehub_desktop_host, test))]
         replay: Mutex::new(()),
-        #[cfg(any(windows, test))]
+        #[cfg(any(scopehub_desktop_host, test))]
         cancellation: SyncMutex::default(),
     }
 }
@@ -254,7 +263,7 @@ impl State {
         }
     }
 
-    #[cfg(any(windows, test))]
+    #[cfg(any(scopehub_desktop_host, test))]
     async fn configure_openai_credential(
         &self,
         window_label: &str,
@@ -378,7 +387,7 @@ impl State {
         registry.execute(Actor::LocalUser, operation, payload).await
     }
 
-    #[cfg(any(windows, test))]
+    #[cfg(any(scopehub_desktop_host, test))]
     fn begin_replay(
         &self,
         task: ReplayTask,
@@ -408,7 +417,7 @@ impl State {
         ))
     }
 
-    #[cfg(any(windows, test))]
+    #[cfg(any(scopehub_desktop_host, test))]
     fn cancel_replay(&self, task: ReplayTask) {
         let mut cancellation = self.cancellation.lock().expect("cancellation state");
         if let Some((_, send)) = cancellation.active.take_if(|(active, _)| *active == task) {
@@ -416,7 +425,7 @@ impl State {
         }
     }
 
-    #[cfg(any(windows, test))]
+    #[cfg(any(scopehub_desktop_host, test))]
     async fn prepare<P: MarketPort + MarketLifecycle>(
         &self,
         id: String,
@@ -446,7 +455,7 @@ impl State {
 
     pub async fn shutdown(&self) {
         self.local_import.shutdown().await;
-        #[cfg(any(windows, test))]
+        #[cfg(any(scopehub_desktop_host, test))]
         {
             let mut cancellation = self.cancellation.lock().expect("cancellation state");
             cancellation.closing = true;
@@ -456,7 +465,7 @@ impl State {
         }
         self.workspace.shutdown().await;
         while self.trusted_jobs.lock().await.join_next().await.is_some() {}
-        #[cfg(any(windows, test))]
+        #[cfg(any(scopehub_desktop_host, test))]
         let _replay = self.replay.lock().await;
         let _ = self.reads.lock().await.shutdown().await;
     }
@@ -503,7 +512,7 @@ fn authorize_window(label: &str) -> Result<(), Error> {
     }
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub async fn configure_openai_credential(
     window: tauri::WebviewWindow,
@@ -516,7 +525,7 @@ pub async fn configure_openai_credential(
         .await
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub async fn execute_operation(
     window: tauri::WebviewWindow,
@@ -535,7 +544,7 @@ pub async fn execute_operation(
         .await
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub fn cancel_local_import_preview(
     window: tauri::WebviewWindow,
@@ -547,7 +556,7 @@ pub fn cancel_local_import_preview(
     Ok(())
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub async fn choose_local_csv_folder(
     window: tauri::WebviewWindow,
@@ -575,7 +584,7 @@ pub async fn choose_local_csv_folder(
         .await
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub async fn prepare_market_subscription(
     window: tauri::WebviewWindow,
@@ -599,7 +608,7 @@ pub async fn prepare_market_subscription(
         .await
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub fn cancel_market_preparation(
     window: tauri::WebviewWindow,
@@ -611,7 +620,7 @@ pub fn cancel_market_preparation(
     Ok(())
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub async fn execute_market_subscription(
     window: tauri::WebviewWindow,
@@ -646,7 +655,7 @@ pub async fn execute_market_subscription(
     })
 }
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 #[tauri::command]
 pub fn cancel_market_subscription(
     window: tauri::WebviewWindow,

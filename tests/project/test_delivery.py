@@ -1636,6 +1636,46 @@ class DeliveryTests(ProjectFixture):
         with self.assertRaisesRegex(ProjectError, 'Missing or changed'):
             field_observation(self.root, key)
 
+    def test_native_ubuntu_host_proof_requires_two_native_processes_and_a_rejected_old_grant(self):
+        self.commit_fixture()
+        source = source_identity(self.root)
+        kind = 'ubuntu-desktop-host'
+        directory = self.root / '.reports/observations' / kind
+        directory.mkdir(parents=True)
+        image = base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+XxGCPgAAAABJRU5ErkJggg=='
+        )
+        (directory / 'screen.png').write_bytes(image)
+        host = ubuntu_test_host()
+        other_pid = host['process_id'] + 1
+        actions = dict.fromkeys(
+            ['unconfigured-entry', 'sample', 'folder-cancel', 'folder-select', 'frozen-csv',
+             'profile-reopen', 'worker-cleanup', 'expired-folder-grant'],
+            {'status': 'passed', 'observed': 'Observed on the isolated synthetic fixture.'},
+        )
+        record = {
+            'kind': kind, 'surface': 'native-ubuntu-tauri-webkitgtk', 'observation_version': 2,
+            'commit': source['git_head'], 'inputs_sha256': source['sha256'],
+            'host': host, 'reopened_host': dict(host, process_id=other_pid, window_process_id=other_pid),
+            'operator': 'automated native fixture', 'observed_at': '2026-01-01T12:00:00Z',
+            'actions': actions, 'screenshot_scope': 'synthetic', 'sharing_scope': 'redacted',
+            'screenshots': [{'path': 'screen.png', 'sha256': digest(image)}],
+        }
+        path = directory / 'observation.json'
+        path.write_bytes(json_bytes(record))
+        for hosted in (False, True):
+            self.assertEqual(kind, field_observation(self.root, kind, hosted=hosted)['kind'])
+        for change in (
+            {'surface': 'chromium-app-mode'}, {'surface': 'standalone-vite'},
+            {'reopened_host': host}, {'reopened_host': dict(record['reopened_host'], process_name='chromium')},
+            {'actions': {name: row for name, row in actions.items() if name != 'expired-folder-grant'}},
+            {'actions': dict(actions, **{'worker-cleanup': {'status': 'failed', 'observed': 'Worker still alive.'}})},
+        ):
+            path.write_bytes(json_bytes(dict(record, **change)))
+            for hosted in (False, True):
+                with self.subTest(change=change, hosted=hosted), self.assertRaises(ProjectError):
+                    field_observation(self.root, kind, hosted=hosted)
+
     def test_physical_trial_requires_matching_ubuntu_receipt_and_native_surface(self):
         self.commit_fixture()
         source = source_identity(self.root)

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "observed_at": "2026-11-25T05:44:07.660947+00:00",
+  "observed_at": "2026-12-02T01:51:51.123058+00:00",
   "lock_sha256": {
-    "Cargo.lock": "7ce260e0f34c5fbbf725831316d5219a188fc13a72d43d7bad3a058d2567c777",
+    "Cargo.lock": "81828b7c6c9b8a7d45b09552359be4edc3b846cd32b0b26263137866f1ce455c",
     "uv.lock": "c64faf3fc1912c0a52d3c088b35b491875063972a67fc7113d1224a57978240c",
-    "pnpm-lock.yaml": "273fc2842fdc1eff02288f414b15188f81a4603e2808254c1a01404919a5231c"
+    "pnpm-lock.yaml": "9df8dac8b3777b6dd1f6b69a229f363784d163b44b7c9e664a41d8a9fda3e264"
   },
   "packages": [
     {
@@ -191,17 +191,24 @@
     },
     {
       "ecosystem": "crates.io",
+      "name": "async-channel",
+      "version": "2.5.0",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/async-channel/2.5.0"
+    },
+    {
+      "ecosystem": "crates.io",
       "name": "atk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/atk/0.18.2"
+      "metadata_url": "https://crates.io/crates/atk/0.19.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "atk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/atk-sys/0.18.2"
+      "metadata_url": "https://crates.io/crates/atk-sys/0.19.0"
     },
     {
       "ecosystem": "crates.io",
@@ -227,13 +234,6 @@
     {
       "ecosystem": "crates.io",
       "name": "base64",
-      "version": "0.22.1",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/base64/0.22.1"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "base64",
       "version": "0.23.1",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/base64/0.23.1"
@@ -241,9 +241,23 @@
     {
       "ecosystem": "crates.io",
       "name": "bit-set",
+      "version": "0.11.1",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/bit-set/0.11.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "bit-set",
       "version": "0.8.0",
       "license": "Apache-2.0 OR MIT",
       "metadata_url": "https://crates.io/crates/bit-set/0.8.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "bit-vec",
+      "version": "0.10.2",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/bit-vec/0.10.2"
     },
     {
       "ecosystem": "crates.io",
@@ -353,16 +367,16 @@
     {
       "ecosystem": "crates.io",
       "name": "cairo-rs",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/cairo-rs/0.18.5"
+      "metadata_url": "https://crates.io/crates/cairo-rs/0.22.11"
     },
     {
       "ecosystem": "crates.io",
       "name": "cairo-sys-rs",
-      "version": "0.18.2",
+      "version": "0.22.9",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/cairo-sys-rs/0.18.2"
+      "metadata_url": "https://crates.io/crates/cairo-sys-rs/0.22.9"
     },
     {
       "ecosystem": "crates.io",
@@ -374,16 +388,16 @@
     {
       "ecosystem": "crates.io",
       "name": "cargo-platform",
-      "version": "0.1.9",
+      "version": "0.3.2",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/cargo-platform/0.1.9"
+      "metadata_url": "https://crates.io/crates/cargo-platform/0.3.2"
     },
     {
       "ecosystem": "crates.io",
       "name": "cargo_metadata",
-      "version": "0.19.2",
+      "version": "0.23.1",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/cargo_metadata/0.19.2"
+      "metadata_url": "https://crates.io/crates/cargo_metadata/0.23.1"
     },
     {
       "ecosystem": "crates.io",
@@ -416,9 +430,9 @@
     {
       "ecosystem": "crates.io",
       "name": "cfg-expr",
-      "version": "0.15.8",
+      "version": "0.20.11",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/cfg-expr/0.15.8"
+      "metadata_url": "https://crates.io/crates/cfg-expr/0.20.11"
     },
     {
       "ecosystem": "crates.io",
@@ -440,6 +454,13 @@
       "version": "4.6.8",
       "license": "MIT",
       "metadata_url": "https://crates.io/crates/combine/4.6.8"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "concurrent-queue",
+      "version": "2.5.0",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/concurrent-queue/2.5.0"
     },
     {
       "ecosystem": "crates.io",
@@ -535,9 +556,9 @@
     {
       "ecosystem": "crates.io",
       "name": "cssparser",
-      "version": "0.37.0",
+      "version": "0.38.0",
       "license": "MPL-2.0",
-      "metadata_url": "https://crates.io/crates/cssparser/0.37.0"
+      "metadata_url": "https://crates.io/crates/cssparser/0.38.0"
     },
     {
       "ecosystem": "crates.io",
@@ -682,9 +703,9 @@
     {
       "ecosystem": "crates.io",
       "name": "dom_query",
-      "version": "0.28.0",
+      "version": "0.30.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/dom_query/0.28.0"
+      "metadata_url": "https://crates.io/crates/dom_query/0.30.0"
     },
     {
       "ecosystem": "crates.io",
@@ -762,6 +783,20 @@
       "version": "0.3.14",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/errno/0.3.14"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "event-listener",
+      "version": "5.4.2",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/event-listener/5.4.2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "event-listener-strategy",
+      "version": "0.5.4",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/event-listener-strategy/0.5.4"
     },
     {
       "ecosystem": "crates.io",
@@ -941,37 +976,37 @@
     {
       "ecosystem": "crates.io",
       "name": "gdk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gdk/0.18.2"
+      "metadata_url": "https://crates.io/crates/gdk/0.19.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "gdk-pixbuf",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gdk-pixbuf/0.18.5"
+      "metadata_url": "https://crates.io/crates/gdk-pixbuf/0.22.11"
     },
     {
       "ecosystem": "crates.io",
       "name": "gdk-pixbuf-sys",
-      "version": "0.18.0",
+      "version": "0.22.9",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gdk-pixbuf-sys/0.18.0"
+      "metadata_url": "https://crates.io/crates/gdk-pixbuf-sys/0.22.9"
     },
     {
       "ecosystem": "crates.io",
       "name": "gdk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gdk-sys/0.18.2"
+      "metadata_url": "https://crates.io/crates/gdk-sys/0.19.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "gdkwayland-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gdkwayland-sys/0.18.2"
+      "metadata_url": "https://crates.io/crates/gdkwayland-sys/0.19.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1004,37 +1039,37 @@
     {
       "ecosystem": "crates.io",
       "name": "gio",
-      "version": "0.18.4",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gio/0.18.4"
+      "metadata_url": "https://crates.io/crates/gio/0.22.11"
     },
     {
       "ecosystem": "crates.io",
       "name": "gio-sys",
-      "version": "0.18.1",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gio-sys/0.18.1"
+      "metadata_url": "https://crates.io/crates/gio-sys/0.22.11"
     },
     {
       "ecosystem": "crates.io",
       "name": "glib",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/glib/0.18.5"
+      "metadata_url": "https://crates.io/crates/glib/0.22.11"
     },
     {
       "ecosystem": "crates.io",
       "name": "glib-macros",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/glib-macros/0.18.5"
+      "metadata_url": "https://crates.io/crates/glib-macros/0.22.11"
     },
     {
       "ecosystem": "crates.io",
       "name": "glib-sys",
-      "version": "0.18.1",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/glib-sys/0.18.1"
+      "metadata_url": "https://crates.io/crates/glib-sys/0.22.11"
     },
     {
       "ecosystem": "crates.io",
@@ -1046,30 +1081,30 @@
     {
       "ecosystem": "crates.io",
       "name": "gobject-sys",
-      "version": "0.18.0",
+      "version": "0.22.9",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gobject-sys/0.18.0"
+      "metadata_url": "https://crates.io/crates/gobject-sys/0.22.9"
     },
     {
       "ecosystem": "crates.io",
       "name": "gtk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gtk/0.18.2"
+      "metadata_url": "https://crates.io/crates/gtk/0.19.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "gtk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gtk-sys/0.18.2"
+      "metadata_url": "https://crates.io/crates/gtk-sys/0.19.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "gtk3-macros",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/gtk3-macros/0.18.2"
+      "metadata_url": "https://crates.io/crates/gtk3-macros/0.19.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1088,13 +1123,6 @@
     {
       "ecosystem": "crates.io",
       "name": "heck",
-      "version": "0.4.1",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/heck/0.4.1"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "heck",
       "version": "0.5.0",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/heck/0.5.0"
@@ -1109,9 +1137,9 @@
     {
       "ecosystem": "crates.io",
       "name": "html5ever",
-      "version": "0.39.0",
+      "version": "0.40.1",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/html5ever/0.39.0"
+      "metadata_url": "https://crates.io/crates/html5ever/0.40.1"
     },
     {
       "ecosystem": "crates.io",
@@ -1298,16 +1326,16 @@
     {
       "ecosystem": "crates.io",
       "name": "javascriptcore-rs",
-      "version": "1.1.2",
+      "version": "2.0.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/javascriptcore-rs/1.1.2"
+      "metadata_url": "https://crates.io/crates/javascriptcore-rs/2.0.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "javascriptcore-rs-sys",
-      "version": "1.1.1",
+      "version": "2.0.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/javascriptcore-rs-sys/1.1.1"
+      "metadata_url": "https://crates.io/crates/javascriptcore-rs-sys/2.0.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1396,16 +1424,16 @@
     {
       "ecosystem": "crates.io",
       "name": "json-patch",
-      "version": "4.2.0",
+      "version": "5.0.0",
       "license": "MIT/Apache-2.0",
-      "metadata_url": "https://crates.io/crates/json-patch/4.2.0"
+      "metadata_url": "https://crates.io/crates/json-patch/5.0.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "jsonptr",
-      "version": "0.7.1",
+      "version": "0.8.2",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/jsonptr/0.7.1"
+      "metadata_url": "https://crates.io/crates/jsonptr/0.8.2"
     },
     {
       "ecosystem": "crates.io",
@@ -1438,16 +1466,16 @@
     {
       "ecosystem": "crates.io",
       "name": "libappindicator",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/libappindicator/0.9.0"
+      "metadata_url": "https://crates.io/crates/libappindicator/0.10.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "libappindicator-sys",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/libappindicator-sys/0.9.0"
+      "metadata_url": "https://crates.io/crates/libappindicator-sys/0.10.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1459,9 +1487,9 @@
     {
       "ecosystem": "crates.io",
       "name": "libloading",
-      "version": "0.7.4",
+      "version": "0.9.1",
       "license": "ISC",
-      "metadata_url": "https://crates.io/crates/libloading/0.7.4"
+      "metadata_url": "https://crates.io/crates/libloading/0.9.1"
     },
     {
       "ecosystem": "crates.io",
@@ -1501,9 +1529,9 @@
     {
       "ecosystem": "crates.io",
       "name": "markup5ever",
-      "version": "0.39.0",
+      "version": "0.40.0",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/markup5ever/0.39.0"
+      "metadata_url": "https://crates.io/crates/markup5ever/0.40.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1557,9 +1585,9 @@
     {
       "ecosystem": "crates.io",
       "name": "muda",
-      "version": "0.20.0",
+      "version": "0.22.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/muda/0.20.0"
+      "metadata_url": "https://crates.io/crates/muda/0.22.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1773,6 +1801,13 @@
     },
     {
       "ecosystem": "crates.io",
+      "name": "objc2-uniform-type-identifiers",
+      "version": "0.3.2",
+      "license": "Zlib OR Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/objc2-uniform-type-identifiers/0.3.2"
+    },
+    {
+      "ecosystem": "crates.io",
       "name": "objc2-user-notifications",
       "version": "0.3.2",
       "license": "Zlib OR Apache-2.0 OR MIT",
@@ -1816,16 +1851,23 @@
     {
       "ecosystem": "crates.io",
       "name": "pango",
-      "version": "0.18.3",
+      "version": "0.22.9",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/pango/0.18.3"
+      "metadata_url": "https://crates.io/crates/pango/0.22.9"
     },
     {
       "ecosystem": "crates.io",
       "name": "pango-sys",
-      "version": "0.18.0",
+      "version": "0.22.11",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/pango-sys/0.18.0"
+      "metadata_url": "https://crates.io/crates/pango-sys/0.22.11"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "parking",
+      "version": "2.2.1",
+      "license": "Apache-2.0 OR MIT",
+      "metadata_url": "https://crates.io/crates/parking/2.2.1"
     },
     {
       "ecosystem": "crates.io",
@@ -1851,37 +1893,37 @@
     {
       "ecosystem": "crates.io",
       "name": "phf",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/phf/0.13.1"
+      "metadata_url": "https://crates.io/crates/phf/0.14.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "phf_codegen",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/phf_codegen/0.13.1"
+      "metadata_url": "https://crates.io/crates/phf_codegen/0.14.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "phf_generator",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/phf_generator/0.13.1"
+      "metadata_url": "https://crates.io/crates/phf_generator/0.14.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "phf_macros",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/phf_macros/0.13.1"
+      "metadata_url": "https://crates.io/crates/phf_macros/0.14.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "phf_shared",
-      "version": "0.13.1",
+      "version": "0.14.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/phf_shared/0.13.1"
+      "metadata_url": "https://crates.io/crates/phf_shared/0.14.0"
     },
     {
       "ecosystem": "crates.io",
@@ -1949,37 +1991,9 @@
     {
       "ecosystem": "crates.io",
       "name": "proc-macro-crate",
-      "version": "1.3.1",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/proc-macro-crate/1.3.1"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "proc-macro-crate",
-      "version": "2.0.2",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/proc-macro-crate/2.0.2"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "proc-macro-crate",
       "version": "3.5.0",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/proc-macro-crate/3.5.0"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "proc-macro-error",
-      "version": "1.0.4",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/proc-macro-error/1.0.4"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "proc-macro-error-attr",
-      "version": "1.0.4",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/proc-macro-error-attr/1.0.4"
     },
     {
       "ecosystem": "crates.io",
@@ -2089,9 +2103,9 @@
     {
       "ecosystem": "crates.io",
       "name": "rfd",
-      "version": "0.17.2",
+      "version": "0.18.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/rfd/0.17.2"
+      "metadata_url": "https://crates.io/crates/rfd/0.18.0"
     },
     {
       "ecosystem": "crates.io",
@@ -2236,9 +2250,9 @@
     {
       "ecosystem": "crates.io",
       "name": "selectors",
-      "version": "0.38.0",
+      "version": "0.41.0",
       "license": "MPL-2.0",
-      "metadata_url": "https://crates.io/crates/selectors/0.38.0"
+      "metadata_url": "https://crates.io/crates/selectors/0.41.0"
     },
     {
       "ecosystem": "crates.io",
@@ -2299,13 +2313,6 @@
     {
       "ecosystem": "crates.io",
       "name": "serde_spanned",
-      "version": "0.6.9",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/serde_spanned/0.6.9"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "serde_spanned",
       "version": "1.1.2",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/serde_spanned/1.1.2"
@@ -2341,9 +2348,9 @@
     {
       "ecosystem": "crates.io",
       "name": "servo_arc",
-      "version": "0.4.3",
+      "version": "0.5.0",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/servo_arc/0.4.3"
+      "metadata_url": "https://crates.io/crates/servo_arc/0.5.0"
     },
     {
       "ecosystem": "crates.io",
@@ -2432,16 +2439,16 @@
     {
       "ecosystem": "crates.io",
       "name": "soup3",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/soup3/0.5.0"
+      "metadata_url": "https://crates.io/crates/soup3/0.9.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "soup3-sys",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/soup3-sys/0.5.0"
+      "metadata_url": "https://crates.io/crates/soup3-sys/0.9.0"
     },
     {
       "ecosystem": "crates.io",
@@ -2460,16 +2467,16 @@
     {
       "ecosystem": "crates.io",
       "name": "string_cache",
-      "version": "0.9.0",
+      "version": "0.11.0",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/string_cache/0.9.0"
+      "metadata_url": "https://crates.io/crates/string_cache/0.11.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "string_cache_codegen",
-      "version": "0.6.1",
+      "version": "0.11.2",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/string_cache_codegen/0.6.1"
+      "metadata_url": "https://crates.io/crates/string_cache_codegen/0.11.2"
     },
     {
       "ecosystem": "crates.io",
@@ -2509,13 +2516,6 @@
     {
       "ecosystem": "crates.io",
       "name": "syn",
-      "version": "1.0.109",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/syn/1.0.109"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "syn",
       "version": "2.0.119",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/syn/2.0.119"
@@ -2544,16 +2544,23 @@
     {
       "ecosystem": "crates.io",
       "name": "system-deps",
-      "version": "6.2.2",
+      "version": "7.0.8",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/system-deps/6.2.2"
+      "metadata_url": "https://crates.io/crates/system-deps/7.0.8"
+    },
+    {
+      "ecosystem": "crates.io",
+      "name": "system-deps",
+      "version": "9.0.1",
+      "license": "MIT OR Apache-2.0",
+      "metadata_url": "https://crates.io/crates/system-deps/9.0.1"
     },
     {
       "ecosystem": "crates.io",
       "name": "tao",
-      "version": "0.37.1",
+      "version": "0.38.0",
       "license": "Apache-2.0",
-      "metadata_url": "https://crates.io/crates/tao/0.37.1"
+      "metadata_url": "https://crates.io/crates/tao/0.38.0"
     },
     {
       "ecosystem": "crates.io",
@@ -2565,65 +2572,65 @@
     {
       "ecosystem": "crates.io",
       "name": "target-lexicon",
-      "version": "0.12.16",
+      "version": "0.13.5",
       "license": "Apache-2.0 WITH LLVM-exception",
-      "metadata_url": "https://crates.io/crates/target-lexicon/0.12.16"
+      "metadata_url": "https://crates.io/crates/target-lexicon/0.13.5"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri",
-      "version": "2.12.7",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri/2.12.7"
+      "metadata_url": "https://crates.io/crates/tauri/2.13.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-build",
-      "version": "2.7.6",
+      "version": "2.8.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri-build/2.7.6"
+      "metadata_url": "https://crates.io/crates/tauri-build/2.8.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-codegen",
-      "version": "2.7.6",
+      "version": "2.8.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri-codegen/2.7.6"
+      "metadata_url": "https://crates.io/crates/tauri-codegen/2.8.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-macros",
-      "version": "2.7.6",
+      "version": "2.8.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri-macros/2.7.6"
+      "metadata_url": "https://crates.io/crates/tauri-macros/2.8.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-runtime",
-      "version": "2.12.4",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri-runtime/2.12.4"
+      "metadata_url": "https://crates.io/crates/tauri-runtime/2.13.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-runtime-wry",
-      "version": "2.12.5",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri-runtime-wry/2.12.5"
+      "metadata_url": "https://crates.io/crates/tauri-runtime-wry/2.13.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-utils",
-      "version": "2.10.4",
+      "version": "2.11.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/tauri-utils/2.10.4"
+      "metadata_url": "https://crates.io/crates/tauri-utils/2.11.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "tauri-winres",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/tauri-winres/0.3.6"
+      "metadata_url": "https://crates.io/crates/tauri-winres/0.3.7"
     },
     {
       "ecosystem": "crates.io",
@@ -2726,13 +2733,6 @@
     {
       "ecosystem": "crates.io",
       "name": "toml",
-      "version": "0.8.2",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/toml/0.8.2"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "toml",
       "version": "1.1.8+spec-1.1.0",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/toml/1.1.8+spec-1.1.0"
@@ -2740,30 +2740,9 @@
     {
       "ecosystem": "crates.io",
       "name": "toml_datetime",
-      "version": "0.6.3",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/toml_datetime/0.6.3"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "toml_datetime",
       "version": "1.1.2+spec-1.1.0",
       "license": "MIT OR Apache-2.0",
       "metadata_url": "https://crates.io/crates/toml_datetime/1.1.2+spec-1.1.0"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "toml_edit",
-      "version": "0.19.15",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/toml_edit/0.19.15"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "toml_edit",
-      "version": "0.20.2",
-      "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/toml_edit/0.20.2"
     },
     {
       "ecosystem": "crates.io",
@@ -2831,9 +2810,9 @@
     {
       "ecosystem": "crates.io",
       "name": "tray-icon",
-      "version": "0.25.1",
+      "version": "0.27.0",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/tray-icon/0.25.1"
+      "metadata_url": "https://crates.io/crates/tray-icon/0.27.0"
     },
     {
       "ecosystem": "crates.io",
@@ -3048,23 +3027,23 @@
     {
       "ecosystem": "crates.io",
       "name": "web_atoms",
-      "version": "0.2.6",
+      "version": "0.3.0",
       "license": "MIT OR Apache-2.0",
-      "metadata_url": "https://crates.io/crates/web_atoms/0.2.6"
+      "metadata_url": "https://crates.io/crates/web_atoms/0.3.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "webkit2gtk",
-      "version": "2.0.2",
+      "version": "3.0.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/webkit2gtk/2.0.2"
+      "metadata_url": "https://crates.io/crates/webkit2gtk/3.0.0"
     },
     {
       "ecosystem": "crates.io",
       "name": "webkit2gtk-sys",
-      "version": "2.0.2",
+      "version": "3.0.0",
       "license": "MIT",
-      "metadata_url": "https://crates.io/crates/webkit2gtk-sys/2.0.2"
+      "metadata_url": "https://crates.io/crates/webkit2gtk-sys/3.0.0"
     },
     {
       "ecosystem": "crates.io",
@@ -3356,13 +3335,6 @@
     {
       "ecosystem": "crates.io",
       "name": "winnow",
-      "version": "0.5.40",
-      "license": "MIT",
-      "metadata_url": "https://crates.io/crates/winnow/0.5.40"
-    },
-    {
-      "ecosystem": "crates.io",
-      "name": "winnow",
       "version": "1.0.4",
       "license": "MIT",
       "metadata_url": "https://crates.io/crates/winnow/1.0.4"
@@ -3391,9 +3363,9 @@
     {
       "ecosystem": "crates.io",
       "name": "wry",
-      "version": "0.57.0",
+      "version": "0.58.2",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://crates.io/crates/wry/0.57.0"
+      "metadata_url": "https://crates.io/crates/wry/0.58.2"
     },
     {
       "ecosystem": "crates.io",
@@ -3608,93 +3580,93 @@
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/api",
-      "version": "2.12.3",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fapi/2.12.3"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fapi/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-darwin-arm64",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-darwin-arm64/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-darwin-arm64/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-darwin-x64",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-darwin-x64/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-darwin-x64/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-linux-arm-gnueabihf",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-arm-gnueabihf/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-arm-gnueabihf/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-linux-arm64-gnu",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-arm64-gnu/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-arm64-gnu/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-linux-arm64-musl",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-arm64-musl/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-arm64-musl/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-linux-riscv64-gnu",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-riscv64-gnu/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-riscv64-gnu/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-linux-x64-gnu",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-x64-gnu/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-x64-gnu/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-linux-x64-musl",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-x64-musl/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-linux-x64-musl/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-win32-arm64-msvc",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-win32-arm64-msvc/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-win32-arm64-msvc/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-win32-ia32-msvc",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-win32-ia32-msvc/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-win32-ia32-msvc/2.13.0"
     },
     {
       "ecosystem": "npm",
       "name": "@tauri-apps/cli-win32-x64-msvc",
-      "version": "2.12.2",
+      "version": "2.13.0",
       "license": "Apache-2.0 OR MIT",
-      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-win32-x64-msvc/2.12.2"
+      "metadata_url": "https://registry.npmjs.org/%40tauri-apps%2Fcli-win32-x64-msvc/2.13.0"
     },
     {
       "ecosystem": "npm",

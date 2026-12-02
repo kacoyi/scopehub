@@ -1,22 +1,24 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-#[cfg(not(windows))]
+#[cfg(not(scopehub_desktop_host))]
 compile_error!(
-    "ScopeHub v1 desktop builds require native Windows x64; use the local protocol harness on other hosts."
+    "Use pnpm desktop:dev on Ubuntu or native Windows x64 to run the ScopeHub desktop host."
 );
+#[cfg(all(target_os = "linux", scopehub_desktop_host, not(debug_assertions)))]
+compile_error!("Use native Windows x64 for ScopeHub release builds.");
 
-#[cfg(windows)]
+#[cfg(scopehub_desktop_host)]
 fn main() {
     #[cfg(windows)]
     if let Some(exit) = scopehub_persistence::run_workspace_acl_worker() {
         std::process::exit(exit);
     }
     use scopehub_desktop::bridge;
-    use std::ffi::OsStr;
     use tauri::Manager;
 
-    let development_workspace = cfg!(debug_assertions)
-        && std::env::var_os("SCOPEHUB_DESKTOP_WORKSPACE_DEV").as_deref() == Some(OsStr::new("1"));
+    let development_workspace = bridge::development_workspace_enabled(
+        std::env::var_os("SCOPEHUB_DESKTOP_WORKSPACE_DEV").as_deref(),
+    );
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             bridge::execute_operation,
@@ -30,6 +32,14 @@ fn main() {
         ])
         .setup(move |app| {
             let local_data = app.path().app_local_data_dir().ok();
+            #[cfg(target_os = "linux")]
+            if let Some(path) = &local_data
+                && !path.try_exists()?
+            {
+                // WebKit shares this parent with the private workspace. Prepare it
+                // before Tauri creates it with the desktop session's umask.
+                scopehub_persistence::SqliteWorkspace::prepare_profile_root(path)?;
+            }
             let state = if development_workspace {
                 bridge::state_with_development_workspace(local_data.as_deref())
             } else {
