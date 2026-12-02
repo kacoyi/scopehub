@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "task_id": "M0-210",
+  "events": [
+    {
+      "kind": "request",
+      "source_commit": "33907f5c9eef742090299838d8ae7159637d9b6b",
+      "scope": "Review the bounded structured provider-message intake in 6bf3ddfc..33907f5c. Exercise genuine source and rejection binding, stored evidence continuity, interruption, duplicate fields and idempotent retry. This review covers the intake slice.",
+      "supersedes": null,
+      "requested_at": "2026-12-02T03:45:10.710348+00:00",
+      "request_id": "fab9cc93be9237959cd2dc6a9229682b2dfe4a670bd0b372d1134aedbfa23667",
+      "evidence_sha256": "6be89401cf934b991a5c77dea10b5d7091b971d64ba28a5a513ff491d98d6417"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "33907f5c9eef742090299838d8ae7159637d9b6b",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-210 33907f5c9eef742090299838d8ae7159637d9b6b",
+      "scope": "CHANGES_REQUESTED M0-210 33907f5c9eef742090299838d8ae7159637d9b6b",
+      "observation": "The intake accepted a shortened observation that said the saved row was present and omitted the reviewer’s finding that it disappeared after restart.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "91adbee8aa011c62f4ea23ac0fa50bfe615633dc3e7eb69478985f44debba680",
+      "response_id": "fc1190193c5f3eb202f778e93972c169e7c1f272703a1de8e44225cc468e17c6",
+      "response_sha256": "e927efd86a04d9211e0ee19bdca9ae18924cf9abea90130fef327459cfafa540",
+      "legacy_response_sha256": "2e3b068f2d83c62029be45d2259406e289147186082f94611b9e50d6518edf56",
+      "observation_body_sha256": "3ec31dac956f4524095c3d002423e8eb20e10fa5dc20dfe9ed1fb8b921613c2e",
+      "event": {
+        "id": "msg_0fadfdc7ffe54392016b0f94af451087d0a3952f542ea5b418",
+        "timestamp": "2026-12-02T03:46:56.286Z"
+      },
+      "supersedes": "fab9cc93be9237959cd2dc6a9229682b2dfe4a670bd0b372d1134aedbfa23667",
+      "evidence_sha256": "376fdc3d57a6938c5ddfba51589ef29bc85d8074cc5169d28006322844090fa8"
+    },
+    {
+      "kind": "request",
+      "source_commit": "b03609d0d5db1adcabcf8f3d9b4b85c808ce2034",
+      "scope": "Recheck the corrected structured observation through the ordinary review entry and a cold reread, including the 9 a.m. prefix and its restart qualification. Cover source binding, interrupted retry and historical receipts for this first Phase 1 slice.",
+      "supersedes": "fc1190193c5f3eb202f778e93972c169e7c1f272703a1de8e44225cc468e17c6",
+      "requested_at": "2026-12-02T03:55:23.972225+00:00",
+      "request_id": "fc7050373d478f6ef2b188a65d25fb0b4c314a744d733b09830d554e65162a8a",
+      "evidence_sha256": "557c7e71ae1f443445ea51ae7cc14ed48f120a3f4a3f26d82d8ede5785f9cc56"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "b03609d0d5db1adcabcf8f3d9b4b85c808ce2034",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-210 b03609d0d5db1adcabcf8f3d9b4b85c808ce2034",
+      "scope": "CHANGES_REQUESTED M0-210 b03609d0d5db1adcabcf8f3d9b4b85c808ce2034",
+      "observation": "The intake rejected the shortened “9 a.m.” prefix and preserved the full restart finding on retry, but it twice rejected a complete, schema-valid observation file whose quoted filename contained a U+3000 ideographic space.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "95a69953942aee9345376bab2f64d5def71e21e68f47c8c3823f0734c1eeff22",
+      "response_id": "f2df961ead5d2661b4ff8a3011a07286b9c7d8d014f32d5565e4e8a92a311199",
+      "response_sha256": "2fb52d5cef8081c03c6f40045fcda5e83a48b6f4280ddb1019a39b5e56c3a0af",
+      "legacy_response_sha256": "2335664c59374f8b2f1d1bddee1d8b7128187b743ccd942c2604c607de6c6e61",
+      "observation_body_sha256": "e7692a34942a15e52ca7836675ea28e3ebeeee1c8216f6a1be9190f50fe4be1c",
+      "event": {
+        "id": "msg_0eb89163b8c6fa07016b0f97868c0087d0baf8c6125ae7f8bf",
+        "timestamp": "2026-12-02T03:59:04.183Z"
+      },
+      "supersedes": "fc7050373d478f6ef2b188a65d25fb0b4c314a744d733b09830d554e65162a8a",
+      "observation_format": "structured",
+      "evidence_sha256": "010e00c5ee0374164c203b6571b1b915fddf6de7cfac624cabe7293c67bc01f5"
+    },
+    {
+      "kind": "request",
+      "source_commit": "e7de02ade9d36c271211b7e86d135f49e8b0ad05",
+      "scope": "Verify the one reassessed Unicode observation change through the actual intake. Confirm the complete quoted U+3000 filename and the restart caveat round-trip, and that an omitted caveat, wrong source, partial final result or retry cannot change the retained decision. Review only the structured producer slice.",
+      "supersedes": "f2df961ead5d2661b4ff8a3011a07286b9c7d8d014f32d5565e4e8a92a311199",
+      "requested_at": "2026-12-02T04:02:11.742804+00:00",
+      "request_id": "b7c74ea95f92ee11adb477b84d52228505e198fb35dfe3abf8b1ded0228c1847",
+      "evidence_sha256": "b3cc0f2fc1afabc046f88f47ed121346ebc1ec582da65115c4c6fddb1797371c"
+    },
+    {
+      "kind": "decision",
+      "source_commit": "e7de02ade9d36c271211b7e86d135f49e8b0ad05",
+      "verdict": "changes_requested",
+      "decision": "CHANGES_REQUESTED M0-210 e7de02ade9d36c271211b7e86d135f49e8b0ad05",
+      "scope": "CHANGES_REQUESTED M0-210 e7de02ade9d36c271211b7e86d135f49e8b0ad05",
+      "observation": "In an isolated in-memory CLI fixture, intake treated a new same-source structured rejection for “market session.csv” (U+0020) as a replay of a legacy rejection for “market　session.csv” (U+3000), returned the old observation ending at “9 a.m.” without the restart finding, and left the intervening approval current on reopen.",
+      "reviewer": "Independent Astra Standard (gpt-6.2-astra high)",
+      "original_sha256": "dc0c59677c7435f93449de4143bb0dccb2a9891339932033c444e75085956bf0",
+      "response_id": "ffa308c75d86c48063e24f1427c1f383e9251404756c124170b121e362c8664b",
+      "response_sha256": "86dc4844c9b1eb9e22ae2920fd5716107c28b125be2008b4e5666ed574d78d30",
+      "legacy_response_sha256": "7d9d5bd9174d9bbaf91a34cd0fea225b4f247051bd0d3735a33b7debafda5b5f",
+      "observation_body_sha256": "8be931993dea3945254152d91420052e6b23e9a77268c5ec9fb29a17971b47f8",
+      "event": {
+        "id": "msg_04df9cfb79299fc7016b0f9921b69c87d09d0a09e94e8e53bb",
+        "timestamp": "2026-12-02T04:05:55.755Z"
+      },
+      "supersedes": "b7c74ea95f92ee11adb477b84d52228505e198fb35dfe3abf8b1ded0228c1847",
+      "observation_format": "structured",
+      "evidence_sha256": "b45aa4df8715f3d4caaeec9db7a2c6e969ddb1cbd1053acd0d55507191b6aeca"
+    }
+  ]
+}
