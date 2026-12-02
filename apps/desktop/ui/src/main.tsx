@@ -37,6 +37,8 @@ function App() {
   const [pickerError, setPickerError] = useState<LocalImportMessage>();
   const [openingRevision, setOpeningRevision] = useState(false);
   const [modelChatView, setModelChatViewState] = useState<ModelChatView>();
+  const [questionHost, setQuestionHost] = useState<HTMLDivElement | null>(null);
+  const questionOpener = useRef<HTMLButtonElement | null>(null);
   const [modelSelection, setModelSelection] = useState<ModelChartSelection>();
   const [observedSelectionSnapshot, setObservedSelectionSnapshot] = useState<LocalWorkspace['snapshot']>();
   const revealModelChartBar = useRef<RevealModelChartBar>(null);
@@ -77,6 +79,14 @@ function App() {
     if (evidenceNavigation && 'restore' in evidenceNavigation) evidenceNavigation.restore();
     setEvidenceNavigation(undefined);
     setModelChatViewState(view);
+    if (!view && questionOpener.current) {
+      const opener = questionOpener.current;
+      questionOpener.current = null;
+      requestAnimationFrame(() => {
+        if (opener.isConnected) opener.focus();
+        else document.querySelector<HTMLButtonElement>('main:not([inert]) [data-chart-question-entry]')?.focus();
+      });
+    }
   };
   const revealChartBar = async (anchor: ModelChartAnchor) => {
     if (evidenceCheck.current) return;
@@ -190,7 +200,10 @@ function App() {
     <ChartWorkspace key={sample ? 'sample' : 'unconfigured'} sample={sample} active={!local}
       leaveSample={leaveSample} localActions={localActions} workspace={workspace} revisionAccess={revisionAccess}
       revealModelChartBar={revealModelChartBar} modelAnchor={modelAnchor} returnToAnswer={returnToAnswer}
-      modelDialogOpen={Boolean(modelChatView)} openModelChat={selection => {
+      modelDialogOpen={Boolean(modelChatView)} questionOpen={!local && modelChatView === 'question'}
+      closeQuestion={() => { questionOpener.current = null; setModelChatView(undefined); }}
+      setQuestionHost={setQuestionHost} openModelChat={(selection, opener) => {
+        questionOpener.current = opener;
         if (modelAnchor) returnToAnswer();
         else {
           setModelSelection(selection);
@@ -198,6 +211,7 @@ function App() {
         }
       }}
       openModelSettings={() => {
+        questionOpener.current = null;
         setModelSelection(undefined);
         setModelChatView('settings');
       }}
@@ -235,7 +249,8 @@ function App() {
       </main>
     </div>}
     <ModelChat key={modelWorkspaceId} workspaceId={modelWorkspaceId} theme={snapshot?.layouts?.active.definition.theme}
-      view={modelChatView} show={setModelChatView} chartSelection={currentModelSelection}
+      view={modelChatView} chartHost={local ? null : questionHost} inspectedAnchor={modelAnchor}
+      show={setModelChatView} chartSelection={currentModelSelection}
       evidenceFeedback={evidenceNavigation && 'returned' in evidenceNavigation ? evidenceNavigation : undefined}
       checkingEvidence={checkingEvidence} revealChartBar={revealChartBar} clearEvidenceFeedback={() => setEvidenceNavigation(undefined)}
       invalidChartSelectionRevision={!local && currentModelSelection === undefined ? modelSelection?.selectionRevision : undefined}

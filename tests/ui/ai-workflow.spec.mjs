@@ -230,6 +230,54 @@ async function retainTraffic(testInfo, traffic) {
   });
 }
 
+test('the selected candle stays accessible during a question and dismissal restores the entry', async ({ browser }) => {
+  await withPeer(peer => withProfile(profile => withWorkspace(browser, profile, async page => {
+    await openSampleChart(page);
+    await selectChartBar(page, intervalA);
+    await control(page, 'Zoom in').click();
+    const modelActions = [];
+    page.on('request', request => {
+      if (isAction(request, 'activate') || isAction(request, 'send')) modelActions.push(request.postDataJSON().intent.arguments.action);
+    });
+    const plot = page.getByRole('region', { name: 'Price chart' });
+    const conversation = page.getByRole('complementary', { name: 'Chart conversation' });
+    const opener = control(page, 'Ask AI');
+    for (const width of [1366, 800, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const canvas = chartCanvas(page);
+      await canvas.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const original = await canvas.evaluate(chartPaint);
+      expect(original.candles).not.toBe(0);
+      if (width === 800) {
+        await opener.focus();
+        await opener.press('Enter');
+      } else await openChat(page);
+      await expect(conversation.locator('time')).toHaveAttribute('datetime', new Date(intervalA.time_ms).toISOString());
+      await expect(conversation).toContainText('CN.FUTURE.001');
+      await expect(conversation).toContainText('1m');
+      await expect(chat(page).getByText('No model connected', { exact: true })).toBeVisible();
+      const area = await plot.locator('.chart canvas').first().boundingBox();
+      expect(area.width).toBeGreaterThan(130);
+      expect(area.height).toBeGreaterThan(65);
+      const point = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+      expect(await plot.evaluate((element, {x, y}) => element.contains(document.elementFromPoint(x, y)), point)).toBe(true);
+      await page.mouse.click(point.x, point.y, { button: 'middle' });
+      await question(page).fill(firstQuestion);
+      await control(chat(page), 'AI settings').click();
+      await expect(settings(page)).toBeVisible();
+      expect(await settings(page).evaluate(element => element.matches(':modal'))).toBe(true);
+      await control(settings(page), 'Back to question').click();
+      await expect(question(page)).toHaveValue(firstQuestion);
+      await page.keyboard.press('Escape');
+      await expect(chat(page)).toHaveCount(0);
+      await expect(opener).toBeFocused();
+      await expect.poll(() => canvas.evaluate(chartPaint)).toEqual(original);
+    }
+    expect(peer.traffic).toEqual([]);
+    expect(modelActions).toEqual([]);
+  })));
+});
+
 test('first question offers setup and the explicit offline mock; neither contacts the HTTP peer', async ({ browser }, testInfo) => {
   await withPeer(peer => withProfile(profile => withWorkspace(browser, profile, async page => {
     await askBeforeSetup(page);
@@ -713,6 +761,7 @@ test('selected chart conversation negotiates the bounded tool through the owned 
         await expect(chat(page)).toBeHidden();
         await expect(citedBar(page)).toContainText(new Date(intervalA.time_ms).toISOString());
         await expect(citedBar(page)).toContainText(`Close ${intervalA.close}`);
+        await expect(page.getByRole('complementary', { name: 'Chart conversation' })).toContainText(closeAnswer(intervalA));
         const back = control(citedBar(page), 'Back to answer');
         await expect(back).toBeFocused();
         await expect.poll(async () => (await canvas.evaluate(chartPaint)).markerPixels).toBeGreaterThan(0);

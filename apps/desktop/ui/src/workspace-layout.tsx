@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type {
   LayoutPanel11, NamedWorkspaceLayout11, WorkspaceLayout11, WorkspaceLayoutEdit11,
 } from '../../../../contracts/generated/protocol';
@@ -256,12 +256,13 @@ export function WorkspaceLayoutEditor({ state, layouts, instruments }: {
   </dialog>;
 }
 
-export function WorkspaceLayoutReview({ active, state }: { active: NamedWorkspaceLayout11; state: LayoutState }) {
+export function WorkspaceLayoutReview({ active, state, edit }: { active: NamedWorkspaceLayout11; state: LayoutState; edit: ReactNode }) {
   const apply = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (state.preview) apply.current?.focus(); }, [state.preview]);
   const name = state.preview?.layout.name ?? (state.preview ? null : active.name);
   return <div className="layout-review" aria-label={t('Workspace layout')} aria-busy={state.busy}>
     <p role="status">{state.preview ? t('Previewing') : t('Layout')} <strong>{name ?? t('Default layout')}</strong></p>
+    {edit}
     {!state.editing && state.error && <p className="layout-error" role="alert">{t(state.error)}</p>}
     {state.preview && <div className="layout-actions">
       <button ref={apply} type="button" className="primary" disabled={state.busy} onClick={state.apply}>{t('Apply layout')}</button>
