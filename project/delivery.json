@@ -755,6 +755,31 @@
         "my-data-source-settings"
       ],
       "evidence_boundary": "Use a controlled provider in product acceptance. Real feed rights, service subscriptions and billing are verified separately."
+    },
+    {
+      "id": "default-chart-question",
+      "task_ids": [
+        "M2-043"
+      ],
+      "user_goal": "Ask about the selected bar while keeping the current chart in view, then resume chart inspection.",
+      "given": "Use the opt-in offline chart and the first native Ubuntu owner trial in contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json. Compare equal viewport, theme and selected chart state with the identified TradingView reference.",
+      "when": "An independent reviewer receives the task goal with no control names and uses both the pointer and keyboard at wide and narrow sizes. Open the question with a selected bar. Try the unconfigured route and the explicit offline answer, then return to the chart.",
+      "then": [
+        "The chart context stays visible and the setup or recovery message identifies the available action.",
+        "The same instrument, period and viewport survive closing or dismissing the conversation.",
+        "A private disclosure or protected operation keeps its explicit decision surface. Dismissing grants no authority."
+      ],
+      "failure_cases": [
+        "No configured model",
+        "Cancel or close the question",
+        "Narrow viewport"
+      ],
+      "checks": [
+        "market-workflow",
+        "model-connection-workflow",
+        "workspace-layout"
+      ],
+      "evidence_boundary": "Use matched baseline and candidate native observations, screenshot and interaction evidence. The no-network route uses synthetic data."
     }
   ],
   "release_policy": {
@@ -928,7 +953,7 @@
       },
       "workstreams": {
         "repository-cleanup": {
-          "next_action": "Use contracts/reviews/2026-12-01-proposal-c-execution-handoff.json for the current execution order. Use the first unfinished approved phase in project:status --overview; during the native owner trial continue independent Phase 1 work. Keep the untouched November 30 decision as the baseline. Retain open cleanup obligations until the relevant incidents and maintenance acceptance have been verified on protected main."
+          "next_action": "Use project:status --overview for dispatch. During the pending native trial, continue the independent Phase 1 work. After the trial, follow contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json#/post_trial_handoff for M2-043 and the structured intake stop. Keep outstanding cleanup obligations attached to their own evidence."
         },
         "ongoing-maintenance": {
           "next_action": "Follow contracts/reviews/2026-12-01-proposal-c-execution-handoff.json for cold-start dispatch, CI selection, native trial and later phases. Use the current phase and accepted outcome in project:status --overview to dispatch. Keep managed Herdr launches frozen. The development AI tracks outstanding maintenance alongside the product focus."

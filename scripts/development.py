@@ -530,8 +530,10 @@ def proposal_c_adopted(tasks):
 
 def proposal_c_focus(tasks):
     if proposal_c_adopted(tasks):
-        for key in ('M1-050', 'M0-209', 'M1-031', 'M0-210'):
-            if key in tasks and tasks[key]['status'] != 'done':
+        # The accepted handoff records both the native trial and the independent intake stop.
+        trial_task = 'M2-043' if tasks.get('M0-212', {}).get('status') == 'done' else 'M0-210'
+        for key in ('M1-050', 'M0-209', 'M1-031', trial_task):
+            if key in tasks and tasks[key]['status'] not in {'done', 'cancelled'}:
                 return key
     return None
 

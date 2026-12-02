@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-210",
+  "focus_task_id": "M2-043",
   "tasks": [
     {
       "id": "M0-001",
@@ -34576,6 +34576,107 @@
           ],
           "data_plan": "The change affects the build harness only.",
           "cleanup": "Retain the pre-repair and recovery artifacts. Continue tracking ordinary PR and push budgets under M0-206."
+        }
+      }
+    },
+    {
+      "id": "M0-212",
+      "title": "Route a cold session from the completed Ubuntu trial to the default chart question",
+      "milestone": "M0",
+      "status": "done",
+      "depends_on": [
+        "M1-031",
+        "M0-211"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json",
+        "contracts/reviews/2026-12-02-parked-structured-decisions.json",
+        "project/delivery.json",
+        "project/feedback.json",
+        "project/tasks.json",
+        "scripts/development.py",
+        "tests/project/test_development.py"
+      ],
+      "decision_refs": [
+        "0004",
+        "0007",
+        "0030"
+      ],
+      "acceptance": [
+        "Retain the owner observations and independent stop. After the verified trial handoff, ordinary overview, ready order and default context select M2-043 and disclose the reference, wide and narrow question journey, native trial and independent review.",
+        "Replay the pending-trial and earlier Phase 0 controls. Keep M0-210 outstanding and preserve its original decisions. On completion of the chart slice resume ordinary task selection."
+      ],
+      "checks": [
+        "project-state",
+        "python-contracts-workers"
+      ],
+      "evidence": [
+        {
+          "path": "project/evidence/M0-212-7adeb16af0241ed0.json",
+          "sha256": "9419ef854333994ab6c3aaa46c6b5fca6c0d2726f4f8e3abc14db3f95a04b71b"
+        }
+      ],
+      "next_action": null,
+      "blocker": null,
+      "closure_reason": "The ordinary navigation regression distinguishes the accepted post-trial chart question from a pending native trial. The accepted task carries the observed owner feedback, the parked intake disposition and a wide/narrow independent walkthrough. All 951 discovered Python cases completed with five explicit platform skips on Linux. The product change and the open tooling work retain their own acceptance.",
+      "delivery": "current-contract",
+      "plan": {
+        "outcome": "The next session starts the native chart question from the actual trial result.",
+        "change_types": [
+          "tooling"
+        ],
+        "context": [
+          "contracts/reviews/2026-12-01-ubuntu-native-owner-trial.json",
+          "contracts/reviews/2026-12-02-parked-structured-decisions.json",
+          "scripts/development.py",
+          "project/delivery.json",
+          "tests/project/test_development.py"
+        ],
+        "hypotheses": [
+          "The phase selector treats every unfinished M0-210 as an ongoing owner trial. A verified handoff can distinguish those states."
+        ],
+        "risks": [
+          {
+            "failure": "An early or unrelated stop could skip the pending trial, or a default context could disagree with the overview.",
+            "checks": [
+              "project-state",
+              "python-contracts-workers"
+            ]
+          }
+        ],
+        "rollback": "Revert the dispatch change and use the retained trial and explicit task context.",
+        "implementation": {
+          "modules": [
+            "development-tooling"
+          ],
+          "entrypoints": [
+            "scripts/development.py",
+            "project/delivery.json",
+            "tests/project/test_development.py"
+          ],
+          "rules": [
+            {
+              "path": "contracts/decisions/0004-project-continuity.json",
+              "pointer": ""
+            }
+          ],
+          "non_goals": [
+            "The parked review producer, Herdr retirement, UI implementation and acceptance of unfinished product work."
+          ],
+          "open_questions": []
+        },
+        "evolution": {
+          "kind": "additive",
+          "data_effect": "preserved",
+          "preserve": [
+            "Approved historical phase order, accepted tasks, receipts and urgent incident precedence."
+          ],
+          "change": [
+            "Dispatch the next product case after the owner trial and retain its concrete evidence."
+          ],
+          "data_plan": "Repository navigation and owner observations only.",
+          "cleanup": "Return the ledger focus to the next product slice on acceptance."
         }
       }
     }
