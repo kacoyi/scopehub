@@ -11091,7 +11091,7 @@
       "id": "native-trial-cold-start-selects-parked-tooling",
       "source": "Read-only ordinary status on 6bf3ddfcd425f449e65c543ced09abff66727138 and native-trial outcome 4e5f284d6ac0676a70a80be3b34d9cfb7bec2c41, followed by the default task context.",
       "severity": "minor",
-      "status": "open",
+      "status": "addressed",
       "observation": "After the owner tried the native window and the structured intake was parked, overview still selected M0-210 and described the trial as pending. The default task context also selected M0-210. An explicit M2-043 context worked.",
       "task_ids": [
         "M0-212"
@@ -11100,7 +11100,11 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "resolution": null,
+      "resolution": {
+        "cause": "The Proposal C selector used the first unfinished tooling status as its sole post-M1-031 state. It had no transition for observed owner feedback and a parked producer.",
+        "correction": "Use the accepted native-trial handoff to select M2-043 and expose the chart question scenario and trial feedback in ordinary context.",
+        "prevention": "The ordinary navigation regression replays all pending Phase 0 steps, the parked producer with a received trial, and fallback after chart completion."
+      },
       "deferral_reason": null
     }
   ]

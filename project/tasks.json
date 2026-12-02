@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "focus_task_id": "M0-212",
+  "focus_task_id": "M2-043",
   "tasks": [
     {
       "id": "M0-001",
@@ -34583,7 +34583,7 @@
       "id": "M0-212",
       "title": "Route a cold session from the completed Ubuntu trial to the default chart question",
       "milestone": "M0",
-      "status": "active",
+      "status": "done",
       "depends_on": [
         "M1-031",
         "M0-211"
@@ -34611,10 +34611,15 @@
         "project-state",
         "python-contracts-workers"
       ],
-      "evidence": [],
-      "next_action": "Replay the reported cold session and the pending-trial control, then repair the ordinary dispatch.",
+      "evidence": [
+        {
+          "path": "project/evidence/M0-212-7adeb16af0241ed0.json",
+          "sha256": "9419ef854333994ab6c3aaa46c6b5fca6c0d2726f4f8e3abc14db3f95a04b71b"
+        }
+      ],
+      "next_action": null,
       "blocker": null,
-      "closure_reason": null,
+      "closure_reason": "The ordinary navigation regression distinguishes the accepted post-trial chart question from a pending native trial. The accepted task carries the observed owner feedback, the parked intake disposition and a wide/narrow independent walkthrough. All 951 discovered Python cases completed with five explicit platform skips on Linux. The product change and the open tooling work retain their own acceptance.",
       "delivery": "current-contract",
       "plan": {
         "outcome": "The next session starts the native chart question from the actual trial result.",
