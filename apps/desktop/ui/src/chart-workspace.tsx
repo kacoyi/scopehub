@@ -238,6 +238,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   const replayLabel = replayFailure ? t('Replay failed. {reason}', { reason: t(replayFailure.message) })
     : repairedBars ? t('Closed-bar gap repaired in chart') : replayStatus && t(replayStatus);
   const showingConversation = questionOpen || Boolean(modelAnchor);
+  useLayoutEffect(() => chart.current?.keepSelectedBarOnResize(), [showingConversation]);
   const visiblePanel = !showingConversation && (panel === 'sources' || (!definition && !focusChart)) ? panel : null;
   const activeDocks = focusChart ? [] : layoutDocks.flatMap(dockName => {
     if (showingConversation && (narrow || dockName === 'right')) return [];

@@ -31203,7 +31203,8 @@
         "apps/desktop/ui/src/workspace-icons.tsx",
         "apps/desktop/ui/src/i18n/locales/zh-Hans",
         "tests/ui/ai-workflow.spec.mjs",
-        "apps/desktop/ui/src/workspace-layout.tsx"
+        "apps/desktop/ui/src/workspace-layout.tsx",
+        "apps/desktop/ui/src/chart-adapter/history.ts"
       ],
       "decision_refs": [
         "0007",
@@ -31258,18 +31259,27 @@
               "model-connection-workflow",
               "workspace-layout"
             ]
+          },
+          {
+            "failure": "An edge candle can fall outside the plot when the question panel changes its width even though the local label and the restored image are correct. Probe the candle with the chart pointer while the panel is open.",
+            "checks": [
+              "model-connection-workflow",
+              "market-workflow"
+            ]
           }
         ],
         "rollback": "Restore the previous entries and preserve the observed screenshots and return-path regression.",
         "implementation": {
           "modules": [
-            "ui"
+            "ui",
+            "chart-adapter"
           ],
           "entrypoints": [
             "apps/desktop/ui/src/chart-workspace.tsx",
             "apps/desktop/ui/src/main.tsx",
             "apps/desktop/ui/src/model-chat.tsx",
-            "tests/ui/ai-workflow.spec.mjs"
+            "tests/ui/ai-workflow.spec.mjs",
+            "apps/desktop/ui/src/chart-adapter/history.ts"
           ],
           "rules": [
             {

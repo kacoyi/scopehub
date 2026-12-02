@@ -11121,6 +11121,21 @@
       ],
       "resolution": null,
       "deferral_reason": null
+    },
+    {
+      "id": "narrower-question-plot-crops-selected-edge-candle",
+      "source": "Independent native source 6e33b4f491283a58eec7aa55881e58ff44a5ab4e at 1366x900, M2-043-native-review/6e33b4f4/27-wide-edge-bar.png through 30-wide-edge-return.png.",
+      "severity": "major",
+      "status": "open",
+      "observation": "Opening the question shrank the price plot from 994 to 904 pixels. The sidebar still named the selected 09:08 candle, but the last candle reachable by the chart pointer was 09:06. Closing restored the original view.",
+      "task_ids": [
+        "M2-043"
+      ],
+      "regression_checks": [
+        "model-connection-workflow"
+      ],
+      "resolution": null,
+      "deferral_reason": null
     }
   ]
 }

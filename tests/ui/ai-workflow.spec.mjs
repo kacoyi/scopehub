@@ -278,6 +278,46 @@ test('the selected candle stays accessible during a question and dismissal resto
   })));
 });
 
+test('a candle at the right edge can still be pointed to on the plot while asking', async ({ browser }) => {
+  const edge = { time_ms: Date.parse('2024-01-04T01:08:00Z'), close: 3501.6 };
+  await withProfile(profile => withWorkspace(browser, profile, async page => {
+    await openSampleChart(page);
+    await selectChartBar(page, edge);
+    await openPanel(page, 'Watchlist');
+    for (const width of [1366, 800]) {
+      await page.setViewportSize({ width, height: 844 });
+      if (width === 800) await control(page, 'Watchlist').click();
+      await control(page, 'Fit chart').click();
+      const canvas = chartCanvas(page);
+      await canvas.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const before = await canvas.evaluate(chartPaint);
+      await openChat(page);
+      await expect(page.getByRole('complementary', { name: 'Chart conversation' }).locator('time'))
+        .toHaveAttribute('datetime', new Date(edge.time_ms).toISOString());
+      const area = await canvas.boundingBox();
+      const y = area.y + area.height / 2;
+      const fields = page.locator('.bar-detail b');
+      await page.mouse.move(area.x + area.width / 2, y);
+      await expect(fields.nth(3)).not.toHaveText('3501.6');
+      let found = false;
+      const edgeOhlcv = ['3501.8', '3502', '3501.6', '3501.6', '90'];
+      for (let offset = 3; offset < area.width / 4; offset += Math.max(2, Math.floor(area.width / 120))) {
+        const x = area.x + area.width - offset;
+        await page.mouse.move(x, y);
+        await canvas.evaluate(() => new Promise(requestAnimationFrame));
+        const quotes = await fields.allTextContents();
+        if (edgeOhlcv.every((value, index) => quotes[index] === value)) {
+          found = true;
+          break;
+        }
+      }
+      expect(found, 'the chart pointer can inspect the selected 09:08 candle inside the visible price pane').toBe(true);
+      await control(chat(page), 'Close').click();
+      await expect.poll(() => canvas.evaluate(chartPaint)).toEqual(before);
+    }
+  }));
+});
+
 test('first question offers setup and the explicit offline mock; neither contacts the HTTP peer', async ({ browser }, testInfo) => {
   await withPeer(peer => withProfile(profile => withWorkspace(browser, profile, async page => {
     await askBeforeSetup(page);
