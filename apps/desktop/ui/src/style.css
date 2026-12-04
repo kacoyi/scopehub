@@ -50,8 +50,8 @@ svg { display: block; width: 19px; height: 19px; flex: none; }
 .empty-chart-icon svg { width: 26px; height: 26px; }
 .empty-content h1 { font-size: 22px; }
 .empty-content p, .panel-message, .dialog-message { color: var(--muted); }
-.primary { background: #a4c6ff; color: #122139; padding: 8px 12px; font-weight: 620; }
-.primary:hover { background: #c4d9ff; }
+.primary { background: var(--primary-background); color: var(--primary-text); padding: 8px 12px; font-weight: 620; }
+.primary:hover { background: var(--primary-hover); }
 .chart-legend { padding: 10px 15px 5px; }
 .legend-title { flex-wrap: wrap; gap: 7px; }
 .legend-title h1 { font-size: 17px; }
@@ -138,6 +138,7 @@ th { position: sticky; top: 0; background: var(--surface); color: var(--muted); 
 .local-chart-canvas { display: flex; height: clamp(245px, 42vh, 380px); }
 .symbol-dialog { padding: 0; width: min(460px, calc(100vw - 32px)); background: var(--surface); color: inherit; border: 1px solid #46536a; border-radius: 10px; box-shadow: 0 16px 60px #06080fad; }
 .symbol-dialog::backdrop { background: #0508109c; }
+.workspace-dialog :focus-visible { outline-color: var(--text); outline-offset: 2px; }
 .dialog-heading { padding: 10px 14px 4px; }
 .chart-settings.symbol-dialog {
   width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
@@ -159,7 +160,6 @@ th { position: sticky; top: 0; background: var(--surface); color: var(--muted); 
 .settings-content p[role="alert"] { color: var(--layout-error); }
 .settings-content .secondary-button { margin: 0; border-color: var(--control-border); }
 .settings-content .local-import-fields input { background: var(--layout-background); border-color: var(--control-border); color: var(--text); }
-.settings-content .primary:focus-visible { outline-color: var(--text); outline-offset: 2px; }
 .settings-content button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .settings-api-entry { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
 .settings-api-entry button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 4px; }

@@ -54,9 +54,7 @@
 .workstation[data-layout-theme] .up { color: var(--layout-gain); }
 .workstation[data-layout-theme] .down { color: var(--layout-loss); }
 .workstation[data-layout-theme="light"] { color: var(--text); background: var(--layout-background); }
-.workstation[data-layout-theme="light"] :is(button:hover, button[aria-pressed="true"], button[aria-expanded="true"], .search-option[aria-selected="true"]) { background: var(--control-hover); }
-.workstation[data-layout-theme="light"] .primary { background: #b3cff5; }
-.workstation[data-layout-theme="light"] .primary:hover { background: #9bbfec; }
+.workstation[data-layout-theme="light"] :is(button:not(.primary):hover, button[aria-pressed="true"], button[aria-expanded="true"], .search-option[aria-selected="true"]) { background: var(--control-hover); }
 .workstation[data-layout-theme="light"] :is(dd, .bar-detail b, .chart-footer a) { color: #344b6e; }
 .workstation[data-layout-theme="light"] :is(.connection.sample, .connection.sample b, .partial, .history-status.warning, .replay-status.gap, .replay-status.reconnecting) { color: #704800; }
 .workstation[data-layout-theme="light"] :is(.history-status, .replay-status, .note-list button time, .note-status) { color: #21664d; }

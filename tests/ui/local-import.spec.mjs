@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { painted } from './chart-pixels.mjs';
 import { expectEmptyRevisionLibrary, expectWithdrawnRevisionDenied, openPublishedRevisionDialog, withdrawPublishedRevision } from './published-revision-controls.mjs';
-import { control, openPanel, watchlistSymbol } from './workspace-controls.mjs';
+import { control, expectWorkspacePrimaryFocus, openPanel, watchlistSymbol } from './workspace-controls.mjs';
 
 const folderId = '95ef05fd-a797-4bb7-9e63-112233440001';
 const equity = {
@@ -264,10 +264,12 @@ for (const theme of ['light', 'dark']) {
       const settings = control(page, 'Settings');
       for (const width of [1366, 375]) {
         await page.setViewportSize({ width, height: width === 1366 ? 900 : 700 });
-        const dialog = await openPersonalSources(page);
+        await settings.focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
         const nav = dialog.getByRole('navigation', { name: 'Data sources' });
         const choose = control(dialog, 'Choose local CSV folder');
-        await expect(choose).toBeFocused();
+        await expectWorkspacePrimaryFocus(choose, theme);
         await expect(choose).toBeInViewport();
         const api = control(dialog, 'Local API connection');
         await expect(api).toBeInViewport();
@@ -404,6 +406,7 @@ test.describe('My data sources in the ordinary chart', () => {
     await choose.press('Enter');
     await expect(dialog.getByRole('status')).toHaveText('Waiting for folder selection…');
     await expect(choose).toBeDisabled();
+    await expect(control(dialog, 'Close')).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeVisible();
     await choose.press('Enter');
@@ -416,6 +419,11 @@ test.describe('My data sources in the ordinary chart', () => {
     await expect(dialog).toBeHidden();
     await expectOriginalChart();
     expect(chooserCalls()).toHaveLength(1);
+
+    await openPersonalSources(page);
+    await control(dialog, 'Close').press('Enter');
+    await expect(dialog).toBeHidden();
+    await expectOriginalChart();
 
     await openPersonalSources(page);
     mockNative.choices.push(catalog);

@@ -9,6 +9,9 @@
   --layout-error: #ffb0ac;
   --control-hover: #252d3d;
   --control-border: #738198;
+  --primary-background: #a4c6ff;
+  --primary-hover: #c4d9ff;
+  --primary-text: #122139;
 }
 [data-layout-theme="light"] {
   color-scheme: light;
@@ -21,4 +24,6 @@
   --layout-error: #8e2338;
   --control-hover: #d6e2f3;
   --control-border: #67788e;
+  --primary-background: #b3cff5;
+  --primary-hover: #9bbfec;
 }

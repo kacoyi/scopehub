@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type {
   LayoutPanel11, NamedWorkspaceLayout11, WorkspaceLayout11, WorkspaceLayoutEdit11,
 } from '../../../../contracts/generated/protocol';
@@ -191,7 +191,7 @@ export function WorkspaceLayoutEditor({ state, layouts, instruments }: {
   const { draft } = state;
   const raw = draft.text !== undefined;
   const error = parseError ?? state.error;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
     return () => { node?.close(); };
@@ -212,7 +212,7 @@ export function WorkspaceLayoutEditor({ state, layouts, instruments }: {
     state.requestPreview({ action: 'save', name, definition });
   }
 
-  return <dialog className="symbol-dialog layout-dialog" ref={dialog} aria-labelledby={heading} onCancel={event => {
+  return <dialog className="symbol-dialog workspace-dialog layout-dialog" ref={dialog} aria-labelledby={heading} onCancel={event => {
     event.preventDefault();
     if (!state.busy) state.close();
   }}>

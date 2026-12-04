@@ -5,9 +5,8 @@ import { t } from './i18n';
 import { WorkspaceIcon } from './workspace-icons';
 import type { LocalSourceActions } from './workspace-panels';
 
-export function ChartSettings({ localActions, theme }: {
+export function ChartSettings({ localActions }: {
   localActions: LocalSourceActions | undefined;
-  theme: 'light' | 'dark' | undefined;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -39,9 +38,13 @@ export function ChartSettings({ localActions, theme }: {
       aria-label={t('Settings')} title={t('Settings')} onClick={openSettings}>
       <WorkspaceIcon name="settings" />
     </button>
-    <dialog ref={dialog} className="symbol-dialog chart-settings" data-layout-theme={theme ?? 'dark'}
+    <dialog ref={dialog} className="symbol-dialog workspace-dialog chart-settings"
       aria-labelledby={heading} onCancel={event => { if (choosing) event.preventDefault(); }}
-      onClose={() => setApiOpen(false)}>
+      onClose={event => {
+        if (event.currentTarget.open) return;
+        setApiOpen(false);
+        trigger.current?.focus({ preventScroll: true });
+      }}>
       <div className="dialog-heading">
         <h2 id={heading}>{t('Settings')}</h2>
         <button type="button" className="icon-button" aria-label={t('Close')} disabled={choosing}

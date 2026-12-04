@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import { painted } from './chart-pixels.mjs';
 import { startLocalImportBridge } from './local-import-bridge.mjs';
-import { control } from './workspace-controls.mjs';
+import { control, expectWorkspacePrimaryFocus } from './workspace-controls.mjs';
 import { closeWorkspaceService, spawnWorkspaceService } from './workspace-service.mjs';
 
 const exec = promisify(execFile);
@@ -248,9 +248,21 @@ test('previews a real named workspace, retains its linked and pinned panels, and
         await keyboardActivate(page, 'Open offline sample');
         const chart = await observeSample(page, future);
         const before = await snapshot(server);
+        const trigger = control(page, 'Edit layout');
+        const cancelled = await openEditor(page);
+        await cancelled.getByLabel('Layout name').fill('Cancelled draft');
+        await cancelled.getByLabel('Pin comparison').press('Tab');
+        await expectWorkspacePrimaryFocus(control(cancelled, 'Preview layout'), 'dark');
+        await page.keyboard.press('Escape');
+        await expect(cancelled).toBeHidden();
+        await expect(trigger).toBeFocused();
+        await observeSample(page, future);
+        expect(await snapshot(server)).toEqual(before);
+
         const dialog = await openEditor(page);
         await enterManualLayout(dialog, name);
         const preview = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
+        await expect(control(page, 'Apply layout')).toBeFocused();
         expect(preview.request.scope.expected_workspace_revision).toBe(before.workspace.revision);
         expect(preview.request.intent.arguments.edit).toEqual({ action: 'save', name, definition: expectedDefinition });
         expect(preview.outcome).toMatchObject({ state: 'previewed', result: { layout: { name, definition: expectedDefinition } } });
@@ -261,6 +273,14 @@ test('previews a real named workspace, retains its linked and pinned panels, and
         expect(accepted.outcome).toMatchObject({ state: 'committed', result: { name, definition: expectedDefinition },
           receipt: { undoable: true, committed_workspace_revision: before.workspace.revision + 1 } });
         await expect(control(page, 'Apply layout')).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+
+        const reopened = await openEditor(page);
+        await reopened.getByLabel('Pin comparison').press('Tab');
+        await expectWorkspacePrimaryFocus(control(reopened, 'Preview layout'), 'light');
+        await keyboardActivate(reopened, 'Close');
+        await expect(reopened).toBeHidden();
+        await expect(trigger).toBeFocused();
 
         const beforeHover = await snapshot(server);
         await chart.getByRole('img', { name: /^Candlestick and volume chart for / }).hover();
@@ -754,6 +774,7 @@ test('reopens a frozen local source and retains the named layout through disconn
         expect(await canvas.evaluate(element => element.isConnected)).toBe(true);
         await expect.poll(() => canvas.evaluate(visibleCandleColumns)).toEqual(previousPlot);
         await keyboardActivate(page, 'Discard preview');
+        await expect(control(page, 'Edit layout')).toBeFocused();
 
         const indicator = await showIndicators(page);
         const ready = page.waitForResponse(async response => {

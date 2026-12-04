@@ -256,11 +256,12 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
     });
   }, [sample, savedSymbol, sampleTimeframe, style, cursor, panel, focusChart, savedRevision, date]);
 
-  const hadLayoutPreview = useRef(false);
-  useEffect(() => {
-    if (hadLayoutPreview.current && !layout.preview && !layout.editing) layoutTrigger.current?.focus();
-    hadLayoutPreview.current = Boolean(layout.preview);
-  }, [layout.preview, layout.editing]);
+  const layoutOpen = layout.editing || Boolean(layout.preview);
+  const wasLayoutOpen = useRef(false);
+  useLayoutEffect(() => {
+    if (wasLayoutOpen.current && !layoutOpen) layoutTrigger.current?.focus({ preventScroll: true });
+    wasLayoutOpen.current = layoutOpen;
+  }, [layoutOpen]);
 
   const searchWasOpen = useRef(false);
   useEffect(() => {
@@ -436,7 +437,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         disabled={!savedLayouts || Boolean(workspace.pending) || layout.busy || Boolean(layout.preview)}
         onClick={() => layout.open()}>{t('Edit layout')}</button>}
       <LanguageSettings />
-      <ChartSettings localActions={localActions} theme={definition?.theme} />
+      <ChartSettings localActions={localActions} />
       <Tool name={focusChart ? t('Exit chart-only view') : t('Chart-only view')} icon={focusChart ? 'collapse' : 'expand'} active={focusChart} onClick={() => setFocusChart(!focusChart)} />
     </header>
     {savedLayouts && <WorkspaceLayoutReview active={savedLayouts.active} state={layout} />}
