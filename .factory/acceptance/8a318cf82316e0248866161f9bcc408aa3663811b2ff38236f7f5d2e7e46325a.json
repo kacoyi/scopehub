@@ -1,0 +1,21 @@
+{
+  "regressions": [
+    {
+      "argv": ["python3", ".factory/acceptance/dialog_trial.py", "light"],
+      "stdout": "light passed\n",
+      "screenshot": "light.png"
+    }
+  ],
+  "counterexamples": [
+    {
+      "argv": ["python3", ".factory/acceptance/dialog_trial.py", "dark"],
+      "stdout": "dark passed\n",
+      "screenshot": "dark.png"
+    },
+    {
+      "argv": ["python3", ".factory/acceptance/csv_precision.py"],
+      "stdout": "precision passed\n",
+      "screenshot": "precision.png"
+    }
+  ]
+}
