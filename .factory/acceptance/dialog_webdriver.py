@@ -50,6 +50,11 @@ class Desktop:
         return self.until(lambda: self.js("""return [...document.querySelectorAll('button')].find(e =>
             e.getClientRects().length && !e.disabled && [e.ariaLabel,e.title,e.textContent.trim()].includes(arguments[0]))""", label))
 
+    def click(self, label):
+        element = self.button(label)
+        self.request("POST", "/element/" + next(iter(element.values())) + "/click", {})
+        return element
+
     def key(self, key):
         self.request("POST", "/actions", {"actions": [{"type":"key","id":"keyboard","actions":[
             {"type":"keyDown","value": key},{"type":"keyUp","value": key}]}]})
@@ -87,8 +92,13 @@ def contrast(style):
 
 def exercise(ui, theme):
     assert ui.js("return location.href").startswith(("tauri:", "http://tauri.localhost","https://tauri.localhost"))
-    ui.activate("Open offline sample")
-    layout = ui.activate("Edit layout")
+    ui.click("Open offline sample")
+    # The toolbar re-renders while the native worker opens the sample.
+    # Wait for the loaded bars and the active layout before interacting with it.
+    ui.until(lambda: ui.js("""return document.body.innerText.includes('History ready')
+        && [...document.querySelectorAll('button')].some(b => b.textContent.trim()==='Edit layout' && !b.disabled)
+        && !!document.querySelector('[aria-label="Price chart"] canvas')"""))
+    ui.click("Edit layout")
     ui.until(lambda: ui.js("return !!document.querySelector('dialog.layout-dialog[open]')"))
     ui.js("""const name = [...document.querySelectorAll('dialog[open] label')].find(x=>x.textContent.includes('Layout name')).querySelector('input');
         const theme = [...document.querySelectorAll('dialog[open] label')].find(x=>x.firstChild.textContent.trim()==='Theme').querySelector('select');
