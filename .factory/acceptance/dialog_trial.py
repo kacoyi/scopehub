@@ -38,7 +38,10 @@ def main():
         build(Path("/opt/scopehub-pinned"), binary)
     elif theme != "dark":
         raise ValueError(theme)
-    with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as runtime:
+    # The document portal may retain a FUSE mount until the session is destroyed.
+    # This run-private directory belongs to the ephemeral verifier's filesystem.
+    runtime = tempfile.mkdtemp(prefix="scopehub-xdg-")
+    with tempfile.TemporaryDirectory() as home:
         run(["xvfb-run", "-a", "--server-args=-screen 0 1600x1000x24 -nolisten tcp", "dbus-run-session", "--",
              "python3", str(Path(__file__).with_name("dialog_webdriver.py")), theme, str(binary)],
             {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "TZ": "UTC", "LANG": "C.UTF-8",
