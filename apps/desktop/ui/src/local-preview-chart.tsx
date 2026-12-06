@@ -6,7 +6,7 @@ import type {
 import type { ChartStyle, HistoryChartHandle, IndicatorChartLayer } from './chart-adapter/history';
 import { FrozenEvidenceControls, type FrozenChartResult } from './frozen-evidence';
 import { formatDateTime, formatNumber, getLocale, message, t } from './i18n';
-import { formatCsvBarValue } from './instrument-display';
+import { formatSourceBarValue } from './instrument-display';
 import { hasLocalCsvPicker, readLocalFolderSourceRow, readLocalImportSourceRow } from './local-import-transport';
 import { IndicatorPreview } from './indicator-preview';
 import { PriceChart } from './price-chart';
@@ -52,6 +52,7 @@ function LocalBarChart({ title, label, styleLabel, series, symbol, bars, emptyMe
     {projection && series ? <>
       <div className="local-chart-canvas">
         <PriceChart instrument={projection.instrument} history={projection.history} handle={handle} style={style}
+          formatBarValue={formatSourceBarValue}
           cursor="crosshair" replayBar={undefined} repairedBars={undefined} indicatorPreview={indicatorPreview} acceptedIndicators={acceptedIndicators} />
       </div>
       <footer className="chart-footer">
@@ -140,11 +141,6 @@ export function formatSourceBarTime(time: number) {
     timeZone: 'UTC', timeZoneName: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3, hourCycle: 'h23',
   });
-}
-
-export function formatSourceBarValue(value: number) {
-  return formatCsvBarValue(value, number => getLocale() === 'en' ? String(number)
-    : formatNumber(number, { useGrouping: false, maximumSignificantDigits: 21 }));
 }
 
 function sameLocator(left: LocalImportRowLocator, right: LocalImportRowLocator) {

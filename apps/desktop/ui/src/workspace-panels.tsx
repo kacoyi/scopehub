@@ -40,9 +40,15 @@ function marketValue(value: number) {
   return formatNumber(value, { useGrouping: false, maximumSignificantDigits: 21 });
 }
 
-function InstrumentDetails({ instrument, history }: { instrument: Instrument; history: ChartHistory }) {
+type BarValuePresentation = { formatBarValue?: ((value: number) => string) | undefined };
+
+function InstrumentDetails({ instrument, history, formatBarValue }: BarValuePresentation & {
+  instrument: Instrument; history: ChartHistory;
+}) {
   const last = history.bars.at(-1);
   if (!last) return null;
+  const formatPrice = formatBarValue ?? ((value: number) => price(value, instrument));
+  const formatVolume = formatBarValue ?? marketValue;
   const previous = history.bars.at(-2);
   const difference = previous ? last.close - previous.close : undefined;
   const fraction = last.high === last.low ? 0.5 : (last.close - last.low) / (last.high - last.low);
@@ -50,7 +56,7 @@ function InstrumentDetails({ instrument, history }: { instrument: Instrument; hi
     <div className="detail-symbol"><span className={'asset-mark ' + instrument.asset_class} aria-hidden="true">{instrument.asset_class === 'future' ? t('F') : t('S')}</span>
       <div><strong>{symbol(instrument)}</strong><small>{instrumentName(instrument)} · {assetLabel(instrument)}</small></div></div>
     <div className="quote-label">{t('Snapshot close · {timeframe}', { timeframe: history.dataset.timeframe })}</div>
-    <div className="quote">{price(last.close, instrument)} <span>{instrument.currency}</span></div>
+    <div className="quote">{formatPrice(last.close)} <span>{instrument.currency}</span></div>
     {previous && difference !== undefined && previous.close !== 0 && <div className="quote-difference">
       <b className={difference > 0 ? 'up' : difference < 0 ? 'down' : ''}>
         {difference < 0 ? '−' : '+'}{priceChange(last.close, previous.close, instrument)} ({difference < 0 ? '−' : '+'}{formatNumber(Math.abs(difference / previous.close), {
@@ -60,14 +66,14 @@ function InstrumentDetails({ instrument, history }: { instrument: Instrument; hi
     </div>}
     <div className="range-title">{t('Last bar range')}</div>
     <div className="bar-range" aria-hidden="true"><i style={{ left: (fraction * 100) + '%' }} /></div>
-    <div className="range-values"><span>{price(last.low, instrument)}</span><span>{price(last.high, instrument)}</span></div>
+    <div className="range-values"><span>{formatPrice(last.low)}</span><span>{formatPrice(last.high)}</span></div>
     <dl className="facts"><dt>{t('Trading day')}</dt><dd>{last.trading_day}</dd><dt>{t('Volume')}</dt>
-      <dd>{last.volume == null ? t('Unknown') : marketValue(last.volume)} {unitLabel(history.dataset.quantity_unit, 'lowercase')}</dd>
+      <dd>{last.volume == null ? t('Unknown') : formatVolume(last.volume)} {unitLabel(history.dataset.quantity_unit, 'lowercase')}</dd>
       <dt>{t('Bar status')}</dt><dd>{last.is_closed ? t('Closed') : t('Partial')}</dd></dl>
   </section>;
 }
 
-function Watchlist({ instruments, selected, history, choose, sample, choosing }: {
+function Watchlist({ instruments, selected, history, choose, sample, choosing, formatBarValue }: BarValuePresentation & {
   instruments: Instrument[]; selected: Instrument | undefined; history: ChartHistory | undefined;
   choose: (item: Instrument) => void; sample: boolean; choosing: boolean;
 }) {
@@ -80,7 +86,7 @@ function Watchlist({ instruments, selected, history, choose, sample, choosing }:
       <span className="watch-currency">{item.currency}</span>
     </button>)}</div>
     {!sample && !instruments.length && <p className="panel-message">{t('Symbols appear here when you open a data source.')}</p>}
-    {selected && history && <InstrumentDetails instrument={selected} history={history} />}
+    {selected && history && <InstrumentDetails instrument={selected} history={history} formatBarValue={formatBarValue} />}
   </>;
 }
 
@@ -97,7 +103,8 @@ const barColumns = [
   message('Volume'), message('Status'),
 ];
 
-function DataWindow({ history, instrument, selectedBarTime, selectBar, clearBar, selectionBlocked }: BarSelection & {
+function DataWindow({ history, instrument, selectedBarTime, selectBar, clearBar, selectionBlocked,
+  formatBarValue = marketValue }: BarSelection & BarValuePresentation & {
   history: ChartHistory | undefined;
   instrument: Instrument | undefined;
 }) {
@@ -121,8 +128,8 @@ function DataWindow({ history, instrument, selectedBarTime, selectBar, clearBar,
           return <tr key={b.time_ms} className={active ? 'layout-selected-bar' : undefined}>
             <td>{selectBar ? <button type="button" aria-label={t('Select bar at {time}', { time })} aria-pressed={active}
               disabled={selectionBlocked} onClick={() => selectBar(b)}>{time}</button> : time}</td>
-            <td>{b.trading_day}</td><td>{marketValue(b.open)}</td><td>{marketValue(b.high)}</td>
-            <td>{marketValue(b.low)}</td><td>{marketValue(b.close)}</td><td>{b.volume == null ? t('Unknown') : marketValue(b.volume)}</td>
+            <td>{b.trading_day}</td><td>{formatBarValue(b.open)}</td><td>{formatBarValue(b.high)}</td>
+            <td>{formatBarValue(b.low)}</td><td>{formatBarValue(b.close)}</td><td>{b.volume == null ? t('Unknown') : formatBarValue(b.volume)}</td>
             <td>{b.is_closed ? t('Closed') : t('Partial')}</td>
           </tr>;
         })}</tbody>
@@ -187,7 +194,7 @@ function DataSources({ sample, selected, history, failureKind, workerRecovery, r
   </div>;
 }
 
-type Props = MarketStatus & BarSelection & {
+type Props = MarketStatus & BarSelection & BarValuePresentation & {
   panel: Panel; sample: boolean; instruments: Instrument[]; selected: Instrument | undefined; history: ChartHistory | undefined;
   filters: SampleFilters;
   choose: (item: Instrument) => void; close: () => void; leave: () => void;
@@ -200,7 +207,8 @@ type Props = MarketStatus & BarSelection & {
   openModelSettings: () => void;
 };
 export function WorkspacePanel({ panel, sample, instruments, selected, history, failureKind, workerRecovery, replayGap, filters,
-  choose, close, leave, choosingInstrument, localActions, layoutPanel, layoutSource, openPublished, openSample, openModelSettings, ...selection }: Props) {
+  choose, close, leave, choosingInstrument, localActions, layoutPanel, layoutSource, openPublished, openSample, openModelSettings,
+  formatBarValue, ...selection }: Props) {
   const label = t(panelLabels[panel]);
   return <aside id={layoutPanel ? `workspace-panel-${layoutPanel}` : 'workspace-panel'}
     className={`workspace-panel panel-${panel}${layoutSource ? ' layout-source-panel' : ''}`}
@@ -208,8 +216,8 @@ export function WorkspacePanel({ panel, sample, instruments, selected, history, 
     <div className="panel-heading"><h2>{label}</h2>
       <button type="button" className="icon-button" aria-label={t('Close panel')} title={t('Close panel')} onClick={close}><WorkspaceIcon name="close" /></button></div>
     {panel === 'watchlist' && <Watchlist instruments={instruments} selected={selected} history={history}
-      choose={choose} sample={sample} choosing={choosingInstrument} />}
-    {panel === 'data' && <DataWindow history={history} instrument={selected} {...selection} />}
+      choose={choose} sample={sample} choosing={choosingInstrument} formatBarValue={formatBarValue} />}
+    {panel === 'data' && <DataWindow history={history} instrument={selected} formatBarValue={formatBarValue} {...selection} />}
     {panel === 'sources' && <DataSources history={history} sample={sample} selected={selected}
       failureKind={failureKind} workerRecovery={workerRecovery} replayGap={replayGap} filters={filters} leave={leave}
       localActions={localActions} openPublished={openPublished} openSample={openSample} openModelSettings={openModelSettings} />}

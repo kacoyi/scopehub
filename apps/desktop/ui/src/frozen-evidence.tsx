@@ -1,4 +1,5 @@
 import { message, t, type Message } from './i18n';
+import { formatSourceBarValue } from './instrument-display';
 import { useId, useState } from 'react';
 import { withReplyDeadline } from './reply-deadline';
 import type {
@@ -23,13 +24,24 @@ export async function openAuthenticatedFrozenChart(revisionId: string, requestId
 const barLabel = (time: number) => new Date(time).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
 const inspectFields = ['time_ms', 'close'] as const;
 
+type Inspection = { revision: number } & (
+  { failed: true; message: Message } | { failed: false; time: number; close: number; count: number }
+);
+
+function inspectionText(inspection: Inspection) {
+  if (inspection.failed) return t(inspection.message);
+  const fields = { time: barLabel(inspection.time), close: formatSourceBarValue(inspection.close) };
+  return inspection.count === 1 ? t('{time} · Close {close}', fields)
+    : t('{count} bars · First close {close} at {time}', { ...fields, count: inspection.count });
+}
+
 export function FrozenEvidenceControls({ snapshot, bars, workspace, access }: {
   snapshot: FrozenSnapshot; bars: readonly Bar[]; workspace: LocalWorkspace; access: PublishedRevisionAccess;
 }) {
   const heading = useId();
   const [barTime, setBarTime] = useState(() => bars.at(-1)?.time_ms);
   const [pending, setPending] = useState(false);
-  const [inspection, setInspection] = useState<{ revision: number; message: Message; failed?: boolean }>();
+  const [inspection, setInspection] = useState<Inspection>();
   const state = workspace.snapshot;
   const selected = state?.chart_evidence;
   const available = selected && 'revision_id' in selected ? selected : undefined;
@@ -58,12 +70,11 @@ export function FrozenEvidenceControls({ snapshot, bars, workspace, access }: {
       const first = result.rows[0];
       if (result.rows.some(row => Object.keys(row).length !== inspectFields.length
         || typeof row.close !== 'number' || typeof row.time_ms !== 'number'
-        || row.time_ms < current.from_ms || row.time_ms >= current.to_ms) || first?.time_ms === undefined) throw new Error();
-      const fields = { time: barLabel(first.time_ms), close: String(first.close) };
-      const observation = result.rows.length === 1
-        ? message('{time} · Close {close}', fields)
-        : message('{count} bars · First close {close} at {time}', { ...fields, count: result.rows.length });
-      if (access.canDisplay('csv', snapshot.dataset_id)) setInspection({ revision: state.selection_revision, message: observation });
+        || row.time_ms < current.from_ms || row.time_ms >= current.to_ms)
+        || first?.time_ms === undefined || typeof first.close !== 'number') throw new Error();
+      if (access.canDisplay('csv', snapshot.dataset_id)) setInspection({
+        revision: state.selection_revision, failed: false, time: first.time_ms, close: first.close, count: result.rows.length,
+      });
     } catch (error) {
       if (displayAccessDenied(error)) void access.verify('csv', snapshot.dataset_id);
       if (!access.canDisplay('csv', snapshot.dataset_id)) return;
@@ -105,7 +116,7 @@ export function FrozenEvidenceControls({ snapshot, bars, workspace, access }: {
     {workspace.error && !workspace.sourceRecovery && <p role="alert" className="workspace-error">{workspace.error}</p>}
     {workspace.selectionNotice && <p role="status">{workspace.selectionNotice}</p>}
     {current && inspection && inspection.revision === state?.selection_revision &&
-      <p role={inspection.failed ? 'alert' : 'status'}>{t(inspection.message)}</p>}
+      <p role={inspection.failed ? 'alert' : 'status'}>{inspectionText(inspection)}</p>}
   </section>;
 }
 

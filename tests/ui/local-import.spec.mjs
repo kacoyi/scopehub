@@ -1,3 +1,4 @@
+import { testCsvBarReadouts } from './csv-bar-readouts.mjs';
 import { requiredLocalImportBridge, startLocalImportBridge } from './local-import-bridge.mjs';
 import { test as base, expect } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
@@ -8,7 +9,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { painted } from './chart-pixels.mjs';
 import { expectEmptyRevisionLibrary, expectWithdrawnRevisionDenied, openPublishedRevisionDialog, withdrawPublishedRevision } from './published-revision-controls.mjs';
 import { control, expectWorkspacePrimaryFocus, openPanel, watchlistSymbol } from './workspace-controls.mjs';
-
 const folderId = '95ef05fd-a797-4bb7-9e63-112233440001';
 const equity = {
   fileId: '95ef05fd-a797-4bb7-9e63-112233440002',
@@ -2048,8 +2048,8 @@ for (const locale of ['en', 'zh-Hans']) {
   base(`CSV numeric precision holds a late row and preserves frozen revision readouts across restart (${locale})`, {
     tag: ['@profile-local-csv', '@real-local-import-bridge'],
   }, async ({ page }) => verifyCsvPrecision(page, locale));
+  testCsvBarReadouts(equity, locale);
 }
-
 async function verifyCsvPrecision(page, locale) {
   const label = (english, chinese) => locale === 'en' ? english : chinese;
   const binary = requiredLocalImportBridge();

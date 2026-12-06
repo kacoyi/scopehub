@@ -1,5 +1,5 @@
 import { priceTickFormat } from './chart-adapter/price-format';
-import { formatNumber, t } from './i18n';
+import { formatNumber, getLocale, t } from './i18n';
 import type { Instrument } from './market';
 
 const sampleNames = new Map([
@@ -70,6 +70,11 @@ export function formatCsvBarValue(value: number, formatShortest: (value: number)
   if (places === 0) return sign + digits;
   const padded = digits.padStart(places + 1, '0');
   return `${sign}${padded.slice(0, -places)}.${padded.slice(-places)}`;
+}
+
+export function formatSourceBarValue(value: number) {
+  return formatCsvBarValue(value, number => getLocale() === 'en' ? String(number)
+    : formatNumber(number, { useGrouping: false, maximumSignificantDigits: 21 }));
 }
 
 export function priceChange(current: number, previous: number, instrument: Instrument) {

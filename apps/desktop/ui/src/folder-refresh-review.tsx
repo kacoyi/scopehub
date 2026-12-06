@@ -5,7 +5,8 @@ import type {
 } from '../../../../contracts/generated/protocol';
 import { formatNumber, plural, t } from './i18n';
 import { folderRefreshFileDetail } from './local-import-transport';
-import { formatSourceBarTime, formatSourceBarValue } from './local-preview-chart';
+import { formatSourceBarValue } from './instrument-display';
+import { formatSourceBarTime } from './local-preview-chart';
 
 const fileChange = {
   added: 'Added', unchanged: 'Unchanged', replaced: 'Replaced', removed: 'Removal candidate', unverified: 'Source unverified',

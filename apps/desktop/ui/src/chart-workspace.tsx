@@ -6,7 +6,7 @@ import { DecisionNotes } from './decision-notes';
 import { PrivateRecords } from './private-records';
 import { UnavailableSharedSelection } from './frozen-evidence';
 import { formatDateTime, message, t, useLocale } from './i18n';
-import { instrumentName, symbol } from './instrument-display';
+import { formatSourceBarValue, instrumentName, symbol } from './instrument-display';
 import { IndicatorPreview } from './indicator-preview';
 import { LanguageSettings } from './language-settings';
 import type { PublishedRevisionAccess } from './published-revision-access';
@@ -101,6 +101,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   const [chosenId, setChosenId] = useState(restoredSampleInstrument ?? saved?.symbol ?? '');
   const [sampleTimeframe, setSampleTimeframe] = useState(saved?.timeframe ?? '1m');
   const frozen = !sample && restoredSource?.status === 'ready' ? restoredSource.chart : undefined;
+  const formatBarValue = frozen ? formatSourceBarValue : undefined;
   const timeframe = sample ? sampleTimeframe : frozen?.history.dataset.timeframe ?? (workspace ? workspace.snapshot?.workspace.timeframe ?? '' : sampleTimeframe);
   const workspaceBusy = Boolean(workspace?.pending);
   const workspaceBlocked = Boolean(workspace && (!workspace.snapshot || workspaceBusy || workspace.error));
@@ -375,6 +376,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
       <PlotMessage title={sample ? t('No bars in this sample range.') : t('The published CSV has no bars in this revision.')} /></div>;
   } else {
     plot = <PriceChart key={frozen ? restoredSource?.revision_id : selected.id + ':' + timeframe} instrument={chartInstrument ?? selected}
+      formatBarValue={formatBarValue}
       history={history} style={style} cursor={cursor} handle={chart} replayBar={sample ? replay?.bar : undefined}
       repairedBars={sample ? repairedBars : undefined} selectedBarTime={selectedBarTime} activateBar={selectBar}
       evidenceRow={visibleModelAnchor?.row} returnToAnswer={returnToAnswer}
@@ -385,6 +387,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
 
   const panelProps = {
     sample, selected, instruments, failureKind: (failure ?? replayFailure)?.kind, workerRecovery, replayGap,
+    formatBarValue,
     filters: {
       revision: sampleRevision, timeframe, date, blocked: sampleFiltersBlocked,
       setRevision: (value: SampleRevision) => {

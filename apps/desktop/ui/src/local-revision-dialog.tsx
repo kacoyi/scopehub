@@ -6,7 +6,8 @@ import {
   listLocalFolderRevisions, listLocalImportRevisions, readLocalFolderRevision, readLocalImportRevision,
   revokeLocalFolderRevision, revokeLocalImportRevision, localImportErrorMessage, renderLocalImportMessage,
 } from './local-import-transport';
-import { formatSourceBarValue, FrozenFolderChart, FrozenLocalChart } from './local-preview-chart';
+import { formatSourceBarValue } from './instrument-display';
+import { FrozenFolderChart, FrozenLocalChart } from './local-preview-chart';
 import { openAuthenticatedFrozenChart, UnavailableSharedSelection, type FrozenChartResult } from './frozen-evidence';
 import { displayAccessDenied, useWatchPublishedRevision, type PublishedRevisionAccess, type PublishedRevisionKind, type PublishedRevisionStatus } from './published-revision-access';
 import { type LocalWorkspace, WorkspaceSourceError } from './use-local-workspace';

@@ -17,6 +17,7 @@ type Props = {
   acceptedIndicators?: readonly IndicatorChartLayer[] | undefined;
   appearance?: ChartAppearance;
   selectedBarTime?: number | undefined;
+  formatBarValue?: ((value: number) => string) | undefined;
   activateBar?: ((bar: Bar) => void) | undefined;
   evidenceRow?: Pick<Bar, 'time_ms' | 'close'> | undefined;
   returnToAnswer?: () => void;
@@ -27,8 +28,9 @@ function chartLocalization(locale: string): HistoryChartLocalization {
 }
 
 const barNumberOptions: Intl.NumberFormatOptions = { useGrouping: false, maximumSignificantDigits: 21 };
+const formatMarketBarValue = (value: number) => formatNumber(value, barNumberOptions);
 
-export function PriceChart({ instrument, history, style, cursor, handle, replayBar, repairedBars, appearance = defaultChartAppearance, selectedBarTime, activateBar, indicatorPreview, acceptedIndicators, evidenceRow, returnToAnswer }: Props) {
+export function PriceChart({ instrument, history, style, cursor, handle, replayBar, repairedBars, appearance = defaultChartAppearance, selectedBarTime, activateBar, indicatorPreview, acceptedIndicators, evidenceRow, returnToAnswer, formatBarValue = formatMarketBarValue }: Props) {
   const locale = useLocale();
   const container = useRef<HTMLDivElement>(null);
   const firstStyle = useRef(style);
@@ -88,11 +90,11 @@ export function PriceChart({ instrument, history, style, cursor, handle, replayB
         {instrument.currency && <span className="currency-tag">{instrument.currency}</span>}
       </div>
       {selected && <div className="bar-detail" aria-label={t('Selected bar')}>
-        <span>{t('O')} <b>{formatNumber(selected.open, barNumberOptions)}</b></span>
-        <span>{t('H')} <b>{formatNumber(selected.high, barNumberOptions)}</b></span>
-        <span>{t('L')} <b>{formatNumber(selected.low, barNumberOptions)}</b></span>
-        <span>{t('C')} <b>{formatNumber(selected.close, barNumberOptions)}</b></span>
-        <span>{t('Volume')} <b>{selected.volume === null ? t('Unknown') : formatNumber(selected.volume, barNumberOptions)}</b></span>
+        <span>{t('O')} <b>{formatBarValue(selected.open)}</b></span>
+        <span>{t('H')} <b>{formatBarValue(selected.high)}</b></span>
+        <span>{t('L')} <b>{formatBarValue(selected.low)}</b></span>
+        <span>{t('C')} <b>{formatBarValue(selected.close)}</b></span>
+        <span>{t('Volume')} <b>{selected.volume === null ? t('Unknown') : formatBarValue(selected.volume)}</b></span>
         <span className="legend-day">{t('Trading day')} <b>{selected.trading_day}</b></span>
         <span className={selected.is_closed ? 'bar-phase' : 'bar-phase partial'}>{selected.is_closed ? t('Closed bar') : t('Partial bar')}</span>
       </div>}
