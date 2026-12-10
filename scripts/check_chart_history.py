@@ -8,11 +8,6 @@ import shutil
 import subprocess
 from uuid import uuid4
 
-if __package__:
-    from .ci_artifacts import browser_artifacts
-else:
-    from ci_artifacts import browser_artifacts
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -43,8 +38,7 @@ def main():
         outcomes.append({'command': command, 'exit_code': result.returncode})
         if result.returncode:
             break
-    artifacts = (browser_artifacts(reports, relative, 'chart-history') if ci_run
-                 else (path for path in sorted(output.rglob('*')) if path.is_file()))
+    artifacts = (path for path in sorted(output.rglob('*')) if path.is_file())
     report = {
         'status': 'passed' if len(outcomes) == len(commands) and all(item['exit_code'] == 0 for item in outcomes) else 'failed',
         'claim_scope': 'Read-only synthetic history through real Rust/Python and Chromium. Native WebView transport, live updates, automatic reconnect and packaged installation are not tested here.',

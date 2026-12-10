@@ -11,11 +11,11 @@
       "entry": "pnpm desktop:dev",
       "runtime": "Tauri 2 with WebKitGTK. Load the shared React/Vite frontend in the application window and invoke the Rust operation registry through the native bridge.",
       "browser_preview": "Use pnpm dev:ubuntu and pnpm dev:ubuntu:workspace for optional browser preview and automated frontend tests. Desktop experience acceptance requires an observed native window.",
-      "verification": "M1-031 delivers the development host. Exercise M1-012 in that host before M1-011 on physical Windows. The v1 installer and packaged acceptance run on Windows 10/11 x64.",
+      "verification": "The development host is delivered. Complete the integrated Ubuntu experience in that host before the physical Windows trial (docs/PRODUCT.md backlog). The v1 installer and packaged acceptance run on Windows 10/11 x64.",
       "development_acceptance": {
-        "check": "ubuntu-desktop-host",
+        "observed_in": "ai-factory owner trial (ADR 0032)",
         "observation": "On an Ubuntu graphical desktop, pnpm desktop:dev opens the ScopeHub Tauri window. Open the offline sample, use the native folder chooser with a fixture and reopen the workspace. Retain the observed application process, WebKitGTK version, revision, input digest and screenshots.",
-        "scope": "Retain this field check with M1-031 and M1-012. The Windows release profile uses its own packaged checks."
+        "scope": "Observe this in the native window during the owner trial of each slice that changes the desktop host. The Windows release profile uses its own packaged checks."
       }
     },
     "runtime_installation": "A clean installation supports the standard workflows without a user-installed interpreter or Node. Qualify optional capability-specific runtimes and measure their installed and cold-start costs."

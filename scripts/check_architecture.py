@@ -9,10 +9,10 @@ import subprocess
 from jsonschema import validators
 
 if __package__:
-    from .development import expand_engineering_sources
+    from .engineering_sources import expand_engineering_sources
     from .rust_workspace import workspace_packages
 else:
-    from development import expand_engineering_sources
+    from engineering_sources import expand_engineering_sources
     from rust_workspace import workspace_packages
 
 ROOT = Path(__file__).resolve().parents[1]

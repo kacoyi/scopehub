@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "0032",
+  "title": "Deliver through ai-factory v1 on a single Forgejo mainline and retire the repository harness",
+  "status": "accepted",
+  "recorded_at": "2026-12-10",
+  "context": "The repository harness grew to about 560 project records, 124 review records, 42 scripts and 37 harness tests, more lines than the product code. 88% of the last 300 commits changed governance only, the weekly hosted run failed on governance gates, and the delivered capability stalled. Since 2026-12-04 the product has also been delivered by ai-factory v1 on Forgejo, so task status, review history and the mainline had split between GitHub and Forgejo.",
+  "decision": "Forgejo factory/scopehub main is the only mainline. GitHub kacoyi/scopehub receives fast-forward pushes of main and tags only. Product work arrives as Forgejo issues, one observable slice each; ai-factory v1 codes it in a sandbox, runs the registered gates and independent acceptance, gets a review from a different model family and merges after the owner tries the candidate. The repository keeps product code, product tests, product contracts, product decisions, the architecture gate and a product brief in docs/PRODUCT.md. Task, feedback, evidence and review records, the harness scripts and tests, and the process decisions 0003, 0004, 0005, 0006, 0022, 0026, 0030 and 0031 are retired. Git tag archive/governance-2026-12-10 preserves them.",
+  "authority": "Owner direction on 2026-12-09 and 2026-12-10 to make Forgejo the single mainline and GitHub a mirror; technical implementation under ADR 0007.",
+  "alternatives": [
+    "Keep both harnesses: rejected because two sources of task and review truth had already diverged and the repository harness consumed most of the development effort.",
+    "Trim the harness in place: rejected because each earlier repair added records and checks instead of removing them.",
+    "Delete history without an archive: rejected because product observations in the retired records remain useful evidence."
+  ],
+  "consequences": [
+    "Contributors read AGENTS.md, the relevant contracts and docs/PRODUCT.md, then verify with the product checks in project/checks.json.",
+    "Owner observations and open defects that still matter are carried in docs/PRODUCT.md; the full records stay in the archive tag.",
+    "Native Windows verification moves from hosted runs to the factory's local Windows verifier; the product workflow on the GitHub mirror is an interim signal.",
+    "New process rules belong to ai-factory v1, not to this repository."
+  ],
+  "supersedes": [
+    "0003",
+    "0004",
+    "0005",
+    "0006",
+    "0022",
+    "0026",
+    "0030",
+    "0031"
+  ],
+  "related_decisions": [
+    "0007",
+    "0024",
+    "0027"
+  ],
+  "revisit_when": "ai-factory v1 can no longer deliver product slices, or the owner moves the mainline.",
+  "references": [
+    "AGENTS.md",
+    "docs/PRODUCT.md",
+    "project/checks.json",
+    ".github/workflows/product.yml"
+  ]
+}

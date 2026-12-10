@@ -2,41 +2,6 @@
   "schema_version": "1.0",
   "checks": [
     {
-      "id": "environment",
-      "status": "implemented",
-      "purpose": "Detect incompatible tools and missing locked build inputs before expensive checks",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/doctor.py"
-      ],
-      "timeout_seconds": 90
-    },
-    {
-      "id": "project-state",
-      "status": "implemented",
-      "purpose": "Validate tasks, decisions, check bindings and archived evidence",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/project.py",
-        "check"
-      ],
-      "timeout_seconds": 900
-    },
-    {
-      "id": "dependency-review",
-      "status": "implemented",
-      "purpose": "Validate locked dependency and license inventory, reviewed immutable Actions, and fresh advisory disposition with target scope guards",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/dependencies.py"
-      ],
-      "timeout_seconds": 900,
-      "cadence": "change"
-    },
-    {
       "id": "generated-contracts",
       "status": "implemented",
       "purpose": "Detect generated protocol drift",
@@ -357,7 +322,7 @@
         "{python}",
         "-m",
         "unittest",
-        "tests.project.test_futures_ticks",
+        "tests.integration.test_futures_ticks",
         "-v"
       ],
       "timeout_seconds": 900
@@ -515,19 +480,6 @@
       "timeout_seconds": 1800
     },
     {
-      "id": "configured-external-ai-clients",
-      "status": "implemented",
-      "purpose": "Validate an operator-supplied redacted observation pair from independently authorized Codex CLI and desktop client sessions on the same synthetic workspace. Without supplied evidence the check remains unverified.",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/verification_evidence.py",
-        "configured-external-ai-clients"
-      ],
-      "timeout_seconds": 1800,
-      "cadence": "release"
-    },
-    {
       "id": "market-live-stream",
       "status": "implemented",
       "purpose": "Exercise explicit synthetic replay through the ordinary development chart, loopback bridge, shared registry and market worker, including selection cancellation, a visible gap and final canvas update.",
@@ -558,32 +510,6 @@
       ],
       "timeout_seconds": 900,
       "cadence": "change"
-    },
-    {
-      "id": "ubuntu-workspace-observation",
-      "status": "implemented",
-      "purpose": "Validate the retained actual Ubuntu-local integrated workspace observation, offline journeys and external-session disposition.",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/verification_evidence.py",
-        "ubuntu-workspace-observation"
-      ],
-      "timeout_seconds": 900,
-      "cadence": "task"
-    },
-    {
-      "id": "physical-windows-workspace",
-      "status": "implemented",
-      "purpose": "Validate the physical Windows dual-boot native WebView2 session, inputs, observed actions, OS build, screenshots and source revision.",
-      "platforms": "windows-x64",
-      "command": [
-        "{python}",
-        "scripts/verification_evidence.py",
-        "physical-windows-workspace"
-      ],
-      "timeout_seconds": 900,
-      "cadence": "task"
     },
     {
       "id": "configured-market-source",
@@ -784,19 +710,6 @@
       "cadence": "task"
     },
     {
-      "id": "ubuntu-desktop-host",
-      "status": "implemented",
-      "purpose": "Verify a retained Ubuntu Tauri/WebKitGTK session from its host and window identity, native chart and picker actions, close/reopen and worker cleanup. The verifier can run on any host using evidence captured on Ubuntu.",
-      "platforms": "all",
-      "command": [
-        "{python}",
-        "scripts/verification_evidence.py",
-        "ubuntu-desktop-host"
-      ],
-      "timeout_seconds": 900,
-      "cadence": "task"
-    },
-    {
       "id": "workspace-widget-bindings",
       "status": "planned",
       "purpose": "Check widget composition, linked and pinned selection, chart and table agreement over equivalent local and controlled API sources, attributable source changes and layout restoration when a binding becomes unavailable.",
@@ -905,81 +818,6 @@
       ],
       "timeout_seconds": 2400,
       "cadence": "task"
-    }
-  ],
-  "milestones": [
-    {
-      "id": "M0",
-      "checks": [
-        "project-state",
-        "generated-contracts",
-        "architecture",
-        "python-types",
-        "python-contracts-workers",
-        "typescript-contracts",
-        "ui-build",
-        "rust-format",
-        "rust-contracts-workers",
-        "rust-lints",
-        "windows-native-build",
-        "environment"
-      ]
-    },
-    {
-      "id": "M1",
-      "checks": [
-        "market-workflow",
-        "market-fixtures",
-        "market-recovery",
-        "local-folder-import",
-        "market-worker-interruption",
-        "market-recovery-ui",
-        "saved-directory-refresh",
-        "parquet-market-import",
-        "my-data-source-settings",
-        "desktop-localization"
-      ]
-    },
-    {
-      "id": "M2",
-      "checks": [
-        "operations-workflow",
-        "state-migrations",
-        "workspace-layout",
-        "workspace-timeframe",
-        "desktop-workspace-transport",
-        "workspace-widget-bindings",
-        "chart-free-workbench"
-      ]
-    },
-    {
-      "id": "M3",
-      "checks": [
-        "indicator-workflow"
-      ]
-    },
-    {
-      "id": "M4",
-      "checks": [
-        "ai-workflow",
-        "ai-replay-evaluations",
-        "configured-voice-session",
-        "external-ai-bridge",
-        "configured-external-ai-clients",
-        "configured-model-session",
-        "analysis-method-replay"
-      ]
-    },
-    {
-      "id": "M5",
-      "checks": [
-        "windows-installation",
-        "runtime-stability",
-        "credential-boundaries",
-        "release-artifacts",
-        "dependency-review",
-        "workbench-qualification"
-      ]
     }
   ],
   "acceptance": [
@@ -1148,9 +986,8 @@
     },
     {
       "requirement": "Observe Codex CLI and one compatible desktop AI client separately reading the open chart and applying a scoped annotation. Verify the visible result and undo on each supported test host.",
-      "checks": [
-        "configured-external-ai-clients"
-      ],
+      "checks": [],
+      "observed_in": "ai-factory owner trial (ADR 0032)",
       "id": "external-client-acceptance"
     },
     {
@@ -1184,142 +1021,6 @@
       "id": "desktop-language"
     }
   ],
-  "profiles": {
-    "records": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "dependency-review"
-    ],
-    "tooling": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "architecture",
-      "python-types",
-      "python-contracts-workers",
-      "dependency-review"
-    ],
-    "localization": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "architecture",
-      "typescript-contracts",
-      "ui-build",
-      "desktop-localization",
-      "dependency-review"
-    ],
-    "fast": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "architecture",
-      "python-contracts-workers",
-      "rust-format"
-    ],
-    "workspace-operations-slice": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "architecture",
-      "python-types",
-      "python-contracts-workers",
-      "typescript-contracts",
-      "ui-build",
-      "rust-format",
-      "rust-contracts-workers",
-      "rust-lints",
-      "operations-workflow",
-      "state-migrations",
-      "decision-note-lifecycle",
-      "private-record-lifecycle",
-      "local-folder-manifest-storage",
-      "workspace-timeframe",
-      "desktop-workspace-transport"
-    ],
-    "decision-note-slice": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "architecture",
-      "python-types",
-      "python-contracts-workers",
-      "typescript-contracts",
-      "ui-build",
-      "rust-format",
-      "rust-contracts-workers",
-      "rust-lints",
-      "decision-note-lifecycle",
-      "workspace-timeframe",
-      "desktop-workspace-transport"
-    ],
-    "product": [
-      "environment",
-      "project-state",
-      "generated-contracts",
-      "architecture",
-      "python-types",
-      "python-product-tests",
-      "typescript-contracts",
-      "ui-build",
-      "rust-format",
-      "rust-contracts-workers",
-      "rust-lints",
-      "windows-native-build",
-      "dependency-review",
-      "market-fixtures",
-      "futures-tick-inspection",
-      "chart-history",
-      "ubuntu-preview",
-      "local-import-ui",
-      "market-live-stream",
-      "market-quality-states",
-      "market-workflow",
-      "market-worker-interruption",
-      "market-recovery-ui",
-      "market-recovery",
-      "operations-workflow",
-      "workspace-timeframe",
-      "desktop-workspace-transport",
-      "desktop-localization",
-      "local-folder-import",
-      "workspace-layout",
-      "model-connection-workflow",
-      "renderer-prototype-interaction"
-    ]
-  },
-  "required_change_checks": [
-    "environment",
-    "project-state",
-    "generated-contracts",
-    "architecture",
-    "python-types",
-    "python-contracts-workers",
-    "typescript-contracts",
-    "ui-build",
-    "rust-format",
-    "rust-contracts-workers",
-    "rust-lints",
-    "windows-native-build",
-    "dependency-review",
-    "market-fixtures",
-    "futures-tick-inspection",
-    "chart-history",
-    "ubuntu-preview",
-    "local-import-ui",
-    "market-live-stream",
-    "market-quality-states",
-    "market-workflow",
-    "market-worker-interruption",
-    "market-recovery-ui",
-    "market-recovery",
-    "operations-workflow",
-    "workspace-timeframe",
-    "desktop-workspace-transport",
-    "desktop-localization"
-  ],
-  "gate_changes": [],
   "desktop_performance": {
     "profile": "Record CPU/RAM/Windows/WebView2 versions; release build; 10000 bars; one chart; mock stream at 10 updates/s",
     "initial_bars_to_chart_p95_ms": 1000,
@@ -1347,8 +1048,8 @@
     }
   },
   "observation_evidence": {
-    "field_input": "For a scheduled field check, retain .reports/observations/<check-id>/observation.json plus its referenced PNG files. Identify kind, commit, inputs_sha256, operator, observed_at, surface, each required action as an object with status=passed and an observed description of its actual visible outcome, and screenshot path/sha256 pairs. Current workbench observations carry observation_version 2. The Ubuntu surface is native-ubuntu-tauri-webkitgtk. Its host records os=Ubuntu, numerical ubuntu_version and webkitgtk_version, process_name=scopehub-desktop, positive process_id, window_id and matching window_process_id. The actions under FIELD_ACTIONS in scripts/verification_evidence.py cover native editing, refresh, source selection, undo, recovery and reopening. Record the observed actions in the actual window. The integrated observation also records the text, voice, CLI and desktop dispositions. The physical Windows observation additionally identifies its Windows client family, build, architecture, WebView2 and the Ubuntu-reviewed commit. Windows also exercises chart-free editing, scaling, selection, recovery and reopening. Its linked Ubuntu receipt identifies the current native observation version. Historical receipts and diagnostics describe their original observations. The same execution digest permits a bookkeeping-only commit between observations. Missing primary observations stay blocked. Include the observed Windows OS product type (1 for a client workstation) with family and build. Server builds can share a build number with a client. Hosted admission requires two independent producer declarations. Set screenshot_scope=synthetic for images captured from synthetic fixtures and sharing_scope=redacted for a text summary chosen for sharing. Hosted actions use only the versioned action names for that check. Additional local annotations or unshared summaries remain on the device. New manual observations record a timezone-aware time. Allow five minutes for clock differences when comparing the observation to the verifier\u2019s UTC clock.",
-    "session_input": "A real check writes <check-id>.observation.json under SCOPEHUB_RUN_DIR, containing check, modality, commit, inputs_sha256, provider, route, data_revision, authorized_scope, observed_at and either dataset or model with deployment set to local or cloud. The configured_models summary includes both deployments; cloud_models contains only observed cloud sessions. Installation defaults are independent of either observation. Use short public or opaque aliases for provider, route, data revision, model and dataset (ASCII letters, digits, dots, underscores and hyphens, up to 96 characters, starting with a letter or digit). Record the scope category synthetic-model-qualification, synthetic-voice-qualification or authorized-market-verification for the respective modality. Keep URLs, account names, credentials, grant text and private values out of aliases. Exit 77 records an unavailable authorized session. A successful command without the matching observation cannot establish qualification. Model and voice observations include the redacted qualification object defined by /ai/qualified_session_acceptance/reference_case: confirmed fields, initial and corrected intervals, observed means and snapshot hashes, effects, approved annotation receipt, authorized monetary limit and actual charge. Voice also supplies measured first-audio latency, interruption, capture and follow-up outcomes. Exercise the fixed synthetic private transfer case in text and voice. Record observed completed turns, extra consent prompts and the per-stage digests of private spans sent off-device and accessible to the receiving model, and whether a later request reused the selected private context. Set SCOPEHUB_EXTERNAL_CLIENT_OBSERVATION_FILE to an explicitly redacted, source-bound summary conforming to ExternalClientObservation in the project schema. The authorized CLI and desktop sessions each supply public client family, version and host, the same opaque synthetic workspace, revision and selection digests, independent publication consent observation digests and the observed outcomes. Supply only the approved summary. With no file configured the check exits 77. Store only the exit code in command logs for private session, field, external-client and credential checks. Keep prompts, bodies and raw audio out of the retained observation, command output and diagnostics.",
+    "field_input": "Field observations are collected in the ai-factory owner trial and acceptance kit (ADR 0032); this records what they establish. For a scheduled field check, retain .reports/observations/<check-id>/observation.json plus its referenced PNG files. Identify kind, commit, inputs_sha256, operator, observed_at, surface, each required action as an object with status=passed and an observed description of its actual visible outcome, and screenshot path/sha256 pairs. Current workbench observations carry observation_version 2. The Ubuntu surface is native-ubuntu-tauri-webkitgtk. Its host records os=Ubuntu, numerical ubuntu_version and webkitgtk_version, process_name=scopehub-desktop, positive process_id, window_id and matching window_process_id. The required actions (FIELD_ACTIONS in archive/governance-2026-12-10:scripts/verification_evidence.py) cover native editing, refresh, source selection, undo, recovery and reopening. Record the observed actions in the actual window. The integrated observation also records the text, voice, CLI and desktop dispositions. The physical Windows observation additionally identifies its Windows client family, build, architecture, WebView2 and the Ubuntu-reviewed commit. Windows also exercises chart-free editing, scaling, selection, recovery and reopening. Its linked Ubuntu receipt identifies the current native observation version. Historical receipts and diagnostics describe their original observations. The same execution digest permits a bookkeeping-only commit between observations. Missing primary observations stay blocked. Include the observed Windows OS product type (1 for a client workstation) with family and build. Server builds can share a build number with a client. Hosted admission requires two independent producer declarations. Set screenshot_scope=synthetic for images captured from synthetic fixtures and sharing_scope=redacted for a text summary chosen for sharing. Hosted actions use only the versioned action names for that check. Additional local annotations or unshared summaries remain on the device. New manual observations record a timezone-aware time. Allow five minutes for clock differences when comparing the observation to the verifier\u2019s UTC clock.",
+    "session_input": "A real check writes <check-id>.observation.json under SCOPEHUB_RUN_DIR, containing check, modality, commit, inputs_sha256, provider, route, data_revision, authorized_scope, observed_at and either dataset or model with deployment set to local or cloud. The configured_models summary includes both deployments; cloud_models contains only observed cloud sessions. Installation defaults are independent of either observation. Use short public or opaque aliases for provider, route, data revision, model and dataset (ASCII letters, digits, dots, underscores and hyphens, up to 96 characters, starting with a letter or digit). Record the scope category synthetic-model-qualification, synthetic-voice-qualification or authorized-market-verification for the respective modality. Keep URLs, account names, credentials, grant text and private values out of aliases. Exit 77 records an unavailable authorized session. A successful command without the matching observation cannot establish qualification. Model and voice observations include the redacted qualification object defined by /ai/qualified_session_acceptance/reference_case: confirmed fields, initial and corrected intervals, observed means and snapshot hashes, effects, approved annotation receipt, authorized monetary limit and actual charge. Voice also supplies measured first-audio latency, interruption, capture and follow-up outcomes. Exercise the fixed synthetic private transfer case in text and voice. Record observed completed turns, extra consent prompts and the per-stage digests of private spans sent off-device and accessible to the receiving model, and whether a later request reused the selected private context. External AI client sessions are observed in the ai-factory owner trial (external-client-acceptance, ADR 0032), which retains only an explicitly redacted, source-bound summary with the trial evidence. The retired SCOPEHUB_EXTERNAL_CLIENT_OBSERVATION_FILE input and its ExternalClientObservation schema are in archive/governance-2026-12-10:contracts/schemas/project.schema.json. The authorized CLI and desktop sessions each supply public client family, version and host, the same opaque synthetic workspace, revision and selection digests, independent publication consent observation digests and the observed outcomes. Supply only the approved summary. Store only the exit code in command logs for private session, field, external-client and credential checks. Keep prompts, bodies and raw audio out of the retained observation, command output and diagnostics.",
     "candidate_input": "The release check places build-manifest.json in SCOPEHUB_RUN_DIR/candidate and retains the NSIS installer there. The manifest binds commit, inputs_sha256, installer, two Windows observations, and performance by relative path and SHA-256. The owner_workbench reference retains the digest of a packaged-owner-workbench observation at observation_version 2. It binds the same commit, inputs_sha256 and installer_sha256. Manual candidate timestamps must describe completed observations, with a five-minute allowance for clock differences. This includes a performance timestamp when one is supplied. Record the observed Windows host, operator, timezone-aware observed_at, reviewer_role=product-owner, method=hands-on and concise feedback. Each of workbench-from-blank, workbench-edit, workbench-refresh and workbench-reopen records status and the actual observed outcome. Failed or partial trials can retain individually typed results. Hosted sharing requires an explicitly shareable summary marked sharing_scope=redacted. Private profiles, screenshots and raw notes can stay on the device. This review records the owner's product experience. The publication decision follows separately. Windows observations identify the host family (Windows 10/11), numerical build, x64 architecture, WebView2, operator, time, clean-install and upgrade results for the same installer hash. The performance observation binds the same source and installer, CPU, RAM, display scale, refresh rate and raw samples. Use authenticated workflow artifact retrieval for hosted evidence. Each Windows host record includes the workstation product type as well as the family and build. List packaged third-party license and notice files in third_party_licenses as relative path and SHA-256 pairs. The hosted run retains available verified installer bytes, legal notices and typed failed or partial measurements for diagnosis. Passing acceptance requires the full matching installer, manifest, Windows client observations, a complete passing owner workbench review and complete passing measurements."
   }
 }

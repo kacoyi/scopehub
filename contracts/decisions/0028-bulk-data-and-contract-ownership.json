@@ -39,7 +39,7 @@
   ],
   "revisit_when": "A measured native reader fails a required mapping or exceeds the resource envelope, an optional execution backend lacks equivalent clean-machine distribution, or a compatibility record cannot represent a supported consumer.",
   "references": [
-    "project/assessments/a-share-parquet-20261122.json",
+    "archive/governance-2026-12-10:project/assessments/a-share-parquet-20261122.json",
     "https://www.finos.org/blog/the-agentic-desktop-announcing-finos-workspace",
     "https://docs.openbb.co/workspace/developers/json-specs/widgets-json-reference",
     "https://docs.openbb.co/odp/python/faqs/license",

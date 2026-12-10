@@ -1,0 +1,77 @@
+name: product
+
+# GitHub is a read-only mirror of the Forgejo mainline (ADR 0032). This workflow is an interim
+# hosted Linux and Windows signal on mirrored commits until local Windows verification is stable.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: product-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: '0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: pyproject.toml
+          checksum: ${{ runner.os == 'Windows' && 'edd61f7f5728a56cc62455386661860bdfc7bab65872f39b0c25bdcc1d8e1beb' || 'a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5' }}
+          python-version: '3.12'
+          enable-cache: true
+          prune-cache: true
+          download-from-astral-mirror: false
+          cache-dependency-glob: |
+            uv.lock
+            pyproject.toml
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        with:
+          toolchain: '1.99.0'
+          components: rustfmt, clippy
+      - run: uv sync --locked
+      - run: pnpm install --frozen-lockfile
+      - name: Generated contracts
+        run: uv run python scripts/generate_contracts.py --check
+      - name: Architecture
+        run: uv run python scripts/check_architecture.py
+      - name: Python types
+        run: uv run python -m mypy
+      - name: Python tests
+        run: uv run python -m scripts.python_suite
+      - name: Contract vectors
+        run: pnpm check:contracts
+      - name: UI types and build
+        run: pnpm typecheck && pnpm build
+      - name: Rust format
+        run: cargo fmt --all -- --check
+      - name: Rust tests
+        run: uv run python scripts/rust_workspace.py test
+      - name: Rust lints
+        run: uv run python scripts/rust_workspace.py clippy
+      - name: Windows desktop build
+        if: runner.os == 'Windows'
+        run: pnpm desktop:build

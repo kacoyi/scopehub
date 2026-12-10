@@ -1,0 +1,378 @@
+{
+  "schema_version": "1.0",
+  "source": "archive/governance-2026-12-10:project/tasks.json",
+  "purpose": "Verbatim acceptance of the open product tasks when the repository harness retired (ADR 0032). docs/PRODUCT.md orders them; each Forgejo issue cuts one observable slice from them. Task IDs, file paths and process steps in this text refer to the archived harness. depends_on omits M0 tasks: M0-022, M0-051 and M0-057 were done, and M0-210 is this retirement.",
+  "tasks": [
+    {
+      "id": "M4-001",
+      "title": "Deliver the first human-AI chart collaboration workflow",
+      "depends_on": [
+        "M3-001",
+        "M1-008",
+        "M2-002"
+      ],
+      "acceptance": [
+        "Mock AI uses actual chart context and core tools to create, inspect and revise an indicator draft.",
+        "Cancellation and authorization apply to every tool execution, and claims refer to actual results.",
+        "Record model, prompt, tool and input versions when they first affect reproducibility; preserve replayable evaluation scenarios.",
+        "Mock acceptance is separate from later real-model and real-data usability validation.",
+        "From a selected interval, reveal a versioned row or local document passage in another view, highlight the exact evidence and continue after the user corrects the range. Preserve the previous view and surface stale or missing anchors.",
+        "Observe the target and actual core result in the affected chart, column or panel. Check denial, cancellation and stale revisions, and exercise a layout edit through the same core operation as a manual edit.",
+        "Suggest a local CSV mapping from permitted sample fields. Show the proposal for correction and run the approved deterministic rule with the same result as a manually supplied mapping.",
+        "From a buy question, compare two explanations using workspace data and a reproducible calculation. Show contrary evidence and update the conclusion when the user corrects a premise. Seek clarification about a possible behavioral pattern. The discussion itself authorizes no mutation.",
+        "In the same conversation, carry out a separately scoped chart action. Offer to save the user's choice, including inaction, with the original evidence and disagreement. Reopen the note after a later price move, assess reasoning using information known at the time and surface any data or execution defect separately.",
+        "Correlate interleaved tool calls and terminal outcomes; selection changes, pending confirmations and cancellation preserve attributable committed effects. A first question on an unconfigured model offers configuration or an explicit labeled mock without dispatch.",
+        "Exercise portable provider settings, source and purpose disclosure, consent, denial, microphone stop and revocation on Ubuntu with explicit local fixtures. No paid or Windows-only connection is needed for these local cases. Real text and duplex qualification and native credentials retain independent release gates.",
+        "Through the normal UI and final request builder, activate a disclosed route once and complete successive ordinary turns and authorized tool calls with no repeated consent. A saved conversation, memory or strategy adds only the exact selected excerpt for its named request and recipient. Exercise edits, cancellation, previous-turn attachments, other users, restore and revoked grants, including a provider conversation handle that would otherwise retain private context.",
+        "Offer only granted local profiling, mapping preview and validation tools. Compare the AI-produced rule with the offline manual rule. The model sees only the selected permitted fields and never receives a credential or authority to execute arbitrary transformations."
+      ]
+    },
+    {
+      "id": "M5-001",
+      "title": "Deliver installation, recovery and release evidence",
+      "depends_on": [
+        "M4-001",
+        "M2-013"
+      ],
+      "acceptance": [
+        "A clean Windows machine can install and run without Python or Node, with the stated WebView2 installation behavior.",
+        "Verify packaged worker cleanup, stability, credential boundaries and dependency notices.",
+        "Bind release artifacts to a committed source revision, lockfiles, build environment and actual acceptance evidence.",
+        "Validate user-data backup/restore and upgrade migration before distributing an upgrade that changes persisted data; define recovery when downgrade is unsupported.",
+        "Bind the same release installer and independent clean-install and upgrade observations for representative Windows 10 and Windows 11 client builds. Retain the raw startup, presented-frame and process-tree samples and the performance verdict for this candidate.",
+        "Exercise the chart-free workbench with the released renderer on the exact candidate installer and bind the result to its hash.",
+        "Run workbench-qualification-v2 on that same installer. Retain all eight case verdicts, the five gates, blind challenge and matching native, client and sustained-workload evidence.",
+        "For the packaged bidirectional-evidence case, exercise a permitted read, a denied mutation, a granted reverse selection, a stale request and revocation. Match the target and revision across the desktop and the two independently granted clients from M4-005. Keep this case blocked while external-client-observation-publication prevents retaining their separate observations."
+      ]
+    },
+    {
+      "id": "M4-002",
+      "title": "Qualify user-selected model access and a realtime voice session",
+      "depends_on": [
+        "M4-001"
+      ],
+      "acceptance": [
+        "Show provider, data scope, cost basis and microphone state before audio transmission. Keep secrets outside model input and logs. Confirm application recording defaults and stop capture on disable or disconnect.",
+        "Observe an authorized real voice session with Chinese speech, alphanumeric contracts and spoken numbers. Record correction accuracy, first-audio latency, interruption, tool outcomes and actual metered cost where available.",
+        "Continue the same conversation in text, compare the same tool permissions and confirmation as manual input, and distinguish stopping playback from cancellation acknowledged by the core. Keep a missing authorized connection visibly unverified.",
+        "Select a provider and model separately from a synthetic or user-owned data source. Show the enabled text, tool and audio capabilities, destination and charge basis. A text-only adapter remains usable when voice is unavailable. Reject a silent provider or paid fallback and redact the configured secret in failures.",
+        "Observe at least one configured model discussing evidence and revising an interpretation after a correction. Record the actual provider, route where available, model and operation outcomes. Credential-free replay covers a second adapter profile without implying a second live integration. One authorized session may supply both text and voice evidence if each path is actually exercised.",
+        "Use the fixed critical-field, correction, ambiguity, interruption, cost/destination and authorization cases in /ai/qualified_session_acceptance. Keep real text and voice outcomes independently attributable.",
+        "Validate the authorized text and voice sessions here. Native credential storage and release-wide credential checks remain mandatory under M5-001 on Windows.",
+        "Qualify a capable real cloud route for the advertised primary model workflow and score a real text and duplex route according to their observed capability. A qualified local route remains usable. Run the fixed private-transfer probes on synthetic profiles at the last connector boundary and retain only the expected digests and outcomes."
+      ]
+    },
+    {
+      "id": "M4-003",
+      "title": "Reveal attributable external evidence in a research conversation",
+      "delivery": "later",
+      "depends_on": [
+        "M4-001"
+      ],
+      "acceptance": [
+        "Through an authorized replaceable channel, find a disclosure and open the permitted original at an identifiable passage alongside chart evidence. Distinguish publication, retrieval and market times and label inference separately.",
+        "Exercise snippet-only, inaccessible, corrected, conflicting and untrusted material. Retain the source reference and convey uncertainty when the original or precise anchor is unavailable. Return to the prior workspace context."
+      ]
+    },
+    {
+      "id": "M4-004",
+      "title": "Expose the open workspace through a scoped local MCP server",
+      "depends_on": [
+        "M4-001"
+      ],
+      "acceptance": [
+        "Enable and pair a local client from settings. Through the delivered stdio entry, discover allowed tools and read the desktop's selected instrument, range, source and revision. Return only authorized fields and identify the client at the affected chart.",
+        "Grant a chart annotation, apply it once to the visible workspace, then undo it. Exercise duplicate requests, simultaneous human edits, grant revocation, closed workspaces, cross-workspace requests and restricted source fields. The core decides scope and any required confirmation.",
+        "Project each result, diagnostic and replay against current field, purpose and client grants. Exercise a close-only grant, unknown but authorized volume, a selection change and a revoked reconnect.",
+        "Treat external AI clients as separate recipients. Pairing or enabling an embedded model never grants a client a private archive. Exercise ordinary permitted chart reads and denial of raw private material, indirect tool results, cross-profile reads, and reuse of a disclosure granted to a different recipient."
+      ]
+    },
+    {
+      "id": "M4-005",
+      "title": "Observe actual CLI and desktop AI clients on the shared chart",
+      "depends_on": [
+        "M4-004",
+        "M4-017"
+      ],
+      "acceptance": [
+        "From Codex CLI and one compatible desktop AI application, independently connect to an explicitly selected running workspace with synthetic data. Read the current chart and compare its source, timeframe and selection to the desktop.",
+        "In each client, first attempt a mutation under read-only access. After the user grants write access, add an attributed annotation, inspect it in the same chart and undo it. Record client, version, host, workspace revision and redacted results. Use the client's own model access.",
+        "For each observed client verify that only its user’s approved workspace data cross the bridge. Test the named client independently of any embedded model grant. Use synthetic records for retained verification."
+      ]
+    },
+    {
+      "id": "M5-003",
+      "title": "Qualify an optional ScopeHub data or AI service",
+      "delivery": "later",
+      "acceptance": [
+        "For the selected offering, verify entitlement, provider and destination, processing terms, coverage or model capabilities, cost disclosure and the effect of revocation. For data, establish actual display, redistribution and external-AI rights before exposing each use.",
+        "Exercise an independently supplied capability alongside the offering, such as user-owned CSV with managed AI or an entitled ScopeHub dataset with a user-selected model. Show what remains usable when the optional service is disconnected.",
+        "A fresh user can enter personal data and configure a third-party API without a ScopeHub service. Cancelling only the optional first-party data service leaves independently authorized local and provider sources usable."
+      ]
+    },
+    {
+      "id": "M2-004",
+      "title": "Qualify technical connectivity to a user-held brokerage account",
+      "delivery": "later",
+      "acceptance": [
+        "For a separately authorized future workflow, identify the broker, adapter, supported markets and exact account or order scopes. Verify that the user opens and funds the account directly with the brokerage or futures firm.",
+        "Document the firm's execution and settlement responsibilities, core permissions, user approvals and reconciliation needed for that workflow. Qualify market-data-only CTP independently of any trading channel."
+      ]
+    },
+    {
+      "id": "M1-009",
+      "title": "Connect a market API through a preset or reviewed HTTP mapping",
+      "delivery": "later",
+      "depends_on": [
+        "M1-008",
+        "M1-030"
+      ],
+      "acceptance": [
+        "Demonstrate a configured provider preset and a custom read-only HTTP mapping from vendor documentation or a sanitized sample. Test the authorized destination, authentication, pagination, rate limits and one bounded instrument/date query.",
+        "Show real permissions, feed coverage, time and units. Credentials stay in the platform store and are absent from model input and logs. Record a real authorized trial separately from replay fixtures.",
+        "In settings, enter source instructions and a sample using one local intake. Capture secrets locally and preview the allowed documentation and response projection for the chosen model. Ambiguous mixed text stays local. Presets ask only for their actual credentials.",
+        "Reuse an approved mapping and checkpoint across refreshes, handle limits, revoked credentials, schema drift and retries, and preserve the previous accepted revision. Test disallowed destination changes and complex protocols that need a separately reviewed adapter.",
+        "A user with a direct provider subscription can enter and exercise that connection without a ScopeHub service selection. Attribute authentication, data rights and billing to the selected provider.",
+        "Retain separate real observations for the preset and custom HTTP route. Identify each destination, data feed, authentication method, covered dates, applicable rights and actual pagination. Bind provider-specific conformance before activation. Qualify S3 credentials and file entitlement only when the selected connector includes an S3 file service."
+      ]
+    },
+    {
+      "id": "M1-011",
+      "title": "Exercise the chart on the owner's dual-boot Windows desktop",
+      "depends_on": [
+        "M1-010",
+        "M1-012"
+      ],
+      "acceptance": [
+        "Open the Ubuntu-reviewed revision using pnpm desktop:dev on the physical Windows 10/11 x64 desktop and observe the native WebView2 window.",
+        "Exercise the unconfigured entry, synthetic chart, selection, timeframe, chart style, resizing, crosshair, table and exit. Retain the revision, Windows runtime and on-screen observations with screenshots.",
+        "Record any experience feedback supplied by the owner in their own terms and retain any engineering defects for correction.",
+        "Link the Windows observation to the commit reviewed in the native Ubuntu Tauri window and match its execution-input digest. A bookkeeping-only commit that attaches an Ubuntu receipt is recorded separately. Changed executable inputs require a renewed Ubuntu observation before the physical trial.",
+        "Reopen and edit a chart-free composition on the physical Windows desktop. Compare the behavior with the Ubuntu-reviewed revision, including display scaling, selection and recovery."
+      ]
+    },
+    {
+      "id": "M1-015",
+      "title": "Qualify a market-data-only CTP futures connection",
+      "delivery": "later",
+      "depends_on": [
+        "M1-008"
+      ],
+      "acceptance": [
+        "Use an authorized market-data front and an identified contract directory to subscribe, disconnect and recover without logging in to a trading front or reading accounts.",
+        "Inspect native session times, snapshot order, cumulative volume, symbols and feed gaps. Pair attributable local or API history with the live source and expose coverage at the boundary."
+      ]
+    },
+    {
+      "id": "M2-003",
+      "title": "Select a V1 workbench renderer using a native prototype",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M2-002",
+        "M2-014"
+      ],
+      "acceptance": [
+        "Use a chart-free composition of local synthetic evidence and a visual encoding of an accepted numeric series. Build the uncertain interactions in a candidate renderer on Ubuntu and Windows. Compare a host-interpreted composition with an isolated code renderer on expressiveness, cross-engine layout, input and redraw latency, packaging and the cost of moving a saved workbench. Prototype the alternative where it could change the choice.",
+        "Keep privileged controls and the last accepted view in the host. Exercise the workbench-qualification-v2 process, resource, bridge admission, native access and egress boundaries on both platforms. Require WebView2 process reuse and ProcessFailed observations for every WebView2 candidate. For a demonstrably different native runtime use its actual loss signal. Correlate the signal with Rust supervision, the three-second watchdog intervention, independent process exit and the first interactive frame of the automatically restored revision.",
+        "Use the local event and spread fixtures to exercise same-frame chart geometry and versioned visual projections. Deliver the automated workbench-runtime-smoke checks for changes to the declared SDK and shell surfaces.",
+        "Record the source revision, native runtime versions, synthetic inputs, observations, decision and revisit conditions. Choose a viable option by evidence, or report the gap. Prototype approval grants no new product data access or code execution rights."
+      ]
+    },
+    {
+      "id": "M1-012",
+      "title": "Verify the integrated Ubuntu desktop experience before the physical Windows trial",
+      "depends_on": [
+        "M1-010",
+        "M1-003",
+        "M1-008",
+        "M2-001",
+        "M2-002",
+        "M3-001",
+        "M4-001",
+        "M4-004",
+        "M1-013",
+        "M1-014",
+        "M1-028",
+        "M1-029",
+        "M4-014",
+        "M1-030",
+        "M1-031",
+        "M2-012",
+        "M1-032",
+        "M2-013"
+      ],
+      "acceptance": [
+        "Exercise the current contract's live and historical chart journeys on Ubuntu, including interruption and recovery, user-owned local data, shared operations, durable workspace recovery, reproducible indicators and human-AI chart collaboration.",
+        "From the same chart, visit My data sources and an AI evidence panel, then return. Observe the shared hierarchy, spacing, controls and status colors in light and dark themes. Exercise keyboard focus, selection and dismissal. Retain representative screenshots and observations of the return to the chart. Use /ui/design_reference/comparison for the observed host, comparable settings and any differences that affect the task.",
+        "Distinguish deterministic AI execution from an explicitly configured model connection. Follow the owner's authorization for the configured service, credentials and any external transmission. Record outstanding real-connection evidence when configuration or authorization is unavailable.",
+        "Verify the complete applicable Ubuntu experience on a recorded revision and retain end-to-end observations and regression results. Track Windows installation, packaging and native credential evidence on their designated platform. Explicitly later capabilities remain outside this review unless their delivery scope changes.",
+        "Observe CSV folder refresh, a restored custom layout, two-way evidence selection and in-place action results. Identify the exact authorized voice session or record why its real-connection evidence is outstanding.",
+        "Exercise the local bridge against the visible Ubuntu chart and review a saved decision. Track actual CLI and desktop client observations under M4-005 on supported hosts, including Windows when required.",
+        "Complete all Ubuntu-local scenarios in the native Tauri/WebKitGTK application launched with pnpm desktop:dev. Bind the observed actions and screenshots to that application process and window, the source revision and execution-input digest. Record actual model, audio and external-client observations separately. Use the accepted Ubuntu inputs for the physical Windows trial.",
+        "Observe saved-directory catch-up, a Parquet daily/auction source with a missing session and a cited research method on the integrated Ubuntu workspace. Record native Windows and eligible real service trials separately.",
+        "In the native workspace, arrange and save a chart and an inspection widget, switch to a second compatible source, then reopen the layout. Compare the shared controls and the widget composition journey once those actions can be exercised together.",
+        "In the native Ubuntu application, build, change and reopen the chart-free workbench from M2-013. Retain the observed user-defined presentation and source behavior separately from the default chart observations."
+      ]
+    },
+    {
+      "id": "M1-028",
+      "title": "Keep a user-selected data directory current across desktop sessions",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M1-008",
+        "M1-030"
+      ],
+      "acceptance": [
+        "From Settings > Data sources add a read-only local directory, show its recursive scope and approved mapping, and enable automatic publication of compatible additions. Retain the explicit single-session picker and manual refresh.",
+        "After restart reconcile the selected root before reading. While open, reconcile after missed or duplicated notifications. Accept a complete new file or a verified append with unchanged prior records once, independently of filename, event or enumeration order. Surface last success, pending changes and current availability.",
+        "Stage historical rewrites, withdrawals, incompatible schemas and changed units for targeted review. A partial sync or unavailable directory keeps the last accepted revision. A current chart can follow accepted additions while an earlier analysis retains its frozen input.",
+        "Exercise pause, removal, path replacement and rebind, different profiles, redirected descendants and revocation during work. Recheck the saved grant and source identity at publication. An older profile migration creates no saved grants. Test crash-before-commit and recovery on Windows."
+      ]
+    },
+    {
+      "id": "M1-029",
+      "title": "Read heterogeneous Parquet as attributable local market data",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M1-008",
+        "M1-030"
+      ],
+      "acceptance": [
+        "Read both CSV and Parquet through local source settings. Profile physical types, date coverage and source semantics before offering class-specific mappings. Preview original and mapped values, rejected fields and row locators. Preserve original files and stable locators through a refresh.",
+        "Use synthetic equivalents of the assessed daily, opening-auction and closing-auction files. Keep identifiers with leading zeros, explicit exchange identity and session type. An ambiguous cross-venue code remains unresolved. A missing auction preserves the daily bar; a null adjustment factor retains the raw price and leaves dependent adjusted values unknown.",
+        "Replay the same approved rule from manual setup or an AI proposal from authorized fields, with identical derived records, units, source revision and diagnostics. Exercise mixed layouts, interrupted conversion and revocation without modifying the source or earlier output.",
+        "Compare the existing bounded CSV path with a Rust streaming CSV reader and native Parquet projection (DuckDB via Rust bindings, or Polars when its execution model changes the decision). Use identical data and provenance expectations. Exercise a synthetic multi-year minute history of at least 250,000 distinct bars exceeding the old source and single-reply budgets. Measure elapsed time, CPU, peak process-tree memory, disk use, installer size and Windows cold start. Record the engine and isolation decision before cutover.",
+        "Verify paged display and exact row counts, quoted and rejected CSV records, stable source locators, cancellation, revocation and restart without partial publication. Reopen immutable revisions from the current reader. Keep bulk bytes off the WebView bridge and verify the standard packaged path with no system Python."
+      ]
+    },
+    {
+      "id": "M4-014",
+      "title": "Invoke a versioned research method in the active conversation",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M4-001"
+      ],
+      "acceptance": [
+        "Ask for the public value-investing method in ordinary language. Show the method name, source and version, applicable instrument, as-of date, necessary evidence and authorized operations in the existing conversation.",
+        "Given dated synthetic accounts, compute an owner-earnings range using stated maintenance-capital assumptions. Cite source revisions, identify counterevidence and show how an amended assumption changes the result. Attribute the analysis to the product.",
+        "With only a price chart or later-published financials, identify the missing contemporaneous evidence and limit the conclusion. Compare replay against independently calculated values; exercise revoked evidence and an attempted unauthorized action."
+      ]
+    },
+    {
+      "id": "M1-030",
+      "title": "Configure user-owned directories and third-party APIs in My data sources",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M1-008"
+      ],
+      "acceptance": [
+        "From a fresh local profile open Settings > Data sources > My data sources. Choose the directory containing the user’s downloaded files, or fill the preset or custom form for an API the user obtained directly. Also support entered personal records. All these entries work without a ScopeHub account, data plan or configured model.",
+        "Preview entered records with their declared series, units and provenance. Add and edit a user-named connection using its endpoint, authentication form and required fields. A dedicated provider asks only for the fields it needs; the custom flow accepts local documentation and an optional sanitized example. Store only secret references in profile settings.",
+        "From the chart, enter Settings > Data sources > My data sources and open its folder and API forms. Follow /ui/design_reference for typography, spacing, controls and status cues. Dismissing a form returns focus to its invoking control and preserves the current chart context.",
+        "Test, save, revisit and disconnect an independently configured source. Display the supplier, check status, actual coverage and most recent usable data. Exercise an untested draft, denied authentication and a successful bounded read against a controlled fixture. Provider qualification has its own task.",
+        "Complete this journey on a fresh installation with no first-party data service configured. Remove one user-owned connection and verify the others still work under their respective access rights. Optional service interoperability, when offered, has a separate later qualification under M5-003."
+      ]
+    },
+    {
+      "id": "M2-012",
+      "title": "Compose built-in widgets over interchangeable authorized data sources",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M2-002",
+        "M1-008"
+      ],
+      "acceptance": [
+        "In a single-chart workspace, add an inspection table, arrange and resize it, remove it and undo the change. Save and reopen the named layout. Linked selections follow the chosen instrument or range and an independent comparison retains its selection.",
+        "Render the same authorized bars in the chart and table, first from a published local fixture and then from a deterministic fixture representing a user-configured API. Check values against independent expected bars, with distinct source and revision or as-of labels. Changing the source preserves placement, and neither renderer reads vendor fields or credentials.",
+        "On incompatible data, disconnection or revoked access, retain the arrangement and surface the affected state. Enforce current grants on reopen, with no implicit replacement feed or stale values presented as current. Removing a widget leaves its source available to other views.",
+        "Keep existing two-panel layouts readable and the default layout usable. Exercise preview, apply and undo through the shared workspace operations. Version and test new wire or stored layouts, including interrupted changes, before adopting them."
+      ]
+    },
+    {
+      "id": "M2-013",
+      "title": "Compose a chart-free workbench that shows disclosures since a selected research note",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M2-002",
+        "M2-003"
+      ],
+      "acceptance": [
+        "Starting from a blank workbench, use the ordinary editing controls to place a selected local note beside matching disclosures. Choose its issuer and use the note's review time as a cutoff. A selection opens the attributed original within current rights. Save the composition without a chart.",
+        "Use a synthetic note about issuer A reviewed at 09:00 UTC. Of disclosures on that date for A at 08:55, B at 09:05 and A at 09:10 UTC, show only the 09:10 item. On refresh, include a new A item at 09:20. A scoped AI edit puts the newest match first; preview, apply, adjust manually, undo and reopen the saved view. Check the ordering, cutoff and evidence identities after each edit.",
+        "A successful read with no matches can leave the chosen area empty. Disconnect the source, then revoke access and reopen. Distinguish unavailable coverage from no matches, honor current display rights and keep the user's composition and source records independent.",
+        "Create and structurally reshape the view using the normal workbench and embedded AI, then refine a single element directly. Use the same released application to express a second arrangement and a different binding without a dedicated product component. Bind the points of a frozen, accepted numeric series to a user-chosen visual property and inspect its exact value and evidence.",
+        "Recover the last accepted composition after an invalid draft or interrupted apply. Reopen an existing single-chart layout as well as the new chart-free layout. Complete M2-013 by exercising this journey in the native development application. M5-001 owns the subsequent packaged Windows acceptance.",
+        "Observe the shared selection round trip and paired cold reopens from workbench-qualification-v2 in the native workspace. Include a stale AI selection, the frozen value and its saved selection with the grant valid, and zero protected reads or protected data frames with the grant revoked and the old cache present."
+      ]
+    },
+    {
+      "id": "M2-043",
+      "title": "Keep chart actions reachable across the default toolbar and AI entry",
+      "depends_on": [
+        "M2-042"
+      ],
+      "acceptance": [
+        "Starting on the default chart, find symbol, period, chart style, Settings and Ask AI at desktop and narrow widths. Retain the usable chart area, full keyboard access and a return path to the same symbol, period and viewport. Compare the measured current layout and candidate under matching conditions.",
+        "Use the current AI entry and return to the chart from an answer. Evaluate the placement of ordinary conversation alongside the chart separately from host-owned confirmation. Record the chosen placement, reason and consumer regression in the workbench design reference. Verify refusal or dismissal without authorizing a new action."
+      ]
+    },
+    {
+      "id": "M1-049",
+      "title": "Reuse theme roles and dialog behavior in source settings and the layout editor",
+      "depends_on": [
+        "M1-048"
+      ],
+      "acceptance": [
+        "Exercise chart settings and the workspace layout editor in light and dark themes. Identify the shared surface, field or primary-action roles from both consumers, migrate repeated values to the same theme source, and verify computed legibility and keyboard focus.",
+        "Extract the smallest dialog or control behavior both entries actually use. Preserve pending folder choice, cancel and focus return in settings, and draft preview, discard and apply in the layout editor. Give a new shared boundary a targeted regression against a reintroduced duplicate or direct dependency where it applies.",
+        "Use before and after screenshots and independent operation of both entries. Record any consumer-specific differences and keep distinct state and authority in their existing owners."
+      ]
+    },
+    {
+      "id": "M2-045",
+      "title": "Recover the observing note detail after a peer deletion admission refusal",
+      "depends_on": [
+        "M2-040"
+      ],
+      "acceptance": [
+        "Exercise the real two-window deletion with an admitted control and a deliberate, correlated pre-admission BUSY on the first post-delete observer detail read.",
+        "The observer reaches the empty list after a temporary refusal. Preserve explicit recovery after exhausted admission and ignore obsolete replies after dismissal or a changed selection.",
+        "Observe one committed deletion at the expected revision and no remaining note or outcome. Preserve the original ordinary Windows failure and the fallback-list evidence at its own boundary."
+      ]
+    },
+    {
+      "id": "M2-046",
+      "title": "Locate the Windows private-record changed-target draft timeout",
+      "depends_on": [
+        "M2-001"
+      ],
+      "acceptance": [
+        "Observe the first incomplete stage of the changed-target draft case through the real two-window consumer, retaining the peer decision, origin refocus and first read separately.",
+        "In the admitted control, preserve the unsaved draft, show the current peer version, and require a new review before committing the original draft. Add a failure control for the observed boundary.",
+        "Retain native results, correlated requests and revision evidence. Keep pending deletion recovery and late callback qualification independent."
+      ]
+    },
+    {
+      "id": "M2-044",
+      "title": "Assess shared recovery behavior for uncertain workspace writes",
+      "acceptance": [
+        "Compare at least two real product consumers using retained observations of definite pre-write refusal, a committed write followed by a failed read, and a late or superseded response where each applies. Identify who owns the request and how the last accepted state is recovered.",
+        "Record the engineering decision and its evidence in the task. A shared operation requires matching semantics at real callers, including idempotency and authority. If the callers require different behavior, document that distinction and close the investigation on the evidence."
+      ]
+    },
+    {
+      "id": "M2-047",
+      "title": "Replace single-slot workspace refusal and competing UI polls with a serial command queue and event notifications",
+      "delivery": "current-contract",
+      "depends_on": [
+        "M1-031"
+      ],
+      "acceptance": [
+        "Replace single-slot try_lock_owned() immediate BUSY rejection in apps/desktop/src-tauri/src/workspace.rs with a bounded per-workspace serial async command queue supporting cooperative cancellation and emitting Tauri workspace_revision_changed events after committed mutations or revocations.",
+        "Remove competing component setInterval polls (decision-notes.tsx, private-records.tsx, published-revision-access.ts), duplicate focus/visibilitychange contention loops, and the unbounded BUSY retry loop in indicator-preview.tsx in favor of unified event subscription plus single coordinated refocus reconciliation.",
+        "Verify contended and uncontended controls (cancellation, committed write with lost reply, revocation, reconnect, stale read) on Linux and Windows, resolving M2-045, M2-046, and M2-044.",
+        "Freeze apps/desktop/ui/ubuntu-workspace.mjs (no new V1 features added to the Node HTTP bridge; preserve minimal ADR 0024 browser protocol tests) and align apps/desktop/src-tauri/src/bridge.rs release worker/workspace discovery boundaries with M5-001."
+      ]
+    }
+  ]
+}
