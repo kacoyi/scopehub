@@ -112,7 +112,7 @@
       "act": "Hover, then click the custom cell. The canvas sends its standard evidence target and expected_selection_revision through workspace.selectEvidence. Ask the AI why the cell is unusual. Read the selected target and revision through workspace.getContext, then have the AI select the related event through the same registry. Repeat with a user click on the newer cell before the AI's earlier request arrives.",
       "observe": [
         "Hover leaves the shared revision unchanged. The initial click advances it once. The answer cites the selected revision and the 25 basis point surprise relative to zero. The cell direction is identified as a fixture interpretation. A current reverse selection advances the revision once and highlights exactly the related event while the pinned comparison stays fixed.",
-        "The core rejects an intent with the superseded revision. The newer selection and revision survive. Each separately granted external MCP client sees the same current target and revision. A read-only client cannot change them. Exercise the granted reverse action and revocation with the clients covered by configured-external-ai-clients, retaining redacted client-specific observations."
+        "The core rejects an intent with the superseded revision. The newer selection and revision survive. Each separately granted external MCP client sees the same current target and revision. A read-only client cannot change them. Exercise the granted reverse action and revocation with the clients observed for external-client-acceptance in project/checks.json, retaining redacted client-specific observations."
       ]
     },
     "data-quality-and-cold-restore": {

@@ -32,7 +32,7 @@
   "revisit_when": "A concrete provider cannot freeze or identify its input, a new data use is proposed, or live qualification requires a different evidence chain.",
   "references": {
     "owner_decisions": [
-      "contracts/reviews/2026-11-18-contract-closure.json"
+      "archive/governance-2026-12-10:contracts/reviews/2026-11-18-contract-closure.json"
     ],
     "engineering": [
       "engineering-contract-v1.json",

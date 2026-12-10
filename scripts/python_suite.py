@@ -22,18 +22,7 @@ START_DIR, PATTERN, TOP_LEVEL_DIR = 'tests', 'test_*.py', '.'
 SERIAL_OPTIONS = {'verbosity': 2, 'durations': 0, 'warnings': 'default' if not sys.warnoptions else None}
 OUTCOME_FIELDS = ('errors', 'failures', 'expectedFailures', 'skipped', 'unexpectedSuccesses')
 RESULT_FIELDS = ('collectedDurations', *OUTCOME_FIELDS)
-PRIORITY_MODULES = {
-    'tests.project.test_delivery': 0,
-    'tests.project.test_integration': 1,
-    'tests.project.test_worktree_retirement': 2,
-    'tests.project.test_review_acceptance': 3,
-    'tests.project.test_verification_scope': 4,
-    'tests.project.test_development': 5,
-    'tests.project.test_verification_scheduling': 6,
-    'tests.project.test_ci': 7,
-    'tests.project.test_diagnostic_references': 8,
-    'tests.project.test_ci_artifacts': 9,
-}
+PRIORITY_MODULES: dict[str, int] = {}
 
 
 def test_cases(test):
@@ -224,7 +213,7 @@ def copy_unit_log(directory, unit_id, output):
 
 def schedule_key(unit):
     module = unit['module']
-    rank = PRIORITY_MODULES.get(module, 20 if module.startswith('tests.project.') else 30)
+    rank = PRIORITY_MODULES.get(module, 30)
     return (rank, -len(unit['cases']), unit['id'])
 
 
@@ -330,15 +319,11 @@ def append_incomplete_suite(directory, output):
 def discover_group(loader, group):
     if group == 'all':
         return loader.discover(START_DIR, PATTERN, TOP_LEVEL_DIR)
-    if group == 'project':
-        return loader.discover('tests/project', PATTERN, TOP_LEVEL_DIR)
     # The root is a package. Preserve any custom root discovery rather than omitting its cases.
     if getattr(__import__(START_DIR), 'load_tests', None):
         return loader.discover(START_DIR, PATTERN, TOP_LEVEL_DIR)
     suites = []
     for path in sorted(Path(START_DIR).iterdir()):
-        if path.name == 'project':
-            continue
         if path.is_dir() and (path / '__init__.py').is_file():
             suites.append(loader.discover(str(path), PATTERN, TOP_LEVEL_DIR))
         elif path.is_file() and path.match(PATTERN):
@@ -351,7 +336,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--jobs', type=int, choices=range(1, DEFAULT_JOBS + 1), default=default)
     parser.add_argument('--shard-size', type=int, default=SHARD_SIZE)
-    parser.add_argument('--group', choices=('all', 'product', 'project'), default='all')
+    parser.add_argument('--group', choices=('all', 'product'), default='all')
     parser.add_argument('--unit', help=argparse.SUPPRESS)
     args = parser.parse_args()
     journal = os.environ.get('SCOPEHUB_PYTHON_SUITE_DIR')

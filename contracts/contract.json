@@ -1012,7 +1012,6 @@
     "Decision-note commands and operation-specific replies use the private local workspace transport. The core checks current profile access and issues short-lived confirmations for writes."
   ],
   "entrypoint": "pnpm check",
-  "report": ".reports/test-report.json",
   "external_services": [],
   "real_market_data_configured": false,
   "cloud_models_configured": false,

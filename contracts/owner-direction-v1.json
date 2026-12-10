@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "purpose": "The owner's product direction, retained verbatim from the review records retired by ADR 0032. Process instructions in these records (Herdr, GitHub Actions publication) are superseded by ADR 0032.",
+  "archive": "Git tag archive/governance-2026-12-10, contracts/reviews/",
+  "directions": [
+    {
+      "record": "2026-11-22-ubuntu-desktop",
+      "field": "owner_direction",
+      "content": {
+        "experience": "Develop and use ScopeHub on Ubuntu as a desktop application from this stage. Use the actual application window for the overall Ubuntu experience before the physical Windows trial.",
+        "scope": "This change updates the contract and delivery tasks. The Ubuntu installation package and public Linux distribution are separate release decisions."
+      }
+    },
+    {
+      "record": "2026-11-22-source-settings-and-development-inputs",
+      "field": "owner_direction",
+      "content": {
+        "settings": "Every product user can open Settings > Data sources > My data sources to select the directory where they keep files they downloaded, or fill the connection details for an API they obtained directly from its provider. This includes free and paid providers and personally entered or imported data. The user manages that relationship. A ScopeHub data subscription, account, checkout and first-party data entitlement play no role in this journey.",
+        "refresh": "A user selects a directory scope once. Matching updates, including files deposited by a sync client while ScopeHub is closed, should flow through the approved mapping. Bring substantive historical corrections and changes of meaning back for review.",
+        "preparation": "Support different markets, formats and source conventions. Evaluate tools such as DuckDB and Polars for bounded local preparation. Let the connected model assist with unfamiliar mappings. Keep routine refresh available offline once a local mapping is approved.",
+        "api": "Offer dedicated provider forms and a local intake for an unfamiliar API. The user may supply instructions, examples and their own credential in the same setup flow. Separate secrets locally before any disclosed model use. The optional ScopeHub offering, the user's direct provider account and the model used for assistance each have separate fees and grants.",
+        "methods": "Invoke an inspectable research method from the current conversation. A question about Buffett's approach illustrates a class of reusable methods. Tie the selected method to its source, required evidence, calculations and limits."
+      }
+    },
+    {
+      "record": "2026-11-19-development-and-local-data",
+      "field": "owner_direction",
+      "content": {
+        "development": "The owner and the development AI jointly build ScopeHub. The owner also may use it. In product requirements user means any person using ScopeHub; grants and decisions belong to that individual.",
+        "implementation": "Develop in Herdr. The development AI chooses whether and when to use windows, tabs and parallel agents without returning those decisions to the owner. GPT-6.2 Sol at ultra effort is available for implementation. GPT-6.2 Astra at xhigh effort is available for coordination or review. Proceed while capacity is available, continue independent work and request participation only for a concrete owner input, decision or acceptance.",
+        "tools": "The development AI may download and install software, dependencies, MCP servers, skills and plugins needed for authorized work without a separate installation confirmation. Bring the specific missing account, entitlement, device, material, commercial choice or experience review to the owner when their participation is necessary.",
+        "local_data": "Each user retains conversations, long-term memory, strategies and other private product records locally. When using a cloud model, users may preview and explicitly select a saved private excerpt for the current request. The rest remains on their device.",
+        "models": "Real models are necessary for product AI. Connecting and activating a provider grants the ordinary processing disclosed at connection so a user can converse and use the agreed task context without per-turn approval. Offer a capable cloud route as the primary workflow and allow local models according to their measured capabilities."
+      }
+    },
+    {
+      "record": "2026-11-18-hosted-ux",
+      "field": "owner_steering",
+      "content": {
+        "recorded_at": "2026-11-18",
+        "direction": "Complete the overall Ubuntu experience before performing the physical Windows trial. The completed Ubuntu observation covers the offline synthetic history preview.",
+        "ubuntu_work": "Repair the observed interruption guidance in M1-013, then continue from M1-006. Overall Ubuntu completion in M1-012 covers the applicable current-contract market, local-data, workspace, indicator and AI journeys. An external model connection requires explicit configuration and authorized transmission. Windows packaging and expressly later capabilities have separate delivery scope.",
+        "windows_work": "Keep M1-011 planned until M1-012 completes. The hosted Windows build remains part of ordinary automated verification."
+      }
+    },
+    {
+      "record": "2026-11-22-tradingview-desktop-reference",
+      "field": "owner_direction",
+      "content": "Use TradingView Desktop as the visual and interaction benchmark for ScopeHub. The owner offered the locally installed application and morluto/rea as possible aids and delegated the method to development."
+    },
+    {
+      "record": "2026-11-22-desktop-design-reference",
+      "field": "owner_direction",
+      "content": "Use TradingView Supercharts as the primary visual and interaction reference for the entire ScopeHub desktop application, including settings, user data sources and AI."
+    },
+    {
+      "record": "2026-11-18-chart-workspace",
+      "field": "owner_direction",
+      "content": "The workspace sketch was far from the intended experience. Open into the chart workspace and follow the Supercharts layout and interaction model. Include icons only for actions ScopeHub actually offers."
+    },
+    {
+      "record": "2026-11-18-chart-workspace",
+      "field": "startup",
+      "content": "A bare, unconfigured launch presents the chart workspace and an explicit Open offline sample action. It does not issue application operations. Choosing the sample or deliberately opening #demo loads the labeled synthetic data through the existing registry."
+    },
+    {
+      "record": "2026-11-18-chart-workspace",
+      "field": "presentation",
+      "content": "Use the main area for chart and volume. Put instrument, timeframe and chart style above it, with instrument selection and data inspection on the right and essential chart tools on the left. AI, tasks and diagnostics use space when requested."
+    },
+    {
+      "record": "2026-11-18-chart-workspace",
+      "field": "platform_sequence",
+      "content": "Continue on Ubuntu. The physical Windows trial remains planned after overall Ubuntu verification in M1-012."
+    },
+    {
+      "record": "2026-11-18-contract-closure",
+      "field": "owner_direction",
+      "content": {
+        "sample_restart": "Restore a previously explicitly chosen offline sample on restart and label it as simulated. Restore layout and accepted indicators. Preserve the selected identity and show the cause when a local source is missing or its authorization has been revoked.",
+        "deletion_and_restore": "Delete decision-note bodies from live state and keep no transcript by default. Preserve known deletions when restoring backups. Warn before restoring an independent older backup that may bring back a deleted body.",
+        "data_uses": "Keep authorized local display when another purpose is unknown or forbidden. Trusted Python, cloud models and external clients each require affirmative source entitlement for the specific purpose and explicit user authorization.",
+        "platform_sequence": "After all locally testable Ubuntu workflows pass, physical Windows experience may proceed with unavailable authorized model or voice sessions recorded separately. Real sessions remain mandatory before the first release."
+      }
+    }
+  ]
+}

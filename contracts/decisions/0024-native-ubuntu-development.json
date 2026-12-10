@@ -6,7 +6,7 @@
   "recorded_at": "2026-11-22",
   "context": "The Ubuntu development commands currently open Vite in a browser. The native desktop entry and its build dependencies are Windows-gated. Browser observations cover the shared UI and loopback transport. They leave native window, picker and shutdown behavior unobserved.",
   "decision": "Use pnpm desktop:dev to run the shared React/Vite workspace inside Tauri 2 with WebKitGTK on Ubuntu. Windows uses WebView2. Dispatch desktop actions over the native Tauri bridge to the same Rust operation registry. Keep the explicit Vite browser entries available for frontend iteration and automation.",
-  "authority": "The owner selected the Ubuntu desktop experience in contracts/reviews/2026-11-22-ubuntu-desktop.json. ADR 0001 establishes the existing desktop, core and worker boundaries.",
+  "authority": "The owner selected the Ubuntu desktop experience in archive/governance-2026-12-10:contracts/reviews/2026-11-22-ubuntu-desktop.json. ADR 0001 establishes the existing desktop, core and worker boundaries.",
   "alternatives": [
     {
       "option": "Continue daily development in the browser and move the experience to Tauri after feature completion.",

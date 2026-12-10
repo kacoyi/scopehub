@@ -20,7 +20,7 @@
       "personal_source_onboarding": {
         "decision": "/design_reference/personal_source_settings",
         "source_requirement": "contracts/market-data-v1.json#/onboarding/my_data_sources",
-        "reference_observation": "contracts/reviews/2026-11-22-tradingview-desktop-reference.json#/observations",
+        "reference_observation": "archive/governance-2026-12-10:contracts/reviews/2026-11-22-tradingview-desktop-reference.json#/observations",
         "reference_scope": "The retained TradingView comparison observed public chart geometry and symbol search. ScopeHub's personal folder and API workflow is specified by its own onboarding contract."
       }
     },

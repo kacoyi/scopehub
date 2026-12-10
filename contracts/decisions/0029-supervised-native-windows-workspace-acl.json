@@ -36,7 +36,7 @@
   ],
   "revisit_when": "An ordinary native run cannot reproduce the previous ACL outcomes, the same-image worker cannot be started on a supported installation, or the process lifetime proof no longer bounds preparation.",
   "references": [
-    "project/tasks.json",
+    "archive/governance-2026-12-10:project/tasks.json",
     "crates/platform/src/workspace_acl.rs",
     "crates/persistence/src/storage.rs"
   ]
