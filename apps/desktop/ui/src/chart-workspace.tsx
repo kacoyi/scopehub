@@ -2,6 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, 
 import type { LayoutPanel11 } from '../../../../contracts/generated/protocol';
 import type { ChartCursorMode, ChartStyle, HistoryChartHandle, IndicatorChartLayer } from './chart-adapter/history';
 import { ChartSettings } from './chart-settings';
+import { ChartToolbarMore } from './chart-toolbar-more';
 import { DecisionNotes } from './decision-notes';
 import { PrivateRecords } from './private-records';
 import { UnavailableSharedSelection } from './frozen-evidence';
@@ -126,6 +127,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   const trigger = useRef<HTMLButtonElement>(null);
   const layoutTrigger = useRef<HTMLButtonElement>(null);
   const sourceTrigger = useRef<HTMLButtonElement>(null);
+  const moreTrigger = useRef<HTMLButtonElement>(null);
   const choosingInstrument = useRef(false);
   const chart = useRef<HistoryChartHandle | null>(null);
   const dock = useRef<HTMLElement>(null);
@@ -260,7 +262,10 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   const layoutOpen = layout.editing || Boolean(layout.preview);
   const wasLayoutOpen = useRef(false);
   useLayoutEffect(() => {
-    if (wasLayoutOpen.current && !layoutOpen) layoutTrigger.current?.focus({ preventScroll: true });
+    if (wasLayoutOpen.current && !layoutOpen) {
+      const target = layoutTrigger.current?.offsetWidth ? layoutTrigger : moreTrigger;
+      target.current?.focus({ preventScroll: true });
+    }
     wasLayoutOpen.current = layoutOpen;
   }, [layoutOpen]);
 
@@ -271,7 +276,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   }, [searchQuery]);
   const closeSearch = () => setSearchQuery(null);
   const closePanel = useCallback(() => {
-    if (visiblePanel === 'sources') sourceTrigger.current?.focus();
+    if (visiblePanel === 'sources') (sourceTrigger.current?.offsetWidth ? sourceTrigger : moreTrigger).current?.focus();
     else dock.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
     setPanel(null);
   }, [visiblePanel]);
@@ -402,11 +407,14 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
     openModelSettings,
   };
   const savedLayouts = workspace?.snapshot?.layouts;
+  const reviewLayout = Boolean(layout.preview || layout.busy || layout.error);
+  const defaultLayout = layout.layout?.name === null;
+  const layoutName = savedLayouts?.active.name ?? t('Default layout');
   const pinned = definition?.pinned_instrument;
   return <main className={'workstation' + (focusChart ? ' chart-only' : '')} inert={!active} style={appearance && {
     '--layout-gain': appearance.gain, '--layout-loss': appearance.loss,
   } as CSSProperties} data-layout-theme={definition?.theme}>
-    <header className="topbar">
+    <header className="topbar chart-topbar">
       <div className="brand" aria-label="ScopeHub"><span className="brand-mark" aria-hidden="true">S</span><strong>ScopeHub</strong></div>
       <div className="toolbar-group symbol-group"><button type="button" ref={trigger} className="symbol-trigger" aria-label={t('Search symbols')}
         aria-haspopup="dialog" title={t('Search symbols (/)')} onClick={() => setSearchQuery('')}>
@@ -422,28 +430,36 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         <Tool name={t('Candles')} icon="candles" active={style === 'candlestick'} onClick={() => setStyle('candlestick')} />
         <Tool name={t('Close-price line')} icon="line" active={style === 'line'} onClick={() => setStyle('line')} />
       </div>
-      {workspace && <div className="toolbar-group"><button type="button" className="period notes-trigger"
-        aria-haspopup="dialog" disabled={workspaceBlocked} onClick={() => setNotesOpen(true)}>{t('Decision notes')}</button>
-        <button type="button" className="period notes-trigger" aria-haspopup="dialog"
-          disabled={workspaceBlocked} onClick={() => setRecordsOpen(true)}>{t('Private records')}</button></div>}
       <button type="button" className="period notes-trigger" aria-haspopup="dialog"
         disabled={Boolean(workspace?.pending === 'evidence' || workspace?.pending === 'source')}
         onClick={() => openModelChat(modelChartSelection)}>{t('Ask AI')}</button>
-      <span className={'connection' + (sample ? ' sample' : '')} role="status"><i aria-hidden="true" />{sample
-        ? <><span>{t('Offline sample')}</span><b>{t('Simulated')}</b></> : restoredSource ? frozen ? restoredSource.label ?? t('Published CSV')
+      {savedLayouts && !reviewLayout && <span className="chart-layout-status" role="status" title={layoutName}>
+        {savedLayouts.active.name !== null && `${t('Layout')} `}{layoutName}</span>}
+      <span className={'connection' + (sample ? ' sample' : '')} role="status" title={sample ? t('Offline sample') : undefined}>
+        <i aria-hidden="true" />{sample
+        ? <><span>{t('Offline sample')}</span><b>{t('Simulated')}</b></> : <span>{restoredSource ? frozen ? restoredSource.label ?? t('Published CSV')
           : restoredSource.status === 'revoked' ? t('Access revoked') : restoredSource.status === 'loading' ? t('Restoring CSV') : t('Source unavailable')
-          : t('No data source')}</span>
-      <button type="button" ref={sourceTrigger} className="icon-button" title={t('Data sources')} aria-label={t('Data sources')}
-        aria-expanded={visiblePanel === 'sources'} aria-controls={visiblePanel === 'sources' ? 'workspace-panel' : undefined}
-        onClick={() => setPanel(visiblePanel === 'sources' ? null : 'sources')}><WorkspaceIcon name="database" /></button>
-      {workspace && <button type="button" ref={layoutTrigger} className="period notes-trigger" aria-haspopup="dialog"
-        disabled={!savedLayouts || Boolean(workspace.pending) || layout.busy || Boolean(layout.preview)}
-        onClick={() => layout.open()}>{t('Edit layout')}</button>}
-      <LanguageSettings />
+          : t('No data source')}</span>}</span>
+      <ChartToolbarMore trigger={moreTrigger}>
+        {workspace && <>
+          <button type="button" className="period notes-trigger" aria-haspopup="dialog"
+            disabled={workspaceBlocked} onClick={() => setNotesOpen(true)}>{t('Decision notes')}</button>
+          <button type="button" className="period notes-trigger" aria-haspopup="dialog"
+            disabled={workspaceBlocked} onClick={() => setRecordsOpen(true)}>{t('Private records')}</button>
+          <button type="button" ref={layoutTrigger} className="period notes-trigger" aria-haspopup="dialog"
+            disabled={!savedLayouts || Boolean(workspace.pending) || layout.busy || Boolean(layout.preview)}
+            onClick={() => layout.open()}>{t('Edit layout')}</button>
+        </>}
+        <button type="button" ref={sourceTrigger} className="icon-button" title={t('Data sources')} aria-label={t('Data sources')}
+          aria-expanded={visiblePanel === 'sources'} aria-controls={visiblePanel === 'sources' ? 'workspace-panel' : undefined}
+          onClick={() => setPanel(visiblePanel === 'sources' ? null : 'sources')}><WorkspaceIcon name="database" />
+          <span className="chart-more-label">{t('Data sources')}</span></button>
+        <LanguageSettings showOverflowLabel />
+      </ChartToolbarMore>
       <ChartSettings localActions={localActions} />
       <Tool name={focusChart ? t('Exit chart-only view') : t('Chart-only view')} icon={focusChart ? 'collapse' : 'expand'} active={focusChart} onClick={() => setFocusChart(!focusChart)} />
     </header>
-    {savedLayouts && <WorkspaceLayoutReview active={savedLayouts.active} state={layout} />}
+    {savedLayouts && reviewLayout && <WorkspaceLayoutReview active={savedLayouts.active} state={layout} />}
     <div className={'workbody' + (visiblePanel ? ' with-' + visiblePanel : '')}>
       {!focusChart && <nav className="chart-tools" aria-label={t('Chart tools')}>
         <Tool name={t('Crosshair')} icon="crosshair" active={cursor === 'crosshair'} onClick={() => setCursor('crosshair')} />
@@ -454,7 +470,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         <Tool name={t('Fit chart')} icon="fit" disabled={!canInspect} onClick={() => chart.current?.fit()} />
         {(sample || restoredSource) && <Tool name={t('Open workbench prototype')} icon="workbench" onClick={openPrototype} />}
       </nav>}
-      <div className={definition ? 'plot-layout layout-grid' : 'plot-layout'} style={plotSize}>
+      <div className={definition ? 'plot-layout layout-grid' + (defaultLayout ? ' layout-grid-default' : '') : 'plot-layout'} style={plotSize}>
         <section className="plot-workspace" aria-label={t('Price chart')}>
         {plot}
         {!focusChart && pinned && <PinnedComparison key={pinned} id={pinned} instrument={sampleInstruments.find(item => item.id === pinned)} chartReady={Boolean(history)} />}

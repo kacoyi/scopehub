@@ -11,12 +11,11 @@ import { expect, test } from '@playwright/test';
 import { painted } from './chart-pixels.mjs';
 import { startLocalImportBridge } from './local-import-bridge.mjs';
 import { control, expectWorkspacePrimaryFocus } from './workspace-controls.mjs';
-import { closeWorkspaceService, spawnWorkspaceService } from './workspace-service.mjs';
+import { closeWorkspaceService, spawnWorkspaceService, withTemporaryWorkspaceProfile as withProfile } from './workspace-service.mjs';
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const windows = process.platform === 'win32';
-const workspaceBridge = join(root, 'target', 'debug', windows ? 'workspace_bridge.exe' : 'workspace_bridge');
 const python = join(root, '.venv', ...(windows ? ['Scripts', 'python.exe'] : ['bin', 'python']));
 const endpoint = '/__scopehub/workspace';
 
@@ -28,17 +27,6 @@ test.beforeAll(async ({}, testInfo) => {
     '-p', 'scopehub-desktop', '--example', 'local_import_bridge', '--features', 'scopehub-desktop/portable-test-bridge',
   ], { cwd: root, env: { ...process.env, CARGO_BUILD_JOBS: '2' }, timeout: 875_000 });
 });
-
-async function withProfile(use) {
-  const temp = await mkdtemp(join(tmpdir(), 'scopehub-layout-test-'));
-  const directory = join(temp, 'profile');
-  try {
-    await exec(workspaceBridge, ['--prepare-profile-root', directory], { timeout: 12_000 });
-    await use({ directory, id: `synthetic-layout-${randomUUID()}`, workspaceId: 'main' });
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-}
 
 async function withService(profile, use) {
   const port = process.env.SCOPEHUB_WORKSPACE_LAYOUT_PORT ?? '0';
@@ -217,11 +205,15 @@ async function expectManualArrangement(page, chart) {
   await expectPaintedColor(chart, [183, 51, 72]);
 }
 
-async function reviewControls(page) {
-  await keyboardActivate(page, 'Data sources');
+async function reviewControls(page, narrow = false) {
+  const activate = async name => {
+    if (narrow) await keyboardActivate(page, 'More');
+    await keyboardActivate(page, name);
+  };
+  await activate('Data sources');
   await expect(control(page, 'Leave sample')).toBeVisible();
   await page.keyboard.press('Escape');
-  await keyboardActivate(page, 'Decision notes');
+  await activate('Decision notes');
   const notes = page.getByRole('dialog', { name: 'Decision notes' });
   await keyboardActivate(notes, 'New decision note');
   await notes.getByLabel('Decision date').fill('2026-01-03');
@@ -357,8 +349,10 @@ test('previews a real named workspace, retains its linked and pinned panels, and
         await page.screenshot({ path: screenshot });
         await testInfo.attach('restored-workspace', { path: screenshot, contentType: 'image/png' });
         await page.setViewportSize({ width: 480, height: 740 });
+        await keyboardActivate(page, 'More');
         await expect(control(page, 'Edit layout')).toBeInViewport();
-        await reviewControls(page);
+        await page.keyboard.press('Escape');
+        await reviewControls(page, true);
         await testInfo.attach('reopened-layout', { contentType: 'application/json', body: JSON.stringify({
           writers: [firstWriter, server.writerPid], workspaceRevision: restored.workspace.revision,
           selectionRevision: restored.selection_revision, layout: restored.layouts.active,

@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import { languages, setLocalePreference, t, useLocalePreference } from './i18n';
 
-export function LanguageSettings() {
+export function LanguageSettings({ showOverflowLabel = false }: { showOverflowLabel?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const preference = useLocalePreference();
@@ -11,6 +11,7 @@ export function LanguageSettings() {
       <svg className="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
       </svg>
+      {showOverflowLabel && <span className="chart-more-label">{t('Language settings')}</span>}
     </button>
     <dialog ref={dialog} className="symbol-dialog language-dialog" aria-labelledby={heading}>
       <div className="language-heading">

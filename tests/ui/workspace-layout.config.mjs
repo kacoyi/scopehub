@@ -11,7 +11,7 @@ const report = process.env.SCOPEHUB_RUN_DIR
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'workspace-layout.spec.mjs',
+  testMatch: ['workspace-layout.spec.mjs', 'chart-toolbar.spec.mjs'],
   workers: 1,
   timeout: 65_000,
   metadata: { scope: 'Real Ubuntu workspace transport, Rust registry, SQLite profile, and browser chart with synthetic fixtures.' },

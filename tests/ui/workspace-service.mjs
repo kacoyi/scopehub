@@ -1,10 +1,27 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
 const ui = fileURLToPath(new URL('../../apps/desktop/ui/', import.meta.url));
 const vite = pathToFileURL(join(ui, 'node_modules/vite/dist/node/index.js')).href;
 const writerGate = new URL('./workspace-writer-gate.mjs', import.meta.url).href;
+const workspaceBridge = fileURLToPath(new URL(`../../target/debug/workspace_bridge${process.platform === 'win32' ? '.exe' : ''}`, import.meta.url));
+const exec = promisify(execFile);
+
+export async function withTemporaryWorkspaceProfile(use) {
+  const temp = await mkdtemp(join(tmpdir(), 'scopehub-layout-test-'));
+  const directory = join(temp, 'profile');
+  try {
+    await exec(workspaceBridge, ['--prepare-profile-root', directory], { timeout: 12_000 });
+    await use({ directory, id: `synthetic-layout-${randomUUID()}`, workspaceId: 'main' });
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
 
 const service = `
   const [entry, mode, port, gate] = process.argv.slice(1);

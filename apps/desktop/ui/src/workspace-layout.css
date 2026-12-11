@@ -1,9 +1,11 @@
 .plot-layout { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .layout-grid {
   display: grid;
-  grid-template-columns: min(var(--layout-left, 0px), 38%) minmax(0, 1fr) min(var(--layout-right, 0px), 38%);
+  grid-template-columns: min(var(--layout-left, 0px), 38%) minmax(0, 1fr) min(var(--layout-right, 0px), 38%, var(--layout-right-limit, 100%));
   grid-template-rows: minmax(0, 1fr) min(var(--layout-bottom, 0px), 46%);
 }
+/* Reserve chart space when the built-in layout opens its right dock. */
+.layout-grid-default { --layout-right-limit: clamp(215px, 21vw, 300px); }
 .layout-grid > .plot-workspace { grid-area: 1 / 2; }
 .layout-dock { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); overflow: hidden; }
 .layout-dock-left { grid-area: 1 / 1; border-right: 1px solid var(--line); }
@@ -50,7 +52,6 @@
 .layout-editor textarea { display: block; resize: vertical; font-family: ui-monospace, monospace; }
 .layout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .layout-error { color: var(--layout-error, #ffb0ac); }
-.workstation[data-layout-theme] .topbar { flex-wrap: wrap; }
 .workstation[data-layout-theme] .up { color: var(--layout-gain); }
 .workstation[data-layout-theme] .down { color: var(--layout-loss); }
 .workstation[data-layout-theme="light"] { color: var(--text); background: var(--layout-background); }
