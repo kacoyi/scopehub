@@ -33,8 +33,9 @@ const unavailable = 'The model could not answer. Check the configured server and
 const cancelled = 'Turn cancelled. Connect and enable again to send another question.';
 const reselect = 'The chart selection changed. Close Ask AI and select the bar again. If prompted, reload workspace state, then select the bar before reopening Ask AI.';
 
-const chat = page => page.getByRole('dialog', { name: 'Ask AI' });
-const settings = page => page.getByRole('dialog', { name: 'AI settings' });
+const chat = page => page.getByRole('complementary', { name: 'AI conversation' });
+const settings = page => page.getByRole('region', { name: 'AI settings' });
+const review = page => page.getByRole('dialog', { name: 'Review model connection' });
 const question = page => chat(page).getByLabel('Question');
 const selectedModel = page => settings(page).getByLabel('Model', { exact: true });
 const provider = page => settings(page).getByRole('combobox', { name: 'Provider', exact: true });
@@ -70,15 +71,15 @@ async function propose(page, origin, chartAccess = false) {
   const allowChart = settings(page).getByLabel(chartAccessLabel, { exact: true });
   if (chartAccess) await allowChart.check();
   await control(settings(page), 'Review connection').click();
-  const activation = control(settings(page), 'Connect and enable');
+  const activation = control(review(page), 'Connect and enable');
   await expect(activation).toBeVisible();
-  await expect(settings(page).getByText(origin + '/api/chat', { exact: true })).toBeVisible();
-  await expect(settings(page).getByText(requestedModel, { exact: true })).toBeVisible();
-  await expect(settings(page)).toContainText('Typed questions and up to four earlier question and answer pairs in this session.');
-  await expect(settings(page)).toContainText('Set by the server operator.');
+  await expect(review(page).getByText(origin + '/api/chat', { exact: true })).toBeVisible();
+  await expect(review(page).getByText(requestedModel, { exact: true })).toBeVisible();
+  await expect(review(page)).toContainText('Typed questions and up to four earlier question and answer pairs in this session.');
+  await expect(review(page)).toContainText('Set by the server operator.');
   if (chartAccess) {
-    await expect(settings(page)).toContainText('close prices and times');
-    await expect(settings(page)).toContainText('even at a loopback address');
+    await expect(review(page)).toContainText('close prices and times');
+    await expect(review(page)).toContainText('even at a loopback address');
   }
   return activation;
 }
@@ -379,7 +380,7 @@ for (const fault of ['lost', 'mismatched']) {
       }).toBe(true);
       const interruptedState = await observe();
       injectFault = false;
-      await control(chat(page), 'Close').click();
+      await control(chat(page), 'Close panel').click();
       await openChat(page);
       await expect(chat(page).getByText('Synthetic peer reply 2', { exact: true })).toBeVisible();
       const recoveredState = await observe();
@@ -502,7 +503,7 @@ test('one scoped activation delivers two ordinary turns to the owned peer and ha
         await expect(control(settings(page), 'Back to question')).toHaveCount(0);
         await page.unroute(workspaceRoute, loseStatus);
         await checkStatus.click();
-        await expect(settings(page).getByRole('region', { name: 'Review model connection' })).toHaveCount(0);
+        await expect(review(page)).toHaveCount(0);
         await control(settings(page), 'Back to question').click();
         await expect(chat(page).getByText('No model connected', { exact: true })).toBeVisible();
         await expect(control(chat(page), 'Send')).toHaveCount(0);
@@ -640,6 +641,26 @@ const citedBar = page => page.getByRole('group', { name: 'Cited bar' });
 const showCitedBar = answer => control(answer, 'Show on chart');
 const unavailableCitedBar = 'This cited bar is unavailable on the current chart. The original chart or selection may have changed.';
 
+async function expectConversationBesideChart(page, width, height) {
+  const panel = chat(page);
+  const chart = page.getByRole('region', { name: 'Price chart' });
+  await expect(panel.getByRole('heading', { name: 'AI conversation' })).toBeVisible();
+  await expect(page.locator('dialog:modal')).toHaveCount(0);
+  const bounds = await panel.boundingBox();
+  const plot = await chart.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(plot.x + plot.width);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+  expect(await panel.evaluate(element => element.scrollWidth)).toBe(await panel.evaluate(element => element.clientWidth));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  const scrollWidths = await panel.locator('.model-body, .model-transcript').evaluateAll(elements =>
+    elements.filter(element => element.clientWidth).map(element => element.scrollWidth - element.clientWidth));
+  expect(scrollWidths.every(overflow => overflow === 0)).toBe(true);
+  return { width: plot.width, height: plot.height };
+}
+
+
 function chartPaint(canvas) {
   const { width, height } = canvas;
   const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
@@ -678,6 +699,8 @@ test('selected chart conversation negotiates the bounded tool through the owned 
         observation.selections.push(first.selection_revision);
         await control(page, 'Pan').click();
         for (let zoom = 0; zoom < 3; zoom += 1) await control(page, 'Zoom in').click();
+        const plot = page.getByRole('region', { name: 'Price chart' });
+        const dataGeometry = await plot.boundingBox();
         const beforeA = persistedRows(profile);
         const manual = await dispatch({
           type: 'request', protocol_version: '1.1', operation: 'workspace.readChartProjection',
@@ -700,6 +723,8 @@ test('selected chart conversation negotiates the bounded tool through the owned 
 
         const canvas = chartCanvas(page);
         const viewport = await canvas.evaluate(chartPaint);
+        const geometry = await expectConversationBesideChart(page, 1366, 900);
+        expect(geometry).toEqual({ width: dataGeometry.width, height: dataGeometry.height });
         expect(viewport.markerPixels).toBe(0);
         const firstAnswer = chat(page).getByRole('article').filter({ hasText: closeAnswer(intervalA) });
         const showFirst = showCitedBar(firstAnswer);
@@ -710,17 +735,20 @@ test('selected chart conversation negotiates the bounded tool through the owned 
         const beforeNavigation = await dispatch({ type: 'snapshot' });
         observeNavigation = true;
         await showFirst.press('Enter');
-        await expect(chat(page)).toBeHidden();
+        await expect(chat(page)).toBeVisible();
         await expect(citedBar(page)).toContainText(new Date(intervalA.time_ms).toISOString());
         await expect(citedBar(page)).toContainText(`Close ${intervalA.close}`);
-        const back = control(citedBar(page), 'Back to answer');
-        await expect(back).toBeFocused();
+        await expect(showFirst).toBeFocused();
+        expect(await expectConversationBesideChart(page, 1366, 900)).toEqual(geometry);
+        expect(await canvas.evaluate(chartPaint)).toMatchObject({ width: viewport.width, height: viewport.height });
         await expect.poll(async () => (await canvas.evaluate(chartPaint)).markerPixels).toBeGreaterThan(0);
         await testInfo.attach('cited-bar-on-original-chart', { body: await page.screenshot(), contentType: 'image/png' });
-        await back.press('Enter');
-        await expect(showFirst).toBeFocused();
+
         await expect(question(page)).toHaveValue(draft);
         await expect(firstAnswer.getByText(closeAnswer(intervalA), { exact: true })).toBeVisible();
+        await showFirst.press('Escape');
+        await expect(chat(page)).toBeHidden();
+        await expect(control(page, 'Ask AI')).toBeFocused();
         await expect(citedBar(page)).toBeHidden();
         await expect.poll(() => canvas.evaluate(chartPaint)).toEqual(viewport);
         await expect(control(page, 'Pan')).toHaveAttribute('aria-pressed', 'true');
@@ -731,7 +759,6 @@ test('selected chart conversation negotiates the bounded tool through the owned 
           .toEqual([[workspaceEndpoint, { type: 'snapshot' }]]);
         observeNavigation = false;
 
-        await control(chat(page), 'Close').click();
         const corrected = await selectChartBar(page, intervalB);
         expect(corrected.selection_revision).toBe(first.selection_revision + 1);
         observation.selections.push(corrected.selection_revision);
@@ -802,13 +829,13 @@ test('selected chart conversation negotiates the bounded tool through the owned 
         const secondAnswer = chat(page).getByRole('article').filter({ hasText: closeAnswer(intervalB) });
         await showCitedBar(secondAnswer).click();
         await expect(citedBar(page)).toBeVisible();
-        await control(page, '5m').click();
+        await control(page, '5m').press('Enter');
         await expect(secondAnswer.getByRole('alert')).toHaveText(unavailableCitedBar);
-        await expect(showCitedBar(secondAnswer)).toBeFocused();
+        await expect(control(page, '5m')).toHaveAttribute('aria-pressed', 'true');
         await expect(citedBar(page)).toBeHidden();
         await expect(page.locator('.history')).toHaveAttribute('data-timeframe', '5m');
 
-        await control(chat(page), 'Close').click();
+        await control(chat(page), 'Close panel').click();
         const csv = await inspectManualCsv(page, csvRevision);
         observation.selections.push(csv.selection_revision);
         const beforeDenied = persistedRows(profile);
@@ -840,6 +867,114 @@ test('selected chart conversation negotiates the bounded tool through the owned 
   }));
 });
 
+test('narrow conversation stays in the rail through review dismissal, chart refusal and a pending answer', async ({ browser }, testInfo) => {
+  await withPeer(peer => withProfile(profile => withWorkspace(browser, profile, async page => {
+    await page.setViewportSize({ width: 800, height: 844 });
+    const browserErrors = [];
+    page.on('pageerror', error => browserErrors.push(error.message));
+    page.on('console', entry => { if (entry.type() === 'error') browserErrors.push(entry.text()); });
+    const press = async button => {
+      await expect(button).toBeEnabled();
+      await button.press('Enter');
+    };
+    await press(control(page, 'Open offline sample'));
+    await expect(chartCanvas(page)).toBeVisible();
+    const rail = page.getByRole('navigation', { name: 'Workspace panels' });
+    const watchlist = control(rail, 'Watchlist');
+    const data = control(rail, 'Data window');
+    const ai = control(rail, 'AI conversation');
+    const ask = control(page, 'Ask AI');
+    const chart = page.getByRole('region', { name: 'Price chart' });
+    await expect(watchlist).toHaveAttribute('aria-expanded', 'true');
+    const originalPlot = await chart.boundingBox();
+
+    await press(ask);
+    await expect(question(page)).toBeFocused();
+    await expect(ai).toHaveAttribute('aria-expanded', 'true');
+    await expect(watchlist).toHaveAttribute('aria-expanded', 'false');
+    const geometry = await expectConversationBesideChart(page, 800, 844);
+    expect(geometry).toEqual({ width: originalPlot.width, height: originalPlot.height });
+
+    await press(control(chat(page), 'AI settings'));
+    await fillRoute(page, peer.origin);
+    await settings(page).getByLabel(chartAccessLabel).check();
+    const reviewConnection = control(settings(page), 'Review connection');
+    await press(reviewConnection);
+    await expect(review(page)).toBeVisible();
+    await expect(page.locator('#ai-conversation')).toBeVisible();
+    await expect(page.locator('dialog:modal')).toHaveCount(1);
+    await testInfo.attach('narrow-host-review', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.keyboard.press('Escape');
+    await expect(review(page)).toHaveCount(0);
+    await expect(reviewConnection).toBeFocused();
+    await press(control(settings(page), 'Back to question'));
+    await expect(chat(page)).toContainText('No model connected');
+    await expect(chat(page).getByRole('article')).toHaveCount(0);
+    expect(peer.traffic).toEqual([]);
+
+    await press(control(chat(page), 'AI settings'));
+    await press(reviewConnection);
+    await activateRoute(page, control(review(page), 'Connect and enable'));
+    await press(data);
+    await expect(chat(page)).toBeHidden();
+    await expect(ai).toHaveAttribute('aria-expanded', 'false');
+    const historical = page.getByRole('table', { name: 'Historical bars' });
+    const partial = historical.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Partial', exact: true }) });
+    await expect(partial).toHaveCount(1);
+    const selectPartial = partial.getByRole('button', { name: /^Select bar at / });
+    await press(selectPartial);
+    await expect(selectPartial).toHaveAttribute('aria-pressed', 'true');
+
+    await press(ask);
+    await expect(question(page)).toBeFocused();
+    const beforeRefusal = await chartCanvas(page).evaluate(chartPaint);
+    await question(page).fill('What is the close of the selected bar?');
+    await press(control(chat(page), 'Send'));
+    await expect(chat(page).getByRole('alert')).toHaveText('Selected chart data is unavailable to this model connection.');
+    expect(peer.traffic).toEqual([]);
+    expect(await chartCanvas(page).evaluate(chartPaint)).toEqual(beforeRefusal);
+    expect(await expectConversationBesideChart(page, 800, 844)).toEqual(geometry);
+    await testInfo.attach('narrow-chart-refusal', { body: await page.screenshot(), contentType: 'image/png' });
+    await question(page).press('Escape');
+    await expect(chat(page)).toBeHidden();
+    await expect(ask).toBeFocused();
+    expect(await chart.boundingBox()).toEqual(originalPlot);
+
+    await press(control(page, 'Clear chart selection'));
+    await expect(control(page, 'Clear chart selection')).toHaveCount(0);
+    await press(ai);
+    await expect(question(page)).toBeFocused();
+    await press(control(chat(page), 'Start a text-only question'));
+    const reply = Promise.withResolvers();
+    const answer = 'Synthetic answer delivered while the panel was closed.';
+    try {
+      peer.respond(() => reply.promise);
+      await question(page).fill('A text-only question while the chart remains available.');
+      await press(control(chat(page), 'Send'));
+      await expect(chat(page).getByText('Waiting for the model…')).toBeVisible();
+      await expect.poll(() => peer.traffic.length).toBe(1);
+      const beforeClose = await chartCanvas(page).evaluate(chartPaint);
+      await press(control(chat(page), 'Close panel'));
+      await expect(ai).toBeFocused();
+      expect(await chartCanvas(page).evaluate(chartPaint)).toEqual(beforeClose);
+      const completed = page.waitForResponse(async response => isAction(response.request(), 'poll')
+        && (await response.json()).result?.outcome?.result?.turn?.state === 'completed');
+      reply.resolve(assistant(answer));
+      await completed;
+      await press(ai);
+      await expect(chat(page).getByText(answer, { exact: true })).toBeVisible();
+      await expect(chat(page)).toContainText(`Ollama connected · ${requestedModel}`);
+      await expect(chat(page).getByRole('article')).toHaveCount(1);
+      expect(peer.traffic).toHaveLength(1);
+      await expect(chart.locator('.history')).toHaveAttribute('data-instrument', 'SIM.CN.FUTURE.001');
+      await expect(chart.locator('.history')).toHaveAttribute('data-timeframe', '1m');
+      expect(browserErrors).toEqual([]);
+    } finally {
+      reply.resolve(assistant(answer));
+    }
+  })));
+});
+
 async function clearPeerSelection(dispatch, selection) {
   const cleared = await dispatch({
     type: 'request', protocol_version: '1.1', operation: 'workspace.selectEvidence',
@@ -862,7 +997,7 @@ test('chart evidence navigation preserves follow-ups and invalidates the revoked
     await expectChartAnswer(page, intervalA);
     const answer = chat(page).getByRole('article').filter({ hasText: closeAnswer(intervalA) });
     await showCitedBar(answer).click();
-    await control(citedBar(page), 'Back to answer').click();
+    await expect(citedBar(page)).toBeVisible();
     await expect(showCitedBar(answer)).toBeFocused();
     const followUpAnswer = 'Synthetic answer after returning from the chart.';
     peer.respond(body => body?.tools ? providerToolCall : assistant(followUpAnswer));
@@ -891,7 +1026,7 @@ test('chart evidence navigation preserves follow-ups and invalidates the revoked
     // A form-level submit must be fenced as well as the disabled control.
     await question(page).evaluate(field => field.form.requestSubmit());
 
-    await control(chat(page), 'Close').click();
+    await control(chat(page), 'Close panel').click();
     const data = page.getByRole('complementary', { name: 'Data window' });
     await control(data, `Select bar at ${new Date(intervalB.time_ms).toISOString()}`).click();
     await control(page, 'Reload workspace state').click();
@@ -906,7 +1041,7 @@ test('chart evidence navigation preserves follow-ups and invalidates the revoked
   })));
 });
 
-test('keyboard retry of a returned stale chart citation preserves its reading position', async ({ browser }) => {
+test('keyboard retry of a stale chart citation preserves its reading position', async ({ browser }) => {
   await withPeer(peer => withProfile(profile => withWorkspace(browser, profile, async (page, dispatch) => {
     peer.respond(chartReply);
     await openSampleChart(page);
@@ -923,9 +1058,7 @@ test('keyboard retry of a returned stale chart citation preserves its reading po
     const firstAnswer = chat(page).getByRole('article').filter({ hasText: closeAnswer(intervalA) });
     const show = showCitedBar(firstAnswer);
     await show.press('Enter');
-    const back = control(citedBar(page), 'Back to answer');
-    await expect(back).toBeFocused();
-    await back.press('Enter');
+    await expect(citedBar(page)).toBeVisible();
     await expect(show).toBeFocused();
 
     const transcript = chat(page).getByRole('log', { name: 'Conversation' });
@@ -960,7 +1093,7 @@ test('rotating a pending chart selection blocks tool data and cancellation disca
       await send(page);
       await expect.poll(() => peer.traffic.length, { timeout: 10_000 }).toBe(1);
       expectRequest(peer.traffic[0], [user(firstQuestion)], { tools: chartTools });
-      await control(chat(page), 'Close').click();
+      await control(chat(page), 'Close panel').click();
       const selectionAttempts = [];
       const workspaceRoute = `**${workspaceEndpoint}`;
       const rejectFirstSelection = async route => {
@@ -1012,7 +1145,7 @@ test('rotating a pending chart selection blocks tool data and cancellation disca
       expect(clearedByOtherClient).toMatchObject({ ok: true, result: { selection: {
         selection_revision: corrected.selection_revision + 2, target: null,
       } } });
-      await control(chat(page), 'Close').click();
+      await control(chat(page), 'Close panel').click();
       const data = page.getByRole('complementary', { name: 'Data window' });
       await control(data, `Select bar at ${new Date(intervalB.time_ms).toISOString()}`).click();
       await control(page, 'Reload workspace state').click();
@@ -1024,7 +1157,7 @@ test('rotating a pending chart selection blocks tool data and cancellation disca
       await expect(control(chat(page), 'Start a text-only question')).toBeEnabled();
       expect(peer.traffic, 'Reload and reopen without a bar do not convert the draft to ordinary text').toHaveLength(1);
 
-      await control(chat(page), 'Close').click();
+      await control(chat(page), 'Close panel').click();
       await selectChartBar(page, intervalB);
       const before = persistedRows(profile);
       await openChat(page);
@@ -1041,7 +1174,7 @@ test('rotating a pending chart selection blocks tool data and cancellation disca
       await expect(chat(page).getByRole('region', { name: 'Chart evidence used' })).toHaveCount(0);
       expect(persistedRows(profile), 'Rotate and cancel created no writes beyond the manual selection').toEqual(before);
 
-      await control(chat(page), 'Close').click();
+      await control(chat(page), 'Close panel').click();
       const cleared = await operation(page, 'workspace.selectEvidence', () => control(data, 'Clear chart selection').click());
       expect(cleared.selection.target).toBeNull();
       await openChat(page);
@@ -1100,13 +1233,12 @@ test('OpenAI settings manage a scoped session key and leave the Ollama route usa
 
       async function enableCloud() {
         await control(settings(page), 'Review connection').click();
-        const review = settings(page).getByRole('region', { name: 'Review model connection' });
-        await expect(review.getByText('OpenAI Responses', { exact: true })).toBeVisible();
-        await expect(review.getByText('https://api.openai.com/v1/responses', { exact: true })).toBeVisible();
-        await expect(review.getByText(cloudModel, { exact: true })).toBeVisible();
-        await expect(review).toContainText('Typed questions and up to four earlier question and answer pairs in this session.');
-        await expect(review).toContainText('OpenAI meters use under the API account or project associated with your key.');
-        return activateRoute(page, control(review, 'Connect and enable'), 'OpenAI Responses');
+        await expect(review(page).getByText('OpenAI Responses', { exact: true })).toBeVisible();
+        await expect(review(page).getByText('https://api.openai.com/v1/responses', { exact: true })).toBeVisible();
+        await expect(review(page).getByText(cloudModel, { exact: true })).toBeVisible();
+        await expect(review(page)).toContainText('Typed questions and up to four earlier question and answer pairs in this session.');
+        await expect(review(page)).toContainText('OpenAI meters use under the API account or project associated with your key.');
+        return activateRoute(page, control(review(page), 'Connect and enable'), 'OpenAI Responses');
       }
 
       await updateCloudKey(page, 'replace', 'Save API key', keys, keys[0]);

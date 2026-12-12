@@ -1,16 +1,17 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type { AiTextChartClose, AiTextChartEvidence, AiTextRouteChoice, VisibleRange } from '../../../../contracts/generated/protocol';
 import { message, t, useLocale, type Message } from './i18n';
-import { CloudCredentialSettings, providerName, RouteDisclosure } from './model-chat-settings';
+import { CloudCredentialSettings, ModelConnectionReview, providerName, RouteDisclosure } from './model-chat-settings';
 import {
   exchangeModel, isModelWorkspaceBusy, modelErrorCode, openAiCredential, openAiDestination,
   type ModelChartSelection, type ModelConnection, type ModelResult, type OpenAiCredential,
 } from './model-chat-transport';
+import { WorkspaceIcon } from './workspace-icons';
 import './model-chat.css';
 
 export type ModelChatView = 'question' | 'settings';
 export type ModelChartAnchor = { turnId: string; selection: ModelChartSelection; row: AiTextChartClose };
-type EvidenceFeedback = { anchor: ModelChartAnchor; unavailable: boolean; returned: boolean };
 type Proposal = ModelResult<'propose'>;
 type PendingTurn = {
   id: string;
@@ -92,13 +93,13 @@ function intervalLabel(range: VisibleRange) {
     : t('{start} to {end} (end excluded)', { start, end: new Date(range.to_ms).toISOString() });
 }
 
-function ChartEvidence({ evidence, selection, turnId, feedback, returnButton, working, checking, reveal }: {
+function ChartEvidence({ evidence, selection, turnId, feedback, working, checking, reveal }: {
   evidence: AiTextChartEvidence; selection: ModelChartSelection; turnId: string;
-  feedback: EvidenceFeedback | undefined; returnButton: Ref<HTMLButtonElement>; working: boolean; checking: boolean;
+  feedback: ModelChartAnchor | undefined; working: boolean; checking: boolean;
   reveal: (anchor: ModelChartAnchor) => void;
 }) {
   const unavailableId = useId();
-  const target = feedback?.anchor.turnId === turnId ? feedback : undefined;
+  const target = feedback?.turnId === turnId ? feedback : undefined;
   return <section className="model-evidence" aria-label={t('Chart evidence used')}>
     <h3>{t('Chart evidence used')}</h3>
     <dl className="model-route">
@@ -112,40 +113,49 @@ function ChartEvidence({ evidence, selection, turnId, feedback, returnButton, wo
       <thead><tr><th scope="col">{t('Bar start (UTC)')}</th><th scope="col">{t('Close', undefined, 'price')}</th><td /></tr></thead>
       <tbody>{evidence.rows.map(row => {
         const time = new Date(row.time_ms).toISOString();
-        const current = target?.anchor.row.time_ms === row.time_ms ? target : undefined;
+        const current = target?.row.time_ms === row.time_ms ? target : undefined;
         return <tr key={row.time_ms}><td><time dateTime={time}>{time}</time></td><td>{row.close}</td><td>
-          <button ref={current?.returned ? returnButton : undefined} type="button" className="secondary-button" disabled={working}
+          <button type="button" className="secondary-button" disabled={working}
             aria-disabled={checking || undefined}
-            aria-describedby={current?.unavailable ? unavailableId : undefined}
-            onClick={() => reveal({ turnId, selection, row })}>{t('Show on chart')}</button>
+            aria-describedby={current ? unavailableId : undefined}
+            onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              if (!checking) reveal({ turnId, selection, row });
+            }}>{t('Show on chart')}</button>
         </td></tr>;
       })}</tbody>
     </table>
-    {target?.unavailable && <p className="model-error" role="alert" id={unavailableId}>
+    {target && <p className="model-error" role="alert" id={unavailableId}>
       {t('This cited bar is unavailable on the current chart. The original chart or selection may have changed.')}
     </p>}
   </section>;
 }
 
-export function ModelChat({ workspaceId, theme, view, show, chartSelection, invalidChartSelectionRevision, discardChartSelection, evidenceFeedback, checkingEvidence, revealChartBar, clearEvidenceFeedback }: {
+export function ModelChat({ workspaceId, theme, view, slot, focusRequest, close, show, chartSelection, invalidChartSelectionRevision, discardChartSelection, evidenceFeedback, checkingEvidence, revealChartBar, clearEvidenceFeedback }: {
   workspaceId: string | undefined;
   theme: 'light' | 'dark' | undefined;
   view: ModelChatView | undefined;
-  show: (view: ModelChatView | undefined) => void;
+  slot: HTMLDivElement | null;
+  focusRequest: number;
+  close: () => void;
+  show: (view: ModelChatView) => void;
   chartSelection: ModelChartSelection | undefined;
   invalidChartSelectionRevision: number | undefined;
   discardChartSelection: () => void;
-  evidenceFeedback: EvidenceFeedback | undefined;
+  evidenceFeedback: ModelChartAnchor | undefined;
   checkingEvidence: boolean;
   revealChartBar: (anchor: ModelChartAnchor) => void;
   clearEvidenceFeedback: () => void;
 }) {
   useLocale();
   const heading = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const wasReviewing = useRef(false);
+  const focusOnEntry = useRef(false);
   const questionField = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
-  const returnButton = useRef<HTMLButtonElement>(null);
   const action = useRef<AbortController | undefined>(undefined);
   const pollController = useRef<AbortController | undefined>(undefined);
   const pollInFlight = useRef<Promise<void> | undefined>(undefined);
@@ -171,8 +181,6 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
   const cancellable = trackedTurn?.observation === 'checking-send' ? undefined : trackedTurn;
   const [staleSelectionRevision, setStaleSelectionRevision] = useState<number>();
   const visible = view !== undefined;
-  const returnedToAnswer = evidenceFeedback?.returned === true;
-  const readingEvidence = evidenceFeedback !== undefined;
   const chartScope = connection?.route.scope === 'conversation_text_and_sample_closes';
   const selection = chartScope ? chartSelection : undefined;
   const usingOpenAi = provider === 'openai_responses';
@@ -299,20 +307,35 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
   }
 
   useEffect(() => {
-    if (!visible) return;
-    dialog.current?.showModal();
-    if (returnedToAnswer) returnButton.current?.focus();
-    else refresh();
+    if (visible && !pending) refresh();
   }, [visible]);
 
-  useEffect(() => {
-    if (view === 'question' && !readingEvidence && !working && !connectionUnconfirmed && !trackedTurn) questionField.current?.focus();
-  }, [view, working, connectionUnconfirmed, trackedTurn, readingEvidence]);
+  useLayoutEffect(() => {
+    if (!slot || !view) return;
+    focusOnEntry.current = true;
+    (view === 'settings' ? panel.current?.querySelector('select') : questionField.current)?.focus({ preventScroll: true });
+    if (!panel.current?.contains(document.activeElement)) closeButton.current?.focus({ preventScroll: true });
+  }, [slot, view, focusRequest]);
+
+  useLayoutEffect(() => {
+    if (view === 'question' && !working && !connectionUnconfirmed && !trackedTurn
+      && (focusOnEntry.current || document.activeElement === document.body)) {
+      if (panel.current?.contains(document.activeElement) || document.activeElement === document.body) {
+        questionField.current?.focus({ preventScroll: true });
+      }
+      focusOnEntry.current = false;
+    }
+  }, [slot, view, working, connectionUnconfirmed, trackedTurn]);
+
+  useLayoutEffect(() => {
+    if (view === 'settings' && !proposal && wasReviewing.current) reviewButton.current?.focus({ preventScroll: true });
+    wasReviewing.current = view === 'settings' && proposal !== undefined;
+  }, [view, proposal]);
 
   useEffect(() => {
     const log = transcript.current;
-    if (log && !readingEvidence) log.scrollTop = log.scrollHeight;
-  }, [turns, view, readingEvidence]);
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [turns, view, slot]);
 
   useEffect(() => {
     if (!workspaceId || !pending || working) return;
@@ -387,7 +410,7 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
     };
   }, [workspaceId, pending, working]);
 
-  function review(route: AiTextRouteChoice) {
+  function review(route: AiTextRouteChoice, form?: HTMLFormElement) {
     void perform(async (id, signal) => {
       let candidate: Proposal;
       try {
@@ -408,20 +431,20 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
         setConnection(reply.connection);
         setStaleSelectionRevision(undefined);
         show('question');
-      } else {
+      } else if (form?.isConnected) {
         setProposal(candidate);
       }
     }, true, route.kind);
   }
 
-  function reviewSettings(event: FormEvent) {
+  function reviewSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (usingOpenAi) {
       if (!credential?.configured) {
         setError(missingOpenAiKey);
         return;
       }
-      review({ kind: 'openai_responses', model: model.trim() });
+      review({ kind: 'openai_responses', model: model.trim() }, event.currentTarget);
       return;
     }
     const candidate = origin.trim();
@@ -432,7 +455,7 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
       setError(message('Enter a server origin, such as http://127.0.0.1:11434, without a path or sign-in details.'));
       return;
     }
-    review({ kind: 'ollama', origin: candidate, model: model.trim(), ...(chartTools && { chart_tools: true }) });
+    review({ kind: 'ollama', origin: candidate, model: model.trim(), ...(chartTools && { chart_tools: true }) }, event.currentTarget);
   }
 
   function activate(candidate: Proposal) {
@@ -584,131 +607,141 @@ export function ModelChat({ workspaceId, theme, view, show, chartSelection, inva
     questionField.current?.focus();
   }
 
-  function leaveSettings(next: ModelChatView | undefined) {
+  function backToQuestion() {
     setProposal(undefined);
     setChanging(false);
     setError(undefined);
     setNotice(undefined);
-    show(next);
+    show('question');
   }
 
   const feedback = view === 'question' && mustReselect ? reselectChart : error;
-  if (!view) return null;
-  const cloudCredentialSettings = workspaceId && view === 'settings' && !proposal
+  if (!view || !slot) return null;
+  const cloudCredentialSettings = workspaceId && view === 'settings'
     && (connection && !changing ? connection.route.kind === 'openai_responses' : usingOpenAi)
     ? <CloudCredentialSettings credential={credential} working={working} reload={checkCredential}
       replace={secret => updateCredential({ action: 'replace', secret })} remove={() => updateCredential({ action: 'remove' })} />
     : undefined;
-  return <dialog ref={dialog} className="symbol-dialog decision-dialog model-dialog" data-layout-theme={theme}
-    aria-labelledby={heading} onCancel={event => { event.preventDefault(); if (!working) leaveSettings(undefined); }}>
-    <div className="dialog-heading">
-      <h2 id={heading}>{view === 'question' ? t('Ask AI') : t('AI settings')}</h2>
-      <div className="model-actions">
-        {view === 'question' && <button type="button" className="secondary-button" disabled={working}
-          onClick={openSettings}>{t('AI settings')}</button>}
-        <button type="button" className="secondary-button" disabled={working} onClick={() => leaveSettings(undefined)}>{t('Close')}</button>
-      </div>
-    </div>
-    <div className="model-body">
-      {feedback && <p className="model-error" role="alert">{t(feedback)}</p>}
-      {notice && <p role="status">{t(notice)}</p>}
-      {connectionUnconfirmed ? <>
-        <p role="status">{t('The workspace could not confirm which model connection is active.')}</p>
+  return <>
+    {createPortal(<aside ref={panel} id="ai-conversation" className="workspace-panel model-panel"
+      aria-labelledby={heading} onKeyDown={event => {
+        if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
+          event.preventDefault();
+          close();
+        }
+      }}>
+      <div className="panel-heading">
+        <h2 id={heading}>{t('AI conversation')}</h2>
         <div className="model-actions">
-          <button type="button" className="secondary-button" disabled={working} onClick={refresh}>{t('Check connection status')}</button>
+          {view === 'question' && <button type="button" className="secondary-button" disabled={working}
+            onClick={openSettings}>{t('AI settings')}</button>}
+          <button ref={closeButton} type="button" className="icon-button" title={t('Close panel')}
+            aria-label={t('Close panel')} onClick={close}><WorkspaceIcon name="close" /></button>
         </div>
-      </> : view === 'question' ? <>
-        <p className="model-muted" role="status">{connection?.route.kind === 'offline_mock' ? t('Offline mock enabled')
+      </div>
+      <div className={view === 'question' ? 'model-body model-question-view' : 'model-body'}
+        role={view === 'settings' ? 'region' : undefined} aria-label={view === 'settings' ? t('AI settings') : undefined}>
+        {view === 'settings' && <h3>{t('AI settings')}</h3>}
+        {!connectionUnconfirmed && <p className="model-muted" role="status">{connection?.route.kind === 'offline_mock' ? t('Offline mock enabled')
           : connection ? <>{t('{provider} connected', { provider: providerName(connection.route.kind) })} · <bdi>{connection.route.model}</bdi></>
-            : t('No model connected')}</p>
-        <div ref={transcript} className="model-transcript" role="log" aria-label={t('Conversation')}>
-          {turns.map(turn => <article key={turn.id} className="model-turn">
-            {turn.question && <div className="model-question"><h3>{t('You')}</h3><p dir="auto">{turn.question}</p></div>}
-            <div className="model-answer"><h3>{t('Model')} <bdi>{turn.model}</bdi></h3><p dir="auto">{turn.text}</p></div>
-            {turn.chart ? <ChartEvidence {...turn.chart} turnId={turn.id} feedback={evidenceFeedback} working={working}
-              checking={checkingEvidence} returnButton={returnButton} reveal={revealChartBar} />
-              : turn.chartRequested && <p className="model-muted">{t('No chart evidence used.')}</p>}
-          </article>)}
-        </div>
-        <form className="model-form" onSubmit={submit}>
-          {chartScope && !mustReselect && <p className="model-muted">
-            {selection ? t('Selected chart · {interval}', { interval: intervalLabel(selection.range) }) : t('No chart selection for this turn.')}
-          </p>}
-          <label>{t('Question')}<textarea ref={questionField} rows={3} maxLength={2000} required value={question}
-            disabled={Boolean(trackedTurn) || working} onChange={event => setQuestion(event.currentTarget.value)} /></label>
+            : t('No model connected')}</p>}
+        {feedback && <p className="model-error" role="alert">{t(feedback)}</p>}
+        {notice && <p role="status">{t(notice)}</p>}
+        {connectionUnconfirmed ? <>
+          <p role="status">{t('The workspace could not confirm which model connection is active.')}</p>
           <div className="model-actions">
-            <button type="submit" className="primary" disabled={Boolean(trackedTurn) || working || checkingEvidence || mustReselect || !question.trim()}>{connection ? t('Send') : t('Ask')}</button>
-            {mustReselect && <button type="button" className="secondary-button" disabled={Boolean(trackedTurn) || working}
-              onClick={startTextQuestion}>{t('Start a text-only question')}</button>}
-            {unconfirmed && <button type="button" className="secondary-button" disabled={working} onClick={refresh}>{t('Check turn status')}</button>}
-            {cancellable && <button type="button" className="secondary-button" disabled={working} onClick={() => cancel(cancellable)}>{t('Cancel turn')}</button>}
-            {pending && <span role="status">{t('Waiting for the model…')}</span>}
+            <button type="button" className="secondary-button" disabled={working} onClick={refresh}>{t('Check connection status')}</button>
           </div>
-        </form>
-      </> : <>
-        {!workspaceId && <p className="model-muted">{t('Open the local workspace to connect a model or use the offline mock.')}</p>}
-        {proposal ? <section className="model-card" aria-label={t('Review model connection')}>
-          <RouteDisclosure route={proposal.route} />
-          <div className="model-actions">
-            <button type="button" className="primary" disabled={working} onClick={() => activate(proposal)}>{t('Connect and enable')}</button>
-            <button type="button" className="secondary-button" disabled={working} onClick={() => setProposal(undefined)}>{t('Edit connection')}</button>
+        </> : view === 'question' ? <>
+          <div ref={transcript} className="model-transcript" role="log" aria-label={t('Conversation')}>
+            {turns.map(turn => <article key={turn.id} className="model-turn">
+              {turn.question && <div className="model-question"><h3>{t('You')}</h3><p dir="auto">{turn.question}</p></div>}
+              <div className="model-answer"><h3>{t('Model')} <bdi>{turn.model}</bdi></h3><p dir="auto">{turn.text}</p></div>
+              {turn.chart ? <ChartEvidence {...turn.chart} turnId={turn.id} feedback={evidenceFeedback} working={working}
+                checking={checkingEvidence} reveal={revealChartBar} />
+                : turn.chartRequested && <p className="model-muted">{t('No chart evidence used.')}</p>}
+            </article>)}
           </div>
-        </section> : connection && !changing ? <>
-          <section className="model-card" aria-label={t('Active model connection')}>
-            <RouteDisclosure route={connection.route} />
+          <form className="model-form" onSubmit={submit}>
+            {chartScope && !mustReselect && <p className="model-muted">
+              {selection ? t('Selected chart · {interval}', { interval: intervalLabel(selection.range) }) : t('No chart selection for this turn.')}
+            </p>}
+            <label>{t('Question')}<textarea ref={questionField} rows={3} maxLength={2000} required value={question}
+              readOnly={Boolean(trackedTurn) || working} onChange={event => setQuestion(event.currentTarget.value)} /></label>
             <div className="model-actions">
-              <button type="button" className="secondary-button" disabled={working} onClick={() => disconnect(connection)}>{t('Disconnect')}</button>
-              <button type="button" className="secondary-button" disabled={working} onClick={() => {
-                if (connection.route.kind !== 'offline_mock') setProvider(connection.route.kind);
-                setChanging(true);
-              }}>{t('Change connection')}</button>
-            </div>
-          </section>
-          {cloudCredentialSettings}
-        </> : <>
-          <div className="model-form">
-            <label>{t('Provider')}<select value={provider} disabled={!workspaceId || working} onChange={event => {
-              const cloud = event.currentTarget.value === 'openai_responses';
-              setProvider(cloud ? 'openai_responses' : 'ollama');
-              setError(undefined);
-              setNotice(undefined);
-              if (cloud) checkCredential();
-            }}>
-              <option value="openai_responses">OpenAI Responses</option>
-              <option value="ollama">Ollama</option>
-            </select></label>
-          </div>
-          {cloudCredentialSettings}
-          <form className="model-form model-card" onSubmit={reviewSettings}>
-            <h3>{usingOpenAi ? providerName('openai_responses') : t('Ollama text server')}</h3>
-            {usingOpenAi ? <p className="model-muted">{t('Use a model available to your OpenAI API account. Your first question sends a request to {destination}.', { destination: openAiDestination })}</p>
-              : <p className="model-muted">{t('Use a server you control that accepts requests without sign-in. Use HTTPS for a remote server.')}</p>}
-            {!usingOpenAi && <label>{t('Server origin')}<input type="url" required autoComplete="off" spellCheck={false} maxLength={512}
-              placeholder="http://127.0.0.1:11434" value={origin} disabled={!workspaceId || working}
-              onChange={event => setOrigin(event.currentTarget.value)} /></label>}
-            <label>{t('Model')}<input required autoComplete="off" spellCheck={false} maxLength={128}
-              placeholder={usingOpenAi ? t('Model ID on your API account') : t('Model name on the server')}
-              value={model} disabled={!workspaceId || working}
-              onChange={event => (usingOpenAi ? setOpenAiModel : setOllamaModel)(event.currentTarget.value)} /></label>
-            {!usingOpenAi && <label className="model-checkbox"><input type="checkbox" checked={chartTools} disabled={!workspaceId || working}
-              onChange={event => setChartTools(event.currentTarget.checked)} />{t('Allow the selected offline sample’s close prices and times')}</label>}
-            <div className="model-actions">
-              <button type="submit" className="primary" disabled={!workspaceId || working || !model.trim()
-                || (usingOpenAi ? !credential?.configured : !origin.trim())}>{t('Review connection')}</button>
+              <button type="submit" className="primary" disabled={Boolean(trackedTurn) || working || checkingEvidence || mustReselect || !question.trim()}>{connection ? t('Send') : t('Ask')}</button>
+              {mustReselect && <button type="button" className="secondary-button" disabled={Boolean(trackedTurn) || working}
+                onClick={startTextQuestion}>{t('Start a text-only question')}</button>}
+              {unconfirmed && <button type="button" className="secondary-button" disabled={working} onClick={refresh}>{t('Check turn status')}</button>}
+              {cancellable && <button type="button" className="secondary-button" disabled={working} onClick={() => cancel(cancellable)}>{t('Cancel turn')}</button>}
+              {pending && <span role="status">{t('Waiting for the model…')}</span>}
             </div>
           </form>
-          <section className="model-card" aria-label={t('Offline demonstration')}>
-            <p className="model-muted">{t('Try canned replies on this device, without a model server or service charges.')}</p>
-            <div className="model-actions">
-              <button type="button" className="secondary-button" disabled={!workspaceId || working}
-                onClick={() => review({ kind: 'offline_mock' })}>{t('Use offline mock')}</button>
+        </> : <>
+          {!workspaceId && <p className="model-muted">{t('Open the local workspace to connect a model or use the offline mock.')}</p>}
+          {connection && !changing ? <>
+            <section className="model-card" aria-label={t('Active model connection')}>
+              <RouteDisclosure route={connection.route} />
+              <div className="model-actions">
+                <button type="button" className="secondary-button" disabled={working} onClick={() => disconnect(connection)}>{t('Disconnect')}</button>
+                <button type="button" className="secondary-button" disabled={working} onClick={() => {
+                  if (connection.route.kind !== 'offline_mock') setProvider(connection.route.kind);
+                  setChanging(true);
+                }}>{t('Change connection')}</button>
+              </div>
+            </section>
+            {cloudCredentialSettings}
+          </> : <>
+            <div className="model-form">
+              <label>{t('Provider')}<select value={provider} disabled={!workspaceId || working} onChange={event => {
+                const cloud = event.currentTarget.value === 'openai_responses';
+                setProvider(cloud ? 'openai_responses' : 'ollama');
+                setError(undefined);
+                setNotice(undefined);
+                if (cloud) checkCredential();
+              }}>
+                <option value="openai_responses">OpenAI Responses</option>
+                <option value="ollama">Ollama</option>
+              </select></label>
             </div>
-          </section>
+            {cloudCredentialSettings}
+            <form className="model-form model-card" onSubmit={reviewSettings}>
+              <h3>{usingOpenAi ? providerName('openai_responses') : t('Ollama text server')}</h3>
+              {usingOpenAi ? <p className="model-muted">{t('Use a model available to your OpenAI API account. Your first question sends a request to {destination}.', { destination: openAiDestination })}</p>
+                : <p className="model-muted">{t('Use a server you control that accepts requests without sign-in. Use HTTPS for a remote server.')}</p>}
+              {!usingOpenAi && <label>{t('Server origin')}<input type="url" required autoComplete="off" spellCheck={false} maxLength={512}
+                placeholder="http://127.0.0.1:11434" value={origin} disabled={!workspaceId || working}
+                onChange={event => setOrigin(event.currentTarget.value)} /></label>}
+              <label>{t('Model')}<input required autoComplete="off" spellCheck={false} maxLength={128}
+                placeholder={usingOpenAi ? t('Model ID on your API account') : t('Model name on the server')}
+                value={model} disabled={!workspaceId || working}
+                onChange={event => (usingOpenAi ? setOpenAiModel : setOllamaModel)(event.currentTarget.value)} /></label>
+              {!usingOpenAi && <label className="model-checkbox"><input type="checkbox" checked={chartTools} disabled={!workspaceId || working}
+                onChange={event => setChartTools(event.currentTarget.checked)} />{t('Allow the selected offline sample’s close prices and times')}</label>}
+              <div className="model-actions">
+                <button ref={reviewButton} type="submit" className="primary" aria-haspopup="dialog" disabled={!workspaceId || working || !model.trim()
+                  || (usingOpenAi ? !credential?.configured : !origin.trim())}>{t('Review connection')}</button>
+              </div>
+            </form>
+            <section className="model-card" aria-label={t('Offline demonstration')}>
+              <p className="model-muted">{t('Try canned replies on this device, without a model server or service charges.')}</p>
+              <div className="model-actions">
+                <button type="button" className="secondary-button" disabled={!workspaceId || working}
+                  onClick={() => review({ kind: 'offline_mock' })}>{t('Use offline mock')}</button>
+              </div>
+            </section>
+          </>}
+          <div className="model-actions">
+            <button type="button" className="secondary-button" disabled={working} onClick={backToQuestion}>{t('Back to question')}</button>
+          </div>
         </>}
-        <div className="model-actions">
-          <button type="button" className="secondary-button" disabled={working} onClick={() => leaveSettings('question')}>{t('Back to question')}</button>
-        </div>
-      </>}
-    </div>
-  </dialog>;
+      </div>
+    </aside>, slot)}
+    {view === 'settings' && proposal && <ModelConnectionReview route={proposal.route} theme={theme} working={working}
+      error={error} connect={() => activate(proposal)} backToQuestion={backToQuestion}
+      decline={() => {
+        setProposal(undefined);
+        setError(undefined);
+      }} />}
+  </>;
 }

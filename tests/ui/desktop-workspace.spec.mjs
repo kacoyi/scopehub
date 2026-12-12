@@ -868,8 +868,9 @@ test('native text setup retries a held writer and sends only on explicit submiss
     return { result: response(payload, { state: 'completed', operation, result: { action, ...result } }) };
   });
   const network = observeWorkspaceNetwork(page, baseURL);
-  const chat = page.getByRole('dialog', { name: 'Ask AI' });
-  const settings = page.getByRole('dialog', { name: 'AI settings' });
+  const chat = page.getByRole('complementary', { name: 'AI conversation' });
+  const settings = page.getByRole('region', { name: 'AI settings' });
+  const review = page.getByRole('dialog', { name: 'Review model connection' });
   const commands = action => calls.map(({ args }) => args.payload).filter(payload => payload.intent?.arguments.action === action);
 
   try {
@@ -898,7 +899,7 @@ test('native text setup retries a held writer and sends only on explicit submiss
     await expect.poll(() => commands('propose').length).toBeGreaterThanOrEqual(3);
     expect(admitted).toEqual(['status']);
     held = undefined;
-    await expect(settings.getByText(route.destination, { exact: true })).toBeVisible();
+    await expect(review.getByText(route.destination, { exact: true })).toBeVisible();
     for (const action of ['status', 'propose']) {
       const attempts = commands(action);
       expect(attempts).toEqual(attempts.map(() => attempts[0]));
@@ -906,7 +907,7 @@ test('native text setup retries a held writer and sends only on explicit submiss
     expect(admitted).toEqual(['status', 'propose']);
     expect(network).toEqual([]);
 
-    await control(settings, 'Connect and enable').click();
+    await control(review, 'Connect and enable').click();
     await expect(chat.getByText(/^Ollama connected/)).toBeVisible();
     held = 'send';
     await control(chat, 'Send').click();

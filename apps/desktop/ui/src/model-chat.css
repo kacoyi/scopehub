@@ -1,5 +1,30 @@
 .model-dialog .dialog-heading { gap: 10px; }
-.model-dialog .secondary-button { margin: 0; }
+.model-panel-slot { min-width: 0; min-height: 0; }
+.model-panel-slot:not(.layout-dock) {
+  display: flex; flex: 0 0 min(var(--workspace-panel-width), 48%); border-left: 1px solid var(--line);
+}
+.model-panel-slot .model-panel {
+  position: static; display: flex; flex-direction: column; flex: 1; width: 100%;
+  min-width: 0; min-height: 0; overflow: hidden; border-left: 0; box-shadow: none; overflow-wrap: anywhere;
+}
+.model-panel .panel-heading { padding: 6px; gap: 4px; flex-wrap: wrap; }
+.model-panel .panel-heading h2 { font-size: 14px; }
+.model-panel .panel-heading .model-actions { flex-wrap: nowrap; gap: 4px; margin-left: auto; }
+.model-panel .panel-heading .secondary-button { padding: 3px 5px; font-size: 12px; white-space: nowrap; }
+.model-panel .panel-heading .icon-button { min-width: 24px; height: 28px; padding: 3px; }
+.model-panel .model-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }
+.model-panel .model-question-view { display: flex; flex-direction: column; }
+.model-panel .model-question-view > :not(.model-transcript) { flex: none; }
+.model-panel .model-question-view .model-form { margin-top: auto; }
+.model-panel .model-transcript { flex: 1; min-height: 0; max-height: none; }
+.model-panel .model-card { padding: 8px; }
+.model-panel .model-route { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 7px; }
+.model-panel .model-evidence table { table-layout: fixed; }
+.model-panel .model-evidence th:nth-child(2) { width: 25%; }
+.model-panel .model-evidence th:last-child { width: 35%; }
+.model-panel .model-evidence button { padding: 3px; font-size: 12px; max-width: 100%; }
+.model-panel .model-checkbox input { flex: none; }
+:is(.model-dialog, .model-panel) .secondary-button { margin: 0; }
 .model-body, .model-form, .model-card, .model-transcript, .model-turn { display: grid; align-content: start; gap: 10px; min-width: 0; }
 .model-body { padding: 14px; }
 .model-body h3 { font-size: 14px; }
@@ -17,7 +42,7 @@
 .model-evidence { display: grid; gap: 6px; border: 1px solid var(--line); }
 .model-evidence dd { overflow-wrap: anywhere; }
 .model-evidence table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.model-evidence :is(th, td) { padding: 4px 0; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+.model-evidence :is(th, td) { padding: 4px 0; border-top: 1px solid var(--line); text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .model-evidence :is(th, td):last-child { text-align: right; }
 .model-turn p { overflow-wrap: anywhere; white-space: pre-wrap; margin-top: 4px; }
 .model-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

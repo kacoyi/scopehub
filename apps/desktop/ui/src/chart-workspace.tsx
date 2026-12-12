@@ -78,7 +78,7 @@ export type RestoredChartSource = {
 
 export type RevealModelChartBar = (anchor: ModelChartAnchor, confirmed: LocalWorkspace['snapshot']) => (() => void) | undefined;
 
-export function ChartWorkspace({ sample, active, leaveSample, localActions, workspace, openPublished, restoredSource, restoredSampleInstrument, chooseSampleInstrument, onOpenSample, openPrototype, retryRestoredSource, revisionAccess, modelDialogOpen, openModelChat, openModelSettings, revealModelChartBar, modelAnchor, returnToAnswer }: {
+export function ChartWorkspace({ sample, active, leaveSample, localActions, workspace, openPublished, restoredSource, restoredSampleInstrument, chooseSampleInstrument, onOpenSample, openPrototype, retryRestoredSource, revisionAccess, modelPanelOpen, modelPanelSlot, openModelChat, openModelSettings, dismissModelPanel, revealModelChartBar, modelAnchor, invalidateModelAnchor }: {
   active: boolean;
   sample: boolean; leaveSample: () => void; localActions: LocalSourceActions | undefined;
   workspace: LocalWorkspace | undefined;
@@ -90,12 +90,14 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   onOpenSample?: (() => void) | undefined;
   retryRestoredSource?: (() => void) | undefined;
   chooseSampleInstrument?: ((id: string) => Promise<void>) | undefined;
-  modelDialogOpen: boolean;
-  openModelChat: (selection: ModelChartSelection | undefined) => void;
-  openModelSettings: () => void;
+  modelPanelOpen: boolean;
+  modelPanelSlot: Ref<HTMLDivElement>;
+  openModelChat: (opener: HTMLButtonElement, selection: ModelChartSelection | undefined) => void;
+  openModelSettings: (opener: HTMLButtonElement) => void;
+  dismissModelPanel: () => void;
   revealModelChartBar: Ref<RevealModelChartBar>;
   modelAnchor: ModelChartAnchor | undefined;
-  returnToAnswer: (unavailable?: boolean) => void;
+  invalidateModelAnchor: () => void;
 }) {
   const locale = useLocale();
   const [saved] = useState(() => sample ? readSampleView() : undefined);
@@ -174,6 +176,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
     ? (sampleBar?.snapshot === history?.snapshot.content_hash ? sampleBar?.time : undefined) : sharedBar;
   const selectionBlocked = Boolean((frozen || integratedSample) && workspaceBlocked);
   const state = workspace?.snapshot;
+  const modelSelectionPending = workspace?.pending === 'evidence' || workspace?.pending === 'source';
   const modelChartSelection: ModelChartSelection | undefined = state && boundSelection && history && !selectionBlocked ? {
     workspaceId: state.workspace.id,
     selectionRevision: state.selection_revision,
@@ -232,17 +235,22 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
   });
   const visibleModelAnchor = modelAnchor && matchesModelAnchor(modelAnchor) ? modelAnchor : undefined;
   useLayoutEffect(() => {
-    if (active && modelAnchor && !visibleModelAnchor) returnToAnswer(true);
-  }, [active, modelAnchor, visibleModelAnchor, returnToAnswer]);
+    if (active && modelAnchor && !visibleModelAnchor) invalidateModelAnchor();
+  }, [active, modelAnchor, visibleModelAnchor, invalidateModelAnchor]);
   const replayStatus = replay && replay.state !== 'failed' ? replayLabels[replay.state] : null;
   const replayLabel = replayFailure ? t('Replay failed. {reason}', { reason: t(replayFailure.message) })
     : repairedBars ? t('Closed-bar gap repaired in chart') : replayStatus && t(replayStatus);
-  const visiblePanel = panel === 'sources' || (!definition && !focusChart) ? panel : null;
+  const visiblePanel = !modelPanelOpen && (panel === 'sources' || !definition && !focusChart) ? panel : null;
   const activeDocks = focusChart ? [] : layoutDocks.flatMap(dockName => {
+    if (modelPanelOpen && (dockName === 'right' || narrow)) return [];
     const { panels, active } = docks.selected(dockName);
     return active ? [{ dockName, panels, active }] : [];
   });
-  const plotSize = Object.fromEntries(activeDocks.map(({ dockName, active }) => [`--layout-${dockName}`, `${active.size}px`])) as CSSProperties;
+  const plotSize = Object.fromEntries(activeDocks.map(({ dockName, active }) => [`--layout-${dockName}`, `${active.size}px`]));
+  if (modelPanelOpen) {
+    const right = docks.selected('right');
+    plotSize['--layout-right'] = `${right.active?.size ?? right.panels[0]?.size ?? 300}px`;
+  }
   const lastBar = history?.bars.at(-1);
   const canInspect = Boolean(lastBar);
   const canReplay = sample && lastBar && !lastBar.is_closed && history?.quality_state.freshness !== 'stale'
@@ -331,14 +339,14 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
     if (!active) return;
     const keyboard = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || document.querySelector('dialog:modal')) return;
-      if (searchQuery !== null || notesOpen || recordsOpen || layout.editing || modelDialogOpen) return;
+      if (searchQuery !== null || notesOpen || recordsOpen || layout.editing) return;
       if (event.key === 'Escape') {
         if (visiblePanel === 'sources') closePanel();
         else if (focusChart) setFocusChart(false);
         else if (visiblePanel) closePanel();
         return;
       }
-      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select, .model-panel'))) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault(); setSearchQuery('');
       } else if (!event.ctrlKey && !event.altKey && !event.metaKey && (event.key === '/' || /^[a-zA-Z0-9]$/.test(event.key))) {
@@ -347,7 +355,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
     };
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
-  }, [active, searchQuery, notesOpen, recordsOpen, layout.editing, focusChart, visiblePanel, closePanel, modelDialogOpen]);
+  }, [active, searchQuery, notesOpen, recordsOpen, layout.editing, focusChart, visiblePanel, closePanel]);
   const openSample = onOpenSample ?? (() => { window.location.hash = 'demo'; });
 
   let plot: ReactNode;
@@ -384,7 +392,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
       formatBarValue={formatBarValue}
       history={history} style={style} cursor={cursor} handle={chart} replayBar={sample ? replay?.bar : undefined}
       repairedBars={sample ? repairedBars : undefined} selectedBarTime={selectedBarTime} activateBar={selectBar}
-      evidenceRow={visibleModelAnchor?.row} returnToAnswer={returnToAnswer}
+      evidenceRow={visibleModelAnchor?.row}
       indicatorPreview={acceptingIndicators && previewLayer?.source === indicatorSource ? previewLayer?.result : undefined}
       acceptedIndicators={acceptingIndicators && acceptedLayers?.source === indicatorSource ? acceptedLayers?.results : undefined}
       {...appearance && { appearance }} />;
@@ -430,9 +438,10 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         <Tool name={t('Candles')} icon="candles" active={style === 'candlestick'} onClick={() => setStyle('candlestick')} />
         <Tool name={t('Close-price line')} icon="line" active={style === 'line'} onClick={() => setStyle('line')} />
       </div>
-      <button type="button" className="period notes-trigger" aria-haspopup="dialog"
-        disabled={Boolean(workspace?.pending === 'evidence' || workspace?.pending === 'source')}
-        onClick={() => openModelChat(modelChartSelection)}>{t('Ask AI')}</button>
+      <button type="button" className="period notes-trigger" aria-expanded={modelPanelOpen}
+        aria-controls={modelPanelOpen ? 'ai-conversation' : undefined}
+        disabled={modelSelectionPending}
+        onClick={event => openModelChat(event.currentTarget, modelChartSelection)}>{t('Ask AI')}</button>
       {savedLayouts && !reviewLayout && <span className="chart-layout-status" role="status" title={layoutName}>
         {savedLayouts.active.name !== null && `${t('Layout')} `}{layoutName}</span>}
       <span className={'connection' + (sample ? ' sample' : '')} role="status" title={sample ? t('Offline sample') : undefined}>
@@ -452,7 +461,10 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         </>}
         <button type="button" ref={sourceTrigger} className="icon-button" title={t('Data sources')} aria-label={t('Data sources')}
           aria-expanded={visiblePanel === 'sources'} aria-controls={visiblePanel === 'sources' ? 'workspace-panel' : undefined}
-          onClick={() => setPanel(visiblePanel === 'sources' ? null : 'sources')}><WorkspaceIcon name="database" />
+          onClick={() => {
+            if (modelPanelOpen) dismissModelPanel();
+            setPanel(visiblePanel === 'sources' ? null : 'sources');
+          }}><WorkspaceIcon name="database" />
           <span className="chart-more-label">{t('Data sources')}</span></button>
         <LanguageSettings showOverflowLabel />
       </ChartToolbarMore>
@@ -470,7 +482,7 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
         <Tool name={t('Fit chart')} icon="fit" disabled={!canInspect} onClick={() => chart.current?.fit()} />
         {(sample || restoredSource) && <Tool name={t('Open workbench prototype')} icon="workbench" onClick={openPrototype} />}
       </nav>}
-      <div className={definition ? 'plot-layout layout-grid' + (defaultLayout ? ' layout-grid-default' : '') : 'plot-layout'} style={plotSize}>
+      <div className={definition ? 'plot-layout layout-grid' + (defaultLayout ? ' layout-grid-default' : '') : 'plot-layout'} style={plotSize as CSSProperties}>
         <section className="plot-workspace" aria-label={t('Price chart')}>
         {plot}
         {!focusChart && pinned && <PinnedComparison key={pinned} id={pinned} instrument={sampleInstruments.find(item => item.id === pinned)} chartReady={Boolean(history)} />}
@@ -510,6 +522,8 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
             selectedBarTime={selectedBarTime} selectBar={selectBar} clearBar={clearBar}
             selectionBlocked={selectionBlocked} />
         </LayoutDock>)}
+        {modelPanelOpen && <div ref={modelPanelSlot} className={definition
+          ? 'layout-dock layout-dock-right model-panel-slot' : 'model-panel-slot'} />}
       </div>
       {narrow && !visiblePanel && activeDocks.length > 0 && <button type="button" className="panel-scrim" aria-label={t('Dismiss side panel')}
         onClick={() => { const active = activeDocks[0]?.active; if (active) closeDock(active); }} />}
@@ -519,18 +533,26 @@ export function ChartWorkspace({ sample, active, leaveSample, localActions, work
       </>}
       {!focusChart && <nav className="side-tools" aria-label={t('Workspace panels')} ref={dock}>{panelOrder.map(key => {
         const placement = definition?.panels.find(value => value.panel === layoutPanel[key]);
-        const expanded = placement ? docks.selected(placement.dock).active?.panel === placement.panel : visiblePanel === key;
+        const expanded = placement ? activeDocks.some(({ active }) => active.panel === placement.panel) : visiblePanel === key;
         const label = t(panelLabels[key]);
         return <button type="button" className="icon-button" key={key} title={label} aria-label={label}
           data-layout-toggle={placement?.panel} aria-expanded={expanded}
           aria-controls={expanded ? placement ? `workspace-panel-${placement.panel}` : 'workspace-panel' : undefined}
           onClick={() => {
+            if (modelPanelOpen) dismissModelPanel();
             if (placement) {
               if (visiblePanel === 'sources') setPanel(null);
               docks.setDock(placement.dock, expanded ? null : placement.panel);
             } else setPanel(expanded ? null : key);
           }}><WorkspaceIcon name={panelIcons[key]} /></button>;
-      })}</nav>}
+      })}
+        <button type="button" className="icon-button" title={t('AI conversation')} aria-label={t('AI conversation')}
+          aria-expanded={modelPanelOpen} aria-controls={modelPanelOpen ? 'ai-conversation' : undefined}
+          disabled={!modelPanelOpen && modelSelectionPending} onClick={event => {
+            if (modelPanelOpen) dismissModelPanel();
+            else openModelChat(event.currentTarget, modelChartSelection);
+          }}><WorkspaceIcon name="conversation" /></button>
+      </nav>}
     </div>
     {searchQuery !== null && <SymbolSearch instruments={instruments} initialQuery={searchQuery} sample={sample}
       onChoose={choose} onClose={closeSearch} openSample={openSample} />}

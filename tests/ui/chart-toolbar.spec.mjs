@@ -155,11 +155,11 @@ for (const { width, height, chartWidth, chartHeight, usesOverflow = true, mobile
       for (const [action, heading, close, loaded] of [
         ['Decision notes', 'Decision notes', 'Close decision notes', 'No saved decision notes.'],
         ['Private records', 'Private records', 'Close', 'No private records saved.'],
-        ['Ask AI', 'Ask AI', 'Close'], ['Edit layout', 'Edit workspace layout', 'Close'],
+        ['Ask AI', 'AI conversation', 'Close panel'], ['Edit layout', 'Edit workspace layout', 'Close'],
         ['Language settings', 'Language settings', 'Close'], ['Settings', 'Settings', 'Close'],
       ]) {
         await activate(action);
-        const dialog = page.getByRole('dialog', { name: heading, exact: true });
+        const dialog = page.getByRole(action === 'Ask AI' ? 'complementary' : 'dialog', { name: heading, exact: true });
         if (loaded) await expect(dialog.getByText(loaded, { exact: true })).toBeVisible();
         const closeButton = control(dialog, close);
         await expect(closeButton).toBeEnabled();

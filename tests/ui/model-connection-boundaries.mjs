@@ -2,8 +2,8 @@ import { expect } from '@playwright/test';
 import { withPeer, withProfile, withWorkspace } from './ai-workflow-fixture.mjs';
 import { control } from './workspace-controls.mjs';
 
-const chat = page => page.getByRole('dialog', { name: 'Ask AI' });
-const settings = page => page.getByRole('dialog', { name: 'AI settings' });
+const chat = page => page.getByRole('complementary', { name: 'AI conversation' });
+const settings = page => page.getByRole('region', { name: 'AI settings' });
 // The UI hides the log when it has no turns. Inspect it even then to verify it was cleared.
 const conversation = page => chat(page).getByRole('log', { name: 'Conversation', includeHidden: true });
 const user = content => ({ role: 'user', content });

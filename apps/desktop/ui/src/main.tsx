@@ -20,8 +20,7 @@ function initialSource(): boolean {
   return readSampleView() !== undefined;
 }
 
-type EvidenceNavigation = { anchor: ModelChartAnchor; restore: () => void }
-  | { anchor: ModelChartAnchor; unavailable: boolean; returned: boolean };
+type EvidenceNavigation = { anchor: ModelChartAnchor; unavailable: boolean };
 
 function App() {
   useLocale();
@@ -37,13 +36,17 @@ function App() {
   const [pickerError, setPickerError] = useState<LocalImportMessage>();
   const [openingRevision, setOpeningRevision] = useState(false);
   const [modelChatView, setModelChatViewState] = useState<ModelChatView>();
+  const [modelFocusRequest, setModelFocusRequest] = useState(0);
+  const [modelPanelSlot, setModelPanelSlot] = useState<HTMLDivElement | null>(null);
+  const modelPanelOpener = useRef<HTMLButtonElement>(null);
+  const restoreEvidenceViewport = useRef<() => void>(undefined);
   const [modelSelection, setModelSelection] = useState<ModelChartSelection>();
   const [observedSelectionSnapshot, setObservedSelectionSnapshot] = useState<LocalWorkspace['snapshot']>();
   const revealModelChartBar = useRef<RevealModelChartBar>(null);
   const evidenceCheck = useRef<AbortController | undefined>(undefined);
   const [checkingEvidence, setCheckingEvidence] = useState(false);
   const [evidenceNavigation, setEvidenceNavigation] = useState<EvidenceNavigation>();
-  const modelAnchor = evidenceNavigation && 'restore' in evidenceNavigation ? evidenceNavigation.anchor : undefined;
+  const modelAnchor = evidenceNavigation && !evidenceNavigation.unavailable ? evidenceNavigation.anchor : undefined;
   const localWorkspace = useLocalWorkspace();
   const revisionAccess = usePublishedRevisionAccess(localWorkspace);
   const snapshot = localWorkspace?.snapshot;
@@ -64,19 +67,33 @@ function App() {
   const currentModelSelection = !local && !targetUnavailable && !modelSelectionOutdated
     && modelSelection?.selectionRevision === snapshot?.selection_revision
     ? modelSelection : undefined;
-  const returnToAnswer = useCallback((unavailable = false) => {
-    if (!evidenceNavigation || !('restore' in evidenceNavigation)) return;
-    evidenceNavigation.restore();
-    setEvidenceNavigation({ anchor: evidenceNavigation.anchor, unavailable, returned: true });
-    setModelChatViewState('question');
-  }, [evidenceNavigation]);
-  const setModelChatView = (view: ModelChatView | undefined) => {
+  const restoreChart = useCallback(() => {
+    restoreEvidenceViewport.current?.();
+    restoreEvidenceViewport.current = undefined;
+  }, []);
+  const clearEvidenceNavigation = () => {
     evidenceCheck.current?.abort();
     evidenceCheck.current = undefined;
     setCheckingEvidence(false);
-    if (evidenceNavigation && 'restore' in evidenceNavigation) evidenceNavigation.restore();
+    restoreChart();
     setEvidenceNavigation(undefined);
+  };
+  const invalidateModelAnchor = useCallback(() => {
+    restoreChart();
+    setEvidenceNavigation(previous => previous && { ...previous, unavailable: true });
+  }, [restoreChart]);
+  const closeModelPanel = (restoreFocus: boolean) => {
+    clearEvidenceNavigation();
+    setModelChatViewState(undefined);
+    if (restoreFocus) modelPanelOpener.current?.focus({ preventScroll: true });
+    modelPanelOpener.current = null;
+  };
+  const openModelPanel = (opener: HTMLButtonElement, view: ModelChatView, selection?: ModelChartSelection) => {
+    clearEvidenceNavigation();
+    modelPanelOpener.current = opener;
+    setModelSelection(selection);
     setModelChatViewState(view);
+    setModelFocusRequest(value => value + 1);
   };
   const revealChartBar = async (anchor: ModelChartAnchor) => {
     if (evidenceCheck.current) return;
@@ -89,13 +106,14 @@ function App() {
       controller.signal.throwIfAborted();
       setObservedSelectionSnapshot(previous => previous?.workspace.id === confirmed.workspace.id
         && previous.selection_revision > confirmed.selection_revision ? previous : confirmed);
-      const restore = revealModelChartBar.current?.(anchor, confirmed);
-      if (restore) {
-        setEvidenceNavigation({ anchor, restore });
-        setModelChatViewState(undefined);
-      } else setEvidenceNavigation({ anchor, unavailable: true, returned: false });
+      restoreChart();
+      restoreEvidenceViewport.current = revealModelChartBar.current?.(anchor, confirmed);
+      setEvidenceNavigation({ anchor, unavailable: !restoreEvidenceViewport.current });
     } catch {
-      if (!controller.signal.aborted) setEvidenceNavigation({ anchor, unavailable: true, returned: false });
+      if (!controller.signal.aborted) {
+        restoreChart();
+        setEvidenceNavigation({ anchor, unavailable: true });
+      }
     } finally {
       if (evidenceCheck.current === controller) {
         evidenceCheck.current = undefined;
@@ -189,18 +207,11 @@ function App() {
       close={() => setPrototype(false)} />}
     <ChartWorkspace key={sample ? 'sample' : 'unconfigured'} sample={sample} active={!local}
       leaveSample={leaveSample} localActions={localActions} workspace={workspace} revisionAccess={revisionAccess}
-      revealModelChartBar={revealModelChartBar} modelAnchor={modelAnchor} returnToAnswer={returnToAnswer}
-      modelDialogOpen={Boolean(modelChatView)} openModelChat={selection => {
-        if (modelAnchor) returnToAnswer();
-        else {
-          setModelSelection(selection);
-          setModelChatView('question');
-        }
-      }}
-      openModelSettings={() => {
-        setModelSelection(undefined);
-        setModelChatView('settings');
-      }}
+      revealModelChartBar={revealModelChartBar} modelAnchor={modelAnchor} invalidateModelAnchor={invalidateModelAnchor}
+      modelPanelOpen={Boolean(modelChatView) && !local} modelPanelSlot={setModelPanelSlot}
+      openModelChat={(opener, selection) => openModelPanel(opener, 'question', selection)}
+      openModelSettings={opener => openModelPanel(opener, 'settings')}
+      dismissModelPanel={() => closeModelPanel(false)}
       openPublished={workspace ? () => setOpeningRevision(true) : undefined}
       restoredSource={restored} restoredSampleInstrument={source?.kind === 'sample' ? source.instrument_id ?? undefined : undefined}
       retryRestoredSource={retry} onOpenSample={openSample} openPrototype={() => setPrototype(true)}
@@ -215,11 +226,12 @@ function App() {
           <div className="brand" aria-label="ScopeHub"><span className="brand-mark" aria-hidden="true">S</span><strong>ScopeHub</strong></div>
           <span className="local-source-label"><i aria-hidden="true" />{t('Local CSV')}</span>
           <div className="local-source-controls">
-            <button type="button" ref={backToChart} className="secondary-button" onClick={() => setLocal(false)}>{t('Back to chart')}</button>
+            <button type="button" ref={backToChart} className="secondary-button" onClick={() => { closeModelPanel(false); setLocal(false); }}>{t('Back to chart')}</button>
             <LanguageSettings />
             <button type="button" className="secondary-button" aria-haspopup="dialog" onClick={() => setOpeningRevision(true)}>{t('Open published CSV')}</button>
             <button type="button" className="secondary-button" onClick={openSample}>{t('Open offline sample')}</button>
-            <button type="button" className="secondary-button" aria-haspopup="dialog" onClick={() => setModelChatView('question')}>{t('Ask AI')}</button>
+            <button type="button" className="secondary-button" aria-expanded={Boolean(modelChatView)}
+              onClick={event => openModelPanel(event.currentTarget, 'question')}>{t('Ask AI')}</button>
           </div>
         </header>
         {workspace?.sourceNotice && <p role="status">{workspace.sourceNotice}</p>}
@@ -229,15 +241,19 @@ function App() {
             {t('Reload workspace state')}
           </button>
         </div>}
-        <LocalImportEditor key={folder.folder_id} initialCatalog={folder} chooseFolder={chooseFolder}
-          previewImport={previewLocalImport} cancelPreview={cancelLocalPreview} revisionAccess={revisionAccess}
-          renderChart={result => <LocalPreviewChart result={result} />} workspace={workspace} />
+        <div className="workbody">
+          <LocalImportEditor key={folder.folder_id} initialCatalog={folder} chooseFolder={chooseFolder}
+            previewImport={previewLocalImport} cancelPreview={cancelLocalPreview} revisionAccess={revisionAccess}
+            renderChart={result => <LocalPreviewChart result={result} />} workspace={workspace} />
+          {local && modelChatView && <div className="model-panel-slot" ref={setModelPanelSlot} />}
+        </div>
       </main>
     </div>}
     <ModelChat key={modelWorkspaceId} workspaceId={modelWorkspaceId} theme={snapshot?.layouts?.active.definition.theme}
-      view={modelChatView} show={setModelChatView} chartSelection={currentModelSelection}
-      evidenceFeedback={evidenceNavigation && 'returned' in evidenceNavigation ? evidenceNavigation : undefined}
-      checkingEvidence={checkingEvidence} revealChartBar={revealChartBar} clearEvidenceFeedback={() => setEvidenceNavigation(undefined)}
+      view={modelChatView} slot={modelPanelSlot} focusRequest={modelFocusRequest} close={() => closeModelPanel(true)}
+      show={view => setModelChatViewState(previous => previous && view)} chartSelection={currentModelSelection}
+      evidenceFeedback={evidenceNavigation?.unavailable ? evidenceNavigation.anchor : undefined}
+      checkingEvidence={checkingEvidence} revealChartBar={revealChartBar} clearEvidenceFeedback={clearEvidenceNavigation}
       invalidChartSelectionRevision={!local && currentModelSelection === undefined ? modelSelection?.selectionRevision : undefined}
       discardChartSelection={() => setModelSelection(undefined)} />
     {openingRevision && <OpenLocalRevisionDialog onClose={() => setOpeningRevision(false)} revisionAccess={revisionAccess}

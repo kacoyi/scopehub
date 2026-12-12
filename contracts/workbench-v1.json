@@ -5,18 +5,23 @@
     "scope": "Use this as the visual and interaction reference for the shipped chart workspace and ScopeHub-owned controls, including settings, data forms, AI conversations, diagnostics and protected dialogs. Users choose the typography, composition and interactions of their own workbench and may use a different visual reference.",
     "visual": "Use a common type scale, spacing scale and control sizes. Keep information density, icon style, panel boundaries and semantic color roles consistent across light and dark themes. Apply the chosen rising and falling colors wherever price changes appear. Pair important states with a label, icon or other visible cue.",
     "interaction": "Keep navigation, toolbars, selection, keyboard focus and the behavior of opening, closing and returning from panels and dialogs consistent. Retain chart gestures on the chart and native folder selection for local data.",
-    "workflows": "Use ScopeHub terminology and controls for the actions available. Source settings show the selected directory or API, connection state and refresh results. AI panels show cited evidence, action previews and any required confirmation.",
+    "workflows": "Use ScopeHub terminology and controls for the actions available. Source settings show the selected directory or API, connection state and refresh results. AI panels show cited evidence and action previews. The host presents required confirmation in its own review surface.",
     "default_regions": {
       "scope": "These regions describe the built-in chart. Users choose the regions and placement in a saved or blank workbench.",
       "topbar": "Choose the instrument, timeframe and chart style. Show the active data mode. The Data sources button opens its inspection panel. Settings opens detailed configuration.",
       "chart_tools": "Group crosshair, pan, zoom and fit controls on the left tool rail. Keep chart gestures local to the chart.",
       "price_canvas": "Keep the price plot, axes and volume together. Preserve the current chart when inspecting an instrument or opening settings.",
-      "inspection": "The Workspace panels rail opens the watchlist and data window. The same inspection area displays source information when opened from the header. The default wide view places the watchlist to the right of the plot. At narrow widths users can dismiss the panel and return to the chart.",
+      "inspection": "The Workspace panels rail opens the watchlist, data window and AI conversation. The same inspection area displays source information when opened from the header. The default wide view places the watchlist to the right of the plot. At narrow widths users can dismiss the panel and return to the chart.",
       "chart_footer": "Keep the chart's time, series status, recovery and sample replay actions with the displayed series.",
       "settings": "Group detailed configuration in the host. The personal source entry follows the recorded ScopeHub choice below.",
       "protected_confirmation": "Keep the action, affected data or recipient and the explicit decision in a host-owned review surface. Preserve the user's ability to decline."
     },
     "scopehub_choices": {
+      "ai_conversation": {
+        "placement": "Open the AI conversation in the right-hand slot of the Workspace panels rail.",
+        "reason": "On 2026-12-11 the owner chose to keep the conversation and chart usable together while preserving the chart size, following TradingView Desktop's right-hand panels.",
+        "regression": "Keep the conversation beside the chart and open while showing a cited bar. Keep connection confirmation in a separate host-owned modal."
+      },
       "personal_source_onboarding": {
         "decision": "/design_reference/personal_source_settings",
         "source_requirement": "contracts/market-data-v1.json#/onboarding/my_data_sources",

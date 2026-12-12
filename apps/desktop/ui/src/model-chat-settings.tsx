@@ -1,5 +1,5 @@
-import { useRef, type FormEvent } from 'react';
-import { t } from './i18n';
+import { useId, useLayoutEffect, useRef, type FormEvent } from 'react';
+import { t, type Message } from './i18n';
 import type { ModelRoute, OpenAiCredential } from './model-chat-transport';
 
 export function providerName(kind: ModelRoute['kind']) {
@@ -31,6 +31,43 @@ export function RouteDisclosure({ route }: { route: ModelRoute }) {
     {route.kind === 'ollama' && <p className="model-muted">{t('The server operator may process or forward requests, even at a loopback address. Disconnect in AI settings to stop future sends.')}</p>}
     {route.kind === 'openai_responses' && <p className="model-muted">{t('ScopeHub asks OpenAI to disable response storage. Disconnect in AI settings to stop future sends.')}</p>}
   </>;
+}
+
+export function ModelConnectionReview({ route, theme, working, error, connect, decline, backToQuestion }: {
+  route: ModelRoute;
+  theme: 'light' | 'dark' | undefined;
+  working: boolean;
+  error: Message | undefined;
+  connect: () => void;
+  decline: () => void;
+  backToQuestion: () => void;
+}) {
+  const heading = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const edit = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    edit.current?.focus();
+    return () => { element?.close(); };
+  }, []);
+
+  return <dialog ref={dialog} className="symbol-dialog decision-dialog model-dialog" data-layout-theme={theme}
+    aria-labelledby={heading} onCancel={event => {
+      event.preventDefault();
+      if (!working) decline();
+    }}>
+    <div className="dialog-heading"><h2 id={heading}>{t('Review model connection')}</h2></div>
+    <div className="model-body">
+      <RouteDisclosure route={route} />
+      {error && <p className="model-error" role="alert">{t(error)}</p>}
+      <div className="model-actions">
+        <button type="button" className="primary" disabled={working} onClick={connect}>{t('Connect and enable')}</button>
+        <button type="button" ref={edit} className="secondary-button" disabled={working} onClick={decline}>{t('Edit connection')}</button>
+        <button type="button" className="secondary-button" disabled={working} onClick={backToQuestion}>{t('Back to question')}</button>
+      </div>
+    </div>
+  </dialog>;
 }
 
 export function CloudCredentialSettings({ credential, working, reload, replace, remove }: {

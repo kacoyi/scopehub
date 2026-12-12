@@ -127,16 +127,16 @@ test('updates the chart, an open panel and a draft without repeating market oper
 
   await control(page, '询问 AI').click();
   const draft = 'Watchlist {symbol} · 我的判断 000731';
-  const chat = page.getByRole('dialog', { name: '询问 AI' });
+  const chat = page.getByRole('complementary', { name: 'AI 对话' });
   await expect(chat.getByText('未连接模型')).toBeVisible();
   await chat.getByRole('textbox', { name: '问题' }).fill(draft);
   const settingsWindow = await context.newPage();
   await settingsWindow.goto('/');
   await chooseLanguage(settingsWindow, '语言设置', 'en');
-  const originalChat = page.getByRole('dialog', { name: 'Ask AI' });
+  const originalChat = page.getByRole('complementary', { name: 'AI conversation' });
   await expect(originalChat.getByRole('textbox', { name: 'Question' })).toHaveValue(draft);
   await expect(originalChat.getByText('No model connected')).toBeVisible();
-  await originalChat.getByRole('button', { name: 'Close' }).click();
+  await originalChat.getByRole('button', { name: 'Close panel' }).click();
   await expect(control(page, 'Close-price line')).toHaveAttribute('aria-pressed', 'true');
   await expect(history).toHaveAttribute('data-timeframe', '5m');
   expect(await originalCanvas.evaluate(canvas => canvas.isConnected)).toBe(true);

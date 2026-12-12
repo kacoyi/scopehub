@@ -1,5 +1,6 @@
 {
   "(optional)": "（可选）",
+  "AI conversation": "AI 对话",
   "API key configured.": "已配置 API 密钥。",
   "Action cancelled.": "操作已取消。",
   "Active model connection": "当前模型连接",
@@ -18,7 +19,6 @@
   "Approval expired. Review the action again.": "确认已过期。请重新审阅此操作。",
   "Ask": "提问",
   "Assistant": "助手",
-  "Back to answer": "返回回答",
   "Back to question": "返回提问",
   "Backup files contain private notes and outcomes. Keep them in a private location.": "备份文件包含私密笔记和结果。请将文件保存在私密位置。",
   "Backup notes blocked by deletion markers": "因删除标记而跳过的备份笔记",

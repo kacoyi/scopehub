@@ -155,7 +155,7 @@ function DataSources({ sample, selected, history, failureKind, workerRecovery, r
   localActions: LocalSourceActions | undefined;
   openPublished?: (() => void) | undefined;
   openSample?: (() => void) | undefined;
-  openModelSettings: () => void;
+  openModelSettings: (opener: HTMLButtonElement) => void;
 }) {
   return <div className="source-details">
     {sample && <section><h3>{t('Historical sample')}</h3><p>{t('Generated prices and volume from fixed sessions in January 2024.')}</p>
@@ -189,7 +189,7 @@ function DataSources({ sample, selected, history, failureKind, workerRecovery, r
       onClick={openSample}>{t('Open offline sample')}</button></section>}
     <section><h3>{t('Your connections')}</h3>
       <dl className="facts"><dt>{t('Market data service')}</dt><dd>{t('Not configured')}</dd><dt>{t('Information service')}</dt><dd>{t('Not configured')}</dd></dl>
-      <button type="button" className="secondary-button" aria-haspopup="dialog" onClick={openModelSettings}>{t('AI settings')}</button>
+      <button type="button" className="secondary-button" onClick={event => openModelSettings(event.currentTarget)}>{t('AI settings')}</button>
     </section>
   </div>;
 }
@@ -204,7 +204,7 @@ type Props = MarketStatus & BarSelection & BarValuePresentation & {
   layoutSource?: boolean;
   openPublished?: (() => void) | undefined;
   openSample?: (() => void) | undefined;
-  openModelSettings: () => void;
+  openModelSettings: (opener: HTMLButtonElement) => void;
 };
 export function WorkspacePanel({ panel, sample, instruments, selected, history, failureKind, workerRecovery, replayGap, filters,
   choose, close, leave, choosingInstrument, localActions, layoutPanel, layoutSource, openPublished, openSample, openModelSettings,

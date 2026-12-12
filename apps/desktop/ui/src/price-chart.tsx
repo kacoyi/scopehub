@@ -20,7 +20,6 @@ type Props = {
   formatBarValue?: ((value: number) => string) | undefined;
   activateBar?: ((bar: Bar) => void) | undefined;
   evidenceRow?: Pick<Bar, 'time_ms' | 'close'> | undefined;
-  returnToAnswer?: () => void;
 };
 
 function chartLocalization(locale: string): HistoryChartLocalization {
@@ -30,11 +29,10 @@ function chartLocalization(locale: string): HistoryChartLocalization {
 const barNumberOptions: Intl.NumberFormatOptions = { useGrouping: false, maximumSignificantDigits: 21 };
 const formatMarketBarValue = (value: number) => formatNumber(value, barNumberOptions);
 
-export function PriceChart({ instrument, history, style, cursor, handle, replayBar, repairedBars, appearance = defaultChartAppearance, selectedBarTime, activateBar, indicatorPreview, acceptedIndicators, evidenceRow, returnToAnswer, formatBarValue = formatMarketBarValue }: Props) {
+export function PriceChart({ instrument, history, style, cursor, handle, replayBar, repairedBars, appearance = defaultChartAppearance, selectedBarTime, activateBar, indicatorPreview, acceptedIndicators, evidenceRow, formatBarValue = formatMarketBarValue }: Props) {
   const locale = useLocale();
   const container = useRef<HTMLDivElement>(null);
   const firstStyle = useRef(style);
-  const answerButton = useRef<HTMLButtonElement>(null);
   const onActivate = useRef(activateBar);
   const lastProjection = useRef<readonly Bar[]>(history.bars);
   const bars = repairedBars ?? history.bars;
@@ -45,7 +43,6 @@ export function PriceChart({ instrument, history, style, cursor, handle, replayB
   const [failed, setFailed] = useState(false);
   const [indicatorFailed, setIndicatorFailed] = useState(false);
   useEffect(() => { onActivate.current = activateBar; }, [activateBar]);
-  useEffect(() => { if (evidenceRow) answerButton.current?.focus(); }, [evidenceRow]);
   useLayoutEffect(() => {
     if (!container.current) return;
     setSelected(history.bars.at(-1));
@@ -101,7 +98,6 @@ export function PriceChart({ instrument, history, style, cursor, handle, replayB
       {evidenceRow && <div className="chart-evidence-anchor" role="group" aria-label={t('Cited bar')}>
         <span><strong>{t('Cited bar')}</strong> <time dateTime={evidenceTime}>{evidenceTime}</time></span>
         <span>{t('Close', undefined, 'price')} <b>{formatNumber(evidenceRow.close, barNumberOptions)}</b></span>
-        <button ref={answerButton} type="button" className="secondary-button" onClick={() => returnToAnswer?.()}>{t('Back to answer')}</button>
       </div>}
     </div>
     {indicatorFailed && <p className="chart-notice" role="alert">{t('The indicator layer could not be displayed.')}</p>}

@@ -7,6 +7,7 @@ const paths = {
   fit: <><path d="M3.5 9V4h5m7 0h5v5m0 6v5h-5m-7 0h-5v-5M8 12h8" /></>,
   candles: <><path d="M7 2v4m0 10v5m10-18v7m0 7v5" /><rect x="4.5" y="6" width="5" height="10" rx=".7" /><rect x="14.5" y="10" width="5" height="7" rx=".7" /></>,
   line: <><path d="m3 16 5.5-7 4.2 3.4L21 5" /></>,
+  conversation: <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 5h10M7 12h7" />,
   watchlist: <><rect x="4.5" y="3.5" width="15" height="17" rx="1.8" /><path d="M8 8h1m2.5 0h4.7M8 12h1m2.5 0h4.7M8 16h1m2.5 0h4.7" /></>,
   workbench: <><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M10 4v16m0-9h11" /></>,
   table: <><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M3 9h18M3 14h18M9 4v16" /></>,

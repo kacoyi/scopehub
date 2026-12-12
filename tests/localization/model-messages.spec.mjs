@@ -38,7 +38,7 @@ for (const { route, chineseDestination } of routes) {
 
     await page.goto('/');
     await control(page, 'Ask AI').click();
-    await control(page.getByRole('dialog', { name: 'Ask AI' }), 'AI settings').click();
+    await control(page.getByRole('complementary', { name: 'AI conversation' }), 'AI settings').click();
     const disclosure = page.getByRole('region', { name: 'Active model connection' });
     await expect(disclosure.getByText(route.destination, { exact: true })).toBeVisible();
     await expect(disclosure.getByText(route.model, { exact: true })).toBeVisible();
