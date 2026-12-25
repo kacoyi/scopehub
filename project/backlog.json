@@ -1,10 +1,11 @@
 {
   "schema_version": "1.0",
   "source": "archive/governance-2026-12-10:project/tasks.json",
-  "purpose": "Verbatim acceptance of the open product tasks when the repository harness retired (ADR 0032). docs/PRODUCT.md orders them; each Forgejo issue cuts one observable slice from them. Task IDs, file paths and process steps in this text refer to the archived harness. depends_on omits M0 tasks: M0-022, M0-051 and M0-057 were done, and M0-210 is this retirement.",
+  "purpose": "Verbatim acceptance of the open product tasks when the repository harness retired (ADR 0032). Where owner_changes is present it replaces the cases it names (decisions in docs/PRODUCT.md). docs/PRODUCT.md orders them; each Forgejo issue cuts one observable slice from them. Task IDs, file paths and process steps in this text refer to the archived harness. depends_on omits M0 tasks: M0-022, M0-051 and M0-057 were done, and M0-210 is this retirement.",
   "tasks": [
     {
       "id": "M4-001",
+      "owner_changes": "D-07 and D-08: nothing is offered as a note. Reopen the saved conversation after the later price move and assess the reasoning there. D-09 and D-11: a first question without a model invites the user to connect one. The mock is for development and evaluation and is not offered to users.",
       "title": "Deliver the first human-AI chart collaboration workflow",
       "depends_on": [
         "M3-001",
@@ -180,6 +181,7 @@
     },
     {
       "id": "M1-012",
+      "owner_changes": "D-07: review a saved conversation instead of a saved decision.",
       "title": "Verify the integrated Ubuntu desktop experience before the physical Windows trial",
       "depends_on": [
         "M1-010",
@@ -290,6 +292,7 @@
     },
     {
       "id": "M2-013",
+      "owner_changes": "D-07 and R-06: no note. A time the user sets replaces the note's review time as the cutoff. The times, issuers and expected results stay. D-03: blank means an empty center.",
       "title": "Compose a chart-free workbench that shows disclosures since a selected research note",
       "delivery": "current-contract",
       "depends_on": [
@@ -307,6 +310,7 @@
     },
     {
       "id": "M2-043",
+      "owner_changes": "D-05 and R-02: the conversation opens directly in its sidebar. Find that sidebar instead of an Ask AI entry.",
       "title": "Keep chart actions reachable across the default toolbar and AI entry",
       "depends_on": [
         "M2-042"
@@ -318,6 +322,7 @@
     },
     {
       "id": "M1-049",
+      "owner_changes": "D-04 and R-01: there is no layout editor. Take source settings and one other remaining dialog as the two consumers.",
       "title": "Reuse theme roles and dialog behavior in source settings and the layout editor",
       "depends_on": [
         "M1-048"
@@ -330,6 +335,7 @@
     },
     {
       "id": "M2-045",
+      "owner_changes": "D-07: dropped with the feature.",
       "title": "Recover the observing note detail after a peer deletion admission refusal",
       "depends_on": [
         "M2-040"
@@ -342,6 +348,7 @@
     },
     {
       "id": "M2-046",
+      "owner_changes": "D-07: dropped with the feature.",
       "title": "Locate the Windows private-record changed-target draft timeout",
       "depends_on": [
         "M2-001"
@@ -362,6 +369,7 @@
     },
     {
       "id": "M2-047",
+      "owner_changes": "D-07: decision-notes.tsx and private-records.tsx are removed, so their polls need no replacement. M2-045 and M2-046 are dropped, so only M2-044 is left to resolve here.",
       "title": "Replace single-slot workspace refusal and competing UI polls with a serial command queue and event notifications",
       "delivery": "current-contract",
       "depends_on": [
