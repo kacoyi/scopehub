@@ -27,7 +27,7 @@ the decisions it relies on. A new owner decision changes this list first, and st
 | D-08 | Conversations are saved locally by default. The user can delete them. | 2026-12-25 |
 | D-09 | Offline, the app shows visible local controls and shortcuts and invites the user to connect a model for free conversation. | 2026-12-21 |
 | D-10 | Rising is green and falling is red by default. A setting swaps them, and the user can ask the AI to. The choice persists on reopen. | 2026-12-25 |
-| D-11 | The default interface is for people. Demonstrations and test material stay out of it. | 2026-12-20, 2026-12-23 |
+| D-11 | The default interface is for people. Prototype, debugging and test material stay out of it. The labeled offline sample chart is not such material: it stays an explicit choice of the user. | 2026-12-20, 2026-12-23 |
 | D-12 | A block keeps its identity. Changing a title or the layout never loses or moves a selected issuer, including after a cold restart. | 2026-12-20 |
 | D-13 | Most of the interface that exists today is wrong. Redesign it from these decisions instead of patching it. No design is approved yet. | 2026-12-24 |
 
