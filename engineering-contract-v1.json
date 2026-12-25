@@ -1,7 +1,7 @@
 {
   "artifact_type": "engineering_contract",
   "contract_id": "market-ai-workbench.v1",
-  "contract_version": "1.8.1",
+  "contract_version": "1.9.0",
   "language": "en-US",
   "normative_terms": {
     "MUST": "MUST be implemented",
@@ -90,8 +90,8 @@
       "Stocks and futures are the initial asset classes; additional asset classes can be introduced as needs emerge.",
       "Choose features and architectural complexity for demonstrated collaboration needs; avoid unnecessary features and speculative infrastructure.",
       "Keep workflows, modules, and implementation choices open to revision, replacement, and removal.",
-      "The first V1 workbench demonstration starts from a blank canvas. The shipped chart default continues to support chart analysis and indicator previews.",
-      "Users decide what information appears across their workbench, when it appears and how they can inspect or act on it within their granted capabilities. V1 must demonstrate this on a user-composed, chart-free workbench under /ui/customization."
+      "The first V1 workbench demonstration starts from an empty center. The shipped chart default continues to support chart analysis and indicator previews.",
+      "Users decide what information appears in the central workspace, when it appears and how they can inspect or act on it within their granted capabilities. V1 must demonstrate this on a user-composed, chart-free center under /ui/customization."
     ],
     "resource_policy": "Responsiveness and stability are quality goals. Evaluate memory, package size, and runtime cost against useful capabilities and actual workloads; a lightweight footprint is not a mandatory product objective.",
     "collaboration_model": {
@@ -111,13 +111,13 @@
     "v1_scope": [
       "Import personally downloaded market data through the session CSV picker or an opted-in saved folder with repeatable CSV and Parquet imports",
       "First-class settings for the user's own folder and direct API connection forms, with controlled connector tests (M1-030)",
-      "A desktop workbench with an editable chart default and a blank starting point. Users and the embedded AI can compose a new presentation from authorized data and actions, preview and undo edits, save it and reopen it. Review on Ubuntu and deliver as a Windows 10/11 x64 installer",
+      "A desktop workbench with a fixed frame around a composable center, which starts as a chart or empty. Users and the embedded AI can compose a new presentation from authorized data and actions, preview and undo edits, save it and reopen it. Review on Ubuntu and deliver as a Windows 10/11 x64 installer",
       "Switching between candlestick and line charts",
       "Timeframe switching",
       "Text and opt-in voice conversations, two-way evidence selection and visible AI tool operations",
       "Declarative indicator previews and acceptance",
       "Explicitly authorized previews of trusted Python indicators",
-      "Evidence-based deliberation, user-selected decision notes and review against subsequent outcomes",
+      "Evidence-based deliberation in one AI conversation, saved locally by default and deletable",
       "Reusable, evidence-grounded product AI analysis methods",
       "User-configured model adapters and an opt-in local MCP connection to the open desktop workspace",
       "Operation history",
@@ -160,7 +160,7 @@
         "pointer": "/onboarding"
       }
     },
-    "workbench_boundary": "The user owns the whole editable workbench. The trusted core owns financial calculations and the identity of their inputs. The protected host owns access, sensitive confirmations and recovery. A presentation can be replaced while saved evidence, granted rights and workspace state retain their identities."
+    "workbench_boundary": "The user owns the composable center. The top menu, both sidebars and the bottom bar are fixed. The trusted core owns financial calculations and the identity of their inputs. The protected host owns access, sensitive confirmations and recovery. A presentation can be replaced while saved evidence, granted rights and workspace state retain their identities."
   },
   "stack": {
     "$source": {

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "The owner's product direction, retained verbatim from the review records retired by ADR 0032. Process instructions in these records (Herdr, GitHub Actions publication) are superseded by ADR 0032.",
+  "purpose": "The owner's product direction, retained verbatim from the review records retired by ADR 0032. Process instructions in these records (Herdr, GitHub Actions publication) are superseded by ADR 0032. The numbered owner decisions in docs/PRODUCT.md are newer and win. A superseded entry names the words they replace.",
   "archive": "Git tag archive/governance-2026-12-10, contracts/reviews/",
   "directions": [
     {
@@ -76,6 +76,9 @@
     {
       "record": "2026-11-18-contract-closure",
       "field": "owner_direction",
+      "superseded": {
+        "deletion_and_restore": "Conversations are saved locally by default (D-08). Decision notes are removed as a feature (D-07). The rules on deletion and restoring stay."
+      },
       "content": {
         "sample_restart": "Restore a previously explicitly chosen offline sample on restart and label it as simulated. Restore layout and accepted indicators. Preserve the selected identity and show the cause when a local source is missing or its authorization has been revoked.",
         "deletion_and_restore": "Delete decision-note bodies from live state and keep no transcript by default. Preserve known deletions when restoring backups. Warn before restoring an independent older backup that may bring back a deleted body.",

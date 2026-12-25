@@ -478,7 +478,7 @@
       "scripts": "Build, generation, test, and packaging entry points",
       "contracts/decisions": "Machine-readable architecture decision records",
       "project": "Product check catalog, milestone outcomes and module ownership",
-      "docs": "Product brief, owner UX direction and backlog"
+      "docs": "Product brief, owner decisions, interface standard and backlog"
     },
     "required_files": [
       "Cargo.lock",

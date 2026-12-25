@@ -23,6 +23,7 @@
     "A same-window view can inherit window-level capabilities. Qualify any executable canvas independently, including network restrictions and recovery when rendering stops responding. A prototype uses synthetic data and grants no general runtime permission.",
     "Retain existing chart layouts, chart gestures, indicator versions, notes and source rights. A release check exercises user-created work and the last accepted revision. The plugin marketplace and strategy backtesting platform remain outside the V1 scope."
   ],
+  "amended_by": "docs/PRODUCT.md: only the central workspace is composable (D-03), there is no layout editor (D-04), and Decision notes are removed (D-07).",
   "supersedes": [],
   "related_decisions": ["0007", "0008", "0016", "0024"],
   "revisit_when": "Native evidence shows that a candidate cannot express the target workbench, preserve a saved user's composition, isolate its authority or recover reliably at acceptable cost.",

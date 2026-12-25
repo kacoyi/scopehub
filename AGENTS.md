@@ -6,7 +6,7 @@ English and user-facing translations and their test expectations in the target l
 
 ## Read first
 
-- The assigned issue, then `docs/PRODUCT.md` for the product brief, the owner's UX direction and known defects.
+- The assigned issue, then `docs/PRODUCT.md` for the product brief, the owner's decisions and known defects.
   `project/backlog.json` keeps the full acceptance behind each backlog item.
 - The contracts for the area you touch: `engineering-contract-v1.json` and `contracts/*.json`. Wire definitions are in
   `contracts/schemas/protocol.schema.json`; after changing them run `pnpm generate` and add shared valid and invalid
@@ -15,8 +15,11 @@ English and user-facing translations and their test expectations in the target l
 
 ## Product boundaries
 
-- Stocks and futures first. V1 pairs a chart default with a workbench users compose from blank, reshape with AI and
-  reopen with their data bindings (ADR 0027). Shared chart controls stay familiar to TradingView Desktop users.
+- The owner decisions, the refused list and the interface standard in `docs/PRODUCT.md` win over every contract and
+  older decision record. Name the ones your change touches.
+- Stocks and futures first. V1 has a fixed frame around a center that starts as a chart or empty. Users compose the
+  center, reshape it with AI and reopen it with its data bindings (ADR 0027). Shared chart controls stay familiar to
+  TradingView Desktop users.
 - Follow `engineering-contract-v1.json#/domain` for instrument and dataset identity, bar invariants, units, timestamps,
   trading days, unknown volume, provenance and separate freshness, coverage and connection signals.
 - No bundled data, AI or financial service. Real data and cloud models are user-configured. Owner files are
