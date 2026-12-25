@@ -122,11 +122,10 @@ M1-015, M1-009, M4-003]
 
 ## Open defects
 
-Two defects of the removed features end with backlog item 1 and need no repair: note approval responses that arrive
-after the 5-second window, and the private-record changed-target draft that times out at 60 s. [M2-045, M2-046]
+Three defects of the removed features end with backlog item 1 and need no repair: the note detail that gets `BUSY` after
+a peer deletion [M2-045], the private-record draft that times out at 60 s [M2-046], and note approval responses that
+arrive after the 5-second window. The queue in item 4 still has to handle a refused read after a peer's change.
 
-- *queue* After a peer deletion, the observing window's first detail read gets a retryable `BUSY` and does not
-  retry (Windows).
 - *queue* Two Linux workspace journeys time out on `instrument.search` and see `BUSY` after the chart opens when run
   concurrently. They pass sequentially.
 - The frozen CSV chart reports the last bar start plus 1 ms as its coverage bound. Daily-close availability is

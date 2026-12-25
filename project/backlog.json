@@ -5,7 +5,7 @@
   "tasks": [
     {
       "id": "M4-001",
-      "owner_changes": "D-07 and D-08: nothing is offered as a note. Reopen the saved conversation after the later price move and assess the reasoning there.",
+      "owner_changes": "D-07 and D-08: nothing is offered as a note. Reopen the saved conversation after the later price move and assess the reasoning there. D-09 and D-11: a first question without a model invites the user to connect one. The mock is for development and evaluation and is not offered to users.",
       "title": "Deliver the first human-AI chart collaboration workflow",
       "depends_on": [
         "M3-001",
@@ -369,7 +369,7 @@
     },
     {
       "id": "M2-047",
-      "owner_changes": "D-07: decision-notes.tsx and private-records.tsx are removed, so their polls need no replacement.",
+      "owner_changes": "D-07: decision-notes.tsx and private-records.tsx are removed, so their polls need no replacement. M2-045 and M2-046 are dropped, so only M2-044 is left to resolve here.",
       "title": "Replace single-slot workspace refusal and competing UI polls with a serial command queue and event notifications",
       "delivery": "current-contract",
       "depends_on": [
