@@ -29,7 +29,8 @@ the decisions it relies on. A new owner decision changes this list first, and st
 | D-10 | Rising is green and falling is red by default. A setting swaps them, and the user can ask the AI to. The choice persists on reopen. | 2026-12-25 |
 | D-11 | The default interface is for people. Prototype, debugging and test material stay out of it. The labeled offline sample chart is not such material: it stays an explicit choice of the user. | 2026-12-20, 2026-12-23 |
 | D-12 | A block keeps its identity. Changing a title or the layout never loses or moves a selected issuer, including after a cold restart. | 2026-12-20 |
-| D-13 | Most of the interface that exists today is wrong. Redesign it from these decisions instead of patching it. No design is approved yet. | 2026-12-24 |
+| D-13 | Most of the interface that exists today is wrong. Redesign it from these decisions instead of patching it. The only approved design is the look of D-14. | 2026-12-24, 2026-12-26 |
+| D-14 | The look follows the eleven approved pictures in [the new look](design/new-look/README.md): black or white cards on a gray ground, TradingView's green and red as default bar colors, and springs when something opens, closes or switches. Motion is lively by default. Settings, Appearance holds the choice of motion and the credit of the chart library. The charts carry no mark. | 2026-12-26 |
 
 ### Refused
 
@@ -110,8 +111,7 @@ carries `owner_changes`, those replace the cases they name.
    [M4-004, M4-005]
 10. The integrated Ubuntu experience in the native window: the current market, local-data, workspace, indicator and
    AI journeys, moving from the chart to My data sources and an AI panel and back in light and dark themes. Compare
-   shared layout, color and interaction with TradingView Desktop under matching conditions, and review the
-   TradingView mark at the chart's lower left against the chart library's attribution requirements. [M1-012]
+   shared layout, color and interaction with TradingView Desktop under matching conditions. [M1-012]
 11. Physical Windows use of the chart and workspace on the owner's desktop, only after item 10 (the owner's
     direction of 2026-11-18). The hosted Windows build stays part of every automated verification. [M1-011]
 12. Installation, recovery and release packaging for Windows. [M5-001]
