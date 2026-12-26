@@ -3,7 +3,10 @@ import type { LayoutPanel11, WorkspaceLayout11 } from '../../../../contracts/gen
 import { t } from './i18n';
 import { price, symbol } from './instrument-display';
 import { readSampleHistory, type ChartHistory, type Instrument } from './market';
-import { layoutDockLabels, layoutPanelLabels } from './workspace-layout';
+
+export const layoutDocks = ['left', 'right', 'bottom'] as const;
+const layoutDockLabels = { left: 'Left', right: 'Right', bottom: 'Bottom' } as const;
+const layoutPanelLabels = { watchlist: 'Watchlist', inspection: 'Data window' } as const;
 
 type Dock = LayoutPanel11['dock'];
 type Panel = LayoutPanel11['panel'];

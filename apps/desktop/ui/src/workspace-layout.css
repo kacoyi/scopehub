@@ -22,11 +22,7 @@
 }
 .workbody > .layout-source-scrim { display: block; position: absolute; inset: 0 46px 0 0; z-index: 3; border-radius: 0; background: #05081140; }
 
-.layout-review, .layout-comparison { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
-.layout-review { padding: 5px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.layout-review p { font-size: 13px; }
-.layout-review .layout-actions { margin-left: auto; }
-.layout-review .layout-actions button { padding-block: 3px; }
+.layout-comparison { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
 .layout-comparison { padding: 5px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .layout-comparison h2 { font-size: inherit; font-weight: 620; }
 .layout-comparison strong { color: var(--accent); }
@@ -34,33 +30,15 @@
 .layout-bar-actions .secondary-button { margin: 0; padding: 3px 6px; }
 .layout-selected-bar { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 
-.symbol-dialog.layout-dialog { width: min(580px, calc(100vw - 26px)); max-height: calc(100dvh - 26px); overflow: auto; }
-.layout-dialog .dialog-heading { position: sticky; top: 0; z-index: 1; padding-block: 7px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.layout-dialog .secondary-button, .layout-review .secondary-button { margin: 0; }
-.layout-editor, .layout-edit-form, .layout-fields { display: grid; gap: 9px; min-width: 0; }
-.layout-editor { padding: 10px 14px 14px; }
-.layout-edit-form { border: 0; margin: 0; padding: 0; }
-.layout-fields { margin: 0; padding: 7px 8px 8px; border: 1px solid var(--line); border-radius: 6px; }
-.layout-fields legend { padding-inline: 4px; font-weight: 620; }
-.layout-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: 8px; }
-.layout-editor label { display: grid; align-content: start; min-width: 0; gap: 3px; }
-.layout-editor .layout-check { display: flex; gap: 7px; align-items: center; }
-.layout-editor :is(input:not([type="checkbox"]), select, textarea) {
-  width: 100%; min-height: 34px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px;
-  background: var(--layout-background, #131722); color: inherit; font: inherit;
-}
-.layout-editor textarea { display: block; resize: vertical; font-family: ui-monospace, monospace; }
-.layout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.layout-error { color: var(--layout-error, #ffb0ac); }
 .workstation[data-layout-theme] .up { color: var(--layout-gain); }
 .workstation[data-layout-theme] .down { color: var(--layout-loss); }
 .workstation[data-layout-theme="light"] { color: var(--text); background: var(--layout-background); }
 .workstation[data-layout-theme="light"] :is(button:not(.primary):hover, button[aria-pressed="true"], button[aria-expanded="true"], .search-option[aria-selected="true"]) { background: var(--control-hover); }
 .workstation[data-layout-theme="light"] :is(dd, .bar-detail b, .chart-footer a) { color: #344b6e; }
 .workstation[data-layout-theme="light"] :is(.connection.sample, .connection.sample b, .partial, .history-status.warning, .replay-status.gap, .replay-status.reconnecting) { color: #704800; }
-.workstation[data-layout-theme="light"] :is(.history-status, .replay-status, .note-list button time, .note-status) { color: #21664d; }
-.workstation[data-layout-theme="light"] :is(.note-error, .replay-status.failed, .chart-footer .workspace-error, .local-source-actions p[role="alert"]) { color: var(--layout-error); }
-.workstation[data-layout-theme="light"] :is(.sample-filters input, .sample-filters select, .note-fields input, .note-fields textarea, .private-record-editor input, .private-record-editor select, .private-record-editor textarea) {
+.workstation[data-layout-theme="light"] :is(.history-status, .replay-status) { color: #21664d; }
+.workstation[data-layout-theme="light"] :is(.replay-status.failed, .chart-footer .workspace-error, .local-source-actions p[role="alert"]) { color: var(--layout-error); }
+.workstation[data-layout-theme="light"] :is(.sample-filters input, .sample-filters select) {
   background: var(--layout-background); color: inherit; border-color: var(--line);
 }
 

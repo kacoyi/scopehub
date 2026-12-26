@@ -1,5 +1,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { readlinkSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,7 +26,18 @@ export async function withTemporaryWorkspaceProfile(use) {
 }
 
 const service = `
-  const [entry, mode, port, gate] = process.argv.slice(1);
+  const [entry, mode, port, gate, writerPath] = process.argv.slice(1);
+  const writers = new Set();
+  if (writerPath) {
+    const { subscribe } = await import('node:diagnostics_channel');
+    subscribe('child_process', ({ process: child }) => {
+      child.once('spawn', () => {
+        if (child.spawnfile !== writerPath) return;
+        writers.add(child);
+        child.once('exit', () => writers.delete(child));
+      });
+    });
+  }
   const shutdown = Promise.withResolvers();
   let closing = !process.connected;
   function requestClose() {
@@ -34,6 +47,10 @@ const service = `
   process.once('disconnect', requestClose);
   process.on('message', message => {
     if (message === 'close') requestClose();
+    if (message === 'observe-writer') {
+      process.send({ owner: process.ppid, service: process.pid,
+        writers: Array.from(writers, child => ({ pid: child.pid, args: child.spawnargs })) });
+    }
   });
 
   let server;
@@ -64,9 +81,26 @@ const service = `
   }
 `;
 
+// In a nested PID namespace the system procfs reports host PIDs and cannot
+// identify the test's children. Observe the direct child at spawn in that case.
+const nestedPids = process.platform === 'linux' && Number(readlinkSync('/proc/self')) !== process.pid;
+export async function observeWriter(child, profile, probe) {
+  if (!nestedPids) return probe();
+  const observed = once(child, 'message', { signal: AbortSignal.timeout(5000) });
+  child.send('observe-writer');
+  const [{ owner, service, writers }] = await observed;
+  const expected = [workspaceBridge, profile.directory, profile.id, profile.workspaceId ?? 'main'];
+  if (owner !== process.pid || service !== child.pid || writers.length !== 1
+      || JSON.stringify(writers[0].args) !== JSON.stringify(expected)) {
+    throw new Error('Expected exactly one owned workspace writer for the test profile');
+  }
+  process.kill(writers[0].pid, 0);
+  return writers[0].pid;
+}
+
 export function spawnWorkspaceService(profile, { port = 0, gateStatus = false, entry = vite } = {}) {
   return spawn(process.execPath, ['--input-type=module', '--eval', service, entry, 'ubuntu-workspace',
-    String(port), gateStatus ? writerGate : ''], {
+    String(port), gateStatus ? writerGate : '', nestedPids ? workspaceBridge : ''], {
     cwd: ui,
     env: {
       ...process.env,

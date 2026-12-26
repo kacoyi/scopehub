@@ -1,4 +1,5 @@
 .local-import-editor {
+  container-type: inline-size;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -85,6 +86,10 @@
 .local-import-issues li + li { margin-top: 3px; }
 .local-import-row-issues, .local-import-raw-only { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
 .local-import-placeholder { padding-block: 24px; }
-@media (max-width: 760px) {
+@container (max-width: 700px) {
   .local-import-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 250px) {
+  .local-import-fields { grid-template-columns: minmax(0, 1fr); }
+  .local-import-table table { min-width: 280px; }
 }

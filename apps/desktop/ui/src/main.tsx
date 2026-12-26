@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createRoot } from 'react-dom/client';
 import { message, t, useLocale } from './i18n';
 import { LanguageSettings } from './language-settings';
-import { createBlankWorkbench, WorkbenchPrototype } from './workbench-prototype';
+import { WorkspaceSidebar } from './workspace-sidebar';
 import { ChartWorkspace, type RevealModelChartBar } from './chart-workspace';
 import { LocalImportEditor, type LocalFolderCatalog } from './local-import-editor';
 import { cancelLocalPreview, chooseLocalCsvFolder, hasLocalCsvPicker, localImportErrorMessage, previewLocalImport, renderLocalImportMessage, type LocalImportMessage } from './local-import-transport';
@@ -24,8 +24,6 @@ type EvidenceNavigation = { anchor: ModelChartAnchor; unavailable: boolean };
 
 function App() {
   useLocale();
-  const [prototype, setPrototype] = useState(false);
-  const [acceptedPrototype, setAcceptedPrototype] = useState(createBlankWorkbench);
   const [legacySample, setLegacySample] = useState(initialSource);
   const demoLinkHandled = useRef(false);
   const [local, setLocal] = useState(false);
@@ -88,11 +86,11 @@ function App() {
     if (restoreFocus) modelPanelOpener.current?.focus({ preventScroll: true });
     modelPanelOpener.current = null;
   };
-  const openModelPanel = (opener: HTMLButtonElement, view: ModelChatView, selection?: ModelChartSelection) => {
+  const openModelPanel = (opener: HTMLButtonElement, selection?: ModelChartSelection) => {
     clearEvidenceNavigation();
     modelPanelOpener.current = opener;
     setModelSelection(selection);
-    setModelChatViewState(view);
+    setModelChatViewState('question');
     setModelFocusRequest(value => value + 1);
   };
   const revealChartBar = async (anchor: ModelChartAnchor) => {
@@ -203,18 +201,15 @@ function App() {
   } : undefined;
 
   return <>
-    {prototype && <WorkbenchPrototype accepted={acceptedPrototype} setAccepted={setAcceptedPrototype}
-      close={() => setPrototype(false)} />}
     <ChartWorkspace key={sample ? 'sample' : 'unconfigured'} sample={sample} active={!local}
       leaveSample={leaveSample} localActions={localActions} workspace={workspace} revisionAccess={revisionAccess}
       revealModelChartBar={revealModelChartBar} modelAnchor={modelAnchor} invalidateModelAnchor={invalidateModelAnchor}
       modelPanelOpen={Boolean(modelChatView) && !local} modelPanelSlot={setModelPanelSlot}
-      openModelChat={(opener, selection) => openModelPanel(opener, 'question', selection)}
-      openModelSettings={opener => openModelPanel(opener, 'settings')}
+      openModelChat={openModelPanel}
       dismissModelPanel={() => closeModelPanel(false)}
       openPublished={workspace ? () => setOpeningRevision(true) : undefined}
       restoredSource={restored} restoredSampleInstrument={source?.kind === 'sample' ? source.instrument_id ?? undefined : undefined}
-      retryRestoredSource={retry} onOpenSample={openSample} openPrototype={() => setPrototype(true)}
+      retryRestoredSource={retry} onOpenSample={openSample}
       chooseSampleInstrument={workspace && supportsSourcePreference ? async id => {
         if (source?.kind !== 'sample' || source.instrument_id !== id) {
           await workspace.chooseSource({ kind: 'sample', instrument_id: id });
@@ -230,8 +225,6 @@ function App() {
             <LanguageSettings />
             <button type="button" className="secondary-button" aria-haspopup="dialog" onClick={() => setOpeningRevision(true)}>{t('Open published CSV')}</button>
             <button type="button" className="secondary-button" onClick={openSample}>{t('Open offline sample')}</button>
-            <button type="button" className="secondary-button" aria-expanded={Boolean(modelChatView)}
-              onClick={event => openModelPanel(event.currentTarget, 'question')}>{t('Ask AI')}</button>
           </div>
         </header>
         {workspace?.sourceNotice && <p role="status">{workspace.sourceNotice}</p>}
@@ -246,6 +239,8 @@ function App() {
             previewImport={previewLocalImport} cancelPreview={cancelLocalPreview} revisionAccess={revisionAccess}
             renderChart={result => <LocalPreviewChart result={result} />} workspace={workspace} />
           {local && modelChatView && <div className="model-panel-slot" ref={setModelPanelSlot} />}
+          {local && <WorkspaceSidebar open={Boolean(modelChatView)} onOpen={openModelPanel}
+            onClose={() => closeModelPanel(false)} />}
         </div>
       </main>
     </div>}

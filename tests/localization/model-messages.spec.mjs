@@ -37,9 +37,10 @@ for (const { route, chineseDestination } of routes) {
     }, route);
 
     await page.goto('/');
-    await control(page, 'Ask AI').click();
+    await control(page, 'AI conversation').click();
     await control(page.getByRole('complementary', { name: 'AI conversation' }), 'AI settings').click();
     const disclosure = page.getByRole('region', { name: 'Active model connection' });
+    await expect(disclosure).toContainText('Typed questions and up to four earlier question and answer pairs in this session. Chart data stays local.');
     await expect(disclosure.getByText(route.destination, { exact: true })).toBeVisible();
     await expect(disclosure.getByText(route.model, { exact: true })).toBeVisible();
 
@@ -48,6 +49,7 @@ for (const { route, chineseDestination } of routes) {
       setLocalePreference('zh-Hans');
     });
     const chineseDisclosure = page.getByRole('region', { name: '当前模型连接' });
+    await expect(chineseDisclosure).toContainText('图表数据保留在本地。');
     await expect(chineseDisclosure.getByText(chineseDestination, { exact: true })).toBeVisible();
     await expect(chineseDisclosure.getByText(route.model, { exact: true })).toBeVisible();
   });

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { buildPreview, credentialEndpoint, persistedRows, seedDisplayOnlyChart, withPeer, withProfile, withWorkspace, workspaceEndpoint } from './ai-workflow-fixture.mjs';
+import { buildPreview, credentialEndpoint, persistedRows, seedDisplayOnlyChart, withPeer, withProfile, withWorkspace, withWorkspaceTransport, workspaceEndpoint } from './ai-workflow-fixture.mjs';
 import { control, openPanel } from './workspace-controls.mjs';
 import { checkModelConnectionBoundaries } from './model-connection-boundaries.mjs';
 
@@ -31,7 +31,7 @@ const csvBar = {
 };
 const unavailable = 'The model could not answer. Check the configured server and try again.';
 const cancelled = 'Turn cancelled. Connect and enable again to send another question.';
-const reselect = 'The chart selection changed. Close Ask AI and select the bar again. If prompted, reload workspace state, then select the bar before reopening Ask AI.';
+const reselect = 'The chart selection changed. Close the AI conversation and select the bar again. If prompted, reload workspace state, then select the bar before reopening the AI conversation.';
 
 const chat = page => page.getByRole('complementary', { name: 'AI conversation' });
 const settings = page => page.getByRole('region', { name: 'AI settings' });
@@ -49,7 +49,7 @@ test.beforeAll(async ({}, testInfo) => {
 });
 
 async function openChat(page) {
-  await control(page, 'Ask AI').click({ timeout: 10_000 });
+  await control(page, 'AI conversation').click({ timeout: 10_000 });
   await expect(chat(page)).toBeVisible();
 }
 
@@ -76,6 +76,7 @@ async function propose(page, origin, chartAccess = false) {
   await expect(review(page).getByText(origin + '/api/chat', { exact: true })).toBeVisible();
   await expect(review(page).getByText(requestedModel, { exact: true })).toBeVisible();
   await expect(review(page)).toContainText('Typed questions and up to four earlier question and answer pairs in this session.');
+  await expect(review(page)).toContainText(chartAccess ? 'CSV data stays local.' : 'Chart data stays local.');
   await expect(review(page)).toContainText('Set by the server operator.');
   if (chartAccess) {
     await expect(review(page)).toContainText('close prices and times');
@@ -194,19 +195,59 @@ async function expectRevoked(dispatch, command, connectionId = command.intent.ar
   expect(['PERMISSION_DENIED', 'STALE_CONTEXT']).toContain(reply.result.outcome.error.code);
 }
 
-async function rememberPrivateSeed(page) {
-  await control(page, 'Private records').click();
-  const records = page.getByRole('dialog', { name: 'Private records' });
-  await control(records, 'New private record').click();
-  await records.getByLabel('Record type').selectOption('memory');
-  await records.getByLabel('Title').fill(savedTitle);
-  await records.getByLabel('Memory', { exact: true }).fill(savedBody);
-  await control(records, 'Review save').click();
-  const saved = await operation(page, 'privateRecord.change', () => control(records, 'Save private record').click(), 'resolve');
-  expect(saved.outcome).toMatchObject({ state: 'committed' });
-  await expect(records.getByText(savedBody, { exact: true })).toBeVisible();
-  await control(records, 'Close').click();
+async function rememberPrivateSeed(dispatch, content = { kind: 'memory', title: savedTitle, text: savedBody }) {
+  const { result: { workspace } } = await dispatch({ type: 'snapshot' });
+  const scope = { workspace_id: workspace.id, expected_workspace_revision: workspace.revision, idempotency_key: randomUUID() };
+  const change = async args => {
+    const reply = await dispatch({
+      protocol_version: '1.1', type: 'request', message_id: randomUUID(), request_id: randomUUID(), timestamp_ms: Date.now(),
+      scope, intent: { operation: 'privateRecord.change', arguments: args },
+    });
+    expect(reply).toMatchObject({ ok: true });
+    return reply.result.outcome;
+  };
+  const record_id = randomUUID();
+  const prepared = await change({ action: 'save', record_id, expected_record_revision: null,
+    content });
+  expect(prepared.state).toBe('confirmation_required');
+  const saved = await change({ action: 'resolve', challenge_id: prepared.challenge_id, decision: 'approve' });
+  expect(saved).toMatchObject({ state: 'committed', receipt: { record_id } });
 }
+
+test('reopening a profile leaves existing notes, private memory and saved conversations untouched', async ({ browser }) => {
+  await withProfile(async profile => {
+    await withWorkspaceTransport(profile, async ({ dispatch }) => {
+      await rememberPrivateSeed(dispatch);
+      await rememberPrivateSeed(dispatch, { kind: 'conversation', title: 'Synthetic exchange',
+        turns: [{ speaker: 'user', text: 'Synthetic question' }, { speaker: 'assistant', text: 'Synthetic answer' }] });
+      const { result: { workspace } } = await dispatch({ type: 'snapshot' });
+      const scope = { workspace_id: workspace.id, expected_workspace_revision: workspace.revision, idempotency_key: randomUUID(),
+        target: { kind: 'decision_note', object_id: randomUUID() } };
+      const save = confirmation => dispatch({
+        protocol_version: '1.1', type: 'request', message_id: randomUUID(), request_id: randomUUID(), timestamp_ms: Date.now(),
+        scope, confirmation, intent: { operation: 'decisionNote.save', arguments: {
+          decided_on: '2026-01-03', thesis: 'Synthetic thesis', evidence_refs: [], choice: 'Synthetic choice',
+        } },
+      });
+      const review = await save(null);
+      expect(review).toMatchObject({ ok: true, result: { outcome: { state: 'confirmation_required' } } });
+      const result = await save({ decision: 'approve', challenge_id: review.result.outcome.challenge_id });
+      expect(result).toMatchObject({ ok: true, result: { outcome: { state: 'committed' } } });
+    });
+    const before = persistedRows(profile);
+    await withWorkspace(browser, profile, async page => {
+      await expect(page.locator('main[data-layout-theme]')).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(page.getByText(/Private records|Decision notes|Synthetic thesis|Synthetic exchange|Synthetic private memory/i)).toHaveCount(0);
+      await openChat(page);
+      await expect(chat(page)).toContainText('No model connected');
+      await expect(chat(page)).not.toContainText('Synthetic answer');
+      await question(page).press('Escape');
+      await expect(chat(page)).toBeHidden();
+    });
+    expect(persistedRows(profile)).toEqual(before);
+  });
+});
 
 function expectRequest(observed, messages, extra = {}) {
   expect(observed).toMatchObject({
@@ -416,7 +457,7 @@ test('one scoped activation delivers two ordinary turns to the owned peer and ha
       let firstCommand;
       let restartGrant;
       await withWorkspace(browser, profile, async (page, dispatch) => {
-        await rememberPrivateSeed(page);
+        await rememberPrivateSeed(dispatch);
         const before = await dispatch({ type: 'snapshot' });
         expect(before).toMatchObject({ ok: true });
         const activations = [];
@@ -587,7 +628,7 @@ async function operation(page, name, action, intentAction, acceptsResponse = () 
 }
 
 async function openSampleChart(page) {
-  await expect(control(page, 'Edit layout')).toBeEnabled();
+  await expect(page.locator('main.workstation[data-layout-theme]')).toBeVisible();
   await control(page, 'Open offline sample').click();
   await expect(page.locator('.connection')).toHaveText('Offline sampleSimulated');
   await openPanel(page, 'Data window');
@@ -693,7 +734,7 @@ test('selected chart conversation negotiates the bounded tool through the owned 
       peer.respond(chartReply);
       const observation = { readOnlyTables: [], selections: [], projections: [] };
       try {
-        await rememberPrivateSeed(page);
+        await rememberPrivateSeed(dispatch);
         await openSampleChart(page);
         const first = await selectChartBar(page, intervalA);
         observation.selections.push(first.selection_revision);
@@ -748,7 +789,7 @@ test('selected chart conversation negotiates the bounded tool through the owned 
         await expect(firstAnswer.getByText(closeAnswer(intervalA), { exact: true })).toBeVisible();
         await showFirst.press('Escape');
         await expect(chat(page)).toBeHidden();
-        await expect(control(page, 'Ask AI')).toBeFocused();
+        await expect(control(page, 'AI conversation')).toBeFocused();
         await expect(citedBar(page)).toBeHidden();
         await expect.poll(() => canvas.evaluate(chartPaint)).toEqual(viewport);
         await expect(control(page, 'Pan')).toHaveAttribute('aria-pressed', 'true');
@@ -883,12 +924,11 @@ test('narrow conversation stays in the rail through review dismissal, chart refu
     const watchlist = control(rail, 'Watchlist');
     const data = control(rail, 'Data window');
     const ai = control(rail, 'AI conversation');
-    const ask = control(page, 'Ask AI');
     const chart = page.getByRole('region', { name: 'Price chart' });
     await expect(watchlist).toHaveAttribute('aria-expanded', 'true');
     const originalPlot = await chart.boundingBox();
 
-    await press(ask);
+    await press(ai);
     await expect(question(page)).toBeFocused();
     await expect(ai).toHaveAttribute('aria-expanded', 'true');
     await expect(watchlist).toHaveAttribute('aria-expanded', 'false');
@@ -925,7 +965,7 @@ test('narrow conversation stays in the rail through review dismissal, chart refu
     await press(selectPartial);
     await expect(selectPartial).toHaveAttribute('aria-pressed', 'true');
 
-    await press(ask);
+    await press(ai);
     await expect(question(page)).toBeFocused();
     const beforeRefusal = await chartCanvas(page).evaluate(chartPaint);
     await question(page).fill('What is the close of the selected bar?');
@@ -937,7 +977,7 @@ test('narrow conversation stays in the rail through review dismissal, chart refu
     await testInfo.attach('narrow-chart-refusal', { body: await page.screenshot(), contentType: 'image/png' });
     await question(page).press('Escape');
     await expect(chat(page)).toBeHidden();
-    await expect(ask).toBeFocused();
+    await expect(ai).toBeFocused();
     expect(await chart.boundingBox()).toEqual(originalPlot);
 
     await press(control(page, 'Clear chart selection'));
@@ -1023,6 +1063,14 @@ test('chart evidence navigation preserves follow-ups and invalidates the revoked
     await expect(submit).toBeDisabled();
     await expect(chat(page).getByText(reselect, { exact: true })).toBeVisible();
     await expect(chat(page).getByText('Selected chart ·', { exact: false })).toHaveCount(0);
+    await control(page, 'Language settings').click();
+    await page.getByRole('dialog').getByRole('combobox').selectOption('zh-Hans');
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('图表选区已更改。请关闭「AI 对话」并重新选择 K 线。如果出现提示，请先重新加载工作台状态，再选择 K 线并重新打开「AI 对话」。', { exact: true })).toBeVisible();
+    await control(page, '语言设置').click();
+    await page.getByRole('dialog').getByRole('combobox').selectOption('en');
+    await page.keyboard.press('Escape');
+    await expect(question(page)).toHaveValue(draft);
     // A form-level submit must be fenced as well as the disabled control.
     await question(page).evaluate(field => field.form.requestSubmit());
 

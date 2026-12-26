@@ -23,8 +23,8 @@ export function RouteDisclosure({ route }: { route: ModelRoute }) {
       <dt>{t('Model')}</dt><dd><bdi>{route.model}</bdi></dd>
       <dt>{t('Scope')}</dt><dd>{t('Typed questions and up to four earlier question and answer pairs in this session.')}{' '}
         {route.scope === 'conversation_text_and_sample_closes'
-          ? t('The model can request close prices and times from the selected interval of the offline sample. CSV data and saved private records stay local.')
-          : t('Chart data and saved private records stay local.')}</dd>
+          ? t('The model can request close prices and times from the selected interval of the offline sample. CSV data stays local.')
+          : t('Chart data stays local.')}</dd>
       <dt>{t('Charges')}</dt><dd>{charges}</dd>
     </dl>
     <p className="model-muted">{t('This connection lasts for this app session. Enable it again after restarting ScopeHub.')}</p>
@@ -52,7 +52,7 @@ export function ModelConnectionReview({ route, theme, working, error, connect, d
     return () => { element?.close(); };
   }, []);
 
-  return <dialog ref={dialog} className="symbol-dialog decision-dialog model-dialog" data-layout-theme={theme}
+  return <dialog ref={dialog} className="symbol-dialog model-dialog" data-layout-theme={theme}
     aria-labelledby={heading} onCancel={event => {
       event.preventDefault();
       if (!working) decline();
