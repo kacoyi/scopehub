@@ -40,8 +40,7 @@ export async function buildPreview() {
 }
 
 export async function withProfile(use) {
-  const tempRoot = process.platform === 'linux' ? '/var/tmp' : tmpdir();
-  const temp = await mkdtemp(join(tempRoot, 'scopehub-ai-text-'));
+  const temp = await mkdtemp(join(tmpdir(), 'scopehub-ai-text-'));
   const directory = join(temp, 'profile');
   try {
     await exec(workspaceBridge, ['--prepare-profile-root', directory], { timeout: 12_000 });

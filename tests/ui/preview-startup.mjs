@@ -152,7 +152,7 @@ export async function openWorkspacePreview(page, baseURL, endpoint, { snapshotTi
   async function verify() {
     const result = await read();
     if (typeof result === 'string') return result;
-    const ready = control(page, 'Private records').and(page.locator(':enabled'));
+    const ready = page.locator('main.workstation[data-layout-theme]');
     const rejected = control(page, 'Reload workspace state');
     try {
       await ready.or(rejected).first().waitFor({ state: 'visible', timeout: snapshotTimeout });

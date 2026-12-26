@@ -1,4 +1,7 @@
-.model-dialog .dialog-heading { gap: 10px; }
+.model-dialog { width: min(615px, calc(100vw - 26px)); max-height: calc(100dvh - 26px); }
+.model-dialog .dialog-heading {
+  position: sticky; top: 0; z-index: 1; padding-block: 7px; background: var(--surface); border-bottom: 1px solid var(--line); gap: 10px;
+}
 .model-panel-slot { min-width: 0; min-height: 0; }
 .model-panel-slot:not(.layout-dock) {
   display: flex; flex: 0 0 min(var(--workspace-panel-width), 48%); border-left: 1px solid var(--line);

@@ -9,37 +9,23 @@ import type {
   IndicatorAcceptVersionCommand11, IndicatorCreateDraftCommand11, IndicatorRemoveCommand11,
   IndicatorRunPreviewCommand11, TaskCancelRequest11, TrustedConfirmationDecision11,
   ChartSetTimeframeCommand11, ChartSetTimeframeReply11, OperationReceipt11, Workspace,
-  DecisionNoteAppendOutcomeCommand11, DecisionNoteDeleteCommand11, DecisionNoteReadCommand11, DecisionNoteSaveCommand11,
-  DecisionNoteExportBackupCommand11, DecisionNotePreviewRestoreCommand11, DecisionNoteRestoreBackupCommand11,
   ChartInterval11, ReadProjectedChart11, SharedSelectionRequest11, SelectEvidenceReply11, VisibleRange,
-  PrivateRecordChangeCommand11, PrivateRecordExportCommand11, PrivateRecordReadCommand11,
-  NamedWorkspaceLayout11, WorkspaceApplyLayoutCommand11, WorkspaceApplyLayoutReply11, WorkspaceLayoutEdit11,
-  WorkspacePreviewLayoutCommand11, WorkspacePreviewLayoutReply11, WorkspaceUndoCommand11, WorkspaceUndoReply11,
+  NamedWorkspaceLayout11, WorkspaceUndoCommand11, WorkspaceUndoReply11,
 } from '../../../../contracts/generated/protocol';
 import { demoProvider } from './market';
 
 type Intent = ChartSetTimeframeCommand11['intent'] | WorkspaceUndoCommand11['intent'];
-type LayoutIntent = WorkspacePreviewLayoutCommand11['intent'] | WorkspaceApplyLayoutCommand11['intent'];
-type LayoutCommand = WorkspacePreviewLayoutCommand11 | WorkspaceApplyLayoutCommand11 | WorkspaceUndoCommand11;
-type PreparedLayoutCommand = Pick<WorkspaceApplyLayoutCommand11, 'scope' | 'intent'>;
-export type PreparedWorkspaceLayout = {
-  readonly layout: NamedWorkspaceLayout11;
-  readonly command: PreparedLayoutCommand;
-};
-type Command = Omit<ChartSetTimeframeCommand11, 'intent'> & { intent: Intent | LayoutIntent };
+type Command = Omit<ChartSetTimeframeCommand11, 'intent'> & { intent: Intent };
 export type WorkspaceSourceChoice = { kind: 'none' } | { kind: 'sample'; instrument_id: string | null }
   | { kind: 'frozen'; revision_id: string };
 type WorkspaceSource = Exclude<WorkspaceSourceChoice, { kind: 'frozen' }>
   | { kind: 'frozen'; revision_id: string; status: 'available' | 'revoked' | 'unavailable' };
 type SourceRequest = { type: 'workspace_source'; request_id: string; expected_selection_revision: number; source: WorkspaceSourceChoice };
 type SnapshotRequest = { type: 'snapshot' };
-type AdmissionRead = SnapshotRequest | DecisionNoteReadCommand11 | PrivateRecordReadCommand11
+type AdmissionRead = SnapshotRequest
   | { type: 'frozen_chart'; request_id: string; revision_id: string };
-type LocalRequest = SourceRequest | AdmissionRead | Command | DecisionNoteSaveCommand11
+type LocalRequest = SourceRequest | AdmissionRead | Command
   | AiTextConnectionCommand11
-  | DecisionNoteAppendOutcomeCommand11 | DecisionNoteDeleteCommand11 | DecisionNoteExportBackupCommand11
-  | DecisionNotePreviewRestoreCommand11 | DecisionNoteRestoreBackupCommand11
-  | PrivateRecordChangeCommand11 | PrivateRecordExportCommand11
   | SharedSelectionRequest11 | ReadProjectedChart11
   | IndicatorCreateDraftCommand11 | IndicatorRunPreviewCommand11 | TaskCancelRequest11
   | IndicatorAcceptVersionCommand11 | IndicatorRemoveCommand11 | TrustedConfirmationDecision11
@@ -91,7 +77,6 @@ export const nativeTextWorkspaceId = nativeModel ? 'main' : undefined;
 const launchCapability = !desktop && import.meta.env.SCOPEHUB_UBUNTU_WORKSPACE ? takeLaunchCapability() : undefined;
 const enabled = nativeWorkspace || launchCapability !== undefined;
 const chart = { kind: 'chart', object_id: 'main-chart' } as const;
-const layoutTarget = { kind: 'layout', object_id: 'workspace-layout' } as const;
 const admissionRetryBudgetMs = 4_000;
 // The development bridge also bounds its in-flight writer command to eight seconds.
 const sourceAdmissionRetryBudgetMs = 8_000;
@@ -405,15 +390,13 @@ function workspaceEnvelope() {
   } as const;
 }
 
-function workspaceCommand<I extends Intent | LayoutIntent>(
-  snapshot: Snapshot, intent: I, target: typeof chart | typeof layoutTarget, expectedRevision: number,
-) {
+function workspaceCommand(snapshot: Snapshot, intent: Intent) {
   return {
     ...workspaceEnvelope(),
     scope: {
       workspace_id: snapshot.workspace.id,
-      target,
-      expected_workspace_revision: expectedRevision,
+      target: chart,
+      expected_workspace_revision: snapshot.workspace.revision,
       expected_selection_revision: snapshot.selection_revision,
       idempotency_key: crypto.randomUUID(),
     },
@@ -422,7 +405,7 @@ function workspaceCommand<I extends Intent | LayoutIntent>(
 }
 
 async function mutate(snapshot: Snapshot, intent: Intent, signal: AbortSignal): Promise<Snapshot> {
-  const request = workspaceCommand(snapshot, intent, chart, snapshot.workspace.revision);
+  const request = workspaceCommand(snapshot, intent);
   const reply = await exchangeWorkspace<ChartSetTimeframeReply11 | WorkspaceUndoReply11>(request, signal);
   if (reply.protocol_version !== '1.1' || reply.type !== 'response'
     || reply.request_id !== request.request_id || typeof reply.message_id !== 'string') {
@@ -642,39 +625,6 @@ export function useLocalWorkspace() {
   const submit = (intent: Intent) => {
     if (snapshot && !view.errorId) run(signal => mutate(snapshot, intent, signal), 'save');
   };
-  async function editLayout(request: LayoutCommand) {
-    if (!snapshot || snapshot.workspace.id !== request.scope.workspace_id) throw { code: 'STALE_CONTEXT' };
-    if (active.current || sourceReadback.current) throw { code: 'BUSY' };
-    const controller = new AbortController();
-    const signal = controller.signal;
-    active.current = controller;
-    setView(previous => ({ ...previous, pending: 'save', errorId: undefined }));
-    try {
-      const reply = await exchangeWorkspace<WorkspacePreviewLayoutReply11 | WorkspaceApplyLayoutReply11 | WorkspaceUndoReply11>(request, signal);
-      const outcome = reply?.outcome;
-      if (reply?.protocol_version !== '1.1' || reply.type !== 'response' || reply.request_id !== request.request_id
-        || typeof reply.message_id !== 'string' || !outcome) throw { code: 'OUTPUT_INVALID' };
-      if (outcome.state === 'failed') throw outcome.error;
-      if (!('operation' in outcome) || outcome.operation !== request.intent.operation) throw { code: 'OUTPUT_INVALID' };
-      if (outcome.state === 'previewed') return outcome.result;
-      const { workspace_id, expected_workspace_revision } = request.scope;
-      if (outcome.state !== 'committed' || typeof outcome.receipt?.operation_id !== 'string'
-        || outcome.receipt.target?.kind !== layoutTarget.kind || outcome.receipt.target.object_id !== layoutTarget.object_id
-        || outcome.receipt.workspace_id !== workspace_id
-        || outcome.receipt.committed_workspace_revision !== expected_workspace_revision + 1) throw { code: 'OUTPUT_INVALID' };
-      const current = await readWorkspaceSnapshot(signal);
-      if (current.workspace.id !== workspace_id || current.workspace.revision < outcome.receipt.committed_workspace_revision) {
-        throw { code: 'OUTPUT_INVALID' };
-      }
-      if (!signal.aborted) showSnapshot(current);
-      return undefined;
-    } finally {
-      if (active.current === controller) {
-        setView(previous => ({ ...previous, pending: undefined }));
-        release(controller);
-      }
-    }
-  }
   return {
     ...view, reload, refreshAfterIndicatorCommit, checkAfterIndicatorReply, canCheckRevision, recoverSource, refreshPublishedAccess, unconfirmedRevisions,
     focus: focusView, hasConfirmedFocus,
@@ -713,35 +663,6 @@ export function useLocalWorkspace() {
         sourceReadback.current = { request, workspace: snapshot.workspace, committedRevision, owner: cancelAdmission, nativeWrite };
         await readSource(signal);
       });
-    },
-    async previewLayout(edit: WorkspaceLayoutEdit11, revision: number): Promise<PreparedWorkspaceLayout> {
-      if (!snapshot) throw { code: 'STALE_CONTEXT' };
-      const preparedEdit = structuredClone(edit);
-      const request = workspaceCommand(snapshot, {
-        operation: 'workspace.previewLayout', arguments: { edit: preparedEdit },
-      }, layoutTarget, revision);
-      const result = await editLayout(request);
-      if (!result?.layout || typeof result.preview_token !== 'string') throw { code: 'OUTPUT_INVALID' };
-      // Keep the original scope and idempotency key if Apply has to recover a lost receipt.
-      return {
-        layout: result.layout,
-        command: {
-          scope: { ...request.scope, idempotency_key: crypto.randomUUID() },
-          intent: {
-            operation: 'workspace.applyLayout', arguments: { edit: preparedEdit, preview_token: result.preview_token },
-          },
-        },
-      };
-    },
-    async applyLayout(command: PreparedLayoutCommand) {
-      await editLayout({ ...workspaceEnvelope(), ...command });
-    },
-    async undoLayout() {
-      const target = snapshot?.layouts?.undo;
-      if (!target) throw { code: 'STALE_CONTEXT' };
-      await editLayout(workspaceCommand(snapshot, {
-        operation: 'workspace.undo', arguments: { operation_id: target.operation_id },
-      }, layoutTarget, snapshot.workspace.revision));
     },
     async chooseEvidence(target: ChartInterval11 | null) {
       return Boolean(snapshot && !view.errorId && await run(signal => selectEvidence(snapshot, target, signal), 'evidence'));

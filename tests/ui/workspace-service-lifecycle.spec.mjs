@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import { buildPreview, withProfile, workspaceEndpoint } from './ai-workflow-fixture.mjs';
-import { spawnWorkspaceService } from './workspace-service.mjs';
+import { observeWriter, spawnWorkspaceService } from './workspace-service.mjs';
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -76,8 +76,10 @@ for (const stop of ['ordinary close', 'disconnect after startup', 'disconnect du
         });
         expect(response.status).toBe(200);
         expect(await response.json()).toMatchObject({ ok: true, result: { workspace: { id: 'main', revision: 0 } } });
-        const { stdout } = await exec(python, probeArgs(child), { timeout: 5_000 });
-        observation.writer = Number(stdout.trim());
+        observation.writer = await observeWriter(child, profile, async () => {
+          const { stdout } = await exec(python, probeArgs(child), { timeout: 5_000 });
+          return Number(stdout.trim());
+        });
         const observe = async () => ({
           service: alive(child.pid),
           writer: alive(observation.writer),

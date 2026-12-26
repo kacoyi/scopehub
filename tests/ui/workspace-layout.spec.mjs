@@ -10,8 +10,8 @@ import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import { painted } from './chart-pixels.mjs';
 import { startLocalImportBridge } from './local-import-bridge.mjs';
-import { control, expectWorkspacePrimaryFocus } from './workspace-controls.mjs';
-import { closeWorkspaceService, spawnWorkspaceService, withTemporaryWorkspaceProfile as withProfile } from './workspace-service.mjs';
+import { control } from './workspace-controls.mjs';
+import { closeWorkspaceService, observeWriter, spawnWorkspaceService, withTemporaryWorkspaceProfile as withProfile } from './workspace-service.mjs';
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -55,9 +55,12 @@ async function withService(profile, use) {
       if (link && new URL(link[1]).origin === url) capability = link[2];
       return capability !== undefined;
     }, { timeout: 12_000, message: 'The real writer issues a private workspace handoff' }).toBe(true);
-    const { stdout } = await exec(python, ['-I', join(root, 'tests/ubuntu-preview/workspace_test_writer.py'),
-      String(process.pid), String(child.pid)], { timeout: 5_000 });
-    await use({ url, capability, serverPid: child.pid, writerPid: Number(stdout.trim()) });
+    const writerPid = await observeWriter(child, profile, async () => {
+      const { stdout } = await exec(python, ['-I', join(root, 'tests/ubuntu-preview/workspace_test_writer.py'),
+        String(process.pid), String(child.pid)], { timeout: 5_000 });
+      return Number(stdout.trim());
+    });
+    await use({ url, capability, serverPid: child.pid, writerPid });
     expect(diagnostic.includes(capability)).toBe(false);
   } finally {
     const [code] = await closeWorkspaceService(child, closed);
@@ -153,7 +156,7 @@ async function expectPaintedColor(chart, rgb) {
 
 const future = 'SIM.CN.FUTURE.001';
 const stock = 'SIM.CN.STOCK.001';
-const editor = page => page.getByRole('dialog', { name: 'Edit workspace layout' });
+
 const panel = (page, name) => page.locator(`[data-layout-panel="${name}"]`);
 const expectedDefinition = {
   version: 1,
@@ -165,25 +168,51 @@ const expectedDefinition = {
   link_selection: true, pinned_instrument: future,
 };
 
-async function openEditor(page) {
-  await keyboardActivate(page, 'Edit layout');
-  const dialog = editor(page);
-  await expect(dialog).toBeVisible();
-  return dialog;
+// Existing profiles can contain layouts. Prepare them through the real writer,
+// independently of the read-only workspace that renders them.
+async function layoutRequest(server, intent) {
+  const { workspace, selection_revision } = await snapshot(server);
+  const request = {
+    type: 'request', protocol_version: '1.1', task_id: null,
+    message_id: randomUUID(), request_id: randomUUID(), timestamp_ms: Date.now(), intent,
+    scope: { workspace_id: workspace.id, expected_workspace_revision: workspace.revision,
+      expected_selection_revision: selection_revision, target: { kind: 'layout', object_id: 'workspace-layout' },
+      idempotency_key: randomUUID() },
+  };
+  return submitLayout(server, request);
 }
 
-async function enterManualLayout(dialog, name) {
-  await dialog.getByLabel('Layout name').fill(name);
-  await dialog.getByLabel('Watchlist dock').selectOption('left');
-  await dialog.getByLabel('Watchlist size (pixels)').fill('310');
-  await dialog.getByLabel('Data window dock').selectOption('bottom');
-  await dialog.getByLabel('Data window size (pixels)').fill('205');
-  await dialog.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('light');
-  await dialog.getByLabel('Gain color').fill('#138a61');
-  await dialog.getByLabel('Loss color').fill('#b73348');
-  await dialog.getByLabel('Link data window to chart').check();
-  await dialog.getByLabel('Pin comparison').selectOption(future);
-  await keyboardActivate(dialog, 'Move Data window earlier');
+async function submitLayout(server, request) {
+  const response = await send(server, request);
+  expect(response.request_id).toBe(request.request_id);
+  return { request, outcome: response.outcome, response };
+}
+
+function prepare(server, edit) {
+  return layoutRequest(server, { operation: 'workspace.previewLayout', arguments: { edit } });
+}
+
+function applyRequest(preview) {
+  expect(preview.outcome.state).toBe('previewed');
+  return peerRequest(preview.request, { operation: 'workspace.applyLayout', arguments: {
+    edit: preview.request.intent.arguments.edit, preview_token: preview.outcome.result.preview_token,
+  } });
+}
+
+async function applySaved(server, page, preview) {
+  const result = await submitLayout(server, applyRequest(preview));
+  expect(result.outcome.state).toBe('committed');
+  await page.reload();
+  await expect(page.locator('main[data-layout-theme]')).toBeVisible();
+  return result;
+}
+
+function postFromBrowser(page, server, request) {
+  return page.evaluate(async ({ capability, endpoint, request }) => {
+    const response = await fetch(endpoint, { method: 'POST', body: JSON.stringify(request),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + capability } });
+    return response.json();
+  }, { capability: server.capability, endpoint, request });
 }
 
 async function expectManualArrangement(page, chart) {
@@ -213,17 +242,12 @@ async function reviewControls(page, narrow = false) {
   await activate('Data sources');
   await expect(control(page, 'Leave sample')).toBeVisible();
   await page.keyboard.press('Escape');
-  await activate('Decision notes');
-  const notes = page.getByRole('dialog', { name: 'Decision notes' });
-  await keyboardActivate(notes, 'New decision note');
-  await notes.getByLabel('Decision date').fill('2026-01-03');
-  await notes.getByLabel('Thesis').fill('Synthetic layout accessibility check');
-  await notes.getByLabel('Choice').fill('Review the sample only');
-  await keyboardActivate(notes, 'Review decision note');
-  await expect(notes.getByRole('heading', { name: 'Save this decision note locally?' })).toBeVisible();
-  await keyboardActivate(notes, 'Cancel action');
-  await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-  await keyboardActivate(notes, 'Close decision notes');
+  await keyboardActivate(page, 'AI conversation');
+  const chat = page.getByRole('complementary', { name: 'AI conversation' });
+  await expect(chat.getByLabel('Question')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(chat).toBeHidden();
+  await expect(control(page, 'AI conversation')).toBeFocused();
 }
 
 test('previews a real named workspace, retains its linked and pinned panels, and reopens the profile', async ({ browser }, testInfo) => {
@@ -240,39 +264,23 @@ test('previews a real named workspace, retains its linked and pinned panels, and
         await keyboardActivate(page, 'Open offline sample');
         const chart = await observeSample(page, future);
         const before = await snapshot(server);
-        const trigger = control(page, 'Edit layout');
-        const cancelled = await openEditor(page);
-        await cancelled.getByLabel('Layout name').fill('Cancelled draft');
-        await cancelled.getByLabel('Pin comparison').press('Tab');
-        await expectWorkspacePrimaryFocus(control(cancelled, 'Preview layout'), 'dark');
-        await page.keyboard.press('Escape');
-        await expect(cancelled).toBeHidden();
-        await expect(trigger).toBeFocused();
+        await expect(control(page, 'Edit layout')).toHaveCount(0);
+        await reviewControls(page);
         await observeSample(page, future);
         expect(await snapshot(server)).toEqual(before);
-
-        const dialog = await openEditor(page);
-        await enterManualLayout(dialog, name);
-        const preview = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
-        await expect(control(page, 'Apply layout')).toBeFocused();
+        const preview = await prepare(server, { action: 'save', name, definition: expectedDefinition });
         expect(preview.request.scope.expected_workspace_revision).toBe(before.workspace.revision);
         expect(preview.request.intent.arguments.edit).toEqual({ action: 'save', name, definition: expectedDefinition });
         expect(preview.outcome).toMatchObject({ state: 'previewed', result: { layout: { name, definition: expectedDefinition } } });
         expect((await snapshot(server)).layouts).toEqual(before.layouts);
+        const accepted = await applySaved(server, page, preview);
         await expectManualArrangement(page, chart);
-        const accepted = await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
         expect(accepted.request.intent.arguments.preview_token).toBe(preview.outcome.result.preview_token);
         expect(accepted.outcome).toMatchObject({ state: 'committed', result: { name, definition: expectedDefinition },
           receipt: { undoable: true, committed_workspace_revision: before.workspace.revision + 1 } });
         await expect(control(page, 'Apply layout')).toHaveCount(0);
-        await expect(trigger).toBeFocused();
-
-        const reopened = await openEditor(page);
-        await reopened.getByLabel('Pin comparison').press('Tab');
-        await expectWorkspacePrimaryFocus(control(reopened, 'Preview layout'), 'light');
-        await keyboardActivate(reopened, 'Close');
-        await expect(reopened).toBeHidden();
-        await expect(trigger).toBeFocused();
+        await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+        await expect(control(page, 'Edit layout')).toHaveCount(0);
 
         const beforeHover = await snapshot(server);
         await chart.getByRole('img', { name: /^Candlestick and volume chart for / }).hover();
@@ -294,9 +302,7 @@ test('previews a real named workspace, retains its linked and pinned panels, and
         saved = await snapshot(server);
         expect(saved.layouts).toMatchObject({ active: { name, definition: expectedDefinition }, saved: [name] });
 
-        const edit = await openEditor(page);
-        await edit.getByLabel('Layout name').fill(recoveredName);
-        await operation(page, 'workspace.previewLayout', () => keyboardActivate(edit, 'Preview layout'));
+        const recovery = await prepare(server, { action: 'save', name: recoveredName, definition: expectedDefinition });
         const actual = Promise.withResolvers();
         let dropFirstApply = true;
         await page.route(`**${endpoint}`, async route => {
@@ -308,24 +314,24 @@ test('previews a real named workspace, retains its linked and pinned panels, and
           await route.abort('connectionreset');
           actual.resolve({ request, outcome: result?.outcome });
         });
-        await keyboardActivate(page, 'Apply layout');
-        await expect(page.getByRole('alert').filter({ hasText: 'The local layout could not be updated.' })).toBeVisible();
+        await expect(postFromBrowser(page, server, applyRequest(recovery))).rejects.toThrow(/Failed to fetch/);
         interrupted = await actual.promise;
         expect(interrupted.outcome).toMatchObject({ state: 'committed', result: { name: recoveredName } });
         expect(interrupted.request.scope.idempotency_key).not.toBe(accepted.request.scope.idempotency_key);
         const committedWithoutReply = await snapshot(server);
         expect(committedWithoutReply.workspace.revision).toBe(saved.workspace.revision + 1);
 
-        const clickedRetry = await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
-        expect(clickedRetry.request.scope).toEqual(interrupted.request.scope);
-        expect(clickedRetry.request.intent).toEqual(interrupted.request.intent);
-        expect(clickedRetry.request.request_id).not.toBe(interrupted.request.request_id);
-        expect(clickedRetry.request.message_id).not.toBe(interrupted.request.message_id);
-        expect(clickedRetry.outcome).toEqual(interrupted.outcome);
+        const retry = await submitLayout(server, { ...interrupted.request,
+          request_id: randomUUID(), message_id: randomUUID(), timestamp_ms: Date.now() });
+        expect(retry.request.scope).toEqual(interrupted.request.scope);
+        expect(retry.request.intent).toEqual(interrupted.request.intent);
+        expect(retry.request.request_id).not.toBe(interrupted.request.request_id);
+        expect(retry.request.message_id).not.toBe(interrupted.request.message_id);
+        expect(retry.outcome).toEqual(interrupted.outcome);
         await expect(control(page, 'Apply layout')).toHaveCount(0);
-        await expect(page.getByRole('status').filter({ hasText: `Layout ${recoveredName}` })).toBeVisible();
+        await expect(page.getByText(recoveredName, { exact: true })).toHaveCount(0);
         expect(await snapshot(server)).toEqual(committedWithoutReply);
-        await testInfo.attach('layout-apply-retry-response', { contentType: 'application/json', body: JSON.stringify(clickedRetry.response) });
+        await testInfo.attach('layout-apply-retry-response', { contentType: 'application/json', body: JSON.stringify(retry.response) });
       });
       await withBrowser(browser, server, async page => {
         await expect(page.getByText('No data source', { exact: true })).toBeVisible();
@@ -336,7 +342,8 @@ test('previews a real named workspace, retains its linked and pinned panels, and
     await withService(profile, async server => {
       expect(server.writerPid).not.toBe(firstWriter);
       await withBrowser(browser, server, async page => {
-        await expect(control(page, 'Edit layout')).toBeEnabled();
+        await expect(page.locator('main[data-layout-theme="light"]')).toBeVisible();
+        await expect(page.getByText(recoveredName, { exact: true })).toHaveCount(0);
         const restored = await snapshot(server);
         expect(restored.workspace.revision).toBe(saved.workspace.revision + 1);
         expect(restored.layouts).toMatchObject({ active: { name: recoveredName, definition: expectedDefinition }, saved: [name, recoveredName] });
@@ -345,12 +352,14 @@ test('previews a real named workspace, retains its linked and pinned panels, and
         expect(await snapshot(server)).toEqual(restored);
         const chart = await observeSample(page, stock, { defaultPalette: false });
         await expectManualArrangement(page, chart);
+        await expect(page.getByRole('region', { name: 'Pinned comparison' })).toContainText('Sample daily close');
         const screenshot = testInfo.outputPath('restored-workspace.png');
         await page.screenshot({ path: screenshot });
         await testInfo.attach('restored-workspace', { path: screenshot, contentType: 'image/png' });
         await page.setViewportSize({ width: 480, height: 740 });
         await keyboardActivate(page, 'More');
-        await expect(control(page, 'Edit layout')).toBeInViewport();
+        await expect(control(page, 'Edit layout')).toHaveCount(0);
+        await expect(control(page, 'Data sources')).toBeInViewport();
         await page.keyboard.press('Escape');
         await reviewControls(page, true);
         await testInfo.attach('reopened-layout', { contentType: 'application/json', body: JSON.stringify({
@@ -371,11 +380,6 @@ const tabbedDefinition = {
   ],
 };
 
-async function enterDefinition(dialog, name, definition) {
-  await dialog.getByLabel('Layout name').fill(name);
-  await keyboardActivate(dialog, 'Edit layout definition');
-  await dialog.getByRole('textbox', { name: 'Layout definition', exact: true }).fill(JSON.stringify(definition, null, 2));
-}
 
 function peerRequest(preview, intent, { target = preview.scope.target, expected = preview.scope.expected_workspace_revision } = {}) {
   return {
@@ -392,25 +396,23 @@ test('keeps chart and layout undo independent after restarting the same profile'
     operation_id: receipt.operation_id, committed_workspace_revision: receipt.committed_workspace_revision,
   });
 
-  async function saveLayout(page, name, revision) {
-    const dialog = await openEditor(page);
-    await enterDefinition(dialog, name, definition);
-    await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
-    const { outcome } = await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+  async function saveLayout(server, page, name, revision) {
+    const preview = await prepare(server, { action: 'save', name, definition });
+    const { outcome } = await applySaved(server, page, preview);
     expect(outcome).toMatchObject({ state: 'committed', result: { name, definition },
       receipt: { target: layout, committed_workspace_revision: revision, undoable: true } });
     await expect(control(page, 'Apply layout')).toHaveCount(0);
     return outcome.receipt;
   }
 
-  async function undoLayout(page, receipt, revision, timeframe) {
-    const dialog = await openEditor(page);
-    const { request, outcome } = await operation(page, 'workspace.undo', () => keyboardActivate(dialog, 'Undo layout'));
+  async function undoLayout(server, page, receipt, revision, timeframe) {
+    const { request, outcome } = await layoutRequest(server, { operation: 'workspace.undo',
+      arguments: { operation_id: receipt.operation_id } });
     expect(request.intent.arguments).toEqual({ operation_id: receipt.operation_id });
     expect(request.scope).toMatchObject({ target: layout, expected_workspace_revision: revision - 1, expected_selection_revision: 0 });
     expect(outcome).toMatchObject({ state: 'committed', result: { timeframe },
       receipt: { target: layout, committed_workspace_revision: revision, undoable: false } });
-    await expect(dialog).toBeHidden();
+    await expect(control(page, 'Undo layout')).toHaveCount(0);
   }
 
   await withProfile(async profile => {
@@ -424,8 +426,8 @@ test('keeps chart and layout undo independent after restarting the same profile'
         expect(change.outcome).toMatchObject({ state: 'committed', result: { timeframe: '5m' },
           receipt: { target: chart, committed_workspace_revision: 1, undoable: true } });
         chartReceipt = change.outcome.receipt;
-        const firstLayout = await saveLayout(page, 'First layout', 2);
-        await undoLayout(page, firstLayout, 3, '5m');
+        const firstLayout = await saveLayout(server, page, 'First layout', 2);
+        await undoLayout(server, page, firstLayout, 3, '5m');
         expect(await snapshot(server)).toMatchObject({ workspace: { revision: 3, timeframe: '5m' },
           layouts: { active: { name: null }, saved: [], undo: null } });
       });
@@ -439,7 +441,7 @@ test('keeps chart and layout undo independent after restarting the same profile'
         expect(restored).toMatchObject({ workspace: { revision: 3, timeframe: '5m' }, undo: candidate(chartReceipt),
           layouts: { active: { name: null }, undo: null }, selection_revision: 0 });
 
-        const pendingLayout = await saveLayout(page, 'Second layout', 4);
+        const pendingLayout = await saveLayout(server, page, 'Second layout', 4);
         const before = await snapshot(server);
         expect(before.undo).toEqual(candidate(chartReceipt));
         expect(before.layouts.undo).toEqual(candidate(pendingLayout));
@@ -452,7 +454,7 @@ test('keeps chart and layout undo independent after restarting the same profile'
         const after = await snapshot(server);
         expect(after).toMatchObject({ workspace: { revision: 5, timeframe: '1m' }, undo: null,
           layouts: { active: { name: 'Second layout', definition }, undo: candidate(pendingLayout) } });
-        await undoLayout(page, pendingLayout, 6, '1m');
+        await undoLayout(server, page, pendingLayout, 6, '1m');
         expect(await snapshot(server)).toMatchObject({ workspace: { revision: 6, timeframe: '1m' }, undo: null,
           layouts: { active: { name: null }, saved: [], undo: null }, selection_revision: 0 });
         await testInfo.attach('independent-undo', { contentType: 'application/json', body: JSON.stringify({
@@ -463,6 +465,29 @@ test('keeps chart and layout undo independent after restarting the same profile'
   });
 });
 
+test('a saved 240px watchlist still opens at 800px without a layout action', async ({ browser }) => {
+  await withProfile(profile => withService(profile, async server => {
+    const { layouts } = await snapshot(server);
+    const definition = { ...layouts.active.definition,
+      panels: layouts.active.definition.panels.map(item => item.dock === 'right' ? { ...item, size: 240 } : item) };
+    const preview = await prepare(server, { action: 'save', name: 'Narrow desk', definition });
+    const result = await submitLayout(server, applyRequest(preview));
+    expect(result.outcome.state).toBe('committed');
+    await withBrowser(browser, server, async page => {
+      await expect(page.locator('[data-layout-dock="right"]')).toHaveCSS('width', '240px');
+      await expect(page.getByText('Narrow desk', { exact: false })).toHaveCount(0);
+      await keyboardActivate(page, 'More');
+      await expect(control(page, 'Edit layout')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await keyboardActivate(page, 'Watchlist');
+      await expect(panel(page, 'watchlist')).toBeHidden();
+      await keyboardActivate(page, 'Watchlist');
+      await expect(panel(page, 'watchlist')).toBeVisible();
+      expect((await snapshot(server)).layouts.active.definition).toEqual(definition);
+    }, { setup: page => page.setViewportSize({ width: 800, height: 844 }) });
+  }));
+});
+
 test('rejects unsupported bindings and stale applies, then opens, resets and undoes named layouts', async ({ browser }, testInfo) => {
   const baseline = 'Side-by-side';
   const tabbed = 'Reading tabs';
@@ -471,10 +496,8 @@ test('rejects unsupported bindings and stale applies, then opens, resets and und
     await withBrowser(browser, server, async page => {
       await keyboardActivate(page, 'Open offline sample');
       await observeSample(page, future);
-      let dialog = await openEditor(page);
-      await enterManualLayout(dialog, baseline);
-      const accepted = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
-      await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+      const accepted = await prepare(server, { action: 'save', name: baseline, definition: expectedDefinition });
+      await applySaved(server, page, accepted);
       await expect(control(page, 'Apply layout')).toHaveCount(0);
       original = await snapshot(server);
 
@@ -494,31 +517,20 @@ test('rejects unsupported bindings and stale applies, then opens, resets and und
       expect((await send(server, unsupported)).outcome).toMatchObject({ state: 'failed', error: { code: 'UNSUPPORTED_CAPABILITY' } });
       expect((await snapshot(server)).layouts).toEqual(original.layouts);
 
-      dialog = await openEditor(page);
-      await enterDefinition(dialog, tabbed, tabbedDefinition);
-      const definitionField = dialog.getByRole('textbox', { name: 'Layout definition', exact: true });
-      await definitionField.fill('{');
-      await keyboardActivate(dialog, 'Preview layout');
-      await expect(dialog.getByRole('alert')).toHaveText('The layout definition must be valid JSON.');
-      await definitionField.fill(JSON.stringify(tabbedDefinition, null, 2));
-      const preview = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
+      const preview = await prepare(server, { action: 'save', name: tabbed, definition: tabbedDefinition });
       expect(preview.outcome).toMatchObject({ state: 'previewed', result: { layout: { name: tabbed, definition: tabbedDefinition } } });
       const concurrent = peerRequest(preview.request, { operation: 'chart.setTimeframe', arguments: { timeframe: '5m' } },
         { target: { kind: 'chart', object_id: 'main-chart' } });
       expect((await send(server, concurrent)).outcome).toMatchObject({ state: 'committed' });
-      const stale = await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+      const stale = await submitLayout(server, applyRequest(preview));
       expect(stale.outcome).toMatchObject({ state: 'failed', error: { code: 'STALE_CONTEXT' } });
-      await expect(page.getByRole('alert').filter({ hasText: /workspace changed|changed since/i })).toBeVisible();
-      await expect(control(page, 'Edit layout')).toBeEnabled();
+      await expect(control(page, 'Edit layout')).toHaveCount(0);
       expect((await snapshot(server)).layouts).toEqual(original.layouts);
     });
 
     await withBrowser(browser, server, async page => {
-      await expect(control(page, 'Edit layout')).toBeEnabled();
-      let dialog = await openEditor(page);
-      await enterDefinition(dialog, tabbed, tabbedDefinition);
-      await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
-      const committed = await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+      const preview = await prepare(server, { action: 'save', name: tabbed, definition: tabbedDefinition });
+      const committed = await applySaved(server, page, preview);
       expect(committed.outcome).toMatchObject({ state: 'committed', result: { name: tabbed, definition: tabbedDefinition } });
       await expect(control(page, 'Apply layout')).toHaveCount(0);
       const dock = page.locator('[data-layout-dock="right"]');
@@ -530,28 +542,25 @@ test('rejects unsupported bindings and stale applies, then opens, resets and und
       await expect(dock.getByRole('tab', { name: 'Watchlist', exact: true })).toBeFocused();
       await expect(dock.locator('[data-layout-panel="watchlist"]')).toBeVisible();
 
-      dialog = await openEditor(page);
-      const reset = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview default layout'));
+      const reset = await prepare(server, { action: 'reset' });
       expect(reset.request.intent.arguments.edit).toEqual({ action: 'reset' });
       expect(reset.outcome).toMatchObject({ state: 'previewed', result: { layout: { name: null } } });
-      await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+      await applySaved(server, page, reset);
       await expect(control(page, 'Apply layout')).toHaveCount(0);
       const resetState = await snapshot(server);
       expect(resetState.layouts).toMatchObject({ active: { name: null }, saved: [tabbed, baseline] });
 
-      dialog = await openEditor(page);
-      const undone = await operation(page, 'workspace.undo', () => keyboardActivate(dialog, 'Undo layout'));
+      const undone = await layoutRequest(server, { operation: 'workspace.undo',
+        arguments: { operation_id: resetState.layouts.undo.operation_id } });
+      await page.reload();
       expect(undone.outcome).toMatchObject({ state: 'committed', receipt: { undoable: false } });
       await expect(tabs).toHaveText(['Data window', 'Watchlist']);
       const undoState = await snapshot(server);
       expect(undoState.layouts).toMatchObject({ active: { name: tabbed, definition: tabbedDefinition }, undo: null });
 
-      if (!await editor(page).isVisible()) await openEditor(page);
-      dialog = editor(page);
-      await dialog.getByRole('combobox', { name: 'Saved layout', exact: true }).selectOption(baseline);
-      const open = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview saved layout'));
+      const open = await prepare(server, { action: 'open', name: baseline });
       expect(open.request.intent.arguments.edit).toEqual({ action: 'open', name: baseline });
-      await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+      await applySaved(server, page, open);
       await expect(control(page, 'Apply layout')).toHaveCount(0);
       const state = await snapshot(server);
       expect(state.layouts).toMatchObject({ active: { name: baseline, definition: expectedDefinition } });
@@ -567,17 +576,12 @@ test('reviews changed definitions and retires an apply after a real authorizatio
   const name = 'Edited desk';
   const definition = { ...expectedDefinition, pinned_instrument: null };
   await withProfile(profile => withService(profile, server => withBrowser(browser, server, async page => {
-    let dialog = await openEditor(page);
+
     const original = await snapshot(server);
-    await enterDefinition(dialog, 'First draft', original.layouts.active.definition);
-    const first = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
+    const first = await prepare(server, { action: 'save', name: 'First draft', definition: original.layouts.active.definition });
     expect(first.outcome).toMatchObject({ state: 'previewed', result: { layout: { name: 'First draft' } } });
 
-    await keyboardActivate(page, 'Edit preview');
-    await expect(dialog).toBeVisible();
-    await dialog.getByLabel('Layout name').fill(name);
-    await dialog.getByRole('textbox', { name: 'Layout definition', exact: true }).fill(JSON.stringify(definition, null, 2));
-    const changed = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
+    const changed = await prepare(server, { action: 'save', name, definition });
     expect(changed.outcome).toMatchObject({ state: 'previewed', result: { layout: { name, definition } } });
     expect(changed.outcome.result.preview_token).not.toBe(first.outcome.result.preview_token);
     expect(await snapshot(server)).toEqual(original);
@@ -593,21 +597,19 @@ test('reviews changed definitions and retires an apply after a real authorizatio
     });
     const [denied] = await Promise.all([
       page.waitForResponse(reply => new URL(reply.url()).pathname === endpoint && isApply(reply.request())),
-      keyboardActivate(page, 'Apply layout'),
+      postFromBrowser(page, server, applyRequest(changed)),
     ]);
     const denial = await denied.json();
     const rejected = denied.request().postDataJSON();
     expect(denied.status()).toBe(403);
     expect(denial).toMatchObject({ ok: false, error: { code: 'PERMISSION_DENIED' } });
     expect(rejected.intent.arguments.preview_token).toBe(changed.outcome.result.preview_token);
-    await expect(page.getByRole('alert').filter({ hasText: /layout action.*authorized/i })).toBeVisible();
+    await expect(control(page, 'Edit layout')).toHaveCount(0);
     await expect(control(page, 'Apply layout')).toHaveCount(0);
     expect(await snapshot(server)).toEqual(original);
 
-    dialog = await openEditor(page);
-    await enterDefinition(dialog, name, definition);
-    const reviewed = await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
-    const fresh = await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+    const reviewed = await prepare(server, { action: 'save', name, definition });
+    const fresh = await applySaved(server, page, reviewed);
     expect(fresh.request.scope.idempotency_key).not.toBe(rejected.scope.idempotency_key);
     expect(fresh.request.intent.arguments.preview_token).toBe(reviewed.outcome.result.preview_token);
     expect(fresh.outcome).toMatchObject({ state: 'committed', result: { name, definition },
@@ -710,12 +712,9 @@ test('reopens a frozen local source and retains the named layout through disconn
     await withService(profile, async server => {
       writers.push(server.writerPid);
       await withBrowser(browser, server, async page => {
-        await expect(control(page, 'Edit layout')).toBeEnabled();
-        const dialog = await openEditor(page);
+
         const definition = { ...tabbedDefinition, theme: 'dark', gain_color: '#43d4ac', loss_color: '#f17d85', pinned_instrument: null };
-        await enterDefinition(dialog, name, definition);
-        await operation(page, 'workspace.previewLayout', () => keyboardActivate(dialog, 'Preview layout'));
-        await operation(page, 'workspace.applyLayout', () => keyboardActivate(page, 'Apply layout'));
+        await applySaved(server, page, await prepare(server, { action: 'save', name, definition }));
         await expect(control(page, 'Apply layout')).toHaveCount(0);
 
         await keyboardActivate(page, 'Open published CSV');
@@ -749,9 +748,8 @@ test('reopens a frozen local source and retains the named layout through disconn
         const staleSelection = await send(server, { ...queued, request_id: randomUUID(), message_id: randomUUID() });
         expect(staleSelection.error.code).toBe('STALE_CONTEXT');
 
-        const arrangement = await openEditor(page);
-        await arrangement.getByLabel('Layout name').fill('Unapplied comparison');
-        await operation(page, 'workspace.previewLayout', () => keyboardActivate(arrangement, 'Preview layout'));
+        const unapplied = await prepare(server, { action: 'save', name: 'Unapplied comparison', definition });
+        expect(unapplied.outcome.state).toBe('previewed');
         const canvas = await chart.locator('.chart canvas').first().elementHandle();
         await expect.poll(() => canvas.evaluate(visibleCandleColumns)).not.toHaveLength(0);
         const previousPlot = await canvas.evaluate(visibleCandleColumns);
@@ -763,12 +761,12 @@ test('reopens a frozen local source and retains the named layout through disconn
         await keyboardActivate(open, 'Close');
         await expect(open).toBeHidden();
         await keyboardActivate(page, 'Data sources');
-        await expect(page.getByText('Unapplied comparison', { exact: true })).toBeVisible();
+        await expect(page.getByText('Unapplied comparison', { exact: true })).toHaveCount(0);
+        expect((await snapshot(server)).layouts).toEqual(beforeSelection.layouts);
         await expect(control(data, lastBar)).toHaveAttribute('aria-pressed', 'true');
         expect(await canvas.evaluate(element => element.isConnected)).toBe(true);
         await expect.poll(() => canvas.evaluate(visibleCandleColumns)).toEqual(previousPlot);
-        await keyboardActivate(page, 'Discard preview');
-        await expect(control(page, 'Edit layout')).toBeFocused();
+        await expect(control(page, 'Discard preview')).toHaveCount(0);
 
         const indicator = await showIndicators(page);
         const ready = page.waitForResponse(async response => {
@@ -802,10 +800,10 @@ test('reopens a frozen local source and retains the named layout through disconn
       await withBrowser(browser, server, async page => {
         await expect(page.getByText('Source unavailable', { exact: true })).toBeVisible();
         await expect(page.getByText(revision.revision_id, { exact: true })).toBeVisible();
-        await expect(page.getByText(name, { exact: true })).toBeVisible();
+        await expect(page.getByText(name, { exact: true })).toHaveCount(0);
         await expect(page.getByRole('region', { name: 'Price chart' }).locator('.chart canvas')).toHaveCount(0);
         await expect(page.getByText('Simulated', { exact: true })).toHaveCount(0);
-        await expect(control(page, 'Edit layout')).toBeEnabled();
+        await expect(panel(page, 'inspection')).toBeVisible();
         expect(disconnected).toBeGreaterThan(0);
         await expect(priceChart(page).getByRole('region', { name: 'Accepted indicators' })).toHaveCount(0);
         expect(await send(server, output())).toEqual(artifact);
@@ -837,10 +835,10 @@ test('reopens a frozen local source and retains the named layout through disconn
       await withBrowser(browser, server, async page => {
         await expect(page.getByText('Access revoked', { exact: true })).toBeVisible();
         await expect(page.getByText(revision.revision_id, { exact: true })).toBeVisible();
-        await expect(page.getByText(name, { exact: true })).toBeVisible();
+        await expect(page.getByText(name, { exact: true })).toHaveCount(0);
         await expect(page.getByRole('region', { name: 'Price chart' }).locator('.chart canvas')).toHaveCount(0);
         await expect(page.getByText('Simulated', { exact: true })).toHaveCount(0);
-        await expect(control(page, 'Edit layout')).toBeEnabled();
+        await expect(panel(page, 'inspection')).toBeVisible();
         const state = await snapshot(server);
         expect(state.layouts).toEqual(accepted.layouts);
         expect(state.workspace.revision).toBe(accepted.workspace.revision);

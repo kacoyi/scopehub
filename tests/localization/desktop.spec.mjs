@@ -125,7 +125,7 @@ test('updates the chart, an open panel and a draft without repeating market oper
   expect((await table.locator('tbody tr').first().locator('td').allTextContents()).slice(0, -1)).toEqual(rawValues.slice(0, -1));
   expect(await originalCanvas.evaluate(canvas => canvas.isConnected)).toBe(true);
 
-  await control(page, '询问 AI').click();
+  await control(page, 'AI 对话').click();
   const draft = 'Watchlist {symbol} · 我的判断 000731';
   const chat = page.getByRole('complementary', { name: 'AI 对话' });
   await expect(chat.getByText('未连接模型')).toBeVisible();

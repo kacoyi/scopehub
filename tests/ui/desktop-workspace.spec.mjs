@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { buildPreview, preAdmissionBusy, seedDisplayOnlyChart, seedPublishedChart, withProfile, withWorkspaceTransport } from './ai-workflow-fixture.mjs';
+import { buildPreview, preAdmissionBusy, seedDisplayOnlyChart, seedPublishedChart, withPeer, withProfile, withWorkspaceTransport } from './ai-workflow-fixture.mjs';
 import { startLocalImportBridge } from './local-import-bridge.mjs';
 import { control, leaveSample, openPanel } from './workspace-controls.mjs';
 import { decodeWorkspaceHttpReply } from '../../apps/desktop/ui/src/workspace-http-reply.ts';
@@ -323,16 +323,17 @@ function restoreSnapshot(id, status = 'available') {
   };
 }
 
-test('frozen access refresh waits for a held layout preview', async ({ page }) => {
+test('frozen access refresh waits for a held source change', async ({ page }) => {
   const id = randomUUID();
   const denyChart = Promise.withResolvers();
-  const layoutStarted = Promise.withResolvers();
-  const releaseLayout = Promise.withResolvers();
+  const sourceStarted = Promise.withResolvers();
+  const releaseSource = Promise.withResolvers();
   let snapshots = 0;
-  await nativeTransport(page, { optedIn: true }, async ({ operation, payload }) => {
-    if (operation === 'workspace.previewLayout') {
-      layoutStarted.resolve();
-      await releaseLayout.promise;
+  await nativeTransport(page, { optedIn: true }, async ({ payload }) => {
+    if (payload.type === 'workspace_source') {
+      expect(payload.source.kind).toBe('sample');
+      sourceStarted.resolve();
+      await releaseSource.promise;
       return { error: { code: 'INVALID_ARGUMENT' } };
     }
     if (payload.type === 'snapshot') return { result: restoreSnapshot(id, ++snapshots === 1 ? 'available' : 'revoked') };
@@ -342,22 +343,20 @@ test('frozen access refresh waits for a held layout preview', async ({ page }) =
   });
   try {
     await page.goto('/');
-    await control(page, 'Edit layout').click();
-    const dialog = page.getByRole('dialog', { name: 'Edit workspace layout' });
-    await control(dialog, 'Preview default layout').click();
-    await layoutStarted.promise;
+    await openPanel(page, 'Data sources');
+    await control(page, 'Open offline sample').click();
+    await sourceStarted.promise;
     denyChart.resolve();
     await expect(page.locator('.connection')).toHaveText('Source unavailable');
     await expect(page.getByText('The shared selection is unavailable.')).toBeVisible();
     expect(snapshots).toBe(1);
-    releaseLayout.resolve();
-    await control(dialog, 'Close').click();
+    releaseSource.resolve();
     await expect(page.getByText('Access to this published CSV was revoked.')).toBeVisible();
     expect(snapshots).toBe(2);
     await expect(page.getByText('The shared selection is unavailable.')).toBeVisible();
   } finally {
     denyChart.resolve();
-    releaseLayout.resolve();
+    releaseSource.resolve();
   }
 });
 
@@ -876,7 +875,7 @@ test('native text setup retries a held writer and sends only on explicit submiss
   try {
     await page.goto('/');
     await snapshotEntered.promise;
-    await control(page, 'Ask AI').click();
+    await control(page, 'AI conversation').click();
     // The captured Windows initial workspace snapshot took just over three seconds.
     await expect.poll(() => statusHeldSince === undefined ? 0 : performance.now() - statusHeldSince,
       { intervals: [50, 100], timeout: 3800 }).toBeGreaterThanOrEqual(3000);
@@ -2148,3 +2147,136 @@ for (const { name, heldOperation, deferWrite, holdOutput, loseApproval, rejectAp
     }
   });
 }
+
+nativeBridgeTest('one sidebar conversation follows the user between the chart and local CSV without sending file data',
+  async ({ localImportBridge: binary, page }, testInfo) => {
+    const temp = await mkdtemp(join(tmpdir(), 'scopehub-conversation-'));
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', entry => {
+      if (entry.type() === 'error' && !entry.location().url.endsWith('/favicon.ico')) errors.push(entry.text());
+    });
+    const bridge = startLocalImportBridge(binary, join(temp, 'app'), temp, { workspace: true });
+    try {
+      await writeFile(join(temp, 'synthetic.csv'), 'Date,Symbol,Close\n2026-02-03,LOCAL_ONLY,7319.125\n');
+      await page.exposeBinding('nativeInvoke', (_, command, args) => bridge.request(command, args));
+      await page.addInitScript(() => {
+        window.isTauri = true;
+        window.__SCOPEHUB_DESKTOP_WORKSPACE__ = window.__SCOPEHUB_DESKTOP_TEXT_MODEL__ = true;
+        window.__TAURI_INTERNALS__ = { async invoke(command, args) {
+          const reply = await window.nativeInvoke(command, args);
+          if (reply.error) throw reply.error;
+          return reply.result;
+        } };
+      });
+      await withPeer(async peer => {
+        await page.goto('/');
+        const ai = control(page.getByRole('navigation', { name: 'Workspace panels' }), 'AI conversation');
+        const chat = page.getByRole('complementary', { name: 'AI conversation' });
+        const question = chat.getByLabel('Question');
+        const csv = page.getByRole('region', { name: 'Local CSV import' });
+        const rows = csv.getByRole('table', { name: 'Raw CSV rows' });
+        await expect(page.locator('main[data-layout-theme]')).toBeVisible();
+        const icon = await ai.locator('svg').innerHTML();
+        const position = await ai.boundingBox();
+        await ai.click();
+        await expect(chat).toContainText('No model connected');
+        await question.fill('A typed question');
+        await ai.click();
+        await control(page, 'Choose local CSV folder').click();
+        await expect(csv).toBeVisible();
+        await csv.getByRole('combobox', { name: 'CSV file', exact: true }).selectOption({ label: 'synthetic.csv' });
+        await control(csv, 'Inspect raw rows').click();
+        await expect(rows).toContainText('LOCAL_ONLY');
+        expect(await ai.boundingBox()).toEqual(position);
+        for (const width of [1366, 800, 390]) {
+          await page.setViewportSize({ width, height: 844 });
+          await expect(control(page, 'AI conversation')).toHaveCount(1);
+          await expect(control(page, 'Ask AI')).toHaveCount(0);
+          expect(await ai.locator('svg').innerHTML()).toEqual(icon);
+          await expect(ai).toBeInViewport({ ratio: 1 });
+          await ai.click();
+          await expect(ai).toHaveAttribute('aria-pressed', 'true');
+          await expect(chat).toContainText('No model connected');
+          await expect(question).toHaveValue('A typed question');
+          await expect(question).toBeFocused();
+          await expect(rows).toContainText('7319.125');
+          await page.screenshot({ path: testInfo.outputPath('csv-' + width + '.png') });
+          const inspect = control(csv, 'Inspect raw rows');
+          await inspect.press('Escape');
+          await expect(inspect).toBeFocused();
+          await expect(chat).toBeVisible();
+          await expect(ai).toHaveAttribute('aria-pressed', 'true');
+          if (width === 390) await question.press('Escape');
+          else if (width === 800) await control(chat, 'Close panel').click();
+          else await ai.click();
+          await expect(chat).toBeHidden();
+          await expect(ai).toHaveAttribute('aria-pressed', 'false');
+          await expect(rows).toContainText('7319.125');
+        }
+        await page.setViewportSize({ width: 800, height: 844 });
+        await ai.click();
+        await control(chat, 'AI settings').click();
+        await chat.getByLabel('Server origin').fill(peer.origin);
+        await chat.getByLabel('Model', { exact: true }).fill('synthetic-peer:requested');
+        await control(chat, 'Review connection').click();
+        const review = page.getByRole('dialog', { name: 'Review model connection' });
+        await expect(review).toContainText('Chart data stays local.');
+        await control(review, 'Edit connection').click();
+        await chat.getByLabel('Allow the selected offline sample’s close prices and times').check();
+        await control(chat, 'Review connection').click();
+        await expect(review).toContainText('CSV data stays local.');
+        expect(peer.traffic).toEqual([]);
+        await control(review, 'Connect and enable').click();
+        await control(chat, 'Send').click();
+        await expect(chat).toContainText('Synthetic peer reply 1');
+        expect(peer.traffic.map(entry => entry.body)).toEqual([{
+          model: 'synthetic-peer:requested', messages: [{ role: 'user', content: 'A typed question' }], stream: false,
+        }]);
+        await ai.click();
+        await expect(rows).toContainText('7319.125');
+        await control(page, 'Back to chart').click();
+        await expect(csv).toBeHidden();
+        await ai.click();
+        await expect(chat).toContainText('Synthetic peer reply 1');
+        await expect(chat.getByRole('article')).toHaveCount(1);
+        await ai.click();
+
+        await control(page, 'Open offline sample').click();
+        await expect(page.locator('.history')).toHaveAttribute('data-instrument', 'SIM.CN.FUTURE.001');
+        await openPanel(page, 'Data window');
+        const bar = control(page, 'Select bar at 2024-01-02T13:00:00.000Z');
+        await bar.click();
+        await expect(bar).toHaveAttribute('aria-pressed', 'true');
+        await ai.click();
+        await expect(chat).toContainText('Selected chart ·');
+        await question.fill('What about this bar?');
+        await control(chat, 'Send').click();
+        await expect(chat).toContainText('Synthetic peer reply 2');
+        expect(peer.traffic[1].body.tools[0].function.name).toBe('read_selected_chart');
+        await ai.click();
+
+        await control(page, 'More').click();
+        await control(page, 'Data sources').click();
+        await control(page, 'Back to local CSV preview').click();
+        await expect(rows).toContainText('7319.125');
+        await ai.click();
+        await expect(chat.getByRole('article')).toHaveCount(2);
+        await expect(chat).toContainText('No chart selection for this turn.');
+        await question.fill('A follow-up from the file review');
+        await control(chat, 'Send').click();
+        await expect(chat).toContainText('Synthetic peer reply 3');
+        expect(peer.traffic).toHaveLength(3);
+        expect(peer.traffic[2].body).toEqual({ model: 'synthetic-peer:requested', stream: false, messages: [
+          { role: 'user', content: 'A typed question' }, { role: 'assistant', content: 'Synthetic peer reply 1' },
+          { role: 'user', content: 'A follow-up from the file review' },
+        ] });
+        await ai.click();
+        await expect(rows).toContainText('LOCAL_ONLY');
+        expect(errors).toEqual([]);
+      });
+    } finally {
+      await bridge.close();
+      await rm(temp, { recursive: true, force: true });
+    }
+  });

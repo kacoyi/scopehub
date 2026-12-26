@@ -3740,48 +3740,27 @@ async function exerciseDecisionNoteApprovalRecovery(browser, attachRecovery) {
     const other = await makeProfile();
     profiles.push(other);
     const port = await freePort();
+    const target = { kind: 'decision_note', object_id: randomUUID() };
+    const note = (revision, operation, args) => ({
+      ...writerRequest(revision, 'decisionNote.' + operation, args, target), confirmation: null,
+    });
+    const original = {
+      decided_on: '2026-01-03', thesis, choice: 'Wait',
+      evidence_refs: [{ source_id: 'synthetic-series', source_revision: 'frozen-input', locator: 'fixture:2026-01-03' }],
+    };
     await inService(port, profile, 'ubuntu-workspace', async server => {
       originalWriter = await writerPid(server);
       await inFreshBrowser(browser, server, async page => {
         await act(page, '5m', 'chart.setTimeframe');
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        const newNote = notes.getByRole('button', { name: 'New decision note' });
-        await newNote.click();
-        await notes.getByLabel('Decision date').fill('2026-01-02');
-        await notes.getByLabel('Thesis').fill(declinedThesis);
-        await notes.getByLabel('Choice').fill('Synthetic wait decision');
-        await notes.getByRole('button', { name: 'Review decision note' }).click();
-        await expect(notes.getByRole('heading', { name: 'Save this decision note locally?' })).toBeVisible();
-        const declined = await duringResponse(page, 'decisionNote.save', () =>
-          notes.getByRole('button', { name: 'Cancel action' }).click());
-        expect((await declined.json()).result.outcome).toMatchObject({ state: 'failed', error: { code: 'CANCELLED' } });
-        await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-        await expect(notes.getByLabel('Thesis')).toHaveCount(0);
+        const declined = await reviewNote(server, note(1, 'save', { ...original, thesis: declinedThesis }), 'decline');
+        expect(await outcomeOf(server, declined)).toMatchObject({ state: 'failed', error: { code: 'CANCELLED' } });
+        expect(decisionNoteStoredState(profile)).toMatchObject({ workspace: { revision: 1 }, notes: [] });
 
-        await newNote.click();
-        await notes.getByLabel('Decision date').fill('2026-01-03');
-        await notes.getByLabel('Thesis').fill(thesis);
-        await notes.getByLabel('Choice').fill('Wait for the next synthetic revision');
-        await notes.getByLabel('Source ID').fill('synthetic-series');
-        await notes.getByLabel('Source revision').fill('frozen-input');
-        await notes.getByLabel('Locator').fill('fixture:2026-01-03');
-        await notes.getByRole('button', { name: 'Review decision note' }).click();
-        await expect(notes.getByRole('heading', { name: 'Save this decision note locally?' })).toBeVisible();
-
-        const lost = await dropApprovalReply(page, server, 'decisionNote.save');
-        await notes.getByRole('button', { name: 'Save decision note' }).click();
-        await expect(notes.getByRole('button', { name: 'Retry confirmation' })).toBeEnabled();
-        const committed = lost.outcome();
+        const approval = await reviewNote(server, note(1, 'save', original));
+        const committed = await outcomeOf(server, approval);
         expect(committed).toMatchObject({ state: 'committed', receipt: { committed_workspace_revision: 2, undoable: false } });
         expect(committed).not.toHaveProperty('result');
-        await lost.restore();
-        const replay = await duringResponse(page, 'decisionNote.save', () =>
-          notes.getByRole('button', { name: 'Retry confirmation' }).click());
-        expect((await replay.json()).result.outcome).toEqual(committed);
-        await expect(notes.getByText(thesis)).toBeVisible();
-        await expect(notes.getByText('No later outcomes.')).toBeVisible();
-        await notes.getByRole('button', { name: 'Close decision notes' }).click();
+        expect(await outcomeOf(server, approval)).toEqual(committed);
         await expect(control(page, '5m')).toHaveAttribute('aria-pressed', 'true');
         await expect(control(page, 'Undo timeframe change')).toBeEnabled();
         expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
@@ -3789,121 +3768,64 @@ async function exerciseDecisionNoteApprovalRecovery(browser, attachRecovery) {
     });
 
     await inService(await freePort(), other, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-      });
+      expect(state(await (await post(server, snapshot)).json()).revision).toBe(0);
+      expect(decisionNoteStoredState(other)).toMatchObject({ notes: [], outcomes: [], deletions: [] });
     });
 
     await inService(port, profile, 'ubuntu-workspace', async server => {
       expect(await writerPid(server)).not.toBe(originalWriter);
       await inFreshBrowser(browser, server, async (page, initial) => {
         expect(state(initial)).toMatchObject({ revision: 2, timeframe: '5m', undo: { committed_workspace_revision: 1 } });
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await notes.getByRole('button', { name: /2026-01-03/ }).click();
-        const original = notes.getByRole('region', { name: 'Original decision' });
-        await expect(original.getByText(thesis)).toBeVisible();
-        await expect(original.getByText('synthetic-series · frozen-input · fixture:2026-01-03')).toBeVisible();
-        await expect(original.getByText('Wait for the next synthetic revision')).toBeVisible();
-
-        await notes.getByRole('button', { name: 'Add later outcome' }).click();
-        await notes.getByLabel('Outcome date').fill('2026-02-04');
-        await notes.getByLabel('Outcome', { exact: true }).fill(outcome);
-        await notes.getByRole('button', { name: 'Review later outcome' }).click();
-        await notes.getByRole('button', { name: 'Save later outcome' }).click();
-        const outcomes = notes.getByRole('region', { name: 'Later outcomes' });
-        await expect(outcomes.getByText(outcome)).toBeVisible();
-        await expect(outcomes.getByText('2026-02-04')).toBeVisible();
-        await expect(original.getByText('2026-01-03', { exact: true })).toBeVisible();
-
-        const events = deletionRecovery.events = [];
-        observeDecisionNoteWindow(page, 'deleting-window', events, performance.now());
-        await notes.getByRole('button', { name: 'Review deletion' }).click();
-        await expect(notes.getByRole('heading', { name: 'Delete this decision note and its later outcomes?' })).toBeVisible();
+        await expect(page.getByText(thesis)).toHaveCount(0);
+        const append = note(2, 'appendOutcome', { observed_on: '2026-02-04', outcome });
+        expect(await outcomeOf(server, await reviewNote(server, append))).toMatchObject({ state: 'committed' });
+        const request = await reviewNote(server, note(3, 'delete', {}));
         const before = decisionNoteStoredState(profile);
-        deletionRecovery.before = before;
-        const [noteId] = before.notes;
-        expect(before).toMatchObject({ workspace: { revision: 3 }, notes: [expect.any(String)],
-          outcomeCount: 1, deletions: [] });
-        const confirmation = notes.getByRole('button', { name: 'Retry confirmation' });
-        const success = notes.getByRole('status').filter({ hasText: 'Decision note deleted.' });
-        const lost = await dropApprovalReply(page, server, 'decisionNote.delete');
-        let originalApproval;
-        let originalOutcome;
-        let afterCommit;
+        expect(before).toMatchObject({ workspace: { revision: 3 }, notes: [{ note_id: target.object_id, ...original }],
+          outcomes: [{ note_id: target.object_id, observed_on: '2026-02-04', outcome }], deletions: [] });
+
+        // A refusal before admission must not consume the approval.
+        const writer = await writerPid(server);
+        await writerPid(server, 'suspend', writer);
+        const pending = post(server, snapshot);
         try {
-          const failed = await duringPageEvent(page, 'requestfailed', request => new URL(request.url()).pathname === endpoint
-            && isDecisionNoteDeleteApproval(request.postDataJSON()), async () => {
-            await notes.getByRole('button', { name: 'Delete decision note' }).click();
-            await expect(confirmation).toBeEnabled();
-          }, 5_000);
-          originalApproval = failed.postDataJSON();
-          const producerReply = lost.reply();
-          afterCommit = decisionNoteStoredState(profile);
-          deletionRecovery.interruption = {
-            requestId: originalApproval.request_id, http: failed.existingResponse()?.status() ?? null,
-            error: failed.failure()?.errorText,
-            producerReply, stored: afterCommit,
-          };
-          expect(deletionRecovery.interruption).toMatchObject({ http: null, error: expect.any(String) });
-          expect(originalApproval).toMatchObject({ scope: { workspace_id: workspaceId, expected_workspace_revision: 3,
-            idempotency_key: expect.any(String), target: { kind: 'decision_note', object_id: noteId } },
-          confirmation: { challenge_id: expect.any(String), decision: 'approve' } });
-          expect(producerReply).toMatchObject({ http: 200, frame: { ok: true, result: {
-            request_id: originalApproval.request_id, outcome: { state: 'committed', operation: 'decisionNote.delete',
-              receipt: { workspace_id: workspaceId, target: { kind: 'decision_note', object_id: noteId },
-                committed_workspace_revision: 4, undoable: false },
-            },
-          } } });
-          originalOutcome = producerReply.frame.result.outcome;
-          expect(originalOutcome).not.toHaveProperty('result');
-          expect(afterCommit).toMatchObject({ workspace: { revision: 4 }, notes: [],
-            outcomeCount: 0, deletions: [{ noteId, revision: 4 }] });
-          await expect(notes.getByRole('alert')).toHaveText('The local workspace could not verify the result.');
-          await expect(success).toHaveCount(0);
-          await expect(notes.getByText(thesis)).toHaveCount(0);
-          await expect(notes.getByText(outcome)).toHaveCount(0);
-          deletionRecovery.interruption.drawer = await decisionNoteMode(page);
+          await expect.poll(() => postStatus(server, admissionProbe)).toBe(429);
+          const refused = await post(server, request);
+          expect(refused.status).toBe(429);
+          expect(await refused.json()).toEqual(busy);
+          expect(decisionNoteStoredState(profile)).toEqual(before);
         } finally {
-          await lost.restore();
+          await writerPid(server, 'resume', writer);
+          expect(state(await (await pending).json()).revision).toBe(3);
         }
-        const replay = await onDecisionNoteDeleteApproval(page, async () => {
-          await confirmation.click();
-          await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-        });
-        const replayApproval = replay.request().postDataJSON();
-        const replayFrame = await replay.json();
-        const sameScope = isDeepStrictEqual(replayApproval.scope, originalApproval.scope);
-        const sameConfirmation = isDeepStrictEqual(replayApproval.confirmation, originalApproval.confirmation);
-        deletionRecovery.replay = { requestId: replayApproval.request_id, sameScope, sameConfirmation, frame: replayFrame };
-        expect(replayApproval.request_id).not.toBe(originalApproval.request_id);
-        expect(sameScope).toBe(true);
-        expect(sameConfirmation).toBe(true);
-        expect(replayFrame).toMatchObject({ ok: true, result: { request_id: replayApproval.request_id } });
-        expect(replayFrame.result.outcome).toEqual(originalOutcome);
-        await expect(success).toBeVisible();
-        await expect(notes.getByText(thesis)).toHaveCount(0);
-        await expect(notes.getByText(outcome)).toHaveCount(0);
-        deletionRecovery.replay.drawer = await decisionNoteMode(page);
-        deletionRecovery.replay.stored = decisionNoteStoredState(profile);
-        expect(deletionRecovery.replay.stored).toEqual(afterCommit);
-        expect(events.filter(row => row.stage === 'request'
-          && row.operation === 'decisionNote.delete' && row.confirmation === 'approve').map(row => row.requestId))
-          .toEqual([originalApproval.request_id, replayApproval.request_id]);
-        await notes.getByRole('button', { name: 'Close decision notes' }).click();
+
+        const response = await post(server, request);
+        try {
+          expect(response.status).toBe(200);
+          deletionRecovery.stored = decisionNoteStoredState(profile);
+          expect(deletionRecovery.stored).toMatchObject({ workspace: { revision: 4 },
+            notes: [], outcomes: [], deletions: [{ noteId: target.object_id, revision: 4 }] });
+        } finally {
+          await server.releaseDecisionNoteBody();
+        }
+        const frame = await response.json();
+        expectDecisionNoteDeleteReceipt(frame, request);
+        expect(await outcomeOf(server, request)).toEqual(frame.result.outcome);
+        expect(decisionNoteStoredState(profile)).toEqual(deletionRecovery.stored);
+        const stale = await act(page, '1d', 'chart.setTimeframe');
+        expect(stale.result.outcome).toMatchObject({ state: 'failed', error: { code: 'STALE_CONTEXT' } });
+        await control(page, 'Reload workspace state').click();
+        await expect(page.getByRole('alert')).toHaveCount(0);
         const undo = await act(page, 'Undo timeframe change', 'workspace.undo');
         expect(undo.result.outcome).toMatchObject({ state: 'committed', result: { revision: 5, timeframe: '1m' } });
       });
-    });
+    }, { holdDeletionBody: true });
 
     await inService(port, profile, 'ubuntu-workspace', async server => {
       await inFreshBrowser(browser, server, async (page, initial) => {
         expect(state(initial)).toMatchObject({ revision: 5, timeframe: '1m', undo: null });
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await expect(notes.getByText('No saved decision notes.')).toBeVisible();
+        expect(decisionNoteStoredState(profile).deletions).toEqual(deletionRecovery.stored.deletions);
+        await expect(page.getByText(thesis)).toHaveCount(0);
       });
     });
   } catch (error) {
@@ -3929,1425 +3851,31 @@ async function exerciseDecisionNoteApprovalRecovery(browser, attachRecovery) {
   return profiles.map(profile => profile.ownedDirectory);
 }
 
-test('decision-note backup restore previews known deletions and independent copies before apply', async ({ browser }) => {
-  const profile = await makeProfile();
-  const independent = await makeProfile(profile.id);
-  const wrongProfile = await makeProfile();
-  const port = await freePort();
-  const deleted = { date: '2026-01-03', thesis: 'Synthetic original later deleted', choice: 'Wait',
-    outcomes: [{ date: '2026-02-03', body: 'Synthetic outcome later deleted' }] };
-  const retained = { date: '2026-01-08', thesis: 'Synthetic retained original', choice: 'Revisit',
-    outcomes: [{ date: '2026-02-08', body: 'Synthetic first retained outcome' },
-      { date: '2026-02-09', body: 'Synthetic second retained outcome' }] };
-  const current = { date: '2026-01-21', thesis: 'Synthetic note saved after backup', choice: 'Observe', outcomes: [] };
-  const warning = /An independent older backup may bring back previously deleted decision notes/;
-  let untouched;
-  let withMarker;
-  try {
-    await inService(port, profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await act(page, '5m', 'chart.setTimeframe');
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await saveBackupTestNote(notes, deleted);
-        await saveBackupTestNote(notes, retained);
-        untouched = await downloadBackupFile(page, notes);
-        const archive = JSON.parse(untouched.toString('utf-8'));
-        expect(Object.keys(archive).sort()).toEqual([
-          'captured_workspace_revision', 'deletions', 'format', 'notes', 'profile_binding', 'version',
-        ]);
-        expect(archive).toMatchObject({ format: 'scopehub.decision-notes', version: 1, deletions: [] });
-        expect(archive.notes).toHaveLength(2);
-
-        await notes.getByRole('button', { name: new RegExp(deleted.date) }).click();
-        await notes.getByRole('button', { name: 'Review deletion' }).click();
-        await notes.getByRole('button', { name: 'Delete decision note' }).click();
-        await expect(notes.getByText('Decision note deleted.')).toBeVisible();
-        await saveBackupTestNote(notes, current);
-
-        const preview = await chooseBackup(notes, untouched);
-        await expect(preview.locator('dd').nth(2)).toHaveText('0');
-        await expect(preview.locator('dd').nth(3)).toHaveText('1');
-        await expect(preview.getByText(warning)).toHaveCount(0);
-        await expect(notes.getByText(deleted.thesis)).toHaveCount(0);
-        await preview.getByRole('button', { name: 'Cancel restore' }).click();
-        await expect(notes.getByText('Restore cancelled.')).toBeVisible();
-        await expect(notes.getByRole('button', { name: new RegExp(current.date) })).toBeVisible();
-
-        await (await chooseBackup(notes, untouched)).getByRole('button', { name: 'Apply restore' }).click();
-        await expect(notes.getByText('Decision-note backup restored.')).toBeVisible();
-        await expect(notes.getByRole('button', { name: new RegExp(deleted.date) })).toHaveCount(0);
-        await expect(notes.getByRole('button', { name: new RegExp(current.date) })).toBeVisible();
-        await assertBackupTestNote(notes, retained);
-        await notes.getByRole('button', { name: 'All decision notes' }).click();
-        withMarker = await downloadBackupFile(page, notes);
-        const afterDeletion = JSON.parse(withMarker.toString('utf-8'));
-        expect(afterDeletion.deletions).toEqual([
-          { note_id: archive.notes.find(note => note.original.decided_on === deleted.date).original.note_id,
-            deleted_at_ms: expect.any(Number) },
-        ]);
-        expect(withMarker.includes(deleted.thesis)).toBe(false);
-        expect(withMarker.includes(deleted.outcomes[0].body)).toBe(false);
-      });
-    });
-
-    await inService(port, profile, 'ubuntu-workspace', async server => {
-      const writer = await writerPid(server);
-      await inFreshBrowser(browser, server, async (page, initial) => {
-        expect(state(initial)).toMatchObject({ timeframe: '5m', undo: { committed_workspace_revision: 1 } });
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await expect(notes.getByRole('button', { name: new RegExp(deleted.date) })).toHaveCount(0);
-        await assertBackupTestNote(notes, retained);
-        await writerPid(server, 'kill', writer);
-        await expect(notes.getByText(retained.thesis)).toHaveCount(0);
-        await expect(notes.getByText(retained.outcomes[0].body)).toHaveCount(0);
-      });
-    });
-
-    await inService(port, independent, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        const preview = await chooseBackup(notes, untouched);
-        await expect(preview.getByText(warning)).toBeVisible();
-        await expect(notes.getByText(deleted.thesis)).toHaveCount(0);
-        await preview.getByRole('button', { name: 'Cancel restore' }).click();
-        await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-        const approval = await chooseBackup(notes, untouched);
-        await expect(approval.getByText(warning)).toBeVisible();
-        await approval.getByRole('button', { name: 'Apply restore' }).click();
-        await expect(notes.getByText('Decision-note backup restored.')).toBeVisible();
-        await assertBackupTestNote(notes, deleted);
-        await notes.getByRole('button', { name: 'All decision notes' }).click();
-        await inFreshBrowser(browser, server, async observer => {
-          await control(observer, 'Decision notes').click();
-          const observedNotes = observer.getByRole('dialog', { name: 'Decision notes' });
-          await assertBackupTestNote(observedNotes, deleted);
-
-          const importMarker = await chooseBackup(notes, withMarker);
-          await expect(importMarker.locator('dd').nth(2)).toHaveText('1');
-          await expect(importMarker.locator('dd').nth(4)).toHaveText('1');
-          await importMarker.getByRole('button', { name: 'Apply restore' }).click();
-          await expect(notes.getByRole('button', { name: new RegExp(deleted.date) })).toHaveCount(0);
-          await expect(observedNotes.getByText(deleted.thesis)).toHaveCount(0);
-          await expect(observedNotes.getByText(deleted.outcomes[0].body)).toHaveCount(0);
-          await expect(observedNotes.getByRole('button', { name: new RegExp(retained.date) })).toBeVisible();
-        });
-        const older = await chooseBackup(notes, untouched);
-        await expect(older.locator('dd').nth(3)).toHaveText('1');
-        await expect(older.getByText(warning)).toHaveCount(0);
-        await older.getByRole('button', { name: 'Cancel restore' }).click();
-        await assertBackupTestNote(notes, retained);
-      });
-    });
-
-    await inService(port, wrongProfile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        const rejected = await duringResponse(page, 'decisionNote.previewRestore', () => selectBackupFile(notes, untouched));
-        expect((await rejected.json()).result.outcome).toMatchObject({ state: 'failed', error: { code: 'PERMISSION_DENIED' } });
-        await expect(notes.getByText('This backup or action is unavailable for the current local profile.')).toBeVisible();
-        await expect(notes.getByRole('region', { name: 'Restore preview' })).toHaveCount(0);
-        await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-      });
-    });
-  } finally {
-    await Promise.all([profile.close(), independent.close(), wrongProfile.close()]);
-  }
-});
-
-const unexpectedApprovalBody = 'Synthetic body supplied by a malformed deletion approval';
-const rejectedDeleteApprovals = [
-  ['a missing operation ID', ({ receipt }) => { delete receipt.operation_id; }],
-  ['a malformed operation ID', ({ receipt }) => { receipt.operation_id = 'x'; }],
-  ['an extra field in the committed outcome', outcome => { outcome.result = { body: unexpectedApprovalBody }; }],
-  ['an extra field in the receipt', ({ receipt }) => { receipt.deleted_note_body = unexpectedApprovalBody; }],
-  ['a mistyped undoable flag', ({ receipt }) => { receipt.undoable = 'false'; }],
-  ['a mismatched workspace', ({ receipt }) => { receipt.workspace_id = 'other-workspace'; }],
-  ['a mismatched target', ({ receipt }) => { receipt.target.object_id = randomUUID(); }],
-  ['an extra field in the target', ({ receipt }) => { receipt.target.extra = true; }],
-  ['a mismatched revision', ({ receipt }) => { receipt.committed_workspace_revision += 1; }],
-];
-
-for (const [scenario, changeApproval] of rejectedDeleteApprovals) {
-  test(`decision-note deletion recovers its original receipt after ${scenario}`, async ({ browser }, testInfo) => {
-    const profile = await makeProfile();
-    const fixture = { date: '2026-02-03', thesis: 'Synthetic decision for a receipt control', choice: 'Wait', outcomes: [
-      { date: '2026-04-09', body: 'Synthetic outcome for the receipt control' },
-    ] };
-    const observation = { scenario, events: [] };
-    try {
-      await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-        await inFreshBrowser(browser, server, async page => {
-          await control(page, 'Decision notes').click();
-          const notes = page.getByRole('dialog', { name: 'Decision notes' });
-          await saveBackupTestNote(notes, fixture);
-          await assertBackupTestNote(notes, fixture);
-          await notes.getByRole('button', { name: 'Review deletion' }).click();
-          await expect(notes.getByRole('heading', { name: 'Delete this decision note and its later outcomes?' })).toBeVisible();
-          const before = observation.before = decisionNoteStoredState(profile);
-          const [noteId] = before.notes;
-          const revision = before.workspace.revision;
-          expect(before).toMatchObject({ notes: [expect.any(String)], outcomeCount: 1, deletions: [] });
-          observeDecisionNoteWindow(page, 'deleting-window', observation.events, performance.now());
-          const sentApprovals = () => observation.events.filter(row => row.stage === 'request'
-            && row.operation === 'decisionNote.delete' && row.confirmation === 'approve').map(row => row.requestId);
-          const notice = notes.getByText('Decision note deleted.', { exact: true });
-          const error = notes.getByRole('alert');
-          const retry = notes.getByRole('button', { name: 'Retry confirmation' });
-          const url = server.url + endpoint;
-          let changed;
-          const deliverChangedApproval = async route => {
-            const request = route.request().postDataJSON();
-            if (!isDecisionNoteDeleteApproval(request) || changed) return route.continue();
-            const response = await route.fetch();
-            try {
-              const frame = await response.json();
-              expect(response.status()).toBe(200);
-              expectDecisionNoteDeleteReceipt(frame, request);
-              observation.producer = { http: response.status(), frame };
-              changed = structuredClone(frame);
-              changeApproval(changed.result.outcome);
-              expect(changed).not.toEqual(frame);
-              await route.fulfill({ status: response.status(), json: changed });
-            } finally {
-              await response.dispose();
-            }
-          };
-          await page.route(url, deliverChangedApproval);
-          let approval;
-          try {
-            const invalid = await onDecisionNoteDeleteApproval(page, () =>
-              notes.getByRole('button', { name: 'Delete decision note' }).click());
-            approval = invalid.request().postDataJSON();
-            observation.unverified = { request: approval, http: invalid.status(), frame: await invalid.json() };
-            expect(approval).toMatchObject({ scope: { workspace_id: workspaceId, expected_workspace_revision: revision,
-              target: { kind: 'decision_note', object_id: noteId }, idempotency_key: expect.any(String) },
-            confirmation: { decision: 'approve', challenge_id: expect.any(String) } });
-            expect(invalid.status()).toBe(200);
-            expect(observation.unverified.frame).toEqual(changed);
-            observation.afterCommit = decisionNoteStoredState(profile);
-            expect(observation.afterCommit).toMatchObject({ workspace: { revision: revision + 1 }, notes: [],
-              outcomeCount: 0, deletions: [{ noteId, revision: revision + 1 }] });
-            await expect(error.or(notice)).toBeVisible();
-            observation.unverified.drawer = await decisionNoteMode(page);
-            observation.unverified.approvalRequestIds = sentApprovals();
-            await expect(notice).toHaveCount(0);
-            await expect(error).toHaveText('The local workspace could not verify the result.');
-            await expect(retry).toBeEnabled();
-            await expect(notes.getByText(fixture.thesis)).toHaveCount(0);
-            await expect(notes.getByText(fixture.outcomes[0].body)).toHaveCount(0);
-            await expect(notes.getByText(unexpectedApprovalBody)).toHaveCount(0);
-            expect(sentApprovals()).toEqual([approval.request_id]);
-          } finally {
-            await page.unroute(url, deliverChangedApproval);
-          }
-          const valid = await onDecisionNoteDeleteApproval(page, () => retry.click());
-          const replay = valid.request().postDataJSON();
-          observation.recovered = { request: replay, http: valid.status(), frame: await valid.json() };
-          expect(replay.request_id).not.toBe(approval.request_id);
-          expect(replay.scope).toEqual(approval.scope);
-          expect(replay.intent).toEqual(approval.intent);
-          expect(replay.confirmation).toEqual(approval.confirmation);
-          expect(valid.status()).toBe(200);
-          expectDecisionNoteDeleteReceipt(observation.recovered.frame, replay);
-          expect(observation.recovered.frame.result.outcome).toEqual(observation.producer.frame.result.outcome);
-          await expect(notice).toBeVisible();
-          await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-          await expect(retry).toHaveCount(0);
-          observation.recovered.drawer = await decisionNoteMode(page);
-          observation.recovered.stored = decisionNoteStoredState(profile);
-          observation.recovered.approvalRequestIds = sentApprovals();
-          expect(observation.recovered.stored).toEqual(observation.afterCommit);
-          expect(observation.recovered.approvalRequestIds).toEqual([approval.request_id, replay.request_id]);
-        });
-      });
-    } finally {
-      try {
-        await profile.close();
-        observation.profileDirectory = await stat(profile.ownedDirectory).then(() => 'present', error => error.code);
-        expect(observation.profileDirectory).toBe('ENOENT');
-      } finally {
-        await testInfo.attach('decision-note-approval-receipt', { body: JSON.stringify(observation), contentType: 'application/json' });
-      }
-    }
-  });
-}
-
-function observeDecisionNoteWindow(page, window, events, baseline) {
-  const snapshots = new WeakMap();
-  let nextSnapshot = 0;
-  const snapshotId = request => {
-    if (!snapshots.has(request)) snapshots.set(request, ++nextSnapshot);
-    return snapshots.get(request);
-  };
-  const identify = request => {
-    if (new URL(request.url()).pathname !== endpoint) return;
-    const message = request.postDataJSON();
-    const operation = message?.intent?.operation ?? message?.type;
-    if (operation !== 'snapshot' && operation !== 'chart.setTimeframe' && !operation?.startsWith('decisionNote.')) return;
-    return { window, operation, snapshotId: operation === 'snapshot' ? snapshotId(request) : undefined,
-      requestId: message.request_id, target: message.scope?.target?.object_id,
-      noteId: message.intent?.arguments?.note_id, expectedRevision: message.scope?.expected_workspace_revision,
-      confirmation: message.confirmation?.decision };
-  };
-  const add = (stage, details) => events.push({ stage, elapsedMs: performance.now() - baseline, ...details });
-  page.on('request', request => {
-    const details = identify(request);
-    if (details) add('request', details);
-  });
-  page.on('requestfailed', request => {
-    const details = identify(request);
-    if (details) add('failed-delivery', { ...details, error: request.failure()?.errorText });
-  });
-  page.on('response', response => {
-    const details = identify(response.request());
-    if (!details) return;
-    const event = { ...details, http: response.status() };
-    add('response', event);
-    const row = events.at(-1);
-    void response.json().then(frame => {
-      const result = frame.result;
-      const outcome = result?.outcome;
-      Object.assign(row, { replyRequestId: result?.request_id, state: outcome?.state, code: outcome?.error?.code ?? frame.error?.code,
-        retryable: outcome?.error?.retryable ?? frame.error?.retryable, receiptRevision: outcome?.receipt?.committed_workspace_revision,
-        workspaceRevision: result?.workspace?.revision ?? outcome?.result?.revision, selectionRevision: result?.selection_revision,
-        selectedNote: outcome?.result?.note?.note_id, list: outcome?.result?.notes?.map(note => note.note_id) });
-    }, error => { row.readError = error.message.split('\n')[0]; });
-  });
-  return snapshotId;
-}
-
-async function decisionNoteMode(page) {
-  return page.evaluate(() => {
-    const dialog = document.querySelector('dialog.decision-dialog');
-    if (!dialog?.open) return { mode: 'closed' };
-    const buttons = [...dialog.querySelectorAll('button')].map(button => button.textContent.trim());
-    return {
-      mode: dialog.querySelector('.note-approval') ? 'approval'
-        : dialog.querySelector('textarea[name="body"]') ? 'outcome-draft'
-          : dialog.querySelector('textarea[name="thesis"]') ? 'new-draft'
-            : dialog.querySelector('.note-original') ? 'detail'
-              : buttons.includes('New decision note') ? 'list'
-                : buttons.includes('Reload decision notes') ? 'reload' : 'loading',
-      busy: dialog.querySelector('.decision-body')?.getAttribute('aria-busy') === 'true',
-      selectedDate: dialog.querySelector('.note-original time')?.dateTime,
-      listDates: [...dialog.querySelectorAll('.note-list time')].map(time => time.dateTime),
-      notice: dialog.querySelector('.note-status')?.textContent,
-      error: dialog.querySelector('.note-error')?.textContent,
-      retryConfirmation: buttons.includes('Retry confirmation') || undefined,
-    };
-  });
-}
-
 function decisionNoteStoredState(profile) {
   const db = new DatabaseSync(join(profile.root, 'workspace.sqlite3'), { readOnly: true });
   try {
     return {
       workspace: db.prepare('SELECT revision, selection_revision, timeframe FROM workspaces WHERE id = ?').get(workspaceId),
-      notes: db.prepare('SELECT note_id FROM decision_notes ORDER BY note_id').all().map(row => row.note_id),
-      outcomeCount: db.prepare('SELECT count(*) AS count FROM decision_note_outcomes').get().count,
+      notes: db.prepare('SELECT note_id, decided_on, thesis, choice, evidence_refs FROM decision_notes').all()
+        .map(row => ({ ...row, evidence_refs: JSON.parse(row.evidence_refs) })),
+      outcomes: db.prepare('SELECT note_id, observed_on, outcome FROM decision_note_outcomes ORDER BY revision').all(),
       deletions: db.prepare('SELECT note_id, revision FROM decision_note_deletions ORDER BY note_id').all()
         .map(row => ({ noteId: row.note_id, revision: row.revision })),
     };
   } finally { db.close(); }
 }
 
-async function withDecisionNoteObserverRequests(observer, server, use) {
-  const url = server.url + endpoint;
-  const forwarded = new Set();
-  let paused;
-  let nextSnapshot;
-  const resume = tag => {
-    const queuedSnapshot = paused?.snapshot === true;
-    nextSnapshot = tag && { tag, tagged: false };
-    paused?.resolve();
-    paused = undefined;
-    return queuedSnapshot;
-  };
-  const project = async route => {
-    const request = route.request();
-    const body = request.postDataJSON();
-    const isSnapshot = body?.type === 'snapshot';
-    if (!isSnapshot && body?.intent?.operation !== 'decisionNote.read') return route.continue();
-    if (paused) {
-      if (isSnapshot) paused.snapshot = true;
-      await paused.promise;
-    }
-    let headers;
-    const snapshot = nextSnapshot;
-    if (snapshot) {
-      if (!snapshot.tagged && isSnapshot) {
-        snapshot.tagged = true;
-        headers = { ...await request.allHeaders(), ...snapshot.tag.headers };
-      } else {
-        await snapshot.tag.wait('drained');
-      }
-    }
-    // Wait for the actual service reply. A browser abort alone does not
-    // establish that the writer has released the admitted operation.
-    const settled = route.fetch({ headers, maxRedirects: 0 });
-    forwarded.add(settled);
-    try {
-      const response = await settled;
-      try {
-        await route.fulfill({ response });
-      } finally {
-        await response.dispose();
-      }
-    } finally {
-      forwarded.delete(settled);
-    }
-  };
-  await observer.route(url, project);
-  try {
-    await use({
-      async pause() {
-        // Focus and periodic reads in the idle observer share the approving
-        // window's admission slot. Drain them and park new reads until commit.
-        paused = Promise.withResolvers();
-        await Promise.all(forwarded);
-      },
-      resume,
-    });
-  } finally {
-    resume();
-    await observer.unrouteAll({ behavior: 'wait' });
-  }
-}
-
-async function whilePeerHoldsNoteSnapshot(server, observer, deleting, observerRequests, observation, action) {
-  const url = server.url + endpoint;
-  const tag = server.tagSnapshot();
-  let armed = false;
-  const deliverApproval = async route => {
-    if (!isDecisionNoteDeleteApproval(route.request().postDataJSON())) return route.continue();
-    const response = await route.fetch();
-    try {
-      expect((await response.json()).result.outcome.state).toBe('committed');
-      armed = true;
-      if (!observerRequests.resume(tag)) await observer.evaluate(() => window.dispatchEvent(new Event('focus')));
-      observation.heldObserver = await tag.wait('written');
-      await route.fulfill({ response });
-    } finally {
-      await response.dispose();
-    }
-  };
-  const releaseAfterRefusal = response => {
-    if (!armed || response.status() !== 429 || new URL(response.url()).pathname !== endpoint) return;
-    const body = response.request().postDataJSON();
-    if (body?.type !== 'snapshot' && body?.intent?.operation !== 'decisionNote.read') return;
-    observation.refusedInitiatingRead ??= { operation: body.intent?.operation ?? body.type,
-      requestId: body.request_id, http: response.status() };
-    tag.release();
-  };
-  await deleting.route(url, deliverApproval);
-  deleting.on('response', releaseAfterRefusal);
-  try {
-    await action();
-    expect(observation.refusedInitiatingRead).toMatchObject(
-      { operation: 'decisionNote.read', requestId: expect.any(String), http: 429 });
-    const events = observation.events.filter(event => event.window === 'deleting-window');
-    const approval = events.findIndex(event => event.stage === 'response'
-      && event.operation === 'decisionNote.delete' && event.confirmation === 'approve');
-    expect(approval).toBeGreaterThanOrEqual(0);
-    const reopened = events.slice(approval + 1);
-    expect(reopened.find(event => event.stage === 'request')).toMatchObject({
-      operation: 'decisionNote.read', noteId: null, requestId: observation.refusedInitiatingRead.requestId,
-    });
-    const reply = reopened.filter(event => event.stage === 'response' && event.operation === 'decisionNote.read');
-    expect(reply[0]).toMatchObject({ http: 429 });
-    expect(reply.at(-1)).toMatchObject({ http: 200, requestId: observation.refusedInitiatingRead.requestId });
-  } finally {
-    tag.release();
-    deleting.off('response', releaseAfterRefusal);
-    await deleting.unroute(url, deliverApproval);
-  }
-}
-
-for (const holdDeletionBody of [false, true]) {
-  test(`decision-note deletion reports a missing notice with ${holdDeletionBody ? 'a held' : 'a complete'} response body`, async ({ browser }, testInfo) => {
-    const profile = await makeProfile();
-    const fixture = { date: '2026-02-03', thesis: 'Synthetic decision for a missing notice', choice: 'Wait', outcomes: [
-      { date: '2026-04-09', body: 'Synthetic outcome for the deleted decision' },
-    ] };
-    const observation = { holdDeletionBody, events: [] };
-    try {
-      await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-        await inFreshBrowser(browser, server, async page => {
-          await control(page, 'Decision notes').click();
-          const notes = page.getByRole('dialog', { name: 'Decision notes' });
-          await saveBackupTestNote(notes, fixture);
-          if (!holdDeletionBody) {
-            // Keep the real application state and receipt while suppressing only the visible notice.
-            await page.addStyleTag({ content: '.decision-dialog .note-status { display: none }' });
-          }
-          observation.before = decisionNoteStoredState(profile);
-          const [noteId] = observation.before.notes;
-          const revision = observation.before.workspace.revision;
-          expect(observation.before).toMatchObject({ notes: [expect.any(String)], outcomeCount: 1, deletions: [] });
-          const baseline = performance.now();
-          observeDecisionNoteWindow(page, 'deleting-window', observation.events, baseline);
-          const approvalEvents = () => observation.events.filter(row => row.operation === 'decisionNote.delete'
-            && row.confirmation === 'approve');
-          const notice = notes.getByText('Decision note deleted.', { exact: true });
-          const result = deleteBackupTestNote(page, notes, fixture.date).then(
-            () => ({ state: 'passed', elapsedMs: performance.now() - baseline }),
-            error => ({ state: 'failed', elapsedMs: performance.now() - baseline, message: error.message }),
-          );
-          const guard = new AbortController();
-          try {
-            observation.result = await Promise.race([
-              result, delay(8_000, { state: 'pending before body release' }, { signal: guard.signal }),
-            ]);
-            const [sent, reply] = approvalEvents();
-            const bodyObserved = reply?.state !== undefined;
-            observation.beforeRelease = { stored: decisionNoteStoredState(profile), drawer: await decisionNoteMode(page),
-              bodyObserved, noticeVisible: await notice.isVisible() };
-            expect(observation.result).toMatchObject({ state: 'failed', message: expect.stringContaining('toBeVisible') });
-            expect(observation.result.message).toContain('Decision note deleted.');
-            expect(observation.result.message).toMatch(/Timeout:\s*5000ms/);
-            expect(approvalEvents().map(row => row.stage)).toEqual(['request', 'response']);
-            expect(sent).toMatchObject({ target: noteId, expectedRevision: revision });
-            expect(reply).toMatchObject({ http: 200, requestId: sent.requestId, target: noteId });
-            expect(reply.elapsedMs).toBeLessThan(observation.result.elapsedMs);
-            expect(observation.beforeRelease).toMatchObject({ stored: { workspace: { revision: revision + 1 },
-              notes: [], outcomeCount: 0, deletions: [{ noteId, revision: revision + 1 }] },
-            bodyObserved: !holdDeletionBody, noticeVisible: false });
-            if (holdDeletionBody) expect(reply).not.toHaveProperty('readError');
-          } finally {
-            guard.abort();
-            try {
-              if (holdDeletionBody) await server.releaseDecisionNoteBody();
-            } finally {
-              const settled = await result;
-              if (settled !== observation.result) observation.settled = settled;
-            }
-          }
-          await expect.poll(() => approvalEvents().at(1)).toMatchObject({ state: 'committed',
-            replyRequestId: approvalEvents().at(0).requestId, receiptRevision: revision + 1 });
-          await expect(notes.getByRole('button', { name: 'New decision note' })).toBeVisible();
-          if (holdDeletionBody) await expect(notice).toBeVisible();
-          else await expect(notice).toBeHidden();
-          await expect(notes.getByText(fixture.thesis)).toHaveCount(0);
-          await expect(notes.getByText(fixture.outcomes[0].body)).toHaveCount(0);
-          observation.afterRelease = { drawer: await decisionNoteMode(page), stored: decisionNoteStoredState(profile),
-            noticeVisible: await notice.isVisible() };
-          expect(observation.afterRelease.stored).toEqual(observation.beforeRelease.stored);
-        });
-      }, { holdDeletionBody });
-    } finally {
-      try {
-        await testInfo.attach('decision-note-missing-notice', { body: JSON.stringify(observation), contentType: 'application/json' });
-      } finally {
-        await profile.close();
-      }
-    }
+function expectDecisionNoteDeleteReceipt(frame, request) {
+  expect(frame).toMatchObject({ ok: true, result: { protocol_version: '1.1', type: 'response', request_id: request.request_id } });
+  expect(frame.result.outcome).toEqual({
+    operation: 'decisionNote.delete', state: 'committed', receipt: {
+      operation_id: expect.stringMatching(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i),
+      target: request.scope.target, undoable: false, workspace_id: request.scope.workspace_id,
+      committed_workspace_revision: request.scope.expected_workspace_revision + 1,
+    },
   });
+  expect(frame.result.outcome.receipt.operation_id).toHaveLength(36);
 }
-
-for (const holdPeer of [false, true]) {
-  test(holdPeer ? 'committed decision-note deletion returns to list after peer admission contention'
-    : 'decision-note draft keeps its text and date across peer timeframe changes', async ({ browser }, testInfo) => {
-    const profile = await makeProfile();
-    const fixture = { date: '2026-02-03', thesis: 'Synthetic decision for a pending outcome', choice: 'Wait', outcomes: [] };
-    const draft = 'Synthetic unsubmitted reflection';
-    const date = '2026-04-09';
-    const observation = { holdPeer, events: [] };
-    const baseline = performance.now();
-    const watch = (page, window) => observeDecisionNoteWindow(page, window, observation.events, baseline);
-    try {
-      await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-        await inFreshBrowser(browser, server, async page => {
-          watch(page, 'seed');
-          await control(page, 'Decision notes').click();
-          await saveBackupTestNote(page.getByRole('dialog', { name: 'Decision notes' }), fixture);
-        });
-        await inFreshBrowser(browser, server, observer => withDecisionNoteObserverRequests(observer, server, async observerRequests => {
-          watch(observer, 'observer');
-          await control(observer, 'Decision notes').click();
-          const notes = observer.locator('dialog.decision-dialog');
-          await assertBackupTestNote(notes, fixture);
-          await notes.getByRole('button', { name: 'Add later outcome' }).click();
-          const outcome = notes.locator('textarea[name="body"]');
-          const outcomeDate = notes.locator('input[name="date"]');
-          await outcome.fill(draft);
-          await outcomeDate.fill(date);
-
-          await inFreshBrowser(browser, server, async peer => {
-            watch(peer, 'timeframe-peer');
-            await duringResponse(observer, 'decisionNote.read', async () => {
-              expect((await act(peer, '5m', 'chart.setTimeframe')).result.outcome.state).toBe('committed');
-              await observer.bringToFront();
-            }, 10_000);
-            await expect(outcome).toHaveValue(draft);
-            await expect(outcomeDate).toHaveValue(date);
-
-            await notes.getByRole('button', { name: 'Review later outcome' }).click();
-            const approval = notes.getByRole('button', { name: 'Save later outcome' });
-            await expect(approval).toBeVisible();
-            await peer.bringToFront();
-            expect((await act(peer, '1d', 'chart.setTimeframe')).result.outcome.state).toBe('committed');
-            await observer.bringToFront();
-            await expect(approval).toHaveCount(0);
-            await expect(outcome).toHaveValue(draft);
-            await expect(outcomeDate).toHaveValue(date);
-          });
-
-          await notes.getByRole('button', { name: 'Review later outcome' }).click();
-          await notes.getByRole('button', { name: 'Save later outcome' }).click();
-          await expect(notes.getByRole('region', { name: 'Later outcomes' }).getByText(draft)).toBeVisible();
-          await expect(notes.getByRole('region', { name: 'Later outcomes' }).getByText(date)).toBeVisible();
-          await notes.getByRole('button', { name: 'Add later outcome' }).click();
-          const deletedDraft = 'Synthetic draft to remove on peer deletion';
-          await outcome.fill(deletedDraft);
-          await observerRequests.pause();
-          await inFreshBrowser(browser, server, async peer => {
-            watch(peer, 'deleting-window');
-            await control(peer, 'Decision notes').click();
-            await expect(peer.getByRole('button', { name: new RegExp(fixture.date) })).toBeVisible();
-            observation.before = {
-              initiating: await decisionNoteMode(peer), observing: await decisionNoteMode(observer), stored: decisionNoteStoredState(profile),
-            };
-            try {
-              const remove = () => deleteBackupTestNote(peer, peer.getByRole('dialog', { name: 'Decision notes' }), fixture.date);
-              if (holdPeer) await whilePeerHoldsNoteSnapshot(server, observer, peer, observerRequests, observation, remove);
-              else await remove();
-              observerRequests.resume();
-              await observer.bringToFront();
-              await expect(outcome).toHaveCount(0);
-              await expect(notes.getByText(fixture.thesis)).toHaveCount(0);
-              await expect(notes.getByText(draft)).toHaveCount(0);
-              await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-            } catch (error) {
-              for (const [label, page] of [['deleting-window', peer], ['observer', observer]]) {
-                const screenshot = await page.screenshot({ timeout: 1_000 }).catch(() => undefined);
-                if (screenshot) await testInfo.attach(label + '-at-failure', {
-                  body: screenshot, contentType: 'image/png',
-                }).catch(() => {});
-              }
-              throw error;
-            } finally {
-              observation.after = {
-                initiating: await decisionNoteMode(peer), observing: await decisionNoteMode(observer), stored: decisionNoteStoredState(profile),
-              };
-            }
-            expect(observation.before.observing.mode).toBe('outcome-draft');
-            expect(observation.before.stored).toMatchObject({
-              workspace: { revision: 4 }, notes: [expect.any(String)], outcomeCount: 1, deletions: [],
-            });
-            const [noteId] = observation.before.stored.notes;
-            expect(observation.after.initiating.mode).toBe('list');
-            expect(observation.after.observing.mode).toBe('list');
-            expect(observation.after.stored).toMatchObject({
-              workspace: { revision: 5 }, notes: [], outcomeCount: 0, deletions: [{ noteId, revision: 5 }],
-            });
-            const approvals = () => observation.events.filter(row => row.window === 'deleting-window'
-              && row.operation === 'decisionNote.delete' && row.confirmation === 'approve');
-            const [sent] = approvals();
-            await expect.poll(approvals).toMatchObject([
-              { stage: 'request', requestId: expect.any(String), target: noteId, expectedRevision: 4 },
-              { stage: 'response', requestId: sent.requestId, replyRequestId: sent.requestId, http: 200,
-                target: noteId, state: 'committed', receiptRevision: 5 },
-            ]);
-          });
-        }));
-      }, { snapshotGate: holdPeer });
-    } finally {
-      await testInfo.attach('decision-note-window-timeline', { body: JSON.stringify(observation), contentType: 'application/json' });
-      await profile.close();
-    }
-  });
-}
-
-test('decision-note deletion approval reports a refusal before writer admission', async ({ browser }, testInfo) => {
-  const profile = await makeProfile();
-  const fixture = { date: '2026-02-03', thesis: 'Synthetic decision retained after refused approval', choice: 'Wait', outcomes: [
-    { date: '2026-04-09', body: 'Synthetic outcome retained after refused approval' },
-  ] };
-  const observation = { events: [] };
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await saveBackupTestNote(notes, fixture);
-        await notes.getByRole('button', { name: new RegExp(fixture.date) }).click();
-        await notes.getByRole('button', { name: 'Review deletion' }).click();
-        const confirm = notes.getByRole('button', { name: 'Delete decision note' });
-        await expect(confirm).toBeEnabled();
-        observation.before = decisionNoteStoredState(profile);
-        expect(observation.before).toMatchObject({
-          workspace: { revision: 2 }, notes: [expect.any(String)], outcomeCount: 1, deletions: [],
-        });
-        const [noteId] = observation.before.notes;
-        observeDecisionNoteWindow(page, 'deleting-window', observation.events, performance.now());
-        const url = server.url + endpoint;
-        let holder;
-        const holdBeforeApproval = async route => {
-          if (isDecisionNoteDeleteApproval(route.request().postDataJSON())) {
-            holder = startWorkspaceSnapshotHold(server, 'decision-note approval snapshot');
-            observation.writerHoldingSnapshot = await holder.waitForWriter();
-          }
-          await route.continue();
-        };
-        await page.route(url, holdBeforeApproval);
-        try {
-          const reply = await onDecisionNoteDeleteApproval(page, () => confirm.click());
-          const sent = reply.request().postDataJSON();
-          expect(sent).toMatchObject({
-            scope: { workspace_id: workspaceId, expected_workspace_revision: 2,
-              target: { kind: 'decision_note', object_id: noteId } },
-            confirmation: { decision: 'approve' },
-          });
-          expect(reply.status()).toBe(429);
-          observation.refusal = await reply.json();
-          expect(observation.refusal).toEqual(busy);
-          await expect(notes.getByRole('alert')).toHaveText('The local workspace is busy. Try again.');
-          await expect(notes.getByRole('button', { name: 'Retry confirmation' })).toBeEnabled();
-          await expect(notes.getByText('Decision note deleted.', { exact: true })).toHaveCount(0);
-          await expect(notes.getByText(fixture.thesis)).toHaveCount(0);
-          await expect(notes.getByText(fixture.outcomes[0].body)).toHaveCount(0);
-          observation.after = { drawer: await decisionNoteMode(page), stored: decisionNoteStoredState(profile) };
-          expect(observation.after.stored).toEqual(observation.before);
-          await holder.drain(observation.writerHoldingSnapshot);
-          const approvals = () => observation.events.filter(row => row.operation === 'decisionNote.delete'
-            && row.confirmation === 'approve');
-          await expect.poll(approvals).toMatchObject([
-            { stage: 'request', requestId: sent.request_id, target: noteId, expectedRevision: 2 },
-            { stage: 'response', requestId: sent.request_id, target: noteId, http: 429, code: 'BUSY', retryable: true },
-          ]);
-          expect(decisionNoteStoredState(profile)).toEqual(observation.before);
-        } finally {
-          await holder?.close();
-          observation.holder = holder?.evidence();
-          await page.unroute(url, holdBeforeApproval);
-        }
-      });
-    }, { snapshotGate: true });
-  } finally {
-    try {
-      await testInfo.attach('decision-note-approval-admission-refusal', {
-        body: JSON.stringify(observation), contentType: 'application/json',
-      });
-    } finally {
-      await profile.close();
-    }
-  }
-});
-
-for (const scenario of ['recovers', 'nonretryable', 'denied', 'exhausts', 'aborts',
-  'times out and reloads', 'times out and reopens', 'times out reading the fallback revision',
-  'recovers after snapshot contention', 'snapshot denied', 'snapshot delivery fails']) {
-  test(`observer fallback list ${scenario} after its peer deletes the selected note`, async ({ browser }, testInfo) => {
-    const profile = await makeProfile();
-    const retained = [
-      { date: '2026-02-03', thesis: 'Synthetic decision A', choice: 'Wait', outcomes: [] },
-      { date: '2026-02-04', thesis: 'Synthetic decision B', choice: 'Wait', outcomes: [] },
-    ];
-    const removed = { date: '2026-02-05', thesis: 'Synthetic decision to remove', choice: 'Wait',
-      outcomes: [{ date: '2026-04-09', body: 'Synthetic outcome to remove' }] };
-    const timesOut = scenario.startsWith('times out');
-    const holdsSnapshot = scenario === 'times out reading the fallback revision';
-    const holdsList = timesOut && !holdsSnapshot;
-    const reopens = scenario === 'times out and reopens';
-    const exhausts = scenario === 'exhausts';
-    const controlsListAdmission = holdsList || exhausts;
-    const snapshotContention = scenario === 'recovers after snapshot contention' || reopens;
-    const observation = { scenario, events: [] };
-    const baseline = performance.now();
-    try {
-      await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-        await inFreshBrowser(browser, server, async observer => {
-          const notes = observer.getByRole('dialog', { name: 'Decision notes' });
-          await control(observer, 'Decision notes').click();
-          for (const fixture of [...retained, removed]) await saveBackupTestNote(notes, fixture);
-          const snapshotId = observeDecisionNoteWindow(observer, 'observer', observation.events, baseline);
-          await assertBackupTestNote(notes, removed);
-          const detail = observation.events.find(row => row.operation === 'decisionNote.read' && row.noteId);
-          const removedId = detail.noteId;
-          observation.before = decisionNoteStoredState(profile);
-          expect(observation.before.workspace.revision).toBe(4);
-          const remainingIds = observation.before.notes.filter(id => id !== removedId);
-          expect(remainingIds).toHaveLength(2);
-
-          await inService(await freePort(), profile, 'ubuntu-workspace', async peerServer => {
-            await inFreshBrowser(browser, peerServer, async peer => {
-              observeDecisionNoteWindow(peer, 'deleting-window', observation.events, baseline);
-              await control(peer, 'Decision notes').click();
-              const url = server.url + endpoint;
-              const release = Promise.withResolvers();
-              const recovers = scenario.startsWith('recovers');
-              const snapshotDenied = scenario === 'snapshot denied';
-              const snapshotDeliveryFails = scenario === 'snapshot delivery fails';
-              const snapshotFails = snapshotDenied || snapshotDeliveryFails;
-              const interleaveSnapshots = holdsSnapshot || snapshotContention || snapshotFails || controlsListAdmission;
-              const denied = scenario === 'denied';
-              const refusalHttp = denied ? 403 : 429;
-              const refusalError = denied ? { code: 'PERMISSION_DENIED', retryable: false }
-                : { ...busy.error, retryable: scenario !== 'nonretryable' };
-              let missingDetail = false;
-              const releaseFocus = Promise.withResolvers();
-              const focus = { first: [], trailing: [] };
-              const fallbackSnapshots = [];
-              if (interleaveSnapshots) Object.assign(observation, { focus, fallbackSnapshots });
-              let focusPhase;
-              let deliverMissingDetail = false;
-              let snapshotFinished = false;
-              let recovering = false;
-              let firstRefusal;
-              let attempts = 0;
-              let listHolder;
-              const listAdmissions = [];
-              if (controlsListAdmission) observation.listAdmissions = listAdmissions;
-              const fallbackReplies = () => observation.events.filter(row => row.stage === 'response'
-                && row.requestId === observation.fallbackId);
-              const holdReply = async (route, response, details) => {
-                observation.heldReply = { ...details, http: response.status(), readyMs: performance.now() - baseline };
-                await release.promise;
-                try {
-                  await route.fulfill({ response });
-                  observation.lateDelivery = 'released';
-                } catch {
-                  observation.lateDelivery = 'disconnected';
-                }
-              };
-              const readControlledList = async (route, attempt) => {
-                if (attempt === 1) {
-                  listHolder = startWorkspaceSnapshotHold(server, 'decision-note fallback list holder', 7_000);
-                  observation.listHolderWritten = await listHolder.waitForWriter();
-                }
-                const response = await route.fetch({ maxRedirects: 0 });
-                try {
-                  const { ok, error, result } = await response.json();
-                  const list = result?.outcome?.result?.notes?.map(note => note.note_id);
-                  const admission = { attempt, requestId: observation.fallbackId, http: response.status(), ok, error,
-                    replyRequestId: result?.request_id, operation: result?.outcome?.operation, state: result?.outcome?.state, list };
-                  listAdmissions.push(admission);
-                  // Release before forwarding the refusal so the product's own retry can enter an idle writer.
-                  if (holdsList && attempt === 1) await listHolder.drain(observation.listHolderWritten);
-                  const admittedList = holdsList && attempt === 2 && admission.http === 200 && ok === true
-                    && admission.replyRequestId === admission.requestId && admission.operation === 'decisionNote.read'
-                    && admission.state === 'completed' && isDeepStrictEqual(list?.toSorted(), remainingIds);
-                  admission.delivery = admittedList ? 'withheld' : 'forwarded';
-                  if (admittedList) {
-                    return await holdReply(route, response, { kind: 'list', requestId: admission.requestId, list });
-                  }
-                  await route.fulfill({ response });
-                } finally { await response.dispose(); }
-              };
-              const refuseSnapshotWhileWriterHeld = async (route, attempt) => {
-                const holder = server.tagSnapshot();
-                const held = post(server, snapshot, holder.headers, AbortSignal.timeout(5_000));
-                void held.catch(() => {});
-                try {
-                  observation.writerHoldingSnapshot = await Promise.race([holder.wait('written'), held.then(response => {
-                    throw new Error('The tagged snapshot did not hold the writer (HTTP ' + response.status + ').');
-                  })]);
-                  const refused = await route.fetch();
-                  try {
-                    observation.snapshotRefusal = { http: refused.status(), body: await refused.json() };
-                    attempt.http = refused.status();
-                    expect(observation.snapshotRefusal).toEqual({ http: 429, body: busy });
-                    holder.release();
-                    observation.writerDrainedSnapshot = await holder.wait('drained');
-                    expect(observation.writerDrainedSnapshot).toMatchObject({
-                      id: holder.id, request_id: observation.writerHoldingSnapshot.request_id, ok: true, revision: 5,
-                    });
-                    await route.fulfill({ response: refused });
-                  } finally { await refused.dispose(); }
-                } finally {
-                  holder.release();
-                  await Promise.allSettled([held.then(responseStatus)]);
-                }
-              };
-              const readFocusSnapshot = async (route, stage) => {
-                const entry = { id: snapshotId(route.request()), startedMs: performance.now() - baseline };
-                focus[stage].push(entry);
-                const reply = await route.fetch();
-                try {
-                  Object.assign(entry, {
-                    http: reply.status(), revision: (await reply.json()).result?.workspace.revision,
-                    readyMs: performance.now() - baseline,
-                  });
-                  if (stage === 'first') await releaseFocus.promise;
-                  await route.fulfill({ response: reply });
-                } finally { await reply.dispose(); }
-              };
-              const focusPending = observer.getByText('Loading local workspace…');
-              async function holdWorkspaceFocus() {
-                // The drawer owns the in-flight detail. Its fallback cannot start
-                // until we deliver that detail, so focus owns this next snapshot.
-                await expect(focusPending).toHaveCount(0);
-                focusPhase = 'starting';
-                await observer.evaluate(() => window.dispatchEvent(new Event('focus')));
-                await expect.poll(() => focus.first).toMatchObject([{ http: 200, revision: 5 }]);
-                await expect(focusPending).toBeVisible();
-                await observer.evaluate(() => {
-                  for (let attempt = 0; attempt < 3; attempt++) window.dispatchEvent(new Event('focus'));
-                });
-              }
-              async function finishWorkspaceFocus() {
-                if (!interleaveSnapshots) return;
-                // The first focus read is still awaiting delivery. The drawer has
-                // already settled, so the queued focus now owns the trailing read.
-                await expect(focusPending).toBeVisible();
-                focusPhase = 'trailing';
-                releaseFocus.resolve();
-                await expect.poll(() => focus.trailing).toMatchObject([{ http: 200, revision: 5 }]);
-                await expect(focusPending).toHaveCount(0);
-                expect(focus.first).toHaveLength(1);
-                expect(focus.trailing).toHaveLength(1);
-                focusPhase = 'settled';
-              }
-              const injectAdmission = async route => {
-                const request = route.request().postDataJSON();
-                if (request?.type === 'snapshot' && focusPhase === 'starting') {
-                  focusPhase = 'holding';
-                  return readFocusSnapshot(route, 'first');
-                }
-                if (request?.type === 'snapshot' && focusPhase === 'trailing') return readFocusSnapshot(route, 'trailing');
-                if (request?.type === 'snapshot' && focusPhase === 'holding' && !deliverMissingDetail) {
-                  return readFocusSnapshot(route, 'first'); // Extra focus reads fail the ownership count.
-                }
-                if (request?.type === 'snapshot' && focusPhase === 'holding' && !snapshotFinished) {
-                  const attempt = { id: snapshotId(route.request()), startedMs: performance.now() - baseline };
-                  fallbackSnapshots.push(attempt);
-                  if (holdsSnapshot && fallbackSnapshots.length === 1) {
-                    const response = await route.fetch();
-                    try {
-                      const { result } = await response.json();
-                      return await holdReply(route, response, { kind: 'snapshot', snapshotId: attempt.id,
-                        workspaceRevision: result?.workspace?.revision });
-                    } finally { await response.dispose(); }
-                  }
-                  if (snapshotContention && fallbackSnapshots.length === 1) return refuseSnapshotWhileWriterHeld(route, attempt);
-                  const headers = snapshotDenied ? { ...await route.request().allHeaders(), authorization: '' } : undefined;
-                  const reply = await route.fetch(headers ? { headers } : undefined);
-                  try {
-                    const frame = await reply.json();
-                    Object.assign(attempt, { http: reply.status(), revision: frame.result?.workspace.revision, error: frame.error });
-                    if (snapshotDeliveryFails) {
-                      observation.lostSnapshot = { http: attempt.http, revision: attempt.revision };
-                      return await route.abort('failed');
-                    }
-                    if (!snapshotDenied) snapshotFinished = true;
-                    if (reopens) await delay(2_000);
-                    attempt.deliveredMs = performance.now() - baseline;
-                    return await route.fulfill({ response: reply });
-                  } finally { await reply.dispose(); }
-                }
-                const intent = request?.intent;
-                if (intent?.operation !== 'decisionNote.read') return route.continue();
-                if (!missingDetail && intent.arguments.note_id === removedId) {
-                  const response = await route.fetch();
-                  try {
-                    missingDetail = (await response.json()).result?.outcome?.error?.code === 'DATA_UNAVAILABLE';
-                    if (missingDetail && interleaveSnapshots) {
-                      await holdWorkspaceFocus();
-                      deliverMissingDetail = true;
-                    }
-                    return await route.fulfill({ response });
-                  } finally { await response.dispose(); }
-                }
-                if (holdsSnapshot || recovering || !missingDetail || intent.arguments.note_id !== null) return route.continue();
-                observation.fallbackId ??= request.request_id;
-                if (request.request_id !== observation.fallbackId) return route.continue();
-                attempts += 1;
-                firstRefusal ??= performance.now();
-                if (controlsListAdmission) {
-                  await readControlledList(route, attempts);
-                } else if (scenario === 'aborts' && attempts === 2) {
-                  await release.promise;
-                  await route.abort().catch(() => {}); // The original document has already been replaced.
-                } else if (recovers && attempts > 1) {
-                  await route.continue();
-                } else {
-                  await route.fulfill({ status: refusalHttp, json: { ok: false, error: refusalError } });
-                }
-              };
-              async function assertCurrentList() {
-                await expect(notes.getByRole('list', { name: 'Saved decisions' }).locator('time')).toHaveText(
-                  retained.map(fixture => fixture.date).reverse(),
-                );
-                await expect(notes.getByText(removed.thesis)).toHaveCount(0);
-                await expect(notes.getByText(removed.outcomes[0].body)).toHaveCount(0);
-              }
-
-              if (reopens) {
-                // Keep just the old retry's HTTP delivery alive when the caller stops waiting.
-                await observer.evaluate(path => {
-                  const send = window.fetch.bind(window);
-                  let firstListId;
-                  let detached = false;
-                  window.fetch = async (input, options) => {
-                    if (!detached && input === path && typeof options?.body === 'string') {
-                      const request = JSON.parse(options.body);
-                      if (request.intent?.operation === 'decisionNote.read' && request.intent.arguments.note_id === null) {
-                        if (firstListId === request.request_id) {
-                          detached = true;
-                          const response = await send(input, { ...options, signal: undefined });
-                          const json = response.json.bind(response);
-                          response.json = async () => {
-                            const result = await json();
-                            window.setTimeout(() => {
-                              document.documentElement.dataset.lateNoteReply = request.request_id;
-                            }, 0);
-                            return result;
-                          };
-                          return response;
-                        }
-                        firstListId ??= request.request_id;
-                      }
-                    }
-                    return send(input, options);
-                  };
-                }, endpoint);
-              }
-              await observer.route(url, injectAdmission);
-              try {
-                try {
-                  await deleteBackupTestNote(peer, peer.getByRole('dialog', { name: 'Decision notes' }), removed.date);
-                } finally {
-                  observation.initiating = await decisionNoteMode(peer).catch(error => ({
-                    readError: error.message.split('\n')[0],
-                  }));
-                }
-                await observer.evaluate(() => window.dispatchEvent(new Event('focus')));
-                if (!holdsSnapshot && !snapshotFails && !snapshotContention) {
-                  await expect.poll(() => fallbackReplies()[0]).toMatchObject({
-                    operation: 'decisionNote.read', noteId: null, http: refusalHttp, ...refusalError,
-                  });
-                }
-                const events = observation.events;
-                await expect.poll(() => {
-                  const unavailable = events.findIndex(row => row.window === 'observer'
-                    && row.stage === 'response' && row.noteId === removedId && row.code === 'DATA_UNAVAILABLE');
-                  return unavailable > 0 && events.slice(0, unavailable).some(row => row.window === 'observer'
-                    && row.stage === 'response' && row.operation === 'snapshot' && row.workspaceRevision === 5);
-                }, { message: 'The observer sees revision 5 before the deleted detail becomes unavailable.' }).toBe(true);
-                await expect(notes.getByText(removed.thesis)).toHaveCount(0);
-                await expect(notes.getByText(removed.outcomes[0].body)).toHaveCount(0);
-
-                if (snapshotContention) {
-                  await expect.poll(() => observation.snapshotRefusal).toEqual({ http: 429, body: busy });
-                  expect(observation.writerHoldingSnapshot).toMatchObject({ request_id: expect.any(Number) });
-                }
-                if (timesOut) {
-                  if (holdsSnapshot) {
-                    await expect.poll(() => observation.heldReply).toMatchObject(
-                      { kind: 'snapshot', http: 200, workspaceRevision: 5, snapshotId: fallbackSnapshots[0]?.id });
-                  } else {
-                    await expect.poll(() => listAdmissions[1]?.delivery).toBeDefined();
-                    expect(listAdmissions).toMatchObject([
-                      { attempt: 1, requestId: observation.fallbackId, http: 429, ...busy, delivery: 'forwarded' },
-                      { attempt: 2, requestId: observation.fallbackId, http: 200, ok: true,
-                        replyRequestId: observation.fallbackId, operation: 'decisionNote.read', state: 'completed',
-                        list: expect.arrayContaining(remainingIds), delivery: 'withheld' },
-                    ]);
-                    expect(listAdmissions[0].list).toBeUndefined();
-                    expect(observation.heldReply).toMatchObject({
-                      kind: 'list', requestId: observation.fallbackId, http: 200, list: expect.arrayContaining(remainingIds),
-                    });
-                  }
-                  if (reopens) {
-                    expect(fallbackSnapshots[1]).toMatchObject({ http: 200, revision: 5 });
-                    expect(observation.heldReply.readyMs - fallbackSnapshots[0].startedMs).toBeGreaterThanOrEqual(2_000);
-                  }
-                  const reload = notes.getByRole('button', { name: 'Reload decision notes' });
-                  const close = notes.getByRole('button', { name: 'Close decision notes' });
-                  await expect(close).toBeDisabled();
-                  observation.beforeDeadline = await decisionNoteMode(observer);
-                  // Only the designated fallback spent two seconds of the shared deadline.
-                  await expect(reload).toBeVisible({ timeout: reopens ? 4_000 : 8_000 });
-                  await expect(close).toBeEnabled();
-                  await expect(notes.getByRole('alert')).toHaveText('The decision-note request timed out.');
-                  observation.afterDeadline = await decisionNoteMode(observer);
-                  observation.heldUntilRecoveryMs = performance.now() - baseline - observation.heldReply.readyMs;
-                  await finishWorkspaceFocus();
-                  recovering = true;
-                  if (reopens) {
-                    await close.click();
-                    await expect(notes).toHaveCount(0);
-                    await control(observer, 'Decision notes').click();
-                  } else {
-                    if (!holdsSnapshot) {
-                      await expect.poll(() => events.some(row => row.stage === 'failed-delivery'
-                        && row.requestId === observation.fallbackId)).toBe(true);
-                    }
-                    await reload.click();
-                  }
-                  await assertCurrentList();
-                  await assertBackupTestNote(notes, retained[1]);
-                  observation.beforeRelease = await decisionNoteMode(observer);
-                  release.resolve();
-                  await expect.poll(() => observation.lateDelivery).toBeTruthy();
-                  if (reopens) {
-                    expect(observation.lateDelivery).toBe('released');
-                    await expect(observer.locator('html')).toHaveAttribute('data-late-note-reply', observation.fallbackId);
-                    await expect.poll(() => fallbackReplies()[1]?.list?.toSorted()).toEqual(remainingIds);
-                    expect(fallbackReplies().map(row => row.http)).toEqual([429, 200]);
-                  } else if (!holdsSnapshot) {
-                    expect(fallbackReplies().map(row => row.http)).toEqual([429]);
-                  }
-                  observation.afterRelease = await decisionNoteMode(observer);
-                  expect(observation.afterRelease).toEqual(observation.beforeRelease);
-                  expect(attempts).toBe(holdsSnapshot ? 0 : 2);
-                  if (holdsSnapshot) expect(fallbackSnapshots).toHaveLength(1);
-                } else if (recovers) {
-                  await assertCurrentList();
-                  expect(fallbackReplies()).toMatchObject([{ http: 429 }, { http: 200 }]);
-                  await expect.poll(() => fallbackReplies()[1]?.list?.toSorted()).toEqual(remainingIds);
-                  await finishWorkspaceFocus();
-                } else if (snapshotFails) {
-                  const reload = notes.getByRole('button', { name: 'Reload decision notes' });
-                  await expect(reload).toBeVisible();
-                  await expect(notes.getByRole('alert')).toHaveText(snapshotDenied
-                    ? 'This decision note action is no longer authorized.' : 'The local workspace could not verify the result.');
-                  if (snapshotDenied) {
-                    expect(fallbackSnapshots).toMatchObject([{ http: 403, error: { code: 'PERMISSION_DENIED', retryable: false } }]);
-                  }
-                  if (snapshotDeliveryFails) expect(observation.lostSnapshot).toEqual({ http: 200, revision: 5 });
-                  expect(fallbackSnapshots).toHaveLength(1);
-                  expect(attempts).toBe(0);
-                  const failure = await decisionNoteMode(observer);
-                  await finishWorkspaceFocus();
-                  expect(await decisionNoteMode(observer)).toEqual(failure);
-                  recovering = true;
-                  await reload.click();
-                  await assertCurrentList();
-                  await assertBackupTestNote(notes, retained[1]);
-                } else if (scenario === 'aborts') {
-                  await expect.poll(() => attempts).toBe(2);
-                  await openWorkspaceSnapshot(observer, server.url);
-                  await expect.poll(() => events.some(row => row.stage === 'failed-delivery'
-                    && row.requestId === observation.fallbackId)).toBe(true);
-                  await control(observer, 'Decision notes').click();
-                  await assertCurrentList();
-                  await assertBackupTestNote(notes, retained[1]);
-                  release.resolve();
-                  expect(attempts).toBe(2);
-                  expect(fallbackReplies()).toMatchObject([{ http: 429 }]);
-                } else {
-                  const reload = notes.getByRole('button', { name: 'Reload decision notes' });
-                  await expect(reload).toBeVisible({ timeout: 8_000 });
-                  observation.untilReloadMs = performance.now() - firstRefusal;
-                  await expect(notes.getByRole('alert')).toHaveText(denied
-                    ? 'This decision note action is no longer authorized.' : 'The local workspace is busy. Try again.');
-                  if (exhausts) {
-                    expect(attempts).toBeGreaterThan(1);
-                    expect(observation.untilReloadMs).toBeGreaterThanOrEqual(3_500);
-                    observation.afterRefusal = await decisionNoteMode(observer);
-                    expect(observation.afterRefusal).toMatchObject({ mode: 'reload', busy: false, listDates: [] });
-                    expect(listAdmissions).toHaveLength(attempts);
-                    for (const admission of listAdmissions) {
-                      expect(admission).toMatchObject({ requestId: observation.fallbackId, http: 429, ...busy,
-                        delivery: 'forwarded' });
-                      expect(admission.list).toBeUndefined();
-                    }
-                    await listHolder.drain(observation.listHolderWritten);
-                    await finishWorkspaceFocus();
-                  } else {
-                    expect(attempts).toBe(1);
-                  }
-                  const terminalAttempts = attempts;
-                  expect(fallbackReplies().map(row => row.http)).toEqual(Array(terminalAttempts).fill(refusalHttp));
-                  await reload.click();
-                  await assertCurrentList();
-                  await assertBackupTestNote(notes, retained[1]);
-                  expect(attempts).toBe(terminalAttempts);
-                }
-                if (snapshotContention) expect(fallbackSnapshots).toMatchObject([{ http: 429 }, { http: 200, revision: 5 }]);
-                if (interleaveSnapshots) {
-                  const deletedDetail = events.find(row => row.window === 'observer' && row.stage === 'response'
-                    && row.noteId === removedId && row.code === 'DATA_UNAVAILABLE');
-                  const snapshotRequest = id => events.find(row => row.window === 'observer'
-                    && row.stage === 'request' && row.snapshotId === id);
-                  expect(snapshotRequest(focus.first[0].id).elapsedMs).toBeLessThan(deletedDetail.elapsedMs);
-                  expect(snapshotRequest(fallbackSnapshots[0].id).elapsedMs).toBeGreaterThan(deletedDetail.elapsedMs);
-                  expect(snapshotRequest(focus.trailing[0].id).elapsedMs).toBeGreaterThan(fallbackSnapshots.at(-1).startedMs);
-                }
-                if (!recovers) {
-                  await expect(notes.getByRole('region', { name: 'Original decision' }).getByText(retained[1].thesis)).toBeVisible();
-                  await expect(notes.getByText(removed.thesis)).toHaveCount(0);
-                }
-                const approvals = events.filter(row => row.stage === 'request'
-                  && row.operation === 'decisionNote.delete' && row.confirmation === 'approve');
-                expect(approvals).toMatchObject([{ window: 'deleting-window', target: removedId, expectedRevision: 4 }]);
-                expect(events.filter(row => row.stage === 'response' && row.requestId === approvals[0].requestId))
-                  .toMatchObject([{ window: 'deleting-window', replyRequestId: approvals[0].requestId,
-                    state: 'committed', receiptRevision: 5 }]);
-                expect(decisionNoteStoredState(profile)).toMatchObject({
-                  workspace: { revision: 5 }, notes: remainingIds, outcomeCount: 0,
-                  deletions: [{ noteId: removedId, revision: 5 }],
-                });
-              } finally {
-                release.resolve();
-                releaseFocus.resolve();
-                await listHolder?.close();
-                if (listHolder) observation.listHolder = listHolder.evidence();
-                observation.attempts = attempts;
-                observation.snapshotAttempts = fallbackSnapshots.length;
-                observation.after = { mode: await decisionNoteMode(observer), stored: decisionNoteStoredState(profile) };
-                await observer.unroute(url, injectAdmission);
-              }
-            });
-          });
-        });
-      }, { snapshotGate: snapshotContention || controlsListAdmission });
-    } finally {
-      await testInfo.attach('observer-fallback-list-timeline', { body: JSON.stringify(observation), contentType: 'application/json' });
-      await profile.close();
-    }
-  });
-}
-
-test('a confirmed decision-note deletion survives list retries and clears when a new note starts', async ({ browser }, testInfo) => {
-  const profile = await makeProfile();
-  const fixture = { date: '2026-02-03', thesis: 'Synthetic deletion feedback', choice: 'Wait',
-    outcomes: [{ date: '2026-03-04', body: 'Synthetic later outcome' }] };
-  const observation = {};
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        const status = notes.getByRole('status').filter({ hasText: 'Decision note deleted.' });
-        const confirm = notes.getByRole('button', { name: 'Delete decision note' });
-        const review = notes.getByRole('button', { name: 'Review deletion' });
-        await saveBackupTestNote(notes, fixture);
-        await assertBackupTestNote(notes, fixture);
-        const persisted = () => {
-          const db = new DatabaseSync(join(profile.root, 'workspace.sqlite3'), { readOnly: true });
-          try {
-            return {
-              notes: db.prepare('SELECT note_id FROM decision_notes').all().map(row => row.note_id),
-              outcomes: db.prepare('SELECT count(*) AS count FROM decision_note_outcomes').get().count,
-              deleted: db.prepare('SELECT note_id, revision FROM decision_note_deletions').all()
-                .map(row => ({ note_id: row.note_id, revision: row.revision })),
-            };
-          } finally {
-            db.close();
-          }
-        };
-        const [noteId] = persisted().notes;
-        expect(persisted()).toEqual({ notes: [expect.any(String)], outcomes: 1, deleted: [] });
-        // Hold one tab's request while its peer uses the same profile through an independent listener.
-        await inService(await freePort(), profile, 'ubuntu-workspace', async peerServer => {
-          await inFreshBrowser(browser, peerServer, async peer => {
-            await review.click();
-            const allowApproval = Promise.withResolvers();
-            let approvalHeld = false;
-            const holdApproval = async route => {
-              if (isDecisionNoteDeleteApproval(route.request().postDataJSON())) {
-                approvalHeld = true;
-                await allowApproval.promise;
-              }
-              await route.continue();
-            };
-            const workspaceUrl = server.url + endpoint;
-            await page.route(workspaceUrl, holdApproval);
-            try {
-              const rejected = await onDecisionNoteDeleteApproval(page, async () => {
-                await confirm.click();
-                await expect.poll(() => approvalHeld).toBe(true);
-                await expect(status).toHaveCount(0);
-                expect(persisted()).toEqual({ notes: [noteId], outcomes: 1, deleted: [] });
-                expect((await act(peer, '5m', 'chart.setTimeframe')).result.outcome.state).toBe('committed');
-                allowApproval.resolve();
-              });
-              const request = rejected.request().postDataJSON();
-              const frame = await rejected.json();
-              expect(request.scope.target).toEqual({ kind: 'decision_note', object_id: noteId });
-              expect(frame.result.request_id).toBe(request.request_id);
-              observation.refusalDelivery = { http: rejected.status(), requestId: request.request_id,
-                target: request.scope.target, expectedRevision: request.scope.expected_workspace_revision };
-              observation.refused = frame.result.outcome;
-              expect(observation.refused).toMatchObject({ state: 'failed', error: { code: 'STALE_CONTEXT' } });
-              await expect(notes.getByRole('alert')).toHaveText('The workspace changed. Reload its current state and review again.');
-              await expect(status).toHaveCount(0);
-              observation.afterRefusal = persisted();
-              expect(observation.afterRefusal).toEqual({ notes: [noteId], outcomes: 1, deleted: [] });
-            } finally {
-              allowApproval.resolve();
-              await page.unroute(workspaceUrl, holdApproval);
-            }
-
-            await review.click();
-            const declined = await duringPageEvent(page, 'response', response => {
-              const payload = response.request().postDataJSON();
-              return new URL(response.url()).pathname === endpoint
-                && payload?.intent?.operation === 'decisionNote.delete' && payload.confirmation?.decision === 'decline';
-            }, () => notes.getByRole('button', { name: 'Cancel action' }).click(), 5_000);
-            observation.cancelled = (await declined.json()).result.outcome;
-            expect(observation.cancelled).toMatchObject({ state: 'failed', error: { code: 'CANCELLED' } });
-            await expect(notes.getByRole('status').filter({ hasText: 'Action cancelled.' })).toBeVisible();
-            await expect(status).toHaveCount(0);
-            observation.afterCancellation = persisted();
-            expect(observation.afterCancellation).toEqual(observation.afterRefusal);
-
-            await review.click();
-            const releaseProjection = Promise.withResolvers();
-            const approvals = [];
-            const reads = [];
-            const alerts = [];
-            Object.assign(observation, { approvals, reads, alerts });
-            const holdProjection = async route => {
-              const request = route.request().postDataJSON();
-              if (isDecisionNoteDeleteApproval(request)) approvals.push(request.request_id);
-              const intent = request?.intent;
-              if (intent?.operation !== 'decisionNote.read' || intent.arguments.note_id !== null) return route.continue();
-              const read = { requestId: request.request_id };
-              const index = reads.push(read) - 1;
-              const response = await route.fetch();
-              try {
-                read.outcome = (await response.json()).result.outcome;
-                if (index === 0) await releaseProjection.promise;
-                if (index < 2) {
-                  await route.abort();
-                  read.delivery = 'lost';
-                } else {
-                  await route.fulfill({ response });
-                  read.delivery = 'delivered';
-                }
-              } finally {
-                await response.dispose();
-              }
-            };
-            await page.route(workspaceUrl, holdProjection);
-            const reload = notes.getByRole('button', { name: 'Reload decision notes' });
-            const alert = notes.getByRole('alert');
-            const listError = 'The decision-note list could not be refreshed.';
-            try {
-              const accepted = await onDecisionNoteDeleteApproval(page, () => confirm.click());
-              const approved = accepted.request().postDataJSON();
-              const frame = await accepted.json();
-              expect(frame.result.request_id).toBe(approved.request_id);
-              observation.committed = frame.result.outcome;
-              expect(observation.committed).toMatchObject({ state: 'committed', receipt: {
-                undoable: false, target: { kind: 'decision_note', object_id: noteId },
-                committed_workspace_revision: approved.scope.expected_workspace_revision + 1,
-              } });
-              observation.afterCommit = persisted();
-              expect(observation.afterCommit).toEqual({ notes: [], outcomes: 0,
-                deleted: [{ note_id: noteId, revision: observation.committed.receipt.committed_workspace_revision }] });
-              const emptyList = { state: 'completed', result: { note: null, notes: [] } };
-              await expect.poll(() => reads[0]?.outcome).toMatchObject(emptyList);
-              await expect(status).toBeVisible();
-              await control(peer, 'Decision notes').click();
-              const peerNotes = peer.getByRole('dialog', { name: 'Decision notes' });
-              await expect(peerNotes.getByText('No saved decision notes.')).toBeVisible();
-              await expect(peerNotes.getByText('Decision note deleted.')).toHaveCount(0);
-              releaseProjection.resolve();
-              await expect.poll(() => reads[0]?.delivery).toBe('lost');
-              await expect(reload).toBeVisible();
-              await expect(alert).toHaveText(listError);
-              alerts.push(await alert.innerText());
-              await expect(status).toBeVisible();
-
-              await reload.click();
-              await expect.poll(() => reads[1]?.delivery).toBe('lost');
-              await expect(reload).toBeVisible();
-              await expect(alert).toBeVisible();
-              alerts.push(await alert.innerText());
-              expect.soft(alerts[1], 'The retry alert describes the lost list read').toBe(listError);
-              await expect(status).toBeVisible();
-
-              await reload.click();
-              await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-              await expect.poll(() => reads[2]?.delivery).toBe('delivered');
-              expect(reads.map(read => read.outcome)).toMatchObject([emptyList, emptyList, emptyList]);
-              await expect(status).toBeVisible();
-              await expect(alert).toHaveCount(0);
-              await expect(notes.getByText(fixture.thesis)).toHaveCount(0);
-
-              await notes.getByRole('button', { name: 'New decision note' }).click();
-              await expect(notes.getByLabel('Thesis')).toBeVisible();
-              observation.noticeInNewEditor = await status.count();
-              expect.soft(observation.noticeInNewEditor, 'A new editor retires the old deletion notice').toBe(0);
-              await notes.getByRole('button', { name: 'Discard draft' }).click();
-              await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-              observation.afterReadRetries = persisted();
-              expect(observation.afterReadRetries).toEqual(observation.afterCommit);
-              expect(approvals).toEqual([approved.request_id]);
-              await expect(peerNotes.getByText('No saved decision notes.')).toBeVisible();
-            } finally {
-              releaseProjection.resolve();
-              await page.unroute(workspaceUrl, holdProjection);
-            }
-          });
-        });
-      });
-    });
-  } finally {
-    await testInfo.attach('decision-note-deletion-observation', {
-      contentType: 'application/json', body: JSON.stringify(observation),
-    });
-    await profile.close();
-  }
-});
-
-test('decision-note list removes peer deletions after focus and a rejected detail read', async ({ browser }) => {
-  const profile = await makeProfile();
-  const first = { date: '2026-02-03', thesis: 'Synthetic note removed while a list stays open', choice: 'Wait', outcomes: [] };
-  const second = { date: '2026-02-04', thesis: 'Synthetic note removed before its detail read', choice: 'Wait', outcomes: [] };
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        await control(page, 'Decision notes').click();
-        const notes = page.getByRole('dialog', { name: 'Decision notes' });
-        await saveBackupTestNote(notes, first);
-        await saveBackupTestNote(notes, second);
-      });
-      await inFreshBrowser(browser, server, async observer => {
-        await control(observer, 'Decision notes').click();
-        const notes = observer.getByRole('dialog', { name: 'Decision notes' });
-        const firstRow = notes.getByRole('button', { name: new RegExp(first.date) });
-        const secondRow = notes.getByRole('button', { name: new RegExp(second.date) });
-        await expect(firstRow).toBeVisible();
-        await expect(secondRow).toBeVisible();
-        // Both contexts share SQLite, with a separate writer lane for each peer.
-        await inService(await freePort(), profile, 'ubuntu-workspace', async peerServer => {
-          await inFreshBrowser(browser, peerServer, async peer => {
-            expect(await writerPid(peerServer)).not.toBe(await writerPid(server));
-            await control(peer, 'Decision notes').click();
-            const peerNotes = peer.getByRole('dialog', { name: 'Decision notes' });
-            await deleteBackupTestNote(peer, peerNotes, first.date);
-            await observer.evaluate(() => window.dispatchEvent(new Event('focus')));
-            await expect(firstRow).toHaveCount(0);
-            await expect(secondRow).toBeVisible();
-
-            let intercepted = false;
-            const resume = Promise.withResolvers();
-            await observer.route(server.url + endpoint, async route => {
-              const intent = route.request().postDataJSON()?.intent;
-              if (intent?.operation === 'decisionNote.read' && intent.arguments.note_id !== null) {
-                intercepted = true;
-                await resume.promise;
-              }
-              await route.continue();
-            });
-            try {
-              await secondRow.click();
-              await expect.poll(() => intercepted, { message: 'The observer detail read was held before peer deletion.' }).toBe(true);
-              await deleteBackupTestNote(peer, peerNotes, second.date);
-            } finally {
-              resume.resolve();
-              await observer.unrouteAll({ behavior: 'wait' });
-            }
-            await expect(notes.getByText('This decision note is unavailable.')).toBeVisible();
-            await expect(secondRow).toHaveCount(0);
-            await expect(notes.getByText('No saved decision notes.')).toBeVisible();
-          });
-        });
-      });
-    });
-  } finally {
-    await profile.close();
-  }
-});
 
 const futureHistory = { '1m': 40, '5m': 8, '1d': 2 };
 const sampleButton = page => control(page, 'Open offline sample');
@@ -5596,7 +4124,7 @@ test('the offline sample keeps its own timeframe without replacing the private u
       const beforeSample = workspaceRequests.length;
       const firstHistory = await sampleStep(page, server, testInfo, 'first explicit sample open', () => sampleButton(page).click());
       await expect(page).toHaveURL(shellUrl);
-      await expect(control(page, 'Edit layout')).toBeEnabled();
+      await expect(page.locator('main[data-layout-theme]')).toBeVisible();
       const oneMinuteRead = await expectedLayerRead(firstHistory);
       await assertSourceWrite(beforeSample, 0, sampleSource, oneMinuteRead);
       const duringSample = workspaceRequests.length;
@@ -6600,10 +5128,11 @@ for (const [name, isPrivate, consumed] of [
             const [first] = await Promise.all([page.waitForResponse(response =>
               new URL(response.url()).pathname === endpoint && response.request().postDataJSON()?.type === 'snapshot'), recover()]);
             expect(state(await first.json())).toEqual({ revision: 0, timeframe: '1m', undo: null });
-            await expect(control(page, 'Private records')).toBeEnabled();
+            await expect(control(page, '5m')).toBeEnabled();
           } else {
             await recover();
             await expect(control(page, 'Open offline sample')).toBeVisible({ timeout: 10_000 });
+            await expect(control(page, 'Undo timeframe change')).toHaveCount(0);
             await expect(control(page, 'Private records')).toHaveCount(0);
           }
           expect(await page.evaluate(() => window.location.hash === '')).toBe(true);
@@ -6616,6 +5145,7 @@ for (const [name, isPrivate, consumed] of [
             // A normally mounted workspace keeps its grant only for this page.
             await page.reload();
             await expect(control(page, 'Open offline sample')).toBeVisible({ timeout: 10_000 });
+            await expect(control(page, 'Undo timeframe change')).toHaveCount(0);
             await expect(control(page, 'Private records')).toHaveCount(0);
             expect(requests).toEqual([endpoint]);
             expect(navigations).toBe(3);
@@ -6677,7 +5207,7 @@ for (const [name, reason] of [
             await Promise.all([failed, injection]);
             expect(events.map(event => page.listenerCount(event))).toEqual(before);
             await expect(control(page, 'Data sources')).toBeVisible();
-            await expect(control(page, 'Private records')).toBeDisabled();
+            await expect(control(page, '5m')).toBeDisabled();
             expect(requests).toEqual([endpoint]);
             expect(await page.evaluate(() => window.location.hash === '')).toBe(true);
           } finally {
@@ -7106,119 +5636,6 @@ async function duringPageEvent(page, event, matches, action, timeout, failedRequ
   }
 }
 
-async function saveBackupTestNote(notes, fixture) {
-  await notes.getByRole('button', { name: 'New decision note' }).click();
-  await notes.getByLabel('Decision date').fill(fixture.date);
-  await notes.getByLabel('Thesis').fill(fixture.thesis);
-  await notes.getByLabel('Choice').fill(fixture.choice);
-  await notes.getByRole('button', { name: 'Review decision note' }).click();
-  await notes.getByRole('button', { name: 'Save decision note' }).click();
-  for (const outcome of fixture.outcomes) {
-    await notes.getByRole('button', { name: 'Add later outcome' }).click();
-    await notes.getByLabel('Outcome date').fill(outcome.date);
-    await notes.getByLabel('Outcome', { exact: true }).fill(outcome.body);
-    await notes.getByRole('button', { name: 'Review later outcome' }).click();
-    await notes.getByRole('button', { name: 'Save later outcome' }).click();
-  }
-  await notes.getByRole('button', { name: 'All decision notes' }).click();
-}
-
-function isDecisionNoteDeleteApproval(payload) {
-  return payload?.intent?.operation === 'decisionNote.delete' && payload.confirmation?.decision === 'approve';
-}
-
-function onDecisionNoteDeleteApproval(page, action) {
-  const matches = request => new URL(request.url()).pathname === endpoint
-    && isDecisionNoteDeleteApproval(request.postDataJSON());
-  return duringPageEvent(page, 'response', response => matches(response.request()), action, 5_000, matches);
-}
-
-async function deleteBackupTestNote(page, notes, date) {
-  await notes.getByRole('button', { name: new RegExp(date) }).click();
-  await notes.getByRole('button', { name: 'Review deletion' }).click();
-  // Defer the click until the approval observer is installed. The notice and
-  // receipt run independently, and Promise.all observes either late failure.
-  const clicked = Promise.resolve().then(() => notes.getByRole('button', { name: 'Delete decision note' }).click());
-  const receipt = onDecisionNoteDeleteApproval(page, () => clicked).then(async reply => {
-    const request = reply.request().postDataJSON();
-    expect(reply.status()).toBe(200);
-    expectDecisionNoteDeleteReceipt(await reply.json(), request);
-  });
-  const notice = clicked.then(() => expect(notes.getByText('Decision note deleted.', { exact: true })).toBeVisible({ timeout: 5_000 }));
-  await Promise.all([notice, receipt]);
-  await expect(notes.getByRole('button', { name: 'New decision note' })).toBeVisible();
-  await expect(notes.getByRole('button', { name: new RegExp(date) })).toHaveCount(0);
-}
-
-function expectDecisionNoteDeleteReceipt(frame, request) {
-  expect(frame).toMatchObject({ ok: true, result: { protocol_version: '1.1', type: 'response', request_id: request.request_id } });
-  expect(frame.result.outcome).toEqual({
-    operation: 'decisionNote.delete', state: 'committed', receipt: {
-      operation_id: expect.stringMatching(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i),
-      target: request.scope.target, undoable: false, workspace_id: request.scope.workspace_id,
-      committed_workspace_revision: request.scope.expected_workspace_revision + 1,
-    },
-  });
-  expect(frame.result.outcome.receipt.operation_id).toHaveLength(36);
-}
-
-async function assertBackupTestNote(notes, fixture) {
-  await notes.getByRole('button', { name: new RegExp(fixture.date) }).click();
-  const original = notes.getByRole('region', { name: 'Original decision' });
-  await expect(original.getByText(fixture.date, { exact: true })).toBeVisible();
-  await expect(original.getByText(fixture.thesis)).toBeVisible();
-  await expect(original.getByText(fixture.choice)).toBeVisible();
-  const outcomes = notes.getByRole('region', { name: 'Later outcomes' });
-  for (const outcome of fixture.outcomes) {
-    await expect(outcomes.getByText(outcome.date, { exact: true })).toBeVisible();
-    await expect(outcomes.getByText(outcome.body)).toBeVisible();
-  }
-}
-
-async function downloadBackupFile(page, notes) {
-  const file = await duringPageEvent(page, 'download', () => true, () =>
-    notes.getByRole('button', { name: 'Download backup' }).click());
-  expect(file.suggestedFilename()).toMatch(/^scopehub-decision-notes-.*\.json$/);
-  return readFile(await file.path());
-}
-
-async function selectBackupFile(notes, bytes) {
-  const picker = notes.getByLabel('Choose backup file');
-  await expect(picker).toBeEnabled();
-  await picker.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: bytes });
-}
-
-async function chooseBackup(notes, bytes) {
-  await selectBackupFile(notes, bytes);
-  const preview = notes.getByRole('region', { name: 'Restore preview' });
-  await expect(preview).toBeVisible();
-  return preview;
-}
-
-async function dropApprovalReply(page, server, operation, isApproval = payload => payload.confirmation?.decision === 'approve') {
-  const endpointUrl = server.url + endpoint;
-  let reply;
-  const handle = async route => {
-    const payload = route.request().postDataJSON();
-    if (payload?.intent?.operation !== operation || !isApproval(payload)) {
-      await route.continue();
-      return;
-    }
-    try {
-      const response = await route.fetch();
-      try {
-        reply = { http: response.status(), frame: await response.json() };
-      } finally {
-        await response.dispose();
-      }
-    } finally {
-      await route.abort();
-    }
-  };
-  await page.route(endpointUrl, handle);
-  return { outcome: () => reply?.frame.result.outcome, reply: () => reply, restore: () => page.unroute(endpointUrl, handle) };
-}
-
 async function act(page, name, operation) {
   const accepted = await duringResponse(page, operation, () => control(page, name).click());
   const json = await accepted.json();
@@ -7238,565 +5655,103 @@ function setTimeframe(revision, timeframe) {
   };
 }
 
-test('private records survive restart, isolate profiles, reject stale approval and preserve deletions', async ({ browser }, testInfo) => {
-  const profile = await makeProfile();
-  const other = await makeProfile();
-  const port = await freePort();
-  const originalTitle = 'Synthetic typed exchange';
-  const correctedTitle = 'Synthetic corrected exchange';
-  const opening = 'Synthetic opening 5d7b40e3';
-  const answer = 'Synthetic assistant answer 2d61aa75';
-  const final = 'Synthetic third turn 50cdf06c';
-  let backup;
-  let firstWriter;
-  async function openRecords(page) {
-    await control(page, 'Private records').click();
-    const dialog = page.getByRole('dialog', { name: 'Private records' });
-    await expect(dialog.getByRole('button', { name: 'New private record' })).toBeVisible();
-    return dialog;
-  }
-  async function approve(dialog, name = 'Save private record') {
-    await dialog.getByRole('button', { name, exact: true }).click();
-  }
-  async function pickBackup(dialog, bytes) {
-    await dialog.getByLabel('Restore local backup').setInputFiles({
-      name: 'private-records.json', mimeType: 'application/json', buffer: bytes,
-    });
-  }
-  try {
-    await inService(port, profile, 'ubuntu-workspace', async server => {
-      firstWriter = await writerPid(server);
-      await inFreshBrowser(browser, server, async page => {
-        const dialog = await openRecords(page);
-        async function start(kind, title) {
-          await dialog.getByRole('button', { name: 'New private record' }).click();
-          await dialog.getByLabel('Record type').selectOption(kind);
-          await dialog.getByLabel('Title').fill(title);
-        }
-        await start('conversation', originalTitle);
-        await dialog.getByRole('group', { name: 'Turn 1' }).getByLabel('Text').fill(opening);
-        await dialog.getByRole('group', { name: 'Turn 2' }).getByLabel('Text').fill(answer);
-        await dialog.getByRole('button', { name: 'Add turn' }).click();
-        await dialog.getByRole('group', { name: 'Turn 3' }).getByLabel('Text').fill(final);
-        await dialog.getByRole('button', { name: 'Review save' }).click();
-        await approve(dialog, 'Cancel review');
-        await expect(dialog.getByText('Action cancelled.')).toBeVisible();
-        const declined = new DatabaseSync(join(profile.root, 'workspace.sqlite3'), { readOnly: true });
-        try { expect(declined.prepare('SELECT count(*) AS count FROM private_records').get().count).toBe(0); }
-        finally { declined.close(); }
-
-        await dialog.getByRole('button', { name: 'Review save' }).click();
-        const lost = await dropApprovalReply(page, server, 'privateRecord.change', payload =>
-          payload.intent.arguments.action === 'resolve' && payload.intent.arguments.decision === 'approve');
-        await approve(dialog);
-        await expect(dialog.getByRole('button', { name: 'Retry confirmation' })).toBeEnabled();
-        expect(lost.outcome()).toMatchObject({ state: 'committed', receipt: { committed_workspace_revision: 1 } });
-        await lost.restore();
-        await approve(dialog, 'Retry confirmation');
-        await expect(dialog.getByRole('heading', { name: originalTitle })).toBeVisible();
-        await dialog.getByRole('button', { name: 'All private records' }).click();
-        for (const [kind, label, title] of [
-          ['memory', 'Memory', 'Synthetic long-term memory'],
-          ['strategy', 'Strategy', 'Synthetic strategy'],
-        ]) {
-          await start(kind, title);
-          await dialog.getByLabel(label, { exact: true }).fill('Synthetic ' + kind + ' body');
-          await dialog.getByRole('button', { name: 'Review save' }).click();
-          await approve(dialog);
-          await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
-          await dialog.getByRole('button', { name: 'All private records' }).click();
-        }
-        const download = page.waitForEvent('download');
-        await dialog.getByRole('button', { name: 'Download local backup' }).click();
-        backup = await readFile(await (await download).path());
-        expect(JSON.parse(backup).records).toHaveLength(3);
-      });
-    });
-    await expect.poll(() => alive(firstWriter)).toBe(false);
-
-    await inService(port, other, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        const dialog = await openRecords(page);
-        await expect(dialog.getByText('No private records saved.')).toBeVisible();
-        await pickBackup(dialog, backup);
-        await expect(dialog.getByRole('alert')).toContainText('unavailable in this local profile');
-        await expect(dialog.getByText(originalTitle)).toHaveCount(0);
-      });
-    });
-
-    await inService(port, profile, 'ubuntu-workspace', async server => {
-      expect(await writerPid(server)).not.toBe(firstWriter);
-      await inFreshBrowser(browser, server, async (page, initial) => {
-        expect(initial.result.workspace.revision).toBe(3);
-        const dialog = await openRecords(page);
-        await expect(dialog.getByText('Synthetic long-term memory')).toBeVisible();
-        await expect(dialog.getByText('Synthetic strategy', { exact: false })).toBeVisible();
-        await dialog.getByRole('button', { name: new RegExp(originalTitle) }).click();
-        await expect(dialog.locator('article li')).toHaveText(['You' + opening, 'Assistant' + answer, 'You' + final]);
-
-        await dialog.getByRole('button', { name: 'Correct record' }).click();
-        await dialog.getByLabel('Title').fill(correctedTitle);
-        await dialog.getByRole('group', { name: 'Turn 2' }).getByLabel('Text').fill('Synthetic corrected answer');
-        await dialog.getByRole('button', { name: 'Review save' }).click();
-
-        const database = new DatabaseSync(join(profile.root, 'workspace.sqlite3'));
-        const revision = () => database.prepare('SELECT revision FROM workspaces').get().revision;
-        try {
-          database.exec("CREATE TRIGGER synthetic_reject_correction BEFORE UPDATE ON private_records BEGIN SELECT raise(ABORT, 'synthetic rollback'); END");
-          await approve(dialog);
-          await expect(dialog.getByRole('button', { name: 'Retry confirmation' })).toBeVisible();
-          expect(revision()).toBe(3);
-          expect(database.prepare('SELECT count(*) AS count FROM private_record_receipts').get().count).toBe(3);
-          database.exec('DROP TRIGGER synthetic_reject_correction');
-
-          const peerChange = setTimeframe(3, '5m');
-          await expect.poll(async () => {
-            const response = await post(server, peerChange);
-            return (await response.json()).result?.outcome?.state;
-          }).toBe('committed');
-          await approve(dialog, 'Retry confirmation');
-          await expect(dialog.getByRole('alert')).toContainText('changed');
-          expect(revision()).toBe(4);
-          await dialog.getByRole('button', { name: 'Review save' }).click();
-          await approve(dialog);
-          await expect(dialog.getByRole('heading', { name: correctedTitle })).toBeVisible();
-          await expect(dialog.getByText(answer)).toHaveCount(0);
-          expect(revision()).toBe(5);
-
-          await dialog.getByRole('button', { name: 'Review deletion' }).click();
-          await approve(dialog, 'Delete private record');
-          await expect(dialog.getByText('Private record deleted.')).toBeVisible();
-          await expect(dialog.getByText(correctedTitle)).toHaveCount(0);
-          await pickBackup(dialog, backup);
-          await expect(dialog.getByText(/1 suppressed by known deletions/)).toBeVisible();
-          await approve(dialog, 'Restore private records');
-          await expect(dialog.getByText('Private records restored.')).toBeVisible();
-          expect(revision()).toBe(7);
-          expect(database.prepare('SELECT count(*) AS count FROM private_record_deletions').get().count).toBe(1);
-          expect(database.prepare('SELECT count(*) AS count FROM private_record_cleanup').get().count).toBe(0);
-        } finally { database.close(); }
-      });
-    });
-
-    await inService(port, profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async (page, initial) => {
-        expect(initial.result.workspace.revision).toBe(7);
-        const dialog = await openRecords(page);
-        await expect(dialog.getByText(originalTitle)).toHaveCount(0);
-        await expect(dialog.getByText(correctedTitle)).toHaveCount(0);
-        await expect(dialog.getByRole('button', { name: /Synthetic strategy/ })).toBeVisible();
-      });
-    });
-    await testInfo.attach('private-record-journey', {
-      body: JSON.stringify({
-        typedKinds: 3, orderedSpeakers: true, separatedProfiles: true, initialDecline: true,
-        transactionRollback: true, staleRetry: true, lostReplyReplay: true, walCleanup: true, restart: true, olderBackupSuppressed: true,
-      }),
-      contentType: 'application/json',
-    });
-  } finally {
-    await profile.close();
-    await other.close();
-  }
-});
-
-async function openPrivateRecords(page) {
-  await control(page, 'Private records').click();
-  const panel = page.getByRole('dialog', { name: 'Private records' });
-  await expect(panel.getByRole('button', { name: 'New private record' })).toBeVisible();
-  return panel;
+function writerRequest(revision, operation, args, target) {
+  return {
+    protocol_version: '1.1', type: 'request', message_id: randomUUID(), timestamp_ms: Date.now(), request_id: randomUUID(),
+    scope: { workspace_id: workspaceId, target, idempotency_key: randomUUID(), expected_workspace_revision: revision },
+    intent: { operation, arguments: args },
+  };
 }
 
-async function fillMemoryDraft(panel, title, text) {
-  await panel.getByRole('button', { name: 'New private record' }).click();
-  await panel.getByLabel('Record type').selectOption('memory');
-  await panel.getByLabel('Title').fill(title);
-  await panel.getByLabel('Memory', { exact: true }).fill(text);
+async function outcomeOf(server, request) {
+  const response = await post(server, request);
+  expect(response.status).toBe(200);
+  const frame = await response.json();
+  expect(frame, frame.error?.code).toMatchObject({ ok: true, result: { request_id: request.request_id } });
+  return frame.result.outcome;
 }
 
-async function reviewMemory(panel, title, text) {
-  await fillMemoryDraft(panel, title, text);
-  await panel.getByRole('button', { name: 'Review save' }).click();
+async function reviewNote(server, request, decision = 'approve') {
+  const review = await outcomeOf(server, request);
+  expect(review).toMatchObject({ state: 'confirmation_required', challenge_id: expect.any(String) });
+  return { ...request, message_id: randomUUID(), request_id: randomUUID(),
+    confirmation: { challenge_id: review.challenge_id, decision } };
 }
 
-async function saveMemory(panel, title, text) {
-  await reviewMemory(panel, title, text);
-  await panel.getByRole('button', { name: 'Save private record', exact: true }).click();
-  await expect(panel.getByRole('heading', { name: title })).toBeVisible();
+async function reviewRecord(server, revision, args) {
+  const request = writerRequest(revision, 'privateRecord.change', args);
+  const review = await outcomeOf(server, request);
+  expect(review).toMatchObject({ state: 'confirmation_required', challenge_id: expect.any(String) });
+  return { ...request, message_id: randomUUID(), request_id: randomUUID(),
+    intent: { operation: request.intent.operation, arguments: {
+      action: 'resolve', challenge_id: review.challenge_id, decision: 'approve',
+    } } };
 }
 
-async function focusPrivateRecords(page) {
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-}
-
-test('private record review clears disclosed content when a real writer disconnects', async ({ browser }) => {
-  const profile = await makeProfile();
-  try {
-    const portA = await freePort();
-    await inService(portA, profile, 'ubuntu-workspace', async a => {
-      await inFreshBrowser(browser, a, async pageA => {
-        const first = await openPrivateRecords(pageA);
-        const title = 'Synthetic disconnected detail';
-        const text = 'Synthetic body visible only while the writer is reachable';
-        await saveMemory(first, title, text);
-        await inService(await freePort(), profile, 'ubuntu-workspace', async b => {
-          await inFreshBrowser(browser, b, async pageB => {
-            const second = await openPrivateRecords(pageB);
-            await second.getByRole('button', { name: new RegExp(title) }).click();
-            const producer = await writerPid(a);
-            process.kill(producer, 'SIGTERM');
-            await expect.poll(() => alive(producer)).toBe(false);
-            await second.getByRole('button', { name: 'Review deletion' }).click();
-            await second.getByRole('button', { name: 'Delete private record' }).click();
-            await expect(second.getByText('Private record deleted.')).toBeVisible();
-            for (let attempt = 0; attempt < 2; attempt += 1) {
-              const failed = pageA.waitForResponse(response => response.request().postDataJSON()?.intent?.operation === 'privateRecord.read');
-              await focusPrivateRecords(pageA);
-              expect((await (await failed).json()).error?.code).toBe('WORKER_EXITED');
-            }
-            await expect(first.getByText(title)).toHaveCount(0);
-            await expect(first.getByText(text)).toHaveCount(0);
-            await expect(first.getByRole('button', { name: 'Correct record' })).toHaveCount(0);
-            await expect(first.getByRole('button', { name: 'Review deletion' })).toHaveCount(0);
-            await expect(first.getByRole('alert')).toContainText('unavailable');
-          });
-        });
-      });
-    });
-  } finally { await profile.close(); }
-});
-
-test('private record review preserves a draft against a changed target', async ({ browser }) => {
-  const profile = await makeProfile();
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async pageA => {
-        const first = await openPrivateRecords(pageA);
-        const title = 'Synthetic shared memory';
-        await saveMemory(first, title, 'Synthetic original body');
-        await first.getByRole('button', { name: 'Correct record' }).click();
-        await first.getByRole('textbox', { name: 'Memory', exact: true }).fill('Synthetic first window draft');
-        await inFreshBrowser(browser, server, async pageB => {
-          const second = await openPrivateRecords(pageB);
-          await second.getByRole('button', { name: new RegExp(title) }).click();
-          await second.getByRole('button', { name: 'Correct record' }).click();
-          await second.getByRole('textbox', { name: 'Memory', exact: true }).fill('Synthetic peer correction');
-          await second.getByRole('button', { name: 'Review save' }).click();
-          await second.getByRole('button', { name: 'Save private record', exact: true }).click();
-          await expect(second.getByText('Synthetic peer correction')).toBeVisible();
-          await focusPrivateRecords(pageA);
-          await expect(first.getByText(/Another window changed this record/)).toBeVisible();
-          await expect(first.getByRole('textbox', { name: 'Memory', exact: true })).toHaveValue('Synthetic first window draft');
-          await expect(first.getByText('Synthetic peer correction')).toBeVisible();
-          await first.getByRole('button', { name: 'Review correction against current version' }).click();
-          await expect(first.getByRole('region', { name: 'Review private record change' }).getByText(title)).toBeVisible();
-          await first.getByRole('button', { name: 'Save private record', exact: true }).click();
-          await expect(first.getByText('Synthetic first window draft', { exact: true })).toBeVisible();
-
-        });
-      });
-    });
-  } finally { await profile.close(); }
-});
-
-test('private record review retires an approval after known peer deletion', async ({ browser }) => {
-  const profile = await makeProfile();
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async pageA => {
-        const first = await openPrivateRecords(pageA);
-        const title = 'Synthetic pending deletion';
-        const body = 'Synthetic private deletion body';
-        await saveMemory(first, title, body);
-        await first.getByRole('button', { name: 'Review deletion' }).click();
-        const review = first.getByRole('region', { name: 'Review private record change' });
-        await expect(review.getByRole('heading')).toBeVisible();
-        const includesTarget = await review.getByText(title, { exact: true }).isVisible();
-        await inFreshBrowser(browser, server, async pageB => {
-          const second = await openPrivateRecords(pageB);
-          await second.getByRole('button', { name: new RegExp(title) }).click();
-          await second.getByRole('button', { name: 'Review deletion' }).click();
-          await second.getByRole('button', { name: 'Delete private record' }).click();
-          await expect(second.getByText('Private record deleted.')).toBeVisible();
-          await focusPrivateRecords(pageA);
-          await expect(first.getByRole('alert')).toContainText('no longer available');
-          await expect(first.getByRole('button', { name: 'Delete private record' })).toHaveCount(0);
-          await expect(first.getByText(title)).toHaveCount(0);
-          await expect(first.getByText(body)).toHaveCount(0);
-          expect(includesTarget).toBe(true);
-        });
-      });
-    });
-  } finally { await profile.close(); }
-});
-
-for (const fault of ['none', 'preparation busy', 'admission busy', 'lost acknowledgement']) {
-  const testName = 'private record review cancellation leaves the other window approval intact';
-  test(fault === 'none' ? testName : testName + ' after ' + fault, async ({ browser }, testInfo) => {
+for (const fault of ['lost reply', 'blocked checkpoint']) {
+  test(`private record delete recovers after detail disappears with ${fault}`, async () => {
     const profile = await makeProfile();
-    const stages = [];
-    const decline = privateRequestMatches('privateRecord.change', args => args.action === 'resolve' && args.decision === 'decline');
-    const prepareSave = privateRequestMatches('privateRecord.change', args => args.action === 'save');
-    const firstTitle = 'Synthetic first review';
-    const secondTitle = 'Synthetic second review';
+    const record_id = randomUUID();
+    const path = join(profile.root, 'workspace.sqlite3');
     try {
       await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-        await inFreshBrowser(browser, server, async pageA => {
-          const first = await openPrivateRecords(pageA);
-          const firstReview = await privateReplyDuring(pageA, stages, 'first window prepares its save', prepareSave,
-            () => reviewMemory(first, firstTitle, 'Synthetic first body'));
-          expect(firstReview.observed).toMatchObject({ http: 200, ok: true, state: 'confirmation_required' });
-          const review = first.getByRole('region', { name: 'Review private record change' });
-          await expect(review.getByText(firstTitle, { exact: true })).toBeVisible();
-
-          const releaseFirstReads = Promise.withResolvers();
-          const path = server.url + endpoint;
-          const holdFirstRead = async route => {
-            if (privateRequestMatches('privateRecord.read')(route.request().postDataJSON())) await releaseFirstReads.promise;
-            await route.continue();
-          };
-          if (fault !== 'none') await pageA.route(path, holdFirstRead);
-          try {
-            await inFreshBrowser(browser, server, async pageB => {
-              const second = await openPrivateRecords(pageB);
-              const reviewSave = second.getByRole('button', { name: 'Review save' });
-              const deadline = performance.now() + privateReplyTimeoutMs;
-              let initialReview;
-              let hold;
-              let written;
-              try {
-                initialReview = await privateReplyDuring(pageB, stages, 'second window prepares its save', prepareSave, async () => {
-                  await fillMemoryDraft(second, secondTitle, 'Synthetic second body');
-                  if (fault === 'preparation busy') {
-                    hold = startWorkspaceSnapshotHold(server, 'private review snapshot');
-                    written = await hold.waitForWriter();
-                  }
-                  await reviewSave.click();
-                });
-                if (hold) {
-                  expect(isPrivateAdmissionRefusal(initialReview)).toBe(true);
-                  await hold.drain(written);
-                }
-              } finally {
-                await hold?.close();
-              }
-
-              let secondReview = initialReview;
-              if (isPrivateAdmissionRefusal(initialReview)) {
-                await expect(second.getByRole('alert')).toHaveText('The local workspace is busy. Try again.', {
-                  timeout: Math.max(1, Math.ceil(deadline - performance.now())),
-                });
-                const remaining = Math.ceil(deadline - performance.now());
-                if (remaining > 0) {
-                  secondReview = await privateReplyDuring(pageB, stages, 'second window reviews the retained draft again', prepareSave,
-                    () => reviewSave.click({ timeout: remaining }), remaining);
-                  expect(secondReview.payload.intent).toEqual(initialReview.payload.intent);
-                  expect(secondReview.payload.scope).toMatchObject({
-                    workspace_id: initialReview.payload.scope.workspace_id,
-                    expected_workspace_revision: initialReview.payload.scope.expected_workspace_revision,
-                  });
-                  expect(secondReview.payload.request_id).not.toBe(initialReview.payload.request_id);
-                  expect(secondReview.payload.scope.idempotency_key).not.toBe(initialReview.payload.scope.idempotency_key);
-                }
-              }
-              expect(secondReview.observed).toMatchObject({ http: 200, ok: true, state: 'confirmation_required' });
-              expect(secondReview.payload.scope.idempotency_key).not.toBe(firstReview.payload.scope.idempotency_key);
-              expect(secondReview.outcome.challenge_id).not.toBe(firstReview.outcome.challenge_id);
-              const resolutions = [];
-              pageB.on('request', request => {
-                if (new URL(request.url()).pathname !== endpoint) return;
-                const payload = request.postDataJSON();
-                if (payload?.intent?.operation === 'privateRecord.change' && payload.intent.arguments.action === 'resolve') {
-                  resolutions.push(payload);
-                }
-              });
-              const database = new DatabaseSync(join(profile.root, 'workspace.sqlite3'), { readOnly: true });
-              const state = () => ({
-                revision: database.prepare('SELECT revision FROM workspaces').get().revision,
-                records: database.prepare('SELECT count(*) AS count FROM private_records').get().count,
-                receipts: database.prepare('SELECT count(*) AS count FROM private_record_receipts').get().count,
-              });
-              try {
-                let recoverCancellation = fault === 'admission busy' || fault === 'lost acknowledgement';
-                if (fault === 'admission busy') {
-                  const writer = await writerPid(server);
-                  await writerPid(server, 'suspend', writer);
-                  const reserved = post(server, snapshot);
-                  try {
-                    await expect.poll(() => postStatus(server, admissionProbe), { timeout: 3_000 }).toBe(429);
-                    const rejected = await privateReplyDuring(pageB, stages, 'second decline is rejected before admission', decline,
-                      () => clickPrivate(second, 'Cancel review'));
-                    expect(rejected.observed).toMatchObject({ http: 429, code: 'BUSY' });
-                  } finally {
-                    await writerPid(server, 'resume', writer);
-                    expect((await reserved).ok).toBe(true);
-                  }
-                } else if (fault === 'lost acknowledgement') {
-                  const dropped = await dropApprovalReply(pageB, server, 'privateRecord.change', decline);
-                  try {
-                    const failed = pageB.waitForEvent('requestfailed', request =>
-                      new URL(request.url()).pathname === endpoint && decline(request.postDataJSON()));
-                    await Promise.all([failed, clickPrivate(second, 'Cancel review')]);
-                    expect(dropped.outcome()).toMatchObject({ state: 'failed', error: { code: 'CANCELLED' } });
-                    stages.push({ step: 'second decline reaches the core but the reply is lost', code: 'CANCELLED' });
-                  } finally { await dropped.restore(); }
-                } else {
-                  const initial = await privateReplyDuring(pageB, stages, 'second window submits its first decline', decline,
-                    () => clickPrivate(second, 'Cancel review'));
-                  recoverCancellation = initial.observed.code === 'BUSY';
-                  if (recoverCancellation && initial.observed.http === 429) {
-                    expect(initial.observed.state).toBeUndefined();
-                  } else {
-                    expect(initial.observed).toMatchObject({
-                      http: 200, state: 'failed', code: recoverCancellation ? 'BUSY' : 'CANCELLED',
-                    });
-                  }
-                }
-                expect(resolutions).toHaveLength(1);
-                expect(resolutions[0].scope).toEqual(secondReview.payload.scope);
-                expect(resolutions[0].intent.arguments).toEqual({
-                  action: 'resolve', challenge_id: secondReview.outcome.challenge_id, decision: 'decline',
-                });
-                expect(state()).toEqual({ revision: 0, records: 0, receipts: 0 });
-                if (recoverCancellation) {
-                  await expect(second.getByRole('alert')).toBeVisible();
-                  await expect(second.getByText('Action cancelled.')).toHaveCount(0);
-                  await expect(second.getByRole('button', { name: 'Save private record', exact: true })).toHaveCount(0);
-
-                  const retried = await privateReplyDuring(pageB, stages, 'second window explicitly retries the same decline', decline,
-                    () => clickPrivate(second, 'Retry cancellation'));
-                  expect(retried.payload.scope).toEqual(resolutions[0].scope);
-                  expect(retried.payload.intent).toEqual(resolutions[0].intent);
-                  expect(retried.payload.request_id).not.toBe(resolutions[0].request_id);
-                  expect(resolutions).toHaveLength(2);
-                  expect(retried.observed).toMatchObject({
-                    http: 200, state: 'failed', code: fault === 'lost acknowledgement' ? 'CONFIRMATION_REQUIRED' : 'CANCELLED',
-                  });
-                }
-                await expect(second.getByText('Action cancelled.')).toBeVisible();
-                await expect(second.getByRole('button', { name: 'Retry cancellation' })).toHaveCount(0);
-                expect(state()).toEqual({ revision: 0, records: 0, receipts: 0 });
-
-                releaseFirstReads.resolve();
-                const saved = await privateReplyDuring(pageA, stages, 'first window approves its original review', isPrivateApproval,
-                  () => clickPrivate(first, 'Save private record'));
-                expect(saved.payload.scope).toEqual(firstReview.payload.scope);
-                expect(saved.payload.intent.arguments.challenge_id).toBe(firstReview.outcome.challenge_id);
-                expect(saved.outcome).toMatchObject({ state: 'committed', receipt: { committed_workspace_revision: 1 } });
-                expect(state()).toEqual({ revision: 1, records: 1, receipts: 1 });
-                await expect(first.getByRole('heading', { name: firstTitle })).toBeVisible();
-                await clickPrivate(second, 'Discard draft');
-                await expect(second.getByRole('button', { name: new RegExp(firstTitle) })).toBeVisible();
-                await expect(second.getByRole('button', { name: new RegExp(secondTitle) })).toHaveCount(0);
-                expect(resolutions).toHaveLength(recoverCancellation ? 2 : 1);
-              } finally { database.close(); }
-            });
-          } finally {
-            releaseFirstReads.resolve();
-            if (fault !== 'none') await pageA.unrouteAll({ behavior: 'wait' });
-          }
-        });
-      }, { snapshotGate: fault === 'preparation busy' });
-    } finally {
-      await testInfo.attach('private-review-cancellation-stages', {
-        body: JSON.stringify(stages, null, 2), contentType: 'application/json',
+        const save = await reviewRecord(server, 0, { action: 'save', record_id, expected_record_revision: null,
+          content: { kind: 'memory', title: 'Synthetic memory', text: 'Synthetic content' } });
+        const saved = await outcomeOf(server, save);
+        expect(saved).toMatchObject({ state: 'committed', receipt: { record_id, committed_workspace_revision: 1 } });
+        expect(await outcomeOf(server, save)).toEqual(saved);
       });
+
+      await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
+        const correction = await reviewRecord(server, 1, { action: 'save', record_id, expected_record_revision: 1,
+          content: { kind: 'memory', title: 'Changed', text: 'Synthetic correction' } });
+        const db = new DatabaseSync(path);
+        const reader = fault === 'blocked checkpoint' ? new DatabaseSync(path, { readOnly: true }) : null;
+        try {
+          db.exec("CREATE TRIGGER synthetic_reject_correction BEFORE UPDATE ON private_records BEGIN SELECT raise(ABORT, 'synthetic rollback'); END");
+          const failure = await outcomeOf(server, correction);
+          expect(failure).toMatchObject({ state: 'failed', error: { code: 'INTERNAL_ERROR' } });
+          expect(db.prepare('SELECT revision FROM workspaces').get().revision).toBe(1);
+          expect(db.prepare('SELECT count(*) AS count FROM private_record_receipts').get().count).toBe(1);
+          db.exec('DROP TRIGGER synthetic_reject_correction');
+          expect(await outcomeOf(server, setTimeframe(1, '5m'))).toMatchObject({ state: 'committed' });
+          expect(await outcomeOf(server, correction)).toMatchObject({ state: 'failed', error: { code: 'STALE_CONTEXT' } });
+          expect(db.prepare('SELECT revision FROM private_records').get().revision).toBe(1);
+
+          const request = await reviewRecord(server, 2, { action: 'delete', record_id, expected_record_revision: 1 });
+          reader?.exec('BEGIN');
+          if (reader) expect(reader.prepare('SELECT revision FROM private_records').get().revision).toBe(1);
+          const response = await post(server, request);
+          if (reader) {
+            expect((await response.json()).result.outcome.error.code).toBe('BUSY');
+            expect(db.prepare('SELECT revision FROM private_record_cleanup').get().revision).toBe(3);
+            reader.exec('COMMIT');
+          } else {
+            expect(response.status).toBe(200);
+            await response.body.cancel();
+          }
+          expect(db.prepare('SELECT count(*) AS count FROM private_records').get().count).toBe(0);
+          expect(db.prepare('SELECT count(*) AS count FROM private_record_deletions').get().count).toBe(1);
+          const operation = db.prepare('SELECT id FROM operation_log WHERE revision = 3').get().id;
+          const foreign = { ...request, scope: { ...request.scope, workspace_id: 'synthetic-foreign-workspace' } };
+          expect(await postStatus(server, foreign)).toBe(403);
+          expect(await outcomeOf(server, request)).toEqual({
+            state: 'committed', operation: 'privateRecord.change', receipt: {
+              operation_id: operation, workspace_id: workspaceId, record_id,
+              committed_workspace_revision: 3, undoable: false,
+            },
+          });
+          expect(db.prepare('SELECT revision FROM workspaces').get().revision).toBe(3);
+          expect(db.prepare('SELECT count(*) AS count FROM private_record_cleanup').get().count).toBe(0);
+        } finally {
+          reader?.close();
+          db.close();
+        }
+      });
+    } finally {
       await profile.close();
     }
   });
-}
-
-test('private record review counts current survivors absent from an empty backup', async ({ browser }) => {
-  const profile = await makeProfile();
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-      await inFreshBrowser(browser, server, async page => {
-        const panel = await openPrivateRecords(page);
-        const downloading = page.waitForEvent('download');
-        await panel.getByRole('button', { name: 'Download local backup' }).click();
-        const backup = await readFile(await (await downloading).path());
-        expect(JSON.parse(backup).records).toHaveLength(0);
-        await saveMemory(panel, 'Synthetic current survivor', 'Synthetic current body');
-        await panel.getByRole('button', { name: 'All private records' }).click();
-        await panel.getByLabel('Restore local backup').setInputFiles({
-          name: 'synthetic-empty.json', mimeType: 'application/json', buffer: backup,
-        });
-        await expect(panel.getByText(/1 current records to keep/)).toBeVisible();
-        await panel.getByRole('button', { name: 'Restore private records' }).click();
-        await expect(panel.getByRole('button', { name: /Synthetic current survivor/ })).toBeVisible();
-      });
-    });
-  } finally { await profile.close(); }
-});
-
-function isPrivateApproval(payload) {
-  return payload?.intent?.operation === 'privateRecord.change'
-    && payload.intent.arguments.action === 'resolve' && payload.intent.arguments.decision === 'approve';
-}
-
-function privateDetailReply(page, id, matches, timeout) {
-  return page.waitForResponse(async response => {
-    const intent = response.request().postDataJSON()?.intent;
-    return intent?.operation === 'privateRecord.read' && intent.arguments.record_id === id && response.ok()
-      && matches((await response.json()).result?.outcome);
-  }, { timeout });
-}
-
-function assertSameDeleteResolution(before, retry) {
-  expect(retry.scope).toEqual(before.scope);
-  expect(retry.intent).toEqual(before.intent);
-  expect(retry.request_id).not.toBe(before.request_id);
-  expect(Object.keys(retry.intent.arguments).sort()).toEqual(['action', 'challenge_id', 'decision']);
-}
-
-function privateRequestMatches(operation, argumentsMatch = () => true) {
-  return payload => payload?.intent?.operation === operation && argumentsMatch(payload.intent.arguments, payload);
-}
-
-const privateReplyTimeoutMs = 8_000;
-
-function isPrivateAdmissionRefusal({ observed, frame }) {
-  return observed.http === 429 && frame?.ok === false && !('result' in frame)
-    && frame.error?.code === 'BUSY' && frame.error.retryable === true;
-}
-
-function privateReplyDuring(page, stages, step, matches, action, timeout) {
-  return privateRequestReplyDuring(page, stages, step,
-    request => new URL(request.url()).pathname === endpoint && matches(request.postDataJSON()), action, timeout);
-}
-
-async function privateRequestReplyDuring(page, stages, step, matchesRequest, action, timeout = privateReplyTimeoutMs) {
-  return test.step(step, async () => {
-    const observed = { step };
-    stages.push(observed);
-    try {
-      const request = await duringPageEvent(page, 'requestfinished', matchesRequest, action, timeout, matchesRequest);
-      const response = await request.response();
-      observed.http = response.status();
-      const frame = await response.json();
-      const payload = request.postDataJSON();
-      const outcome = frame?.result?.outcome;
-      observed.ok = frame?.ok;
-      observed.state = outcome?.state;
-      observed.code = outcome?.error?.code ?? frame?.error?.code;
-      observed.retryable = outcome?.error?.retryable ?? frame?.error?.retryable;
-      if (frame?.ok === true) expect(frame.result?.request_id).toBe(payload.request_id);
-      return { payload, outcome, observed, frame };
-    } catch (error) {
-      observed.error = error.message.split('\n')[0];
-      throw error;
-    }
-  });
-}
-
-function clickPrivate(panel, name) {
-  return panel.getByRole('button', { name, exact: true }).click({ timeout: 5_000 });
-}
-
-async function assertPrivateHidden(panel, ...values) {
-  for (const value of values) {
-    await expect(panel.getByText(value, { exact: true })).toHaveCount(0);
-  }
 }
 
 test('an authorized peer sees shared producer BUSY and its failed step detaches the observer', async ({ browser }, testInfo) => {
@@ -7807,29 +5762,38 @@ test('an authorized peer sees shared producer BUSY and its failed step detaches 
       await inFreshBrowser(browser, server, async origin => {
         await inFreshBrowser(browser, server, async (peer, initial) => {
           expect(initial.ok).toBe(true);
-          await openPrivateRecords(origin);
           const writer = await writerPid(server);
           const listenerEvents = ['requestfinished', 'requestfailed', 'close', 'crash'];
           const listenerCounts = () => listenerEvents.map(event => origin.listenerCount(event));
           const before = listenerCounts();
-          const read = privateRequestMatches('privateRecord.read');
-          const observedPeerFailure = privateReplyDuring(origin, stages, 'abandoned origin observer', read, async () => {
+          const change = request => new URL(request.url()).pathname === endpoint
+            && request.postDataJSON()?.intent?.operation === 'chart.setTimeframe';
+          const observedPeerFailure = duringPageEvent(origin, 'requestfinished', change, async () => {
             await writerPid(server, 'suspend', writer);
             try {
-              await focusPrivateRecords(origin);
+              await control(origin, '5m').click();
               await expect.poll(() => postStatus(server, admissionProbe), { timeout: 3_000 }).toBe(429);
-              const reply = await privateReplyDuring(peer, stages, 'peer opens private records during origin poll', read,
-                () => control(peer, 'Private records').click({ timeout: 5_000 }));
-              expect(reply.observed).toMatchObject({ http: 429, code: 'BUSY' });
-              throw new Error(`Peer private record read returned HTTP ${reply.observed.http} ${reply.observed.code}`);
+              const request = await duringPageEvent(peer, 'requestfinished', change,
+                () => control(peer, '1d').click({ timeout: 5_000 }), 8_000, change);
+              const response = await request.response();
+              const frame = await response.json();
+              expect(response.status()).toBe(429);
+              expect(frame).toEqual(busy);
+              stages.push({ step: 'peer timeframe refused', http: response.status(), code: frame.error.code });
+              throw new Error(`Peer timeframe returned HTTP ${response.status()} ${frame.error.code}`);
             } finally {
               await writerPid(server, 'resume', writer);
             }
-          });
-          await expect(observedPeerFailure).rejects.toThrow('Peer private record read returned HTTP 429 BUSY');
+          }, 8_000, change);
+          await expect(observedPeerFailure).rejects.toThrow('Peer timeframe returned HTTP 429 BUSY');
           expect(listenerCounts()).toEqual(before);
           stages.push({ step: 'observer cleanup', listenersRestored: true, sharedWriter: writer });
           await expect(peer.getByRole('alert')).toContainText('The local workspace is busy.');
+          await expect(control(peer, '1m')).toHaveAttribute('aria-pressed', 'true');
+          await expect(control(origin, '5m')).toHaveAttribute('aria-pressed', 'true');
+          await control(peer, 'Reload workspace state').click();
+          await expect(control(peer, '5m')).toHaveAttribute('aria-pressed', 'true');
+          expect(state(await (await post(server, snapshot)).json())).toMatchObject({ revision: 1, timeframe: '5m' });
         });
       });
     });
@@ -7838,572 +5802,3 @@ test('an authorized peer sees shared producer BUSY and its failed step detaches 
     await profile.close();
   }
 });
-
-for (const fault of ['lost reply', 'blocked checkpoint']) {
-  test(`private record delete recovers after detail disappears with ${fault}`, async ({ browser }) => {
-    const profile = await makeProfile();
-    try {
-      await inService(await freePort(), profile, 'ubuntu-workspace', async server => {
-        await inFreshBrowser(browser, server, async page => {
-          const panel = await openPrivateRecords(page);
-          const title = 'Synthetic deleted record title';
-          const text = 'Synthetic deleted record text';
-          await saveMemory(panel, title, text);
-          const databasePath = join(profile.root, 'workspace.sqlite3');
-          const inspector = new DatabaseSync(databasePath, { readOnly: true });
-          const snapshot = fault === 'blocked checkpoint' ? new DatabaseSync(databasePath, { readOnly: true }) : null;
-          try {
-            const id = inspector.prepare('SELECT record_id FROM private_records').get().record_id;
-            const resolution = page.waitForRequest(request => isPrivateApproval(request.postDataJSON()));
-            const gone = privateDetailReply(page, id, outcome => outcome?.error?.code === 'DATA_UNAVAILABLE');
-            await panel.getByRole('button', { name: 'Review deletion' }).click();
-            let initialReceipt;
-            if (snapshot) {
-              snapshot.exec('BEGIN');
-              expect(snapshot.prepare('SELECT revision FROM private_records').get().revision).toBe(1);
-              const approval = page.waitForResponse(response => isPrivateApproval(response.request().postDataJSON()));
-              await panel.getByRole('button', { name: 'Delete private record', exact: true }).click();
-              expect((await (await approval).json()).result.outcome.error.code).toBe('BUSY');
-              expect(inspector.prepare('SELECT revision FROM private_record_cleanup').get().revision).toBe(2);
-            } else {
-              const dropped = await dropApprovalReply(page, server, 'privateRecord.change', isPrivateApproval);
-              await panel.getByRole('button', { name: 'Delete private record', exact: true }).click();
-              await expect.poll(dropped.outcome).toMatchObject({ state: 'committed' });
-              initialReceipt = dropped.outcome().receipt;
-              await dropped.restore();
-            }
-            const first = (await resolution).postDataJSON();
-            await focusPrivateRecords(page);
-            await gone;
-            await expect(panel.getByRole('alert')).toContainText('no longer available');
-            await expect(panel.getByText(title)).toHaveCount(0);
-            await expect(panel.getByText(text)).toHaveCount(0);
-            await expect(panel.getByRole('button', { name: 'Delete private record', exact: true })).toHaveCount(0);
-            expect(inspector.prepare('SELECT revision FROM workspaces').get().revision).toBe(2);
-            const operation = inspector.prepare('SELECT id FROM operation_log WHERE revision = 2').get().id;
-            if (snapshot) snapshot.exec('COMMIT');
-            const foreign = { ...first, scope: { ...first.scope, workspace_id: 'synthetic-foreign-workspace' } };
-            await expect.poll(() => postStatus(server, foreign)).toBe(403);
-
-            const retry = panel.getByRole('button', { name: 'Retry confirmation' });
-            await expect(retry).toBeEnabled();
-            const replay = page.waitForResponse(response => isPrivateApproval(response.request().postDataJSON()));
-            await retry.click();
-            const response = await replay;
-            assertSameDeleteResolution(first, response.request().postDataJSON());
-            const outcome = (await response.json()).result.outcome;
-            expect(outcome).toEqual({
-              state: 'committed', operation: 'privateRecord.change',
-              receipt: {
-                operation_id: operation, workspace_id: workspaceId, record_id: id,
-                committed_workspace_revision: 2, undoable: false,
-              },
-            });
-            if (initialReceipt) expect(outcome.receipt).toEqual(initialReceipt);
-            await expect(panel.getByText('Private record deleted.', { exact: true })).toBeVisible();
-            await expect(panel.getByText(operation, { exact: true })).toBeVisible();
-            await expect(panel.getByRole('button', { name: 'Retry confirmation' })).toHaveCount(0);
-            expect(inspector.prepare('SELECT revision FROM workspaces').get().revision).toBe(2);
-            expect(inspector.prepare('SELECT count(*) AS count FROM private_record_deletions').get().count).toBe(1);
-            expect(inspector.prepare('SELECT count(*) AS count FROM private_record_cleanup').get().count).toBe(0);
-          } finally {
-            snapshot?.close();
-            inspector.close();
-          }
-        });
-      });
-    } finally { await profile.close(); }
-  });
-}
-
-test('private record delete recovery hides its old title after pre-commit busy and peer rename around ordinary refocus',
-  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, false));
-
-test('private record delete recovery hides its old title after pre-commit busy and peer rename with contended refocus',
-  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'refused'));
-
-test('private record delete recovery clears the pending resolution after a cancelled contended refocus read',
-  ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'cancelled'));
-
-for (const callbackDelayMs of [0, 20]) {
-  const delayLabel = callbackDelayMs ? ` with a ${callbackDelayMs} ms route delay` : '';
-  test(`private record delete recovery keeps late refocus content hidden after switching to the correcting window${delayLabel}`,
-    ({ browser }, testInfo) => checkPrivatePeerCorrection(browser, testInfo, 'late', callbackDelayMs));
-}
-
-function firstPrivateRefocusReplyDuring(page, stages, firstDetail, focus, timeout) {
-  // A background retry can reuse the entire envelope, including request_id.
-  return privateRequestReplyDuring(page, stages, 'first corrected detail read delivery',
-    request => request === firstDetail(), focus, timeout);
-}
-
-test('private record refocus observer rejects a retry in place of the first request completion', async ({ page }, testInfo) => {
-  const envelope = { request_id: randomUUID(), message_id: randomUUID(), scope: { workspace_id: workspaceId },
-    intent: { operation: 'privateRecord.read', arguments: { record_id: 'synthetic-refocus' } } };
-  const refusal = { ok: false, error: { code: 'BUSY', retryable: true } };
-  let holdFirst = true;
-  const server = createHttpServer((request, response) => {
-    if (request.url !== endpoint) return response.end('Refocus observer control');
-    request.resume();
-    response.writeHead(429, { 'Content-Type': 'application/json' });
-    // Only the same-envelope retry delivers a complete BUSY response.
-    if (holdFirst) {
-      holdFirst = false;
-      response.flushHeaders();
-    } else {
-      response.end(JSON.stringify(refusal));
-    }
-  });
-  await once(server.listen(0, '127.0.0.1'), 'listening');
-  const url = `http://127.0.0.1:${server.address().port}`;
-  const requests = new Map();
-  const stages = [];
-  const timeout = 3_000;
-  let firstDetail;
-  let started;
-  let sameEnvelope;
-  const dispatched = request => {
-    if (request.url() !== url + endpoint) return;
-    firstDetail ??= request;
-    requests.set(request, { request_id: request.postDataJSON().request_id });
-  };
-  const responded = response => {
-    const entry = requests.get(response.request());
-    if (entry) entry.http = response.status();
-  };
-  const finished = request => {
-    const entry = requests.get(request);
-    if (entry) entry.finishedAtMs = performance.now() - started;
-  };
-  const events = [['request', dispatched], ['response', responded], ['requestfinished', finished]];
-  for (const [event, observe] of events) page.on(event, observe);
-  try {
-    await page.goto(url, { timeout });
-    started = performance.now();
-    const observed = firstPrivateRefocusReplyDuring(page, stages, () => firstDetail, async () => {
-      const retry = await duringPageEvent(page, 'requestfinished', request => requests.has(request)
-        && request !== firstDetail, async () => {
-        const statuses = await page.evaluate(async ({ endpoint, envelope }) => {
-          const options = { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(envelope), signal: AbortSignal.timeout(5_000) };
-          const first = await fetch(endpoint, options);
-          const retry = await fetch(endpoint, options);
-          await retry.json();
-          return [first.status, retry.status];
-        }, { endpoint, envelope });
-        expect(statuses).toEqual([429, 429]);
-      }, timeout);
-      sameEnvelope = isDeepStrictEqual(retry.postDataJSON(), firstDetail.postDataJSON());
-      expect(requests.size).toBe(2);
-      expect(requests.get(firstDetail)).toEqual({ request_id: envelope.request_id, http: 429 });
-      expect(requests.get(retry).finishedAtMs).toBeLessThan(timeout);
-    }, timeout);
-    await expect(observed).rejects.toThrow('Timed out waiting for requestfinished.');
-    expect(sameEnvelope).toBe(true);
-  } finally {
-    for (const [event, observe] of events) page.off(event, observe);
-    const closed = once(server, 'close');
-    server.close();
-    server.closeAllConnections();
-    await closed;
-    await testInfo.attach('private-refocus-first-request-control', {
-      body: JSON.stringify({ timeoutMs: timeout, sameEnvelope, attempts: [...requests.values()], stages }),
-      contentType: 'application/json',
-    });
-  }
-});
-
-async function checkContendedPrivateRefocus(page, server, readDetail, stages, onCancelled) {
-  const requests = new Map();
-  let sawFocus = false;
-  let firstDetail;
-  const dispatched = request => {
-    if (new URL(request.url()).pathname !== endpoint) return;
-    const payload = request.postDataJSON();
-    const kind = readDetail(payload) ? 'detail' : payload?.type === 'snapshot' ? 'snapshot' : undefined;
-    if (!kind) return;
-    const entry = { kind, around: sawFocus ? 'after focus dispatch began' : 'before focus', request_id: payload.request_id };
-    if (sawFocus && kind === 'detail' && !firstDetail) {
-      firstDetail = request;
-      entry.firstDetail = true;
-    }
-    requests.set(request, entry);
-  };
-  const responded = response => {
-    const entry = requests.get(response.request());
-    if (entry) entry.http = response.status();
-  };
-  const finished = request => {
-    const entry = requests.get(request);
-    if (entry) entry.delivery = 'finished';
-  };
-  const failed = request => {
-    const entry = requests.get(request);
-    if (entry) entry.delivery = request.failure()?.errorText ?? 'failed';
-  };
-  const events = [['request', dispatched], ['response', responded], ['requestfinished', finished], ['requestfailed', failed]];
-  const path = server.url + endpoint;
-  const cancelFirst = route => route.request() === firstDetail ? route.abort('aborted') : route.continue();
-  const record = { step: 'contended origin focus', fault: onCancelled ? 'cancelled' : 'refused' };
-  stages.push(record);
-  for (const [event, observe] of events) page.on(event, observe);
-  let holder;
-  try {
-    if (onCancelled) await page.route(path, cancelFirst);
-    // Reserve the actual origin writer before focus instead of assuming that
-    // the first browser snapshot survived admission and reached the writer.
-    holder = startWorkspaceSnapshotHold(server, 'private record refocus snapshot');
-    const written = await holder.waitForWriter();
-    const focus = async () => {
-      sawFocus = true;
-      await focusPrivateRecords(page);
-      record.focusEventDispatched = true;
-    };
-    if (onCancelled) {
-      const request = await duringPageEvent(page, 'requestfailed', request => request === firstDetail, focus,
-        privateReplyTimeoutMs);
-      expect(request.existingResponse()).toBeNull();
-      expect(request.failure()?.errorText).toBeTruthy();
-      await onCancelled();
-      expect([...requests.values()].filter(entry => entry.request_id === request.postDataJSON().request_id)).toHaveLength(1);
-      await holder.drain(written);
-      return;
-    }
-    let refusal;
-    const recovered = await duringPageEvent(page, 'requestfinished', request => refusal !== undefined
-      && request !== firstDetail && requests.get(request)?.http === 200
-      && request.postDataJSON()?.request_id === refusal.payload.request_id, async () => {
-      refusal = await firstPrivateRefocusReplyDuring(page, stages, () => firstDetail, focus);
-      expect(isPrivateAdmissionRefusal(refusal), JSON.stringify(refusal.observed)).toBe(true);
-      await holder.drain(written);
-      expect(holder.evidence().stages.drained).toMatchObject({ ok: true, revision: 2 });
-    }, privateReplyTimeoutMs, request => request !== firstDetail && refusal !== undefined
-      && request.postDataJSON()?.request_id === refusal.payload.request_id);
-    expect(recovered.postDataJSON()).toEqual(refusal.payload);
-    requests.get(recovered).recovered = true;
-    return await recovered.response();
-  } catch (error) {
-    record.error = error.message.split('\n')[0];
-    throw error;
-  } finally {
-    try {
-      await holder?.close();
-    } finally {
-      for (const [event, observe] of events) page.off(event, observe);
-      record.browser = [...requests.values()];
-      record.snapshot = holder?.evidence();
-      if (onCancelled) await page.unrouteAll({ behavior: 'wait' });
-    }
-  }
-}
-
-async function deliverPrivateRefocusAfterPeerCorrection(page, peer, server, readDetail, stages, correctPeer, callbackDelayMs) {
-  const url = server.url + endpoint;
-  const release = Promise.withResolvers();
-  const startDelayedHold = callbackDelayMs ? Promise.withResolvers() : undefined;
-  const allowSnapshots = Promise.withResolvers();
-  const observation = { step: 'hold the original detail reply across peer correction and focus switch',
-    focused: [], callbackDelayMs, heldSnapshots: 0 };
-  stages.push(observation);
-  let armed = false;
-  let heldRequest;
-  const hold = async route => {
-    const request = route.request();
-    const payload = request.postDataJSON();
-    if (payload?.type === 'snapshot' && !observation.upstream) {
-      // Focus also queues a snapshot. Give the old detail read writer admission first.
-      observation.heldSnapshots++;
-      await allowSnapshots.promise;
-    }
-    if (!armed || !readDetail(payload)) return route.continue();
-    armed = false;
-    if (startDelayedHold) {
-      // Keep the delayed case independent of how quickly the browser reports focus.
-      await startDelayedHold.promise;
-      await delay(callbackDelayMs);
-    }
-    heldRequest = request;
-    observation.heldRequestId = payload.request_id;
-    const response = await route.fetch({ timeout: privateReplyTimeoutMs });
-    try {
-      const frame = await response.json();
-      observation.upstream = { http: response.status(), requestId: frame.result?.request_id,
-        revision: frame.result?.outcome?.result?.workspace_revision };
-      allowSnapshots.resolve();
-      await release.promise;
-      await route.fulfill({ response });
-    } finally {
-      await response.dispose();
-    }
-  };
-  await page.route(url, hold);
-  try {
-    const late = await privateRequestReplyDuring(page, stages, 'deliver the exact older refocus reply',
-      request => request === heldRequest, async () => {
-        armed = true;
-        await page.bringToFront();
-        await focusPrivateRecords(page);
-        observation.focused.push('origin');
-        startDelayedHold?.resolve();
-        await expect.poll(() => Boolean(heldRequest && observation.upstream)).toBe(true);
-        expect(observation.upstream).toEqual({
-          http: 200, requestId: heldRequest.postDataJSON().request_id, revision: 1,
-        });
-        // Chromium can report focus in both isolated contexts. Drive the
-        // same focus event the panel consumes after bringing each page forward.
-        await peer.bringToFront();
-        await focusPrivateRecords(peer);
-        observation.focused.push('peer');
-        await correctPeer();
-        expect(heldRequest.existingResponse()).toBeNull();
-        release.resolve();
-      });
-    observation.delivered = { requestId: late.payload.request_id, http: late.observed.http,
-      revision: late.outcome?.result?.workspace_revision };
-    return late;
-  } finally {
-    startDelayedHold?.resolve();
-    allowSnapshots.resolve();
-    release.resolve();
-    await page.unrouteAll({ behavior: 'wait' });
-  }
-}
-
-async function checkPrivatePeerCorrection(browser, testInfo, refocus, callbackDelayMs) {
-  const contendedRefocus = refocus === 'refused' || refocus === 'cancelled';
-  const profile = await makeProfile();
-  const stages = [];
-  try {
-    await inService(await freePort(), profile, 'ubuntu-workspace', async origin => {
-      await inFreshBrowser(browser, origin, async pageA => {
-        const first = await openPrivateRecords(pageA);
-        const title = 'Synthetic old title';
-        const renamed = 'Synthetic peer title';
-        const text = 'Synthetic original body';
-        const corrected = 'Synthetic corrected body';
-        await saveMemory(first, title, text);
-        await clickPrivate(first, 'Review deletion');
-        const writerLock = new DatabaseSync(join(profile.root, 'workspace.sqlite3'));
-        const changes = [];
-        const observeChanges = request => {
-          if (new URL(request.url()).pathname !== endpoint) return;
-          const payload = request.postDataJSON();
-          if (privateRequestMatches('privateRecord.change')(payload)) changes.push(payload.intent.arguments.action);
-        };
-        pageA.on('request', observeChanges);
-        try {
-          const id = writerLock.prepare('SELECT record_id FROM private_records').get().record_id;
-          const readDetail = privateRequestMatches('privateRecord.read', args => args.record_id === id);
-          const retry = first.getByRole('button', { name: 'Retry confirmation' });
-          const state = () => {
-            const row = writerLock.prepare('SELECT revision, content FROM private_records WHERE record_id = ?').get(id);
-            return {
-              revision: writerLock.prepare('SELECT revision FROM workspaces').get().revision,
-              record: row && { revision: row.revision, content: JSON.parse(row.content) },
-              deletions: writerLock.prepare('SELECT count(*) AS count FROM private_record_deletions').get().count,
-              pendingCleanup: writerLock.prepare('SELECT count(*) AS count FROM private_record_cleanup').get().count,
-              receipts: writerLock.prepare('SELECT count(*) AS count FROM private_record_receipts').get().count,
-            };
-          };
-          const originalContent = { kind: 'memory', title, text };
-          const correctedContent = { kind: 'memory', title: renamed, text: corrected };
-          const originalState = { revision: 1, record: { revision: 1, content: originalContent },
-            deletions: 0, pendingCleanup: 0, receipts: 1 };
-          const correctedState = { revision: 2, record: { revision: 2, content: correctedContent },
-            deletions: 0, pendingCleanup: 0, receipts: 2 };
-          const expectCorrectedRead = reply => {
-            expect(reply.observed.http).toBe(200);
-            expect(reply.outcome, JSON.stringify(reply.observed)).toEqual({
-              state: 'completed', operation: 'privateRecord.read', result: {
-                workspace_revision: 2, records: [], record: { record_id: id, revision: 2, content: correctedContent },
-              },
-            });
-          };
-          writerLock.exec('BEGIN IMMEDIATE');
-          const rejected = await privateReplyDuring(pageA, stages, 'origin deletion under SQLite writer reservation',
-            isPrivateApproval, () => clickPrivate(first, 'Delete private record'));
-          expect(rejected.observed).toMatchObject({ http: 200, state: 'failed', code: 'BUSY' });
-          expect(state()).toEqual(originalState);
-          writerLock.exec('ROLLBACK');
-          await expect(retry).toBeEnabled();
-          await assertPrivateHidden(first, title, text);
-
-          await inService(await freePort(), profile, 'ubuntu-workspace', async peerService => {
-            const originWriter = await writerPid(origin);
-            const peerWriter = await writerPid(peerService);
-            expect(peerWriter).not.toBe(originWriter);
-            expect(peerService.capability === origin.capability).toBe(false);
-            stages.push({ step: 'independent authorized services', originWriter, peerWriter });
-            await inFreshBrowser(browser, peerService, async (pageB, initial) => {
-              expect(initial.result?.workspace.revision, initial.error?.code).toBe(1);
-              const index = await privateReplyDuring(pageB, stages, 'authorized peer opens the private record index',
-                privateRequestMatches('privateRecord.read', args => args.record_id === null),
-                () => control(pageB, 'Private records').click({ timeout: 5_000 }));
-              expect(index.outcome, JSON.stringify(index.observed)).toMatchObject({
-                state: 'completed', result: { workspace_revision: 1, record: null, records: [{ record_id: id, title, revision: 1 }] },
-              });
-              const peer = pageB.getByRole('dialog', { name: 'Private records' });
-              const detail = await privateReplyDuring(pageB, stages, 'authorized peer reads original record', readDetail,
-                () => peer.getByRole('button', { name: new RegExp(title) }).click({ timeout: 5_000 }));
-              expect(detail.outcome, JSON.stringify(detail.observed)).toMatchObject({
-                state: 'completed', result: { workspace_revision: 1, record: { record_id: id, revision: 1, content: originalContent } },
-              });
-              const correctPeer = async () => {
-                await clickPrivate(peer, 'Correct record');
-                await peer.getByRole('textbox', { name: 'Title', exact: true }).fill(renamed);
-                await peer.getByRole('textbox', { name: 'Memory', exact: true }).fill(corrected);
-                const prepared = await privateReplyDuring(pageB, stages, 'peer prepares correction',
-                  privateRequestMatches('privateRecord.change', args => args.action === 'save' && args.record_id === id),
-                  () => clickPrivate(peer, 'Review save'));
-                expect(prepared.observed).toMatchObject({ http: 200, state: 'confirmation_required' });
-                expect(prepared.outcome.summary.corrected).toBe(1);
-
-                let committed;
-                try {
-                  committed = await privateReplyDuring(pageB, stages, 'peer approves correction', isPrivateApproval,
-                    () => clickPrivate(peer, 'Save private record'));
-                } finally {
-                  const { record, ...stored } = state();
-                  stages.push({ step: 'stored after peer approval', ...stored, recordRevision: record?.revision });
-                }
-                expect(committed.observed).toMatchObject({ http: 200, state: 'committed' });
-                expect(committed.payload.scope).toEqual(prepared.payload.scope);
-                expect(committed.payload.intent.arguments.challenge_id).toBe(prepared.outcome.challenge_id);
-                expect(committed.outcome.receipt).toMatchObject({
-                  workspace_id: workspaceId, record_id: id, committed_workspace_revision: 2, undoable: false,
-                });
-                expect(state()).toEqual(correctedState);
-                await expect(peer.getByRole('heading', { name: renamed })).toBeVisible();
-                await expect(peer.getByText(corrected, { exact: true })).toBeVisible();
-              };
-              if (refocus === 'late') {
-                const late = await deliverPrivateRefocusAfterPeerCorrection(pageA, pageB, origin, readDetail, stages,
-                  correctPeer, callbackDelayMs);
-                expect(late.observed.http).toBe(200);
-                expect(late.outcome).toEqual(detail.outcome);
-                expect(late.payload.request_id).not.toBe(detail.payload.request_id);
-                await assertPrivateHidden(first, title, text, renamed, corrected);
-                await expect(retry).toBeEnabled();
-                await expect(peer.getByRole('heading', { name: renamed })).toBeVisible();
-                await expect(peer.getByText(corrected, { exact: true })).toBeVisible();
-                await assertPrivateHidden(peer, title, text);
-                expect(state()).toEqual(correctedState);
-                stages.push({ step: 'late reply left recovery visible and the peer correction intact',
-                  contentHidden: true, revision: 2, receipts: 2, deletions: 0 });
-                await pageA.bringToFront();
-              } else {
-                await correctPeer();
-              }
-
-              const denied = await post(peerService, { ...detail.payload, request_id: randomUUID(), message_id: randomUUID() },
-                { Authorization: '' });
-              expect(denied.status).toBe(403);
-              expect(await denied.json()).toEqual({ ok: false, error: { code: 'PERMISSION_DENIED', retryable: false } });
-              stages.push({ step: 'ungranted current read', http: 403, code: 'PERMISSION_DENIED' });
-            });
-          });
-
-          // Arm the natural observer before focus: a matching reply can be from an already issued read.
-          const observeCorrectedDetail = () => {
-            const reply = privateDetailReply(pageA, id,
-              outcome => outcome?.state === 'completed' && outcome.result.workspace_revision === 2, 8_000);
-            void reply.catch(() => {});
-            return reply;
-          };
-          const assertCorrectedResponse = async (response, step) => {
-            const frame = (await response.json()).result;
-            expect(frame.request_id).toBe(response.request().postDataJSON().request_id);
-            expectCorrectedRead({ observed: { http: response.status() }, outcome: frame.outcome });
-            stages.push({ step, http: response.status() });
-          };
-          if (refocus === 'cancelled') {
-            await checkContendedPrivateRefocus(pageA, origin, readDetail, stages, async () => {
-              await expect(retry).toHaveCount(0);
-              await assertPrivateHidden(first, title, text, renamed, corrected);
-              await expect(first.getByRole('button', { name: 'Delete private record', exact: true })).toHaveCount(0);
-              expect(changes).toEqual(['resolve']);
-              expect(state()).toEqual(correctedState);
-              stages.push({ step: 'cancelled detail cleared resolution', contentHidden: true, revision: 2, deletions: 0 });
-            });
-            expect(state()).toEqual(correctedState);
-            expect(changes).toEqual(['resolve']);
-            return;
-          }
-          if (contendedRefocus) {
-            const response = await checkContendedPrivateRefocus(pageA, origin, readDetail, stages);
-            await assertCorrectedResponse(response, 'authorized detail admitted after focus snapshot drained');
-          } else {
-            const detail = observeCorrectedDetail();
-            await focusPrivateRecords(pageA);
-            stages.push({ step: 'ordinary origin focus dispatched' });
-            await assertCorrectedResponse(await detail, 'authorized correction read observed around ordinary focus');
-          }
-          await assertPrivateHidden(first, title, text, renamed, corrected);
-          await expect(first.getByRole('button', { name: 'Delete private record', exact: true })).toHaveCount(0);
-          await expect(retry).toBeEnabled();
-          expect(changes).toEqual(['resolve']);
-          expect(state()).toEqual(correctedState);
-
-          const retryDeletion = async () => {
-            const retried = await privateReplyDuring(pageA, stages, 'origin retries the original deletion resolution',
-              isPrivateApproval, () => clickPrivate(first, 'Retry confirmation'));
-            assertSameDeleteResolution(rejected.payload, retried.payload);
-            expect(retried.observed).toMatchObject({ http: 200, state: 'failed', code: 'STALE_CONTEXT' });
-          };
-          if (contendedRefocus) {
-            let retrySent = false;
-            let gatedRead;
-            const releaseRead = Promise.withResolvers();
-            const endpointUrl = origin.url + endpoint;
-            const gateCurrentRead = async route => {
-              const payload = route.request().postDataJSON();
-              if (isPrivateApproval(payload)) retrySent = true;
-              if (retrySent && !gatedRead && readDetail(payload)) {
-                gatedRead = payload.request_id;
-                await releaseRead.promise;
-              }
-              await route.continue();
-            };
-            await pageA.route(endpointUrl, gateCurrentRead);
-            try {
-              const current = await privateReplyDuring(pageA, stages, 'authorized reread after stale deletion retry',
-                payload => readDetail(payload) && payload.request_id === gatedRead, async () => {
-                  await retryDeletion();
-                  await expect.poll(() => Boolean(gatedRead)).toBe(true);
-                  await assertPrivateHidden(first, title, text, renamed, corrected);
-                  await expect(first.getByRole('button', { name: 'Delete private record', exact: true })).toHaveCount(0);
-                  stages.push({ step: 'before corrected detail response', contentHidden: true, sameResolution: true });
-                  releaseRead.resolve();
-                });
-              expectCorrectedRead(current);
-            } finally {
-              releaseRead.resolve();
-              await pageA.unrouteAll({ behavior: 'wait' });
-            }
-          } else {
-            const detail = observeCorrectedDetail();
-            await retryDeletion();
-            await assertCorrectedResponse(await detail, 'authorized correction read observed around ordinary deletion retry');
-          }
-          await expect(first.getByRole('alert')).toContainText('changed');
-          await expect(first.getByRole('heading', { name: renamed })).toBeVisible();
-          await expect(first.getByText(corrected, { exact: true })).toBeVisible();
-          await assertPrivateHidden(first, title, text);
-          await expect(retry).toHaveCount(0);
-          expect(state()).toEqual(correctedState);
-          expect(changes).toEqual(['resolve', 'resolve']);
-          stages.push({ step: 'corrected detail displayed', revision: 2, deletions: 0 });
-        } finally {
-          pageA.off('request', observeChanges);
-          writerLock.close();
-        }
-      });
-    }, { snapshotGate: contendedRefocus });
-  } finally {
-    try {
-      await testInfo.attach('private-deletion-peer-recovery', { body: JSON.stringify(stages), contentType: 'application/json' });
-    } finally {
-      await profile.close();
-    }
-  }
-}

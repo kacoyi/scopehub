@@ -149,13 +149,12 @@ type MarketStatus = {
   replayGap: ReplayGap | undefined;
 };
 
-function DataSources({ sample, selected, history, failureKind, workerRecovery, replayGap, filters, leave, localActions, openPublished, openSample, openModelSettings }: MarketStatus & {
+function DataSources({ sample, selected, history, failureKind, workerRecovery, replayGap, filters, leave, localActions, openPublished, openSample }: MarketStatus & {
   sample: boolean; selected: Instrument | undefined; history: ChartHistory | undefined;
   filters: SampleFilters; leave: () => void;
   localActions: LocalSourceActions | undefined;
   openPublished?: (() => void) | undefined;
   openSample?: (() => void) | undefined;
-  openModelSettings: (opener: HTMLButtonElement) => void;
 }) {
   return <div className="source-details">
     {sample && <section><h3>{t('Historical sample')}</h3><p>{t('Generated prices and volume from fixed sessions in January 2024.')}</p>
@@ -189,7 +188,6 @@ function DataSources({ sample, selected, history, failureKind, workerRecovery, r
       onClick={openSample}>{t('Open offline sample')}</button></section>}
     <section><h3>{t('Your connections')}</h3>
       <dl className="facts"><dt>{t('Market data service')}</dt><dd>{t('Not configured')}</dd><dt>{t('Information service')}</dt><dd>{t('Not configured')}</dd></dl>
-      <button type="button" className="secondary-button" onClick={event => openModelSettings(event.currentTarget)}>{t('AI settings')}</button>
     </section>
   </div>;
 }
@@ -204,10 +202,9 @@ type Props = MarketStatus & BarSelection & BarValuePresentation & {
   layoutSource?: boolean;
   openPublished?: (() => void) | undefined;
   openSample?: (() => void) | undefined;
-  openModelSettings: (opener: HTMLButtonElement) => void;
 };
 export function WorkspacePanel({ panel, sample, instruments, selected, history, failureKind, workerRecovery, replayGap, filters,
-  choose, close, leave, choosingInstrument, localActions, layoutPanel, layoutSource, openPublished, openSample, openModelSettings,
+  choose, close, leave, choosingInstrument, localActions, layoutPanel, layoutSource, openPublished, openSample,
   formatBarValue, ...selection }: Props) {
   const label = t(panelLabels[panel]);
   return <aside id={layoutPanel ? `workspace-panel-${layoutPanel}` : 'workspace-panel'}
@@ -220,6 +217,6 @@ export function WorkspacePanel({ panel, sample, instruments, selected, history, 
     {panel === 'data' && <DataWindow history={history} instrument={selected} formatBarValue={formatBarValue} {...selection} />}
     {panel === 'sources' && <DataSources history={history} sample={sample} selected={selected}
       failureKind={failureKind} workerRecovery={workerRecovery} replayGap={replayGap} filters={filters} leave={leave}
-      localActions={localActions} openPublished={openPublished} openSample={openSample} openModelSettings={openModelSettings} />}
+      localActions={localActions} openPublished={openPublished} openSample={openSample} />}
   </aside>;
 }
