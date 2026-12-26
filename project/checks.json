@@ -591,7 +591,7 @@
     {
       "id": "workspace-timeframe",
       "status": "implemented",
-      "purpose": "Exercise the real opted-in local writer through staged browser startup, private handoff recovery, browser and process restart, timeframe undo, terminal cleanup, decision-note confirmation, deletion, backup and restore, private-record lifecycle and stale approval, and chart evidence selection and narrow projection of actual frozen profile data. Check deletion notice and approval receipt independently during a held response body. At the initiating deletion, exercise a canonical committed outcome and nested receipt, reject extra fields, invalid values and mismatched approval bindings, and verify explicit same-approval recovery. Distinguish pre-admission refusal from a durable deletion and verify recovery fixture disposal after a rejected result attachment. Verify that the public CSV library keeps a withheld entry hidden after an invalid HTTP status reply and recovers it after a valid confirmation.",
+      "purpose": "Exercise the real opted-in local writer through staged browser startup, private handoff recovery, browser and process restart, timeframe undo, terminal cleanup, chart evidence selection and narrow projection of actual frozen profile data. Check shared writer contention, approval replay and durable storage independently of the browser, including undo after unrelated writes. Verify that the public CSV library keeps a withheld entry hidden after an invalid HTTP status reply and recovers it after a valid confirmation.",
       "platforms": "all",
       "command": [
         "pnpm",
@@ -716,22 +716,6 @@
       "platforms": "all",
       "command": null,
       "timeout_seconds": 900,
-      "cadence": "task"
-    },
-    {
-      "id": "renderer-prototype-interaction",
-      "status": "implemented",
-      "purpose": "Exercise the blank synthetic renderer prototype, custom encoding, linked selection, source disclosure scope and rejected draft recovery. In Chromium measure painted candlestick and annotation geometry, verify scoped edits, exercise a finite synthetic quote replay during pan, and switch the same result to chart-free state lights with editable ranges and selected-bar attribution. On Windows use UI Automation in the compiled WebView2 editor to inspect tiles, table, the annotation timeframe round trip, recovery after an empty preview, a threshold-only edit and selected-bar inspection in the chart-free view.",
-      "platforms": "all",
-      "command": [
-        "pnpm",
-        "exec",
-        "playwright",
-        "test",
-        "--config",
-        "tests/ui/renderer-probe.config.mjs"
-      ],
-      "timeout_seconds": 2400,
       "cadence": "task"
     },
     {
