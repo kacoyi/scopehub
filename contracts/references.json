@@ -19,7 +19,7 @@
     {
       "name": "Lightweight Charts",
       "url": "https://github.com/tradingview/lightweight-charts",
-      "use": "Pinned 5.2.1 in the replaceable historical chart adapter; attribution is visible and LICENSE/NOTICE are copied into the UI assets.",
+      "use": "Pinned 5.2.1 in the replaceable historical chart adapter; the credit with its link stands in Settings, Appearance (D-14) and LICENSE/NOTICE are copied into the UI assets.",
       "docs": "https://tradingview.github.io/lightweight-charts/docs"
     },
     {
